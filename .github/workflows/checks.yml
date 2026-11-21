@@ -71,3 +71,6 @@ jobs:
 
       - name: Integration tests against PostgreSQL
         run: npm run test:int
+
+      - name: End to end, the whole app journey over HTTP
+        run: npm run test:e2e

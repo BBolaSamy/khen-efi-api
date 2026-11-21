@@ -1,0 +1,2263 @@
+{
+  "info": {
+    "name": "Spiritual Core API",
+    "description": "The API of Spiritual Core, as the makhdoum app and Church Admin call it.\n\nStart: pick the \"Core local\" environment, run \"0. Local setup\", then \"2. Auth / Exchange\".\nTokens, profile_id and program_id are stored by the requests themselves; `today` is set to\nthe current date in Africa/Cairo before every request. Every request has saved examples\nrecorded from the end-to-end tests: the success case and each refusal.\n\nGuide: docs/api/README.md. Contract: openapi.json, Swagger UI at /docs (not in production).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// A day is a calendar date in Africa/Cairo.",
+          "pm.environment.set('today', new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Local setup",
+      "item": [
+        {
+          "name": "Sign in on the Firebase Auth Emulator (makhdoum project)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{emulator_url}}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=local-key",
+              "host": [
+                "{{emulator_url}}"
+              ],
+              "path": [
+                "identitytoolkit.googleapis.com",
+                "v1",
+                "accounts:signUp"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "local-key"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"returnSecureToken\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Local only. Creates an anonymous user on the Auth Emulator (project demo-makhdoum) and stores its Firebase ID token in {{id_token}}. In the real app this token comes from Google or Apple sign-in through the Firebase SDK.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.environment.set('id_token', pm.response.json().idToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Anonymous user on the emulator",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{emulator_url}}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=local-key",
+                  "host": [
+                    "{{emulator_url}}"
+                  ],
+                  "path": [
+                    "identitytoolkit.googleapis.com",
+                    "v1",
+                    "accounts:signUp"
+                  ],
+                  "query": [
+                    {
+                      "key": "key",
+                      "value": "local-key"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"returnSecureToken\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"kind\": \"identitytoolkit#SignupNewUserResponse\",\n  \"localId\": \"aU59B6IlHqWSNHb48t5vW5742j8X\",\n  \"idToken\": \"eyJhbGciOiJu…(example)\",\n  \"refreshToken\": \"eyJfQXV0aEVt…(example)\",\n  \"expiresIn\": \"3600\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Health",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Service version and database state. 503 when the database is down. No token.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Service up",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/health",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "health"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"31-NLCB6PSjF3jFhYCnX0UQ3GrmbZ8\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJG8CBQ9JBHS8PRFNNYB"
+                }
+              ],
+              "body": "{\n  \"status\": \"ok\",\n  \"version\": \"0.1.0\",\n  \"database\": \"up\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Auth",
+      "item": [
+        {
+          "name": "Exchange a Firebase ID token for a Core session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/auth/exchange",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "exchange"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_token\": \"{{id_token}}\",\n  \"client_app\": \"makhdoum-app\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Call once after Firebase sign-in. Returns a 15-minute access token and a single-use refresh token. client_app is \"makhdoum-app\" or \"church-admin\"; the token must come from that app's Firebase project. Church Admin users must be synced first (403 user_not_provisioned). Rate limited: 429 rate_limited.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  pm.environment.set('access_token', body.access_token);",
+                  "  pm.environment.set('refresh_token', body.refresh_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Makhdoum app: signed in (account created on first sign-in)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/auth/exchange",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "auth",
+                    "exchange"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id_token\": \"eyJhbGciOiJu…(example)\",\n  \"client_app\": \"makhdoum-app\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"1e5-y+LgXH+z6E4FfkVECBZkzF5OC70\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJGZ6EZZTJNCFWMSPKQA"
+                }
+              ],
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJI…(example)\",\n  \"refresh_token\": \"zb3tneYPkTyy…(example)\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 900\n}"
+            },
+            {
+              "name": "401 token from another Firebase project",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/auth/exchange",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "auth",
+                    "exchange"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id_token\": \"eyJhbGciOiJu…(example)\",\n  \"client_app\": \"makhdoum-app\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"98-t4udySJf5pPqa73JVigRfxPHKpk\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJHZTFR9Q73THGX7W34E"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"unauthenticated\",\n    \"message\": \"The Firebase token is not valid for this app\",\n    \"details\": {}\n  },\n  \"request_id\": \"req_01M7YFMJHZTFR9Q73THGX7W34E\"\n}"
+            },
+            {
+              "name": "403 Church Admin user not synced yet",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/auth/exchange",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "auth",
+                    "exchange"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id_token\": \"eyJhbGciOiJu…(example)\",\n  \"client_app\": \"church-admin\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"a4-OCR9elHFrSiuL5U0l2aczQMngQ4\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJJ6FY42Z2WHAMMDJDKB"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"user_not_provisioned\",\n    \"message\": \"This user has not been synced from Church Admin yet\",\n    \"details\": {}\n  },\n  \"request_id\": \"req_01M7YFMJJ6FY42Z2WHAMMDJDKB\"\n}"
+            },
+            {
+              "name": "Church Admin: synced servant signed in",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/auth/exchange",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "auth",
+                    "exchange"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id_token\": \"eyJhbGciOiJu…(example)\",\n  \"client_app\": \"church-admin\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"1f8-laDw40r+WpHcq4an+4glXy3vFLI\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJJM27HHBV7A8Q8JJKPP"
+                }
+              ],
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJI…(example)\",\n  \"refresh_token\": \"hO3NZWtUVL-U…(example)\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 900\n}"
+            },
+            {
+              "name": "422 unknown client_app",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/auth/exchange",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "auth",
+                    "exchange"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id_token\": \"eyJhbGciOiJu…(example)\",\n  \"client_app\": \"unknown-app\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"cd-DYB2GZPS6CxxVFPNU+ZAtXZ+lyM\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJJZPEXDA5ZZAPVA81TF"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"validation_failed\",\n    \"message\": \"Unknown client app\",\n    \"details\": {\n      \"fields\": [\n        {\n          \"field\": \"client_app\",\n          \"problems\": [\n            \"client_app is not registered\"\n          ]\n        }\n      ]\n    }\n  },\n  \"request_id\": \"req_01M7YFMJJZPEXDA5ZZAPVA81TF\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Refresh the session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/auth/refresh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "refresh"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "When any call answers 401 token_expired: refresh, store BOTH new tokens, retry the call once. A refresh token works once; sending an old one again revokes the whole session (the user must sign in again).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  pm.environment.set('access_token', body.access_token);",
+                  "  pm.environment.set('refresh_token', body.refresh_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "New pair (store both tokens)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/auth/refresh",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "auth",
+                    "refresh"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"zb3tneYPkTyy…(example)\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"1e5-kFdpqLracmCqJOXeOydn7KQuxgs\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMK3H4QK7Q50BYBSS9X0Z"
+                }
+              ],
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJI…(example)\",\n  \"refresh_token\": \"yEYTz-k_ERB4…(example)\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 900\n}"
+            },
+            {
+              "name": "401 old refresh token reused: the session is revoked",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/auth/refresh",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "auth",
+                    "refresh"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"zb3tneYPkTyy…(example)\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"8a-+B0Oo7sBVVBq/JvRbt5Heh3X3lg\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMK3RY0VN9PGNN7BSZH21"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"unauthenticated\",\n    \"message\": \"The refresh token is not valid\",\n    \"details\": {}\n  },\n  \"request_id\": \"req_01M7YFMK3RY0VN9PGNN7BSZH21\"\n}"
+            },
+            {
+              "name": "401 session revoked: sign in again",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/auth/refresh",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "auth",
+                    "refresh"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"yEYTz-k_ERB4…(example)\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"8a-SuYn8AdOOVMesG0BbEyDFrPZ/hE\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMK3V0CSGB7D96EKQXH82"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"unauthenticated\",\n    \"message\": \"The refresh token is not valid\",\n    \"details\": {}\n  },\n  \"request_id\": \"req_01M7YFMK3V0CSGB7D96EKQXH82\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Profiles",
+      "item": [
+        {
+          "name": "List my profiles",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/profiles",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "profiles"
+              ]
+            },
+            "description": "The profile picker: every profile this account may open, with its stage (decides the skin), program and enabled features. Build the tabs from `features` and ignore unknown keys."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const items = pm.response.json().items || [];",
+                  "if (items.length > 0) {",
+                  "  pm.environment.set('profile_id', items[0].id);",
+                  "  if (items[0].program_id) pm.environment.set('program_id', items[0].program_id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "No profiles yet",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/profiles",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "profiles"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"1f-Yz3JbSPaDvxamfQn56Ie7eUuOxg\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJK4SB0VPKK3708Q44JX"
+                }
+              ],
+              "body": "{\n  \"items\": [],\n  \"next_cursor\": null\n}"
+            },
+            {
+              "name": "401 no token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/profiles",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "profiles"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"7a-oeVOU/SQVxJpR9XjOGErFLJ9KpI\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJKBFET52W8JJ135C783"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"unauthenticated\",\n    \"message\": \"No valid token\",\n    \"details\": {}\n  },\n  \"request_id\": \"req_01M7YFMJKBFET52W8JJ135C783\"\n}"
+            },
+            {
+              "name": "Two children",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/profiles",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "profiles"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"19d-mTA/SGFla0iFEuG/lie/1Ym4DeQ\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJN1MCJE1YDGXGZVEEGB"
+                }
+              ],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": \"72183820-cddd-4fef-a62e-f613f316af75\",\n      \"display_name\": \"مينا عادل\",\n      \"stage\": \"primary\",\n      \"role\": \"guardian\",\n      \"program_id\": \"01937000-0000-7000-8000-000000001001\",\n      \"features\": [\n        \"notebook\"\n      ]\n    },\n    {\n      \"id\": \"638f50a0-e392-4ea3-9ac1-e78b81232b53\",\n      \"display_name\": \"مريم عادل\",\n      \"stage\": \"prep\",\n      \"role\": \"guardian\",\n      \"program_id\": \"01937000-0000-7000-8000-000000001002\",\n      \"features\": [\n        \"notebook\"\n      ]\n    }\n  ],\n  \"next_cursor\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create a test profile (not in production)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/dev/profiles",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "dev",
+                "profiles"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"op_id\": \"{{$guid}}\",\n  \"display_name\": \"مينا عادل\",\n  \"stage\": \"primary\",\n  \"role\": \"guardian\",\n  \"birth_date\": \"2015-03-14\",\n  \"gender\": \"male\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Development and staging only: a profile linked to you, enrolled in its stage at once, so screens can be built before linking exists. Repeating the same op_id returns the same profile. The route does not exist in production."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  pm.environment.set('profile_id', body.id);",
+                  "  pm.environment.set('program_id', body.program_id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/dev/profiles",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "dev",
+                    "profiles"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"op_id\": \"72183820-cddd-4fef-a62e-f613f316af75\",\n  \"display_name\": \"مينا عادل\",\n  \"stage\": \"primary\",\n  \"role\": \"guardian\",\n  \"birth_date\": \"2015-03-14\",\n  \"gender\": \"male\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"c0-FauGtqVoMNRgQbhl8zQi/6k4lcM\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJKDBCKKDEJYETF10KPQ"
+                }
+              ],
+              "body": "{\n  \"id\": \"72183820-cddd-4fef-a62e-f613f316af75\",\n  \"display_name\": \"مينا عادل\",\n  \"stage\": \"primary\",\n  \"role\": \"guardian\",\n  \"program_id\": \"01937000-0000-7000-8000-000000001001\",\n  \"features\": [\n    \"notebook\"\n  ]\n}"
+            },
+            {
+              "name": "Same op_id again: same profile, nothing new",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/dev/profiles",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "dev",
+                    "profiles"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"op_id\": \"72183820-cddd-4fef-a62e-f613f316af75\",\n  \"display_name\": \"مينا عادل\",\n  \"stage\": \"primary\",\n  \"role\": \"guardian\",\n  \"birth_date\": \"2015-03-14\",\n  \"gender\": \"male\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"c0-FauGtqVoMNRgQbhl8zQi/6k4lcM\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJM2FHRFQB2NQPA4WM4F"
+                }
+              ],
+              "body": "{\n  \"id\": \"72183820-cddd-4fef-a62e-f613f316af75\",\n  \"display_name\": \"مينا عادل\",\n  \"stage\": \"primary\",\n  \"role\": \"guardian\",\n  \"program_id\": \"01937000-0000-7000-8000-000000001001\",\n  \"features\": [\n    \"notebook\"\n  ]\n}"
+            },
+            {
+              "name": "Created (a second child in another stage)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/dev/profiles",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "dev",
+                    "profiles"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"op_id\": \"638f50a0-e392-4ea3-9ac1-e78b81232b53\",\n  \"display_name\": \"مريم عادل\",\n  \"stage\": \"prep\",\n  \"role\": \"guardian\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"bd-0wWjJoxdcmPdIbkxwF2OFpL+Ue4\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJMCKPNE4AC5KK2248T4"
+                }
+              ],
+              "body": "{\n  \"id\": \"638f50a0-e392-4ea3-9ac1-e78b81232b53\",\n  \"display_name\": \"مريم عادل\",\n  \"stage\": \"prep\",\n  \"role\": \"guardian\",\n  \"program_id\": \"01937000-0000-7000-8000-000000001002\",\n  \"features\": [\n    \"notebook\"\n  ]\n}"
+            },
+            {
+              "name": "422 validation_failed names each wrong field",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/dev/profiles",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "dev",
+                    "profiles"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"op_id\": \"not-a-uuid\",\n  \"display_name\": \"م\",\n  \"stage\": \"kindergarten\",\n  \"role\": \"guardian\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"19c-ouDL7xCDDTaqjmKaCCWzlzOa1dQ\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJMYKX17Q5K747J0V5JW"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"validation_failed\",\n    \"message\": \"A field is invalid\",\n    \"details\": {\n      \"fields\": [\n        {\n          \"field\": \"op_id\",\n          \"problems\": [\n            \"op_id must be a UUID\"\n          ]\n        },\n        {\n          \"field\": \"display_name\",\n          \"problems\": [\n            \"display_name must be longer than or equal to 2 characters\"\n          ]\n        },\n        {\n          \"field\": \"stage\",\n          \"problems\": [\n            \"stage must be one of the following values: primary, prep, secondary, university, servant\"\n          ]\n        }\n      ]\n    }\n  },\n  \"request_id\": \"req_01M7YFMJMYKX17Q5K747J0V5JW\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Programs",
+      "item": [
+        {
+          "name": "Get the program of a stage",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/programs/{{program_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "programs",
+                "{{program_id}}"
+              ]
+            },
+            "description": "The current version of the profile's program: items with their targets, levels, tree stages and streak milestones. Cache it with the ETag and send If-None-Match: a 304 means the cached copy is current. Item labels and art live in the app, keyed by item key."
+          },
+          "response": [
+            {
+              "name": "Program of the primary stage",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/programs/01937000-0000-7000-8000-000000001001",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "programs",
+                    "01937000-0000-7000-8000-000000001001"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "\"pv-01a1fce8-b9d4-7cbf-b6dc-162db687145e\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJN7TM53H8FCNREZGAEV"
+                },
+                {
+                  "key": "cache-control",
+                  "value": "private, no-cache"
+                }
+              ],
+              "body": "{\n  \"id\": \"01937000-0000-7000-8000-000000001001\",\n  \"stage\": \"primary\",\n  \"skin\": \"skin_primary\",\n  \"version\": 1,\n  \"version_id\": \"01a1fce8-b9d4-7cbf-b6dc-162db687145e\",\n  \"items\": [\n    {\n      \"key\": \"prayer_prime\",\n      \"core\": true,\n      \"type\": \"check\",\n      \"target\": 1\n    },\n    {\n      \"key\": \"prayer_terce\",\n      \"core\": false,\n      \"type\": \"check\",\n      \"target\": 1\n    },\n    {\n      \"key\": \"prayer_sext\",\n      \"core\": false,\n      \"type\": \"check\",\n      \"target\": 1\n    },\n    {\n      \"key\": \"prayer_none\",\n      \"core\": false,\n      \"type\": \"check\",\n      \"target\": 1\n    },\n    {\n      \"key\": \"prayer_vespers\",\n      \"core\": false,\n      \"type\": \"check\",\n      \"target\": 1\n    },\n    {\n      \"key\": \"prayer_compline\",\n      \"core\": true,\n      \"type\": \"check\",\n      \"target\": 1\n    },\n    {\n      \"key\": \"prayer_midnight\",\n      \"core\": false,\n      \"type\": \"check\",\n      \"target\": 1\n    },\n    {\n      \"key\": \"bible\",\n      \"core\": true,\n      \"type\": \"count\",\n      \"target\": 2\n    },\n    {\n      \"key\": \"jesus_prayer\",\n      \"core\": false,\n      \"type\": \"count\",\n      \"target\": 50\n    },\n    {\n      \"key\": \"metanoia\",\n      \"core\": false,\n      \"type\": \"count\",\n      \"target\": 12\n    },\n    {\n      \"key\": \"fasting\",\n      \"core\": false,\n      \"type\": \"check\",\n      \"target\": 1\n    }\n  ],\n  \"levels\": {\n    \"count\": 8,\n    \"names\": [\n      \"المستوى الأول\",\n      \"المستوى الثاني\",\n      \"المستوى الثالث\",\n      \"المستوى الرابع\",\n      \"المستوى الخامس\",\n      \"المستوى السادس\",\n      \"المستوى السابع\",\n      \"المستوى الثامن\"\n    ],\n    \"days_per_part\": 120,\n    \"parts_per_level\": 3\n  },\n  \"tree\": {\n    \"stages\": [\n      {\n        \"name\": \"seed\",\n        \"stage\": 1,\n        \"from_complete_days\": 0\n      },\n      {\n        \"name\": \"sprout\",\n        \"stage\": 2,\n        \"from_complete_days\": 10\n      },\n      {\n        \"name\": \"seedling\",\n        \"stage\": 3,\n        \"from_complete_days\": 25\n      },\n      {\n        \"name\": \"young_tree\",\n        \"stage\": 4,\n        \"from_complete_days\": 45\n      },\n      {\n        \"name\": \"tree\",\n        \"stage\": 5,\n        \"from_complete_days\": 70\n      },\n      {\n        \"name\": \"big_tree\",\n        \"stage\": 6,\n        \"from_complete_days\": 100\n      }\n    ],\n    \"fruit_after_streak\": 7\n  },\n  \"streak\": {\n    \"milestones\": {\n      \"every\": 10,\n      \"first\": [\n        5,\n        15,\n        25\n      ]\n    },\n    \"counted_items\": [\n      \"prayer_prime\",\n      \"prayer_compline\",\n      \"bible\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "304 cached copy still current (If-None-Match)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "If-None-Match",
+                    "value": "\"pv-01a1fce8-b9d4-7cbf-b6dc-162db687145e\""
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/programs/01937000-0000-7000-8000-000000001001",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "programs",
+                    "01937000-0000-7000-8000-000000001001"
+                  ]
+                }
+              },
+              "status": "Not Modified",
+              "code": 304,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "etag",
+                  "value": "\"pv-01a1fce8-b9d4-7cbf-b6dc-162db687145e\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJNCSY5R4NWMQWW2HNBF"
+                },
+                {
+                  "key": "cache-control",
+                  "value": "private, no-cache"
+                }
+              ],
+              "body": ""
+            },
+            {
+              "name": "404 unknown program",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/programs/26de5aa2-17fb-490a-81c2-319fa42ce3bb",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "programs",
+                    "26de5aa2-17fb-490a-81c2-319fa42ce3bb"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"75-GqhvJZHi2QEYgGu2d605d8Xw54M\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJNHA7016JY5ZKE0J22G"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"not_found\",\n    \"message\": \"Unknown program\",\n    \"details\": {}\n  },\n  \"request_id\": \"req_01M7YFMJNHA7016JY5ZKE0J22G\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Notebook",
+      "item": [
+        {
+          "name": "Read a day",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/profiles/{{profile_id}}/days/{{today}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "profiles",
+                "{{profile_id}}",
+                "days",
+                "{{today}}"
+              ]
+            },
+            "description": "Everything the notebook screen draws for one day (YYYY-MM-DD in Africa/Cairo): the items of the rule in force with their values, complete, editable, and the progress block. A day with no marks returns every item at 0. A future day is 422."
+          },
+          "response": [
+            {
+              "name": "Empty day",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/profiles/72183820-cddd-4fef-a62e-f613f316af75/days/2026-11-21",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "profiles",
+                    "72183820-cddd-4fef-a62e-f613f316af75",
+                    "days",
+                    "2026-11-21"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"3c6-qj0DVcbiBiPeUaOJr1b3MeXvIx0\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJNNWVNC54A1S4H9M8Y4"
+                }
+              ],
+              "body": "{\n  \"day\": \"2026-11-21\",\n  \"editable\": true,\n  \"items\": [\n    {\n      \"key\": \"prayer_prime\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_terce\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_sext\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_none\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_vespers\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_compline\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_midnight\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"bible\",\n      \"type\": \"count\",\n      \"target\": 2,\n      \"value\": 0,\n      \"core\": true\n    },\n    {\n      \"key\": \"jesus_prayer\",\n      \"type\": \"count\",\n      \"target\": 50,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"metanoia\",\n      \"type\": \"count\",\n      \"target\": 12,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"fasting\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    }\n  ],\n  \"complete\": false,\n  \"progress\": {\n    \"streak\": 0,\n    \"longest_streak\": 0,\n    \"level\": 1,\n    \"part\": 1,\n    \"complete_days\": 0,\n    \"days_needed\": 120,\n    \"streak_milestone\": null\n  }\n}"
+            },
+            {
+              "name": "Day after marks",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/profiles/72183820-cddd-4fef-a62e-f613f316af75/days/2026-11-21",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "profiles",
+                    "72183820-cddd-4fef-a62e-f613f316af75",
+                    "days",
+                    "2026-11-21"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"3c5-6Z/hbnL54BiPpSDgJuQNR7BVLfM\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJRD89KAV9QR8439GGD8"
+                }
+              ],
+              "body": "{\n  \"day\": \"2026-11-21\",\n  \"editable\": true,\n  \"items\": [\n    {\n      \"key\": \"prayer_prime\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 1,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_terce\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_sext\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_none\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_vespers\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_compline\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 1,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_midnight\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"bible\",\n      \"type\": \"count\",\n      \"target\": 2,\n      \"value\": 2,\n      \"core\": true\n    },\n    {\n      \"key\": \"jesus_prayer\",\n      \"type\": \"count\",\n      \"target\": 50,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"metanoia\",\n      \"type\": \"count\",\n      \"target\": 12,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"fasting\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    }\n  ],\n  \"complete\": true,\n  \"progress\": {\n    \"streak\": 1,\n    \"longest_streak\": 1,\n    \"level\": 1,\n    \"part\": 1,\n    \"complete_days\": 1,\n    \"days_needed\": 120,\n    \"streak_milestone\": null\n  }\n}"
+            },
+            {
+              "name": "422 future day",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/profiles/72183820-cddd-4fef-a62e-f613f316af75/days/2026-11-22",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "profiles",
+                    "72183820-cddd-4fef-a62e-f613f316af75",
+                    "days",
+                    "2026-11-22"
+                  ]
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"dd-A6HZOu2coDAvXCKjSTmXzUV55yw\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJTEBARV2RK7QBZZF9C1"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"validation_failed\",\n    \"message\": \"A future day cannot be opened\",\n    \"details\": {\n      \"fields\": [\n        {\n          \"field\": \"day\",\n          \"problems\": [\n            \"day is after today (2026-11-21) in Cairo\"\n          ]\n        }\n      ]\n    }\n  },\n  \"request_id\": \"req_01M7YFMJTEBARV2RK7QBZZF9C1\"\n}"
+            },
+            {
+              "name": "Another child's day: untouched",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/profiles/638f50a0-e392-4ea3-9ac1-e78b81232b53/days/2026-11-21",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "profiles",
+                    "638f50a0-e392-4ea3-9ac1-e78b81232b53",
+                    "days",
+                    "2026-11-21"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"3c6-qj0DVcbiBiPeUaOJr1b3MeXvIx0\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJTJ1Y8WHAJCGJ8NTXP1"
+                }
+              ],
+              "body": "{\n  \"day\": \"2026-11-21\",\n  \"editable\": true,\n  \"items\": [\n    {\n      \"key\": \"prayer_prime\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_terce\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_sext\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_none\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_vespers\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_compline\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_midnight\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"bible\",\n      \"type\": \"count\",\n      \"target\": 2,\n      \"value\": 0,\n      \"core\": true\n    },\n    {\n      \"key\": \"jesus_prayer\",\n      \"type\": \"count\",\n      \"target\": 50,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"metanoia\",\n      \"type\": \"count\",\n      \"target\": 12,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"fasting\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    }\n  ],\n  \"complete\": false,\n  \"progress\": {\n    \"streak\": 0,\n    \"longest_streak\": 0,\n    \"level\": 1,\n    \"part\": 1,\n    \"complete_days\": 0,\n    \"days_needed\": 120,\n    \"streak_milestone\": null\n  }\n}"
+            },
+            {
+              "name": "403 another account's profile",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/profiles/6400e2cd-32d4-42e8-a61f-4b158b6476c7/days/2026-11-21",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "profiles",
+                    "6400e2cd-32d4-42e8-a61f-4b158b6476c7",
+                    "days",
+                    "2026-11-21"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"8c-5xucHvl9RPs/+S8xDSHtSyM1y1g\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJTZG3C39QY0MB440ESG"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"forbidden\",\n    \"message\": \"This account may not open this profile\",\n    \"details\": {}\n  },\n  \"request_id\": \"req_01M7YFMJTZG3C39QY0MB440ESG\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Mark an item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/profiles/{{profile_id}}/days/{{today}}/marks",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "profiles",
+                "{{profile_id}}",
+                "days",
+                "{{today}}",
+                "marks"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"op_id\": \"{{$guid}}\",\n  \"item\": \"bible\",\n  \"value\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Sets one item's value and returns the updated day, so no second read is needed. Make a new op_id per mark and keep it with the mark in the offline queue: resending the same op_id changes nothing and returns the first answer. A value above the target is capped. 422 for an item not in that day, 409 for a day that is not editable. When progress.streak_milestone is set, celebrate it."
+          },
+          "response": [
+            {
+              "name": "Marked: streak starts at 1",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/profiles/72183820-cddd-4fef-a62e-f613f316af75/days/2026-11-21/marks",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "profiles",
+                    "72183820-cddd-4fef-a62e-f613f316af75",
+                    "days",
+                    "2026-11-21",
+                    "marks"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"op_id\": \"71fa1306-d81d-4b51-87d7-1419350875f2\",\n  \"item\": \"prayer_prime\",\n  \"value\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"3c6-TbzRh5OWJp+p8JCOfS957dSdE20\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJP2APG8FXKQ39CHMF94"
+                }
+              ],
+              "body": "{\n  \"day\": \"2026-11-21\",\n  \"editable\": true,\n  \"items\": [\n    {\n      \"key\": \"prayer_prime\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 1,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_terce\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_sext\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_none\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_vespers\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_compline\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_midnight\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"bible\",\n      \"type\": \"count\",\n      \"target\": 2,\n      \"value\": 0,\n      \"core\": true\n    },\n    {\n      \"key\": \"jesus_prayer\",\n      \"type\": \"count\",\n      \"target\": 50,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"metanoia\",\n      \"type\": \"count\",\n      \"target\": 12,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"fasting\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    }\n  ],\n  \"complete\": false,\n  \"progress\": {\n    \"streak\": 1,\n    \"longest_streak\": 1,\n    \"level\": 1,\n    \"part\": 1,\n    \"complete_days\": 0,\n    \"days_needed\": 120,\n    \"streak_milestone\": null\n  }\n}"
+            },
+            {
+              "name": "Marked",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/profiles/72183820-cddd-4fef-a62e-f613f316af75/days/2026-11-21/marks",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "profiles",
+                    "72183820-cddd-4fef-a62e-f613f316af75",
+                    "days",
+                    "2026-11-21",
+                    "marks"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"op_id\": \"3ef3be4d-1a1a-475b-b616-6495eeca82a5\",\n  \"item\": \"prayer_compline\",\n  \"value\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"3c6-x66d6qWdv4dFFVdPByAE2N0Ymxs\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJQM4YMH54DJ5M6JXKG5"
+                }
+              ],
+              "body": "{\n  \"day\": \"2026-11-21\",\n  \"editable\": true,\n  \"items\": [\n    {\n      \"key\": \"prayer_prime\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 1,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_terce\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_sext\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_none\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_vespers\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_compline\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 1,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_midnight\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"bible\",\n      \"type\": \"count\",\n      \"target\": 2,\n      \"value\": 0,\n      \"core\": true\n    },\n    {\n      \"key\": \"jesus_prayer\",\n      \"type\": \"count\",\n      \"target\": 50,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"metanoia\",\n      \"type\": \"count\",\n      \"target\": 12,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"fasting\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    }\n  ],\n  \"complete\": false,\n  \"progress\": {\n    \"streak\": 1,\n    \"longest_streak\": 1,\n    \"level\": 1,\n    \"part\": 1,\n    \"complete_days\": 0,\n    \"days_needed\": 120,\n    \"streak_milestone\": null\n  }\n}"
+            },
+            {
+              "name": "Marked: the day is complete",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/profiles/72183820-cddd-4fef-a62e-f613f316af75/days/2026-11-21/marks",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "profiles",
+                    "72183820-cddd-4fef-a62e-f613f316af75",
+                    "days",
+                    "2026-11-21",
+                    "marks"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"op_id\": \"71e483eb-206f-4b9c-b2c7-6ac516f39d9e\",\n  \"item\": \"bible\",\n  \"value\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"3c5-6Z/hbnL54BiPpSDgJuQNR7BVLfM\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJR14DAA1V8F82CY0ZWP"
+                }
+              ],
+              "body": "{\n  \"day\": \"2026-11-21\",\n  \"editable\": true,\n  \"items\": [\n    {\n      \"key\": \"prayer_prime\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 1,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_terce\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_sext\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_none\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_vespers\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_compline\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 1,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_midnight\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"bible\",\n      \"type\": \"count\",\n      \"target\": 2,\n      \"value\": 2,\n      \"core\": true\n    },\n    {\n      \"key\": \"jesus_prayer\",\n      \"type\": \"count\",\n      \"target\": 50,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"metanoia\",\n      \"type\": \"count\",\n      \"target\": 12,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"fasting\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    }\n  ],\n  \"complete\": true,\n  \"progress\": {\n    \"streak\": 1,\n    \"longest_streak\": 1,\n    \"level\": 1,\n    \"part\": 1,\n    \"complete_days\": 1,\n    \"days_needed\": 120,\n    \"streak_milestone\": null\n  }\n}"
+            },
+            {
+              "name": "Same op_id again (offline retry): first answer, no change",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/profiles/72183820-cddd-4fef-a62e-f613f316af75/days/2026-11-21/marks",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "profiles",
+                    "72183820-cddd-4fef-a62e-f613f316af75",
+                    "days",
+                    "2026-11-21",
+                    "marks"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"op_id\": \"62a5454e-0842-4b24-bf2c-15391fad29ba\",\n  \"item\": \"metanoia\",\n  \"value\": 5\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"3c5-iwC7qQmXOXrowDi7FmTcx8xZk6E\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJS569PDJDTGWZ6HP378"
+                }
+              ],
+              "body": "{\n  \"day\": \"2026-11-21\",\n  \"editable\": true,\n  \"items\": [\n    {\n      \"key\": \"prayer_prime\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 1,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_terce\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_sext\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_none\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_vespers\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_compline\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 1,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_midnight\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"bible\",\n      \"type\": \"count\",\n      \"target\": 2,\n      \"value\": 2,\n      \"core\": true\n    },\n    {\n      \"key\": \"jesus_prayer\",\n      \"type\": \"count\",\n      \"target\": 50,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"metanoia\",\n      \"type\": \"count\",\n      \"target\": 12,\n      \"value\": 5,\n      \"core\": false\n    },\n    {\n      \"key\": \"fasting\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    }\n  ],\n  \"complete\": true,\n  \"progress\": {\n    \"streak\": 1,\n    \"longest_streak\": 1,\n    \"level\": 1,\n    \"part\": 1,\n    \"complete_days\": 1,\n    \"days_needed\": 120,\n    \"streak_milestone\": null\n  }\n}"
+            },
+            {
+              "name": "Value above the target is capped",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/profiles/72183820-cddd-4fef-a62e-f613f316af75/days/2026-11-21/marks",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "profiles",
+                    "72183820-cddd-4fef-a62e-f613f316af75",
+                    "days",
+                    "2026-11-21",
+                    "marks"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"op_id\": \"6b1eb774-27a8-4cc5-bf44-e9124700922e\",\n  \"item\": \"jesus_prayer\",\n  \"value\": 500\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"3c6-YHyCCcPRFhzrpXrO546vAX+y9xM\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJSCFBPKA9JZ56WT8QB8"
+                }
+              ],
+              "body": "{\n  \"day\": \"2026-11-21\",\n  \"editable\": true,\n  \"items\": [\n    {\n      \"key\": \"prayer_prime\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 1,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_terce\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_sext\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_none\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_vespers\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_compline\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 1,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_midnight\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"bible\",\n      \"type\": \"count\",\n      \"target\": 2,\n      \"value\": 2,\n      \"core\": true\n    },\n    {\n      \"key\": \"jesus_prayer\",\n      \"type\": \"count\",\n      \"target\": 50,\n      \"value\": 50,\n      \"core\": false\n    },\n    {\n      \"key\": \"metanoia\",\n      \"type\": \"count\",\n      \"target\": 12,\n      \"value\": 5,\n      \"core\": false\n    },\n    {\n      \"key\": \"fasting\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    }\n  ],\n  \"complete\": true,\n  \"progress\": {\n    \"streak\": 1,\n    \"longest_streak\": 1,\n    \"level\": 1,\n    \"part\": 1,\n    \"complete_days\": 1,\n    \"days_needed\": 120,\n    \"streak_milestone\": null\n  }\n}"
+            },
+            {
+              "name": "422 item not in that day",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/profiles/72183820-cddd-4fef-a62e-f613f316af75/days/2026-11-21/marks",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "profiles",
+                    "72183820-cddd-4fef-a62e-f613f316af75",
+                    "days",
+                    "2026-11-21",
+                    "marks"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"op_id\": \"4b8e7f83-519e-4573-bce7-552778c92b24\",\n  \"item\": \"psalm\",\n  \"value\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"e3-qm4TFoK/wyzKCemXvd7M2ZqIoaY\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJSTP8NVMDQKQAP3RE6M"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"validation_failed\",\n    \"message\": \"This item is not in the rule of that day\",\n    \"details\": {\n      \"fields\": [\n        {\n          \"field\": \"item\",\n          \"problems\": [\n            \"psalm is not an item of 2026-11-21\"\n          ]\n        }\n      ]\n    }\n  },\n  \"request_id\": \"req_01M7YFMJSTP8NVMDQKQAP3RE6M\"\n}"
+            },
+            {
+              "name": "422 negative value",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/profiles/72183820-cddd-4fef-a62e-f613f316af75/days/2026-11-21/marks",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "profiles",
+                    "72183820-cddd-4fef-a62e-f613f316af75",
+                    "days",
+                    "2026-11-21",
+                    "marks"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"op_id\": \"9f7f3ac9-c39b-4667-b35e-150b961af9a1\",\n  \"item\": \"bible\",\n  \"value\": -1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"c9-nzBlhKA7whoCJAARireIZEQ4UKA\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJT20RVV7G2XY36J66YV"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"validation_failed\",\n    \"message\": \"A field is invalid\",\n    \"details\": {\n      \"fields\": [\n        {\n          \"field\": \"value\",\n          \"problems\": [\n            \"value must not be less than 0\"\n          ]\n        }\n      ]\n    }\n  },\n  \"request_id\": \"req_01M7YFMJT20RVV7G2XY36J66YV\"\n}"
+            },
+            {
+              "name": "409 day not editable",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/profiles/72183820-cddd-4fef-a62e-f613f316af75/days/2026-11-20/marks",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "profiles",
+                    "72183820-cddd-4fef-a62e-f613f316af75",
+                    "days",
+                    "2026-11-20",
+                    "marks"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"op_id\": \"26c8acb3-305c-4b4c-8534-fac5a6e54eca\",\n  \"item\": \"bible\",\n  \"value\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"85-7ThgtnYh7c57Dok0I4/jTxYiXbc\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMJT83QRK2V2XM92777T8"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"conflict\",\n    \"message\": \"This day can no longer be marked\",\n    \"details\": {}\n  },\n  \"request_id\": \"req_01M7YFMJT83QRK2V2XM92777T8\"\n}"
+            },
+            {
+              "name": "Marked: a streak milestone is reached (celebrate)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/profiles/c5f80fba-8e12-4c0c-9346-8e0242df76ad/days/2026-11-21/marks",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "profiles",
+                    "c5f80fba-8e12-4c0c-9346-8e0242df76ad",
+                    "days",
+                    "2026-11-21",
+                    "marks"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"op_id\": \"d3106251-6a6f-49a6-b3a7-43035ce7c5b8\",\n  \"item\": \"bible\",\n  \"value\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"3c3-I66+mgKsyBRPp+gn5QzvqGEjZGA\""
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "req_01M7YFMK2XKZHC9SADDJ8S1ZHT"
+                }
+              ],
+              "body": "{\n  \"day\": \"2026-11-21\",\n  \"editable\": true,\n  \"items\": [\n    {\n      \"key\": \"prayer_prime\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_terce\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_sext\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_none\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_vespers\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_compline\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_midnight\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"bible\",\n      \"type\": \"count\",\n      \"target\": 2,\n      \"value\": 1,\n      \"core\": true\n    },\n    {\n      \"key\": \"jesus_prayer\",\n      \"type\": \"count\",\n      \"target\": 50,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"metanoia\",\n      \"type\": \"count\",\n      \"target\": 12,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"fasting\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    }\n  ],\n  \"complete\": false,\n  \"progress\": {\n    \"streak\": 5,\n    \"longest_streak\": 5,\n    \"level\": 1,\n    \"part\": 1,\n    \"complete_days\": 0,\n    \"days_needed\": 120,\n    \"streak_milestone\": 5\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

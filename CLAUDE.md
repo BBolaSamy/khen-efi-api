@@ -75,6 +75,8 @@ The owner wants the whole backlog built without being asked at each step. `/buil
 - Never merge red, and never get to green by weakening a test.
 - Commit messages: imperative, story id first (`S-014 accept marks with op_id`).
 - Update this file when a command or a convention changes.
+- A new or changed endpoint goes into `test/e2e/catalog.ts` and the journey, then
+  `npm run postman:record` refreshes the Postman collection in the same pull request.
 
 ### When something is missing
 
@@ -101,6 +103,8 @@ npm run start:dev                 # service with watch
 npm run lint && npm run typecheck
 npm test                          # unit tests
 npm run test:int                  # integration tests against real PostgreSQL
+npm run test:e2e                  # the whole app journey over real HTTP (service + emulator + DB)
+npm run postman:record            # rerun e2e, record examples, rebuild docs/api Postman files
 npm run db:migrate                # apply migrations as core_owner
 npm run db:seed                   # fake data for local work
 npm run progress:rebuild          # recalculate every profile's progress from day_log

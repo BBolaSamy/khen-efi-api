@@ -1,0 +1,183 @@
+// Builds the Postman collection and environments from the endpoint catalog and the
+// responses recorded by the end-to-end suite. Run after `npm run test:e2e`:
+//   npm run test:e2e && npm run postman
+// Output: docs/api/core-api.postman_collection.json, docs/api/*.postman_environment.json
+import { readFileSync, writeFileSync } from 'node:fs';
+import type { Recorded } from '../test/e2e/client';
+import { Endpoint, ENDPOINTS, FOLDERS } from '../test/e2e/catalog';
+
+const SCHEMA = 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json';
+const STATUS_TEXT: Record<number, string> = {
+  200: 'OK',
+  201: 'Created',
+  304: 'Not Modified',
+  401: 'Unauthorized',
+  403: 'Forbidden',
+  404: 'Not Found',
+  409: 'Conflict',
+  422: 'Unprocessable Entity',
+  429: 'Too Many Requests',
+  503: 'Service Unavailable',
+};
+
+const VARIABLES = [
+  'base_url',
+  'emulator_url',
+  'id_token',
+  'access_token',
+  'refresh_token',
+  'profile_id',
+  'program_id',
+  'today',
+];
+
+function url(endpoint: Endpoint, path: string) {
+  const host = endpoint.target === 'api' ? '{{base_url}}' : '{{emulator_url}}';
+  const [pathPart = '', query] = path.split('?');
+  return {
+    raw: `${host}${path}`,
+    host: [host],
+    path: pathPart.split('/').filter(Boolean),
+    ...(query && {
+      query: query.split('&').map((pair) => {
+        const [key, value] = pair.split('=');
+        return { key, value };
+      }),
+    }),
+  };
+}
+
+/** /v1/profiles/:profile_id -> /v1/profiles/{{profile_id}} */
+function templatePath(path: string): string {
+  return path.replace(/\/:([a-z_]+)/g, '/{{$1}}');
+}
+
+function body(value: unknown) {
+  return value === undefined
+    ? undefined
+    : { mode: 'raw', raw: JSON.stringify(value, null, 2), options: { raw: { language: 'json' } } };
+}
+
+function headerList(headers: Record<string, string>) {
+  return Object.entries(headers).map(([key, value]) => ({ key, value }));
+}
+
+function request(endpoint: Endpoint, examples: Recorded[]) {
+  const headers = [{ key: 'Accept', value: 'application/json' }];
+  if (endpoint.postmanBody) headers.push({ key: 'Content-Type', value: 'application/json' });
+  const seen = new Set<string>();
+  const responses = examples
+    .filter((e) => !seen.has(e.example) && seen.add(e.example))
+    .map((e) => ({
+      name: e.example,
+      originalRequest: {
+        method: e.request.method,
+        header: headerList(e.request.headers),
+        url: url(endpoint, e.request.path),
+        body: body(e.request.body),
+      },
+      status: STATUS_TEXT[e.response.status] ?? String(e.response.status),
+      code: e.response.status,
+      _postman_previewlanguage: 'json',
+      header: headerList(e.response.headers),
+      body: e.response.body === null ? '' : JSON.stringify(e.response.body, null, 2),
+    }));
+
+  return {
+    name: endpoint.name,
+    request: {
+      method: endpoint.method,
+      header: headers,
+      url: url(endpoint, templatePath(endpoint.path)),
+      body: body(endpoint.postmanBody),
+      description: endpoint.description,
+      ...(endpoint.auth ? {} : { auth: { type: 'noauth' } }),
+    },
+    ...(endpoint.postmanScript && {
+      event: [
+        { listen: 'test', script: { type: 'text/javascript', exec: endpoint.postmanScript } },
+      ],
+    }),
+    response: responses,
+  };
+}
+
+const DESCRIPTION = [
+  'The API of Spiritual Core, as the makhdoum app and Church Admin call it.',
+  '',
+  'Start: pick the "Core local" environment, run "0. Local setup", then "2. Auth / Exchange".',
+  'Tokens, profile_id and program_id are stored by the requests themselves; `today` is set to',
+  'the current date in Africa/Cairo before every request. Every request has saved examples',
+  'recorded from the end-to-end tests: the success case and each refusal.',
+  '',
+  'Guide: docs/api/README.md. Contract: openapi.json, Swagger UI at /docs (not in production).',
+].join('\n');
+
+function main(): void {
+  const recorded = (
+    JSON.parse(readFileSync('docs/api/examples.json', 'utf8')) as { examples: Recorded[] }
+  ).examples;
+  const endpoints = Object.values(ENDPOINTS) as Endpoint[];
+
+  const collection = {
+    info: { name: 'Spiritual Core API', description: DESCRIPTION, schema: SCHEMA },
+    auth: { type: 'bearer', bearer: [{ key: 'token', value: '{{access_token}}', type: 'string' }] },
+    event: [
+      {
+        listen: 'prerequest',
+        script: {
+          type: 'text/javascript',
+          exec: [
+            '// A day is a calendar date in Africa/Cairo.',
+            "pm.environment.set('today', new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }));",
+          ],
+        },
+      },
+    ],
+    item: FOLDERS.map((folder) => ({
+      name: folder,
+      item: endpoints
+        .filter((e) => e.folder === folder)
+        .map((e) =>
+          request(
+            e,
+            recorded.filter((r) => r.key === e.key),
+          ),
+        ),
+    })),
+  };
+  writeFileSync(
+    'docs/api/core-api.postman_collection.json',
+    `${JSON.stringify(collection, null, 2)}\n`,
+  );
+
+  const environment = (name: string, values: Record<string, string>) => ({
+    name,
+    values: VARIABLES.map((key) => ({ key, value: values[key] ?? '', enabled: true })),
+    _postman_variable_scope: 'environment',
+  });
+  writeFileSync(
+    'docs/api/local.postman_environment.json',
+    `${JSON.stringify(
+      environment('Core local', {
+        base_url: 'http://localhost:3000',
+        emulator_url: 'http://127.0.0.1:9099',
+      }),
+      null,
+      2,
+    )}\n`,
+  );
+  writeFileSync(
+    'docs/api/staging.postman_environment.json',
+    `${JSON.stringify(
+      environment('Core staging', { base_url: 'https://api.staging.CHANGE-ME' }),
+      null,
+      2,
+    )}\n`,
+  );
+
+  const counts = collection.item.map((f) => `${f.name}: ${f.item.length}`).join(', ');
+  console.log(`postman: ${recorded.length} examples; ${counts}`);
+}
+
+main();

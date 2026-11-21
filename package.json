@@ -26,9 +26,12 @@
     "db:check-schema": "node scripts/check-schema.mjs",
     "openapi:check": "ts-node --transpile-only scripts/openapi.ts --check",
     "openapi:breaking": "ts-node --transpile-only scripts/openapi-breaking.ts",
-    "check:all": "npm run lint && npm run typecheck && npm test && npm run check:boundaries && npm run openapi:check && npm run openapi:breaking && npm run db:check-schema && npm run test:int",
+    "check:all": "npm run lint && npm run typecheck && npm test && npm run check:boundaries && npm run openapi:check && npm run openapi:breaking && npm run db:check-schema && npm run test:int && npm run test:e2e",
     "emulator:auth": "npx --yes firebase-tools@15.30.2 emulators:start --only auth --project demo-makhdoum",
-    "progress:rebuild": "ts-node --transpile-only scripts/rebuild-progress.ts"
+    "progress:rebuild": "ts-node --transpile-only scripts/rebuild-progress.ts",
+    "test:e2e": "jest --config jest.e2e.config.ts --runInBand",
+    "postman": "ts-node --transpile-only scripts/postman.ts",
+    "postman:record": "RECORD_EXAMPLES=1 npm run test:e2e && npm run postman"
   },
   "prisma": {
     "schema": "db/schema.prisma"

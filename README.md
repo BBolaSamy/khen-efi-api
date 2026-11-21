@@ -27,11 +27,19 @@ Start with `CLAUDE.md` (rules and commands) and `docs/system-design.md` (the des
    npm test
    npm run test:int
    npm run check:boundaries
+   npm run test:e2e                      # the whole app journey over real HTTP
    npm run openapi:check && npm run openapi:breaking
    npm run db:check-schema
    ```
 
 The same checks run on every pull request (`.github/workflows/checks.yml`).
+`npm run check:all` runs all of them in order and stops at the first failure.
+
+## For the app developers
+
+`docs/api/` has the Postman collection (every flow, with real example responses), its
+environments and a guide to sign-in, profiles, the notebook, offline marks and errors.
+Refresh it after an API change with `npm run postman:record`.
 
 ## Image
 
