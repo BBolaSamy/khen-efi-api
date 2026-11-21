@@ -75,7 +75,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-033 | done | local | Reviewer needs view on the cohort or priest (#96); medals kept on reject (#95, owner to confirm) |
 | S-034 | done | local | Twin rules as data-free domain (#98); suggestion = unlinked same family with birth date (#100) |
 | S-035 | done | local | Invite = signed token (church+cohort), 30 days (#101); tier +1 on name in class (#102) |
-| S-036 | todo | | |
+| S-036 | done | local | Code 8 chars, 10 min, single use, HMAC only (#104); new test guards RLS on every profile_id table |
 | S-037 | todo | | |
 | S-038 | done | local | Unlock length and lock delays assumed (assumption 61) |
 | S-039 | done | local | Real FCM needs the makhdoum project's service account (FCM_SERVICE_ACCOUNT_JSON) |

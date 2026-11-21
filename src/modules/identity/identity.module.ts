@@ -1,11 +1,13 @@
 import { Module, Type } from '@nestjs/common';
 import { PROFILE_ACCESS } from '../../platform/auth/profile-access';
 import { AuthController } from './api/auth.controller';
+import { ClaimController } from './api/claim.controller';
 import { DevProfilesController } from './api/dev-profiles.controller';
 import { DevicesController } from './api/devices.controller';
 import { JoinController } from './api/join.controller';
 import { PinController } from './api/pin.controller';
 import { ProfilesController } from './api/profiles.controller';
+import { ClaimService } from './application/claim.service';
 import { DevicesService } from './application/devices.service';
 import { ExchangeService } from './application/exchange.service';
 import { JoinService } from './application/join.service';
@@ -18,6 +20,7 @@ import { ProvisioningService } from './application/provisioning.service';
 import { ProfilesService } from './application/profiles.service';
 import { SessionService } from './application/session.service';
 import { AccountRepository } from './infra/account.repository';
+import { ClaimCodeRepository } from './infra/claim-code.repository';
 import { DeviceRepository } from './infra/device.repository';
 import { FirebaseVerifier } from './infra/firebase-verifier';
 import { LinkRequestRepository } from './infra/link-request.repository';
@@ -32,6 +35,7 @@ function controllers(): Type[] {
     AuthController,
     ProfilesController,
     JoinController,
+    ClaimController,
     PinController,
     DevicesController,
   ];
@@ -50,6 +54,8 @@ function controllers(): Type[] {
     ProvisioningService,
     JoinService,
     SiblingsService,
+    ClaimService,
+    ClaimCodeRepository,
     LinkReviewService,
     LinkRequestRepository,
     PinService,

@@ -10,8 +10,8 @@
 **As a servant who is also a parent, I use my servant notebook from the makhdoum app too.**
 
 ## Backend
-- [ ] `POST /v1/profiles/{id}/claim-code` (Church Admin session, own profile only) returns a short code valid for 10 minutes, single use.
-- [ ] `POST /v1/profiles/claim` (makhdoum app session) with the code links that account to the profile with the role self.
-- [ ] Wrong codes are rate limited; a used or expired code returns `422`.
+- [x] `POST /v1/profiles/{id}/claim-code` (Church Admin session, own profile only) returns a short code valid for 10 minutes, single use.
+- [x] `POST /v1/profiles/claim` (makhdoum app session) with the code links that account to the profile with the role self.
+- [x] Wrong codes are rate limited; a used or expired code returns `422`.
 ## App
 - [ ] Church Admin shows the code; the makhdoum app has "I have a code".

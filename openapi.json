@@ -347,6 +347,127 @@
         ]
       }
     },
+    "/v1/profiles/{profileId}/claim-code": {
+      "post": {
+        "operationId": "Claim_code",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimCodeRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimCodeDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profiles"
+        ]
+      }
+    },
+    "/v1/profiles/claim": {
+      "post": {
+        "operationId": "Claim_claim",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimedDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profiles"
+        ]
+      }
+    },
     "/v1/profiles/{profileId}/pin": {
       "put": {
         "description": "The profile must be open (unlocked if it already has a PIN). Other sessions must unlock again. pin: null removes it.",
@@ -2287,6 +2408,74 @@
         },
         "required": [
           "op_id"
+        ]
+      },
+      "ClaimCodeRequestDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "description": "Client-made UUID"
+          }
+        },
+        "required": [
+          "op_id"
+        ]
+      },
+      "ClaimCodeDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "ABCD-EF23",
+            "description": "Show it; it works once, for 10 minutes"
+          },
+          "expires_at": {
+            "type": "string",
+            "example": "2026-11-21T09:10:00.000Z"
+          }
+        },
+        "required": [
+          "code",
+          "expires_at"
+        ]
+      },
+      "ClaimDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "description": "Client-made UUID; the same op_id returns the first answer"
+          },
+          "code": {
+            "type": "string",
+            "example": "ABCD-EF23",
+            "description": "As typed: the dash and case do not matter"
+          }
+        },
+        "required": [
+          "op_id",
+          "code"
+        ]
+      },
+      "ClaimedDto": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "description": "Now in GET /v1/profiles with the role self"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "self"
+            ],
+            "example": "self"
+          }
+        },
+        "required": [
+          "profile_id",
+          "role"
         ]
       },
       "SetPinDto": {
