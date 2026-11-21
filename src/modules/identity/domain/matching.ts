@@ -1,0 +1,84 @@
+import type { Day } from '../../../shared/day';
+import { nameWords } from './normalize';
+
+/**
+ * Matching what a guardian typed against people synced from Church Admin (design section 7).
+ * The phone and the birth date decide; the name confirms.
+ */
+export interface TypedEntry {
+  /** As typed: three or four names. */
+  name: string;
+  birthDate: Day;
+  /** HMAC of the typed phone. */
+  phoneHash: string;
+}
+
+export interface Candidate {
+  personRef: string;
+  /** The person's full name as Church Admin holds it. */
+  name: string;
+  birthDate: Day | null;
+  /** HMACs of the person's numbers and of the father's and mother's in the family. */
+  phoneHashes: string[];
+}
+
+export type Tier = 'high' | 'medium' | 'weak';
+
+export interface MatchResult {
+  tier: Tier;
+  /** The one candidate when the tier is high, or medium with a single candidate. */
+  candidate: Candidate | null;
+  /** Every candidate that reached medium or high, for the servant to choose from. */
+  candidates: Candidate[];
+}
+
+/** Two normalized words match: equal, or (from four letters) one letter different or two swapped. */
+export function wordsMatch(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (a.length < 4 || b.length < 4 || a.length !== b.length) return false;
+  const diffs: number[] = [];
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) diffs.push(i);
+  if (diffs.length === 1) return true;
+  if (diffs.length === 2) {
+    const [i, j] = diffs as [number, number];
+    return j === i + 1 && a[i] === b[j] && a[j] === b[i];
+  }
+  return false;
+}
+
+/** How many of the first three names match, in order (child, father, grandfather). */
+export function matchingNames(typed: string, held: string): number {
+  const a = nameWords(typed);
+  const b = nameWords(held);
+  let count = 0;
+  for (let i = 0; i < 3; i++) {
+    const x = a[i];
+    const y = b[i];
+    if (x !== undefined && y !== undefined && wordsMatch(x, y)) count += 1;
+  }
+  return count;
+}
+
+function evaluate(entry: TypedEntry, candidate: Candidate): Tier {
+  const phone = candidate.phoneHashes.includes(entry.phoneHash);
+  const birth = candidate.birthDate !== null && candidate.birthDate === entry.birthDate;
+  const name = matchingNames(entry.name, candidate.name) >= 2;
+  if (phone && birth && name) return 'high';
+  if ((phone || birth) && name) return 'medium';
+  return 'weak';
+}
+
+/**
+ * High: phone, birth date and at least two of the first three names, and a single candidate.
+ * Medium: phone or birth date with the name, or more than one candidate. Weak: anything less.
+ */
+export function match(entry: TypedEntry, candidates: Candidate[]): MatchResult {
+  const judged = candidates.map((c) => ({ candidate: c, tier: evaluate(entry, c) }));
+  const strong = judged.filter((j) => j.tier !== 'weak');
+  if (strong.length === 0) return { tier: 'weak', candidate: null, candidates: [] };
+  if (strong.length > 1) {
+    return { tier: 'medium', candidate: null, candidates: strong.map((j) => j.candidate) };
+  }
+  const only = strong[0]!;
+  return { tier: only.tier, candidate: only.candidate, candidates: [only.candidate] };
+}

@@ -13,5 +13,7 @@ export { STAGES } from './domain/profile';
 export { PhoneHasher } from './application/phone-hasher';
 export { isArabicName, nameWords, normalizeName, normalizePhone } from './domain/normalize';
 export { IsArabicName } from './api/arabic-name.validator';
+export { match, matchingNames, wordsMatch } from './domain/matching';
+export type { Candidate, MatchResult, Tier, TypedEntry } from './domain/matching';
 export type { ProfileFacet, Stage } from './domain/profile';
 export { ProfileLinked } from './events';

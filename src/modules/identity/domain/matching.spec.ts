@@ -1,0 +1,96 @@
+import { Candidate, match, matchingNames, TypedEntry, wordsMatch } from './matching';
+
+const PHONE = 'hmac-of-01001234567';
+const FATHER_PHONE = 'hmac-of-01111111111';
+
+/** Invented people of one class. */
+const mina: Candidate = {
+  personRef: 'p-1',
+  name: 'مينا عادل جرجس حنا',
+  birthDate: '2015-03-14',
+  phoneHashes: [FATHER_PHONE, PHONE],
+};
+const bola: Candidate = {
+  personRef: 'p-2',
+  name: 'بولا سمير ميخائيل',
+  birthDate: '2014-08-01',
+  phoneHashes: ['hmac-other'],
+};
+
+const typed = (over: Partial<TypedEntry> = {}): TypedEntry => ({
+  name: 'مينا عادل جرجس',
+  birthDate: '2015-03-14',
+  phoneHash: PHONE,
+  ...over,
+});
+
+describe('words', () => {
+  it('match when equal after normalization, or one letter off in a long word', () => {
+    expect(wordsMatch('جرجس', 'جرجس')).toBe(true);
+    expect(wordsMatch('ميخائيل', 'ميخاييل')).toBe(true); // one different letter
+    expect(wordsMatch('جرجس', 'جرسج')).toBe(true); // two swapped letters
+  });
+
+  it('must be equal under four letters, and differ by at most one letter or one swap', () => {
+    expect(wordsMatch('حنا', 'حنى')).toBe(false);
+    expect(wordsMatch('عادل', 'عامر')).toBe(false); // two different letters
+    expect(wordsMatch('ميخائيل', 'ميخائيلل')).toBe(false); // different length
+  });
+
+  it('compares names word by word in order: child, father, grandfather', () => {
+    expect(matchingNames('مينا عادل جرجس', 'مينا عادل جرجس حنا')).toBe(3);
+    expect(matchingNames('عادل مينا جرجس', 'مينا عادل جرجس')).toBe(1); // order matters
+    expect(matchingNames('مينا عادل', 'مينا عادل جرجس')).toBe(2);
+  });
+});
+
+describe('tiers (design section 7)', () => {
+  it('high: phone, birth date and the names match, one candidate', () => {
+    expect(match(typed(), [mina, bola])).toEqual({
+      tier: 'high',
+      candidate: mina,
+      candidates: [mina],
+    });
+  });
+
+  it("the phone matches the father's or mother's number too", () => {
+    expect(match(typed({ phoneHash: FATHER_PHONE }), [mina]).tier).toBe('high');
+  });
+
+  it('a misspelt name still matches (one name of three wrong)', () => {
+    expect(match(typed({ name: 'مينا عاطف جرجس' }), [mina]).tier).toBe('high');
+    expect(match(typed({ name: 'ميناا عادل جرجيس' }), [mina]).tier).toBe('weak');
+  });
+
+  it('three names against four count as a match', () => {
+    expect(match(typed({ name: 'مينا عادل جرجس' }), [mina]).tier).toBe('high');
+    expect(match(typed({ name: 'مينا عادل جرجس حنا' }), [mina]).tier).toBe('high');
+  });
+
+  it('medium: phone or birth date with the name', () => {
+    expect(match(typed({ birthDate: '2015-04-01' }), [mina])).toMatchObject({
+      tier: 'medium',
+      candidate: mina,
+    });
+    expect(match(typed({ phoneHash: 'hmac-unknown' }), [mina]).tier).toBe('medium');
+  });
+
+  it('medium: more than one candidate, and the servant chooses', () => {
+    const cousin: Candidate = { ...mina, personRef: 'p-3' };
+    expect(match(typed(), [mina, cousin])).toEqual({
+      tier: 'medium',
+      candidate: null,
+      candidates: [mina, cousin],
+    });
+  });
+
+  it('weak: the name alone, or phone and birth date with the wrong name', () => {
+    expect(match(typed({ phoneHash: 'x', birthDate: '2000-01-01' }), [mina]).tier).toBe('weak');
+    expect(match(typed({ name: 'بيشوي ماجد فهيم' }), [mina])).toEqual({
+      tier: 'weak',
+      candidate: null,
+      candidates: [],
+    });
+    expect(match(typed(), []).tier).toBe('weak');
+  });
+});
