@@ -23,6 +23,7 @@ when green; they are listed here so a person reads them afterwards.
 | --- | --- | --- |
 | local (S-001) | S-001 | Adds src/platform (config, database client, health) |
 | local (S-003) | S-003 | First RLS policies, runtime role check, system mode setting |
+| local (S-038) | S-038 | Guard: PIN lock on every profile route; new error code profile_locked |
 | local (S-024) | S-024 | RLS policy on sacrament_event |
 | local (S-022) | S-022 | RLS policy on medal_award; outbox handlers run in system mode |
 | local (S-021) | S-021 | Nightly close runs in system mode across every profile of each church |
@@ -75,7 +76,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-035 | todo | | |
 | S-036 | todo | | |
 | S-037 | todo | | |
-| S-038 | todo | | |
+| S-038 | done | local | Unlock length and lock delays assumed (assumption 61) |
 | S-039 | todo | | |
 | S-040 | todo | | |
 | S-041 | todo | | |

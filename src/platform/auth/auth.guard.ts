@@ -4,7 +4,7 @@ import { UnitOfWork } from '../database/unit-of-work';
 import { CoreError } from '../errors/core-error';
 import { AccessTokens } from './access-token';
 import type { AuthRequest } from './auth-request';
-import { PUBLIC_ROUTE, REQUIRED_SCOPES } from './decorators';
+import { ALLOW_LOCKED_PROFILE, PUBLIC_ROUTE, REQUIRED_SCOPES } from './decorators';
 import { PROFILE_ACCESS, PROFILE_PARAM, ProfileAccess } from './profile-access';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -49,9 +49,12 @@ export class AuthGuard implements CanActivate {
     if (profileId !== undefined) {
       if (!UUID.test(profileId)) throw new CoreError('not_found', 'Unknown profile');
       const grant = await this.uow.run({ accountId: claims.accountId }, () =>
-        this.profileAccess().grant(claims.accountId, profileId),
+        this.profileAccess().grant(claims.accountId, profileId, claims.sessionId),
       );
       if (!grant) throw new CoreError('forbidden', 'This account may not open this profile');
+      // A PIN protects the profile from everyone on the account, guardians included.
+      const allowLocked = this.reflector.getAllAndOverride<boolean>(ALLOW_LOCKED_PROFILE, targets);
+      if (grant.locked && !allowLocked) throw new CoreError('profile_locked');
       request.coreScope = { accountId: claims.accountId, tenantId: grant.tenantId, profileId };
     }
     return true;

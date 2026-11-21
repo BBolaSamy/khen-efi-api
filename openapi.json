@@ -180,6 +180,140 @@
         ]
       }
     },
+    "/v1/profiles/{profileId}/pin": {
+      "put": {
+        "description": "The profile must be open (unlocked if it already has a PIN). Other sessions must unlock again. pin: null removes it.",
+        "operationId": "Pin_setPin",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPinDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinStateDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set or remove the PIN of a profile",
+        "tags": [
+          "profiles"
+        ]
+      }
+    },
+    "/v1/profiles/{profileId}/unlock": {
+      "post": {
+        "description": "Wrong PIN: 403 with tries_before_lock. After 3 wrong PINs the profile locks for a growing delay: 429 rate_limited with retry_after_seconds.",
+        "operationId": "Pin_unlock",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlockDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnlockedDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Unlock a PIN-protected profile for this session",
+        "tags": [
+          "profiles"
+        ]
+      }
+    },
     "/v1/dev/profiles": {
       "post": {
         "description": "For building the app before linking exists. The profile is enrolled in its stage at once. This route does not exist when ENVIRONMENT=production.",
@@ -839,6 +973,11 @@
             "items": {
               "type": "string"
             }
+          },
+          "pin_protected": {
+            "type": "boolean",
+            "example": false,
+            "description": "Has a PIN: unlock it before opening the profile"
           }
         },
         "required": [
@@ -847,7 +986,8 @@
           "stage",
           "role",
           "program_id",
-          "features"
+          "features",
+          "pin_protected"
         ]
       },
       "ProfileListDto": {
@@ -868,6 +1008,63 @@
         "required": [
           "items",
           "next_cursor"
+        ]
+      },
+      "SetPinDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "description": "Client-made UUID"
+          },
+          "pin": {
+            "type": "string",
+            "nullable": true,
+            "example": "2468",
+            "description": "4 to 6 digits; null removes the PIN"
+          }
+        },
+        "required": [
+          "op_id",
+          "pin"
+        ]
+      },
+      "PinStateDto": {
+        "type": "object",
+        "properties": {
+          "pin_protected": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "pin_protected"
+        ]
+      },
+      "UnlockDto": {
+        "type": "object",
+        "properties": {
+          "pin": {
+            "type": "string",
+            "example": "2468"
+          }
+        },
+        "required": [
+          "pin"
+        ]
+      },
+      "UnlockedDto": {
+        "type": "object",
+        "properties": {
+          "unlocked_until": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-11-21T10:30:00.000Z",
+            "description": "Until when this session may open the profile; null when it has no PIN"
+          }
+        },
+        "required": [
+          "unlocked_until"
         ]
       },
       "CreateDevProfileDto": {
@@ -1638,6 +1835,7 @@
           "forbidden",
           "user_not_provisioned",
           "feature_disabled",
+          "profile_locked",
           "not_found",
           "person_not_synced",
           "conflict",

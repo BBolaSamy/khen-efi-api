@@ -1,5 +1,14 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsDateString, IsIn, IsOptional, IsString, IsUUID, Length } from 'class-validator';
+import {
+  IsDateString,
+  IsIn,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Length,
+  Matches,
+  ValidateIf,
+} from 'class-validator';
 import { STAGES } from '../domain/profile';
 import type { ProfileSummary } from '../application/profiles.service';
 
@@ -25,6 +34,46 @@ export class ProfileDto {
     description: 'Features on for this profile',
   })
   features!: string[];
+
+  @ApiProperty({ example: false, description: 'Has a PIN: unlock it before opening the profile' })
+  pin_protected!: boolean;
+}
+
+export class SetPinDto {
+  @ApiProperty({ description: 'Client-made UUID' })
+  @IsUUID()
+  op_id!: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: '2468',
+    description: '4 to 6 digits; null removes the PIN',
+  })
+  @ValidateIf((o: SetPinDto) => o.pin !== null)
+  @Matches(/^\d{4,6}$/, { message: 'pin must be 4 to 6 digits' })
+  pin!: string | null;
+}
+
+export class PinStateDto {
+  @ApiProperty({ example: true }) pin_protected!: boolean;
+}
+
+export class UnlockDto {
+  @ApiProperty({ example: '2468' })
+  @IsString()
+  @Length(4, 6)
+  pin!: string;
+}
+
+export class UnlockedDto {
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: '2026-11-21T10:30:00.000Z',
+    description: 'Until when this session may open the profile; null when it has no PIN',
+  })
+  unlocked_until!: string | null;
 }
 
 export class ProfileListDto {
@@ -72,5 +121,6 @@ export function toProfileDto(p: ProfileSummary): ProfileDto {
     role: p.role,
     program_id: p.programId,
     features: p.features,
+    pin_protected: p.pinProtected,
   };
 }

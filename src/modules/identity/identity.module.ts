@@ -2,19 +2,22 @@ import { Module, Type } from '@nestjs/common';
 import { PROFILE_ACCESS } from '../../platform/auth/profile-access';
 import { AuthController } from './api/auth.controller';
 import { DevProfilesController } from './api/dev-profiles.controller';
+import { PinController } from './api/pin.controller';
 import { ProfilesController } from './api/profiles.controller';
 import { ExchangeService } from './application/exchange.service';
 import { PhoneHasher } from './application/phone-hasher';
+import { PinService } from './application/pin.service';
 import { ProfilesService } from './application/profiles.service';
 import { SessionService } from './application/session.service';
 import { AccountRepository } from './infra/account.repository';
 import { FirebaseVerifier } from './infra/firebase-verifier';
 import { ProfileRepository } from './infra/profile.repository';
 import { SessionRepository } from './infra/session.repository';
+import { UnlockRepository } from './infra/unlock.repository';
 
 /** Development routes exist only outside production: decided when the module loads. */
 function controllers(): Type[] {
-  const base: Type[] = [AuthController, ProfilesController];
+  const base: Type[] = [AuthController, ProfilesController, PinController];
   return process.env.ENVIRONMENT === 'production' ? base : [...base, DevProfilesController];
 }
 
@@ -25,6 +28,8 @@ function controllers(): Type[] {
     ExchangeService,
     ProfilesService,
     PhoneHasher,
+    PinService,
+    UnlockRepository,
     { provide: PROFILE_ACCESS, useExisting: ProfilesService },
     SessionRepository,
     AccountRepository,

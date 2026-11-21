@@ -10,9 +10,9 @@
 **As a teenager on a shared phone, I protect my profile from my siblings.**
 
 ## Backend
-- [ ] `PUT /v1/profiles/{id}/pin` sets or removes a PIN, stored hashed.
-- [ ] Opening a profile with a PIN requires `POST /v1/profiles/{id}/unlock`; the session then carries an unlock that expires.
-- [ ] Without the unlock every route of that profile returns `403`, also for a guardian on the same account.
-- [ ] Wrong PINs are rate limited and lock the profile for a growing delay.
+- [x] `PUT /v1/profiles/{id}/pin` sets or removes a PIN, stored hashed.
+- [x] Opening a profile with a PIN requires `POST /v1/profiles/{id}/unlock`; the session then carries an unlock that expires.
+- [x] Without the unlock every route of that profile returns `403`, also for a guardian on the same account.
+- [x] Wrong PINs are rate limited and lock the profile for a growing delay.
 ## App
 - [ ] PIN prompt on the profile picker; set and remove in settings.

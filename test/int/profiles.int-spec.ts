@@ -86,6 +86,7 @@ describe('S-012 profiles and the active profile', () => {
         role: 'guardian',
         program_id: null,
         features: ['notebook'],
+        pin_protected: false,
       },
       {
         id: f.child1,
@@ -94,6 +95,7 @@ describe('S-012 profiles and the active profile', () => {
         role: 'guardian',
         program_id: null,
         features: ['notebook'],
+        pin_protected: false,
       },
     ]);
   });

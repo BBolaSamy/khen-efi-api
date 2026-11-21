@@ -2,6 +2,8 @@
 export interface ProfileGrant {
   tenantId: string;
   role: 'self' | 'guardian';
+  /** The profile has a PIN and this session has not unlocked it. */
+  locked: boolean;
 }
 
 /**
@@ -9,7 +11,7 @@ export interface ProfileGrant {
  * account_profile. platform only declares it, so it depends on no module.
  */
 export interface ProfileAccess {
-  grant(accountId: string, profileId: string): Promise<ProfileGrant | null>;
+  grant(accountId: string, profileId: string, sessionId: string): Promise<ProfileGrant | null>;
 }
 
 export const PROFILE_ACCESS = Symbol('PROFILE_ACCESS');

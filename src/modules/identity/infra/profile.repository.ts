@@ -7,6 +7,13 @@ export interface LinkedProfile {
   tenantId: string;
   displayName: string;
   role: ProfileRole;
+  pinProtected: boolean;
+}
+
+export interface PinState {
+  pinHash: string | null;
+  failures: number;
+  lockedUntil: Date | null;
 }
 
 /** profile and account_profile. */
@@ -18,7 +25,7 @@ export class ProfileRepository {
   async listForAccount(accountId: string): Promise<LinkedProfile[]> {
     const rows = await this.db.client.accountProfile.findMany({
       where: { accountId },
-      include: { profile: { select: { displayName: true, state: true } } },
+      include: { profile: { select: { displayName: true, state: true, pinHash: true } } },
       orderBy: [{ createdAt: 'asc' }, { profile: { displayName: 'asc' } }, { profileId: 'asc' }],
     });
     return rows
@@ -28,19 +35,47 @@ export class ProfileRepository {
         tenantId: r.tenantId,
         displayName: r.profile.displayName,
         role: r.role as ProfileRole,
+        pinProtected: r.profile.pinHash !== null,
       }));
   }
 
   async findLink(
     accountId: string,
     profileId: string,
-  ): Promise<{ tenantId: string; role: ProfileRole } | null> {
+  ): Promise<{ tenantId: string; role: ProfileRole; pinProtected: boolean } | null> {
     const row = await this.db.client.accountProfile.findUnique({
       where: { accountId_profileId: { accountId, profileId } },
-      include: { profile: { select: { state: true } } },
+      include: { profile: { select: { state: true, pinHash: true } } },
     });
     if (!row || row.profile.state !== 'active') return null;
-    return { tenantId: row.tenantId, role: row.role as ProfileRole };
+    return {
+      tenantId: row.tenantId,
+      role: row.role as ProfileRole,
+      pinProtected: row.profile.pinHash !== null,
+    };
+  }
+
+  async pinState(profileId: string): Promise<PinState> {
+    const row = await this.db.client.profile.findUniqueOrThrow({
+      where: { id: profileId },
+      select: { pinHash: true, pinFailures: true, pinLockedUntil: true },
+    });
+    return { pinHash: row.pinHash, failures: row.pinFailures, lockedUntil: row.pinLockedUntil };
+  }
+
+  /** Sets (or removes with null) the PIN hash and forgets earlier wrong tries. */
+  async setPin(profileId: string, pinHash: string | null): Promise<void> {
+    await this.db.client.profile.update({
+      where: { id: profileId },
+      data: { pinHash, pinFailures: 0, pinLockedUntil: null },
+    });
+  }
+
+  async recordPinTry(profileId: string, failures: number, lockedUntil: Date | null): Promise<void> {
+    await this.db.client.profile.update({
+      where: { id: profileId },
+      data: { pinFailures: failures, pinLockedUntil: lockedUntil },
+    });
   }
 
   async profileExists(profileId: string): Promise<boolean> {

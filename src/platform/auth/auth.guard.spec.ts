@@ -6,20 +6,22 @@ import { CoreError } from '../errors/core-error';
 import { AccessTokens } from './access-token';
 import { AuthGuard } from './auth.guard';
 import type { AuthRequest } from './auth-request';
-import { Public, RequireScopes } from './decorators';
+import { AllowLockedProfile, Public, RequireScopes } from './decorators';
 
 @Controller()
 class Sample {
   @Public() @Get() open(): void {}
   @Get() closed(): void {}
   @RequireScopes('supervision') @Get() supervised(): void {}
+  @AllowLockedProfile() @Get() unlock(): void {}
 }
 
 const tokens = new AccessTokens({
   authTokenSecret: 'guard-test-secret-0123456789abcdefghij',
 } as AppConfig);
 const grants = new Map([
-  ['0193a000-0000-7000-8000-0000000000aa', { tenantId: 't1', role: 'self' }],
+  ['0193a000-0000-7000-8000-0000000000aa', { tenantId: 't1', role: 'self', locked: false }],
+  ['0193a000-0000-7000-8000-0000000000cc', { tenantId: 't1', role: 'guardian', locked: true }],
 ]);
 const access = {
   grant: (_acc: string, profileId: string) => Promise.resolve(grants.get(profileId) ?? null),
@@ -61,6 +63,13 @@ describe('AuthGuard', () => {
       tenantId: 't1',
       profileId: '0193a000-0000-7000-8000-0000000000aa',
     });
+  });
+
+  it('refuses a profile locked by its PIN, except on routes that allow it', async () => {
+    const headers = { authorization: await bearer(['notebook']) };
+    const locked = { headers, params: { profileId: '0193a000-0000-7000-8000-0000000000cc' } };
+    expect(await codeOf(guard.canActivate(contextFor('closed', locked)))).toBe('profile_locked');
+    await expect(guard.canActivate(contextFor('unlock', locked))).resolves.toBe(true);
   });
 
   it('refuses a profile the account is not linked to, and a malformed profile id', async () => {

@@ -101,25 +101,30 @@ model AccountIdentity {
 
 /// The owner of spiritual data. Row-level security: one profile at a time.
 model Profile {
-  id          String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  tenantId    String    @map("tenant_id") @db.Uuid
-  personRef   String?   @map("person_ref")
-  displayName String    @map("display_name")
-  birthDate   DateTime? @map("birth_date") @db.Date
-  gender      String?
-  state       String    @default("active")
-  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id             String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid
+  personRef      String?   @map("person_ref")
+  displayName    String    @map("display_name")
+  birthDate      DateTime? @map("birth_date") @db.Date
+  gender         String?
+  state          String    @default("active")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  /// scrypt hash of the profile's PIN; null when there is none.
+  pinHash        String?   @map("pin_hash")
+  pinFailures    Int       @default(0) @map("pin_failures")
+  pinLockedUntil DateTime? @map("pin_locked_until") @db.Timestamptz(6)
 
-  tenant       Tenant           @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  accounts     AccountProfile[]
-  enrollments  Enrollment[]
-  dayLogs      DayLog[]
-  markEvents   MarkEvent[]
-  progress     Progress[]
-  ruleVersions RuleVersion[]
-  medalAwards  MedalAward[]
-  sacraments   SacramentEvent[]
+  tenant         Tenant           @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts       AccountProfile[]
+  enrollments    Enrollment[]
+  dayLogs        DayLog[]
+  markEvents     MarkEvent[]
+  progress       Progress[]
+  ruleVersions   RuleVersion[]
+  medalAwards    MedalAward[]
+  sacraments     SacramentEvent[]
+  profileUnlocks ProfileUnlock[]
 
   @@unique([tenantId, personRef])
   @@unique([id, tenantId])
@@ -153,9 +158,10 @@ model Session {
   revokedAt       DateTime? @map("revoked_at") @db.Timestamptz(6)
   revokedReason   String?   @map("revoked_reason")
 
-  account       Account        @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  clientApp     ClientApp      @relation(fields: [clientAppKey], references: [key], onDelete: NoAction, onUpdate: NoAction)
+  account       Account         @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  clientApp     ClientApp       @relation(fields: [clientAppKey], references: [key], onDelete: NoAction, onUpdate: NoAction)
   refreshTokens RefreshToken[]
+  unlocks       ProfileUnlock[]
 
   @@index([accountId])
   @@map("session")
@@ -366,4 +372,17 @@ model SacramentEvent {
   @@unique([profileId, kind, date])
   @@unique([profileId, opId])
   @@map("sacrament_event")
+}
+
+/// A profile opened with its PIN by one session, until it expires.
+model ProfileUnlock {
+  sessionId String   @map("session_id") @db.Uuid
+  profileId String   @map("profile_id") @db.Uuid
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([sessionId, profileId])
+  @@map("profile_unlock")
 }

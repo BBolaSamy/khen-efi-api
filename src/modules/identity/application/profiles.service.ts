@@ -5,11 +5,13 @@ import { UnitOfWork } from '../../../platform/database/unit-of-work';
 import { CoreError } from '../../../platform/errors/core-error';
 import { DEFAULT_FACET, mergeFacets, ProfileFacet, ProfileRole, Stage } from '../domain/profile';
 import { ProfileRepository } from '../infra/profile.repository';
+import { UnlockRepository } from '../infra/unlock.repository';
 
 export interface ProfileSummary extends ProfileFacet {
   id: string;
   displayName: string;
   role: ProfileRole;
+  pinProtected: boolean;
 }
 
 export interface ProfileRef {
@@ -38,6 +40,7 @@ export class ProfilesService implements ProfileAccess {
   constructor(
     private readonly uow: UnitOfWork,
     private readonly profiles: ProfileRepository,
+    private readonly unlocks: UnlockRepository,
   ) {}
 
   registerFacet(name: string, provider: FacetProvider): void {
@@ -49,8 +52,16 @@ export class ProfilesService implements ProfileAccess {
   }
 
   /** ProfileAccess, used by the global guard on every /v1/profiles/{id}/... request. */
-  grant(accountId: string, profileId: string): Promise<ProfileGrant | null> {
-    return this.profiles.findLink(accountId, profileId);
+  async grant(
+    accountId: string,
+    profileId: string,
+    sessionId: string,
+  ): Promise<ProfileGrant | null> {
+    const link = await this.profiles.findLink(accountId, profileId);
+    if (!link) return null;
+    const locked =
+      link.pinProtected && !(await this.unlocks.isUnlocked(sessionId, profileId, new Date()));
+    return { tenantId: link.tenantId, role: link.role, locked };
   }
 
   /** The profiles this account may open. Runs in the request's unit of work. */
@@ -62,6 +73,7 @@ export class ProfilesService implements ProfileAccess {
       id: p.id,
       displayName: p.displayName,
       role: p.role,
+      pinProtected: p.pinProtected,
       ...mergeFacets(
         DEFAULT_FACET,
         parts.map((m) => m.get(p.id) ?? {}),
