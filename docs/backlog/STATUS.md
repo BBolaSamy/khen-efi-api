@@ -23,6 +23,7 @@ when green; they are listed here so a person reads them afterwards.
 | --- | --- | --- |
 | local (S-001) | S-001 | Adds src/platform (config, database client, health) |
 | local (S-003) | S-003 | First RLS policies, runtime role check, system mode setting |
+| local (S-040) | S-040 | RLS policies on inbox_item and notification_pref |
 | local (S-038) | S-038 | Guard: PIN lock on every profile route; new error code profile_locked |
 | local (S-024) | S-024 | RLS policy on sacrament_event |
 | local (S-022) | S-022 | RLS policy on medal_award; outbox handlers run in system mode |
@@ -78,7 +79,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-037 | todo | | |
 | S-038 | done | local | Unlock length and lock delays assumed (assumption 61) |
 | S-039 | done | local | Real FCM needs the makhdoum project's service account (FCM_SERVICE_ACCOUNT_JSON) |
-| S-040 | todo | | |
+| S-040 | done | local | Kinds and default times assumed (assumption 65) |
 | S-041 | todo | | |
 | S-042 | todo | | |
 | S-043 | todo | | |

@@ -1,0 +1,133 @@
+import { Injectable, OnModuleInit } from '@nestjs/common';
+import { CoreError } from '../../../platform/errors/core-error';
+import { Outbox } from '../../../platform/outbox/outbox';
+import { effectivePrefs, isKind, Kind, KINDS, Preference } from '../domain/kinds';
+import { pushFor } from '../domain/push';
+import { PushRequested } from '../events';
+import type { InboxRecord } from '../domain/inbox';
+import { InboxRepository } from '../infra/inbox.repository';
+import { PrefRepository } from '../infra/pref.repository';
+import { PushSender } from './push-sender';
+
+export interface NotifyInput {
+  tenantId: string;
+  profileId: string;
+  kind: Kind;
+  title: string;
+  body: string;
+  data?: Record<string, string>;
+  /** One notification per key and profile: a repeat writes and sends nothing. */
+  dedupeKey?: string;
+}
+
+export const INBOX_PAGE = 50;
+
+/**
+ * Notifications are addressed to a profile. Each is written to the inbox first; its push
+ * leaves after the commit (an outbox event), so a lost push never loses the notification.
+ */
+@Injectable()
+export class NotificationsService implements OnModuleInit {
+  constructor(
+    private readonly inbox: InboxRepository,
+    private readonly prefs: PrefRepository,
+    private readonly push: PushSender,
+    private readonly outbox: Outbox,
+  ) {}
+
+  onModuleInit(): void {
+    this.outbox.on(PushRequested, 'notifications.push', async (event) => {
+      const item = await this.inbox.find(event.payload.inbox_item_id);
+      if (!item) return;
+      await this.push.sendToProfile(
+        item.profileId,
+        pushFor(item.profileId, item.kind, item.title, item.body, {
+          ...item.data,
+          inbox_item_id: item.id,
+        }),
+      );
+    });
+  }
+
+  /** Writes the inbox item and asks for its push; null when the kind is off or it was sent already. */
+  async notify(input: NotifyInput): Promise<InboxRecord | null> {
+    if (!(await this.isEnabled(input.profileId, input.kind))) return null;
+    const item = await this.inbox.add({
+      tenantId: input.tenantId,
+      profileId: input.profileId,
+      kind: input.kind,
+      title: input.title,
+      body: input.body,
+      data: input.data ?? {},
+      dedupeKey: input.dedupeKey ?? null,
+    });
+    if (!item) return null;
+    await this.outbox.publish(PushRequested, {
+      profile_id: input.profileId,
+      inbox_item_id: item.id,
+    });
+    return item;
+  }
+
+  async isEnabled(profileId: string, kind: Kind): Promise<boolean> {
+    const prefs = effectivePrefs(await this.prefs.stored(profileId));
+    return prefs.find((p) => p.kind === kind)?.enabled ?? true;
+  }
+
+  /** The time a profile wants a timed kind ("HH:00" Cairo). */
+  async timeOf(profileId: string, kind: Kind): Promise<string | null> {
+    const prefs = effectivePrefs(await this.prefs.stored(profileId));
+    return prefs.find((p) => p.kind === kind)?.time ?? null;
+  }
+
+  async page(
+    profileId: string,
+    limit: number,
+    cursor: string | null,
+  ): Promise<{ items: InboxRecord[]; nextCursor: string | null }> {
+    const items = await this.inbox.page(profileId, limit + 1, cursor);
+    const more = items.length > limit;
+    const shown = items.slice(0, limit);
+    return { items: shown, nextCursor: more ? (shown[shown.length - 1]?.id ?? null) : null };
+  }
+
+  async markRead(profileId: string, itemId: string, now = new Date()): Promise<InboxRecord> {
+    const item = await this.inbox.markRead(profileId, itemId, now);
+    if (!item) throw new CoreError('not_found', 'Unknown inbox item');
+    return item;
+  }
+
+  async preferences(profileId: string): Promise<Preference[]> {
+    return effectivePrefs(await this.prefs.stored(profileId));
+  }
+
+  async setPreferences(
+    tenantId: string,
+    profileId: string,
+    changes: { kind: string; enabled: boolean; time?: string | null }[],
+  ): Promise<Preference[]> {
+    const problems = changes.flatMap((c) => {
+      if (!isKind(c.kind)) return [`${c.kind} is not a kind of notification`];
+      if (c.time !== undefined && c.time !== null && KINDS[c.kind].time === null) {
+        return [`${c.kind} has no time`];
+      }
+      return [];
+    });
+    if (problems.length > 0) {
+      throw new CoreError('validation_failed', 'Some preferences are invalid', {
+        fields: [{ field: 'items', problems }],
+      });
+    }
+    const current = effectivePrefs(await this.prefs.stored(profileId));
+    const merged = changes.map((c) => {
+      const before = current.find((p) => p.kind === c.kind)!;
+      return {
+        kind: c.kind as Kind,
+        enabled: c.enabled,
+        time: KINDS[c.kind as Kind].time === null ? null : (c.time ?? before.time),
+      };
+    });
+    await this.prefs.save(tenantId, profileId, merged);
+    return this.preferences(profileId);
+  }
+}

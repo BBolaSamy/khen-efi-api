@@ -20,16 +20,18 @@ model Tenant {
   name      String
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  profiles        Profile[]
-  accountProfiles AccountProfile[]
-  outbox          Outbox[]
-  enrollments     Enrollment[]
-  dayLogs         DayLog[]
-  markEvents      MarkEvent[]
-  progress        Progress[]
-  ruleVersions    RuleVersion[]
-  medalAwards     MedalAward[]
-  sacraments      SacramentEvent[]
+  profiles          Profile[]
+  accountProfiles   AccountProfile[]
+  outbox            Outbox[]
+  enrollments       Enrollment[]
+  dayLogs           DayLog[]
+  markEvents        MarkEvent[]
+  progress          Progress[]
+  ruleVersions      RuleVersion[]
+  medalAwards       MedalAward[]
+  sacraments        SacramentEvent[]
+  inboxItems        InboxItem[]
+  notificationPrefs NotificationPref[]
 
   @@map("tenant")
 }
@@ -116,16 +118,18 @@ model Profile {
   pinFailures    Int       @default(0) @map("pin_failures")
   pinLockedUntil DateTime? @map("pin_locked_until") @db.Timestamptz(6)
 
-  tenant         Tenant           @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  accounts       AccountProfile[]
-  enrollments    Enrollment[]
-  dayLogs        DayLog[]
-  markEvents     MarkEvent[]
-  progress       Progress[]
-  ruleVersions   RuleVersion[]
-  medalAwards    MedalAward[]
-  sacraments     SacramentEvent[]
-  profileUnlocks ProfileUnlock[]
+  tenant            Tenant             @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts          AccountProfile[]
+  enrollments       Enrollment[]
+  dayLogs           DayLog[]
+  markEvents        MarkEvent[]
+  progress          Progress[]
+  ruleVersions      RuleVersion[]
+  medalAwards       MedalAward[]
+  sacraments        SacramentEvent[]
+  inboxItems        InboxItem[]
+  notificationPrefs NotificationPref[]
+  profileUnlocks    ProfileUnlock[]
 
   @@unique([tenantId, personRef])
   @@unique([id, tenantId])
@@ -401,4 +405,43 @@ model Device {
 
   @@index([accountId])
   @@map("device")
+}
+
+// ---------------------------------------------------------------- notifications
+
+/// A notification as the app shows it; written before any push.
+model InboxItem {
+  id        String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  profileId String    @map("profile_id") @db.Uuid
+  kind      String
+  title     String
+  body      String
+  data      Json      @default("{}")
+  dedupeKey String?   @map("dedupe_key")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  readAt    DateTime? @map("read_at") @db.Timestamptz(6)
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  profile Profile @relation(fields: [profileId, tenantId], references: [id, tenantId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([profileId, dedupeKey])
+  @@index([profileId, id])
+  @@map("inbox_item")
+}
+
+/// A profile's choice for one kind of notification: on or off, and its time.
+model NotificationPref {
+  tenantId  String   @map("tenant_id") @db.Uuid
+  profileId String   @map("profile_id") @db.Uuid
+  kind      String
+  enabled   Boolean
+  time      String?
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  profile Profile @relation(fields: [profileId, tenantId], references: [id, tenantId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([profileId, kind])
+  @@map("notification_pref")
 }

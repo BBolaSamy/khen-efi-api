@@ -1,0 +1,96 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsBoolean,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Matches,
+  ValidateNested,
+} from 'class-validator';
+import { KIND_NAMES } from '../domain/kinds';
+import type { InboxRecord } from '../domain/inbox';
+import type { Preference } from '../domain/kinds';
+
+export class InboxItemDto {
+  @ApiProperty() id!: string;
+  @ApiProperty({ enum: KIND_NAMES, example: 'medal' }) kind!: string;
+  @ApiProperty({ example: 'مينا', description: "The profile owner's first name" }) title!: string;
+  @ApiProperty({ example: 'مينا، مبروك! كسبت ميدالية جديدة' }) body!: string;
+  @ApiProperty({
+    type: 'object',
+    additionalProperties: { type: 'string' },
+    example: { medal_keys: 'streak_7' },
+  })
+  data!: Record<string, string>;
+  @ApiProperty({ example: '2026-11-21T18:00:00.000Z' }) created_at!: string;
+  @ApiProperty({ type: String, nullable: true, example: null }) read_at!: string | null;
+}
+
+export class InboxPageDto {
+  @ApiProperty({ type: [InboxItemDto] }) items!: InboxItemDto[];
+  @ApiProperty({ type: String, nullable: true, description: 'Pass as ?cursor= for older items' })
+  next_cursor!: string | null;
+}
+
+export class MarkReadDto {
+  @ApiProperty({ description: 'Client-made UUID' })
+  @IsUUID()
+  op_id!: string;
+}
+
+export class PreferenceDto {
+  @ApiProperty({ enum: KIND_NAMES, example: 'tree_reminder' })
+  @IsString()
+  kind!: string;
+
+  @ApiProperty({ example: true })
+  @IsBoolean()
+  enabled!: boolean;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    required: false,
+    example: '20:00',
+    description: 'Cairo time on the hour, for kinds sent at a time',
+  })
+  @IsOptional()
+  @Matches(/^([01]\d|2[0-3]):00$/, { message: 'time must be on the hour, HH:00' })
+  time?: string | null;
+}
+
+export class PreferencesDto {
+  @ApiProperty({ type: [PreferenceDto] }) items!: PreferenceDto[];
+}
+
+export class SetPreferencesDto {
+  @ApiProperty({ description: 'Client-made UUID' })
+  @IsUUID()
+  op_id!: string;
+
+  @ApiProperty({ type: [PreferenceDto], description: 'Only the kinds to change' })
+  @IsArray()
+  @ArrayMaxSize(20)
+  @ValidateNested({ each: true })
+  @Type(() => PreferenceDto)
+  items!: PreferenceDto[];
+}
+
+export function toInboxItemDto(item: InboxRecord): InboxItemDto {
+  return {
+    id: item.id,
+    kind: item.kind,
+    title: item.title,
+    body: item.body,
+    data: item.data,
+    created_at: item.createdAt.toISOString(),
+    read_at: item.readAt?.toISOString() ?? null,
+  };
+}
+
+export function toPreferencesDto(prefs: Preference[]): PreferencesDto {
+  return { items: prefs.map((p) => ({ kind: p.kind, enabled: p.enabled, time: p.time })) };
+}
