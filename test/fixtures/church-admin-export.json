@@ -1,0 +1,1199 @@
+{
+ "note": "Invented data in the shape of a Church Admin export (S-055). No real person.",
+ "cohorts": [
+  {
+   "ref": "svc-primary",
+   "name": "خدمة ابتدائي",
+   "kind": "service",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "svc-prep",
+   "name": "خدمة إعدادي",
+   "kind": "service",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "class-p1",
+   "name": "سنة 1 ابتدائي",
+   "kind": "class",
+   "parent_ref": "svc-primary",
+   "study_year": 1,
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "class-p2",
+   "name": "سنة 2 ابتدائي",
+   "kind": "class",
+   "parent_ref": "svc-primary",
+   "study_year": 2,
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "class-p3",
+   "name": "سنة 3 ابتدائي",
+   "kind": "class",
+   "parent_ref": "svc-primary",
+   "study_year": 3,
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "class-p4",
+   "name": "سنة 4 ابتدائي",
+   "kind": "class",
+   "parent_ref": "svc-primary",
+   "study_year": 4,
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "class-p5",
+   "name": "سنة 5 ابتدائي",
+   "kind": "class",
+   "parent_ref": "svc-primary",
+   "study_year": 5,
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "class-p6",
+   "name": "سنة 6 ابتدائي",
+   "kind": "class",
+   "parent_ref": "svc-primary",
+   "study_year": 6,
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "class-x7",
+   "name": "سنة 1 إعدادي",
+   "kind": "class",
+   "parent_ref": "svc-prep",
+   "study_year": 7,
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "class-x8",
+   "name": "سنة 2 إعدادي",
+   "kind": "class",
+   "parent_ref": "svc-prep",
+   "study_year": 8,
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "class-x9",
+   "name": "سنة 3 إعدادي",
+   "kind": "class",
+   "parent_ref": "svc-prep",
+   "study_year": 9,
+   "updated_at": "2026-11-21T08:00:00Z"
+  }
+ ],
+ "people": [
+  {
+   "ref": "p001",
+   "name": "مريم عادل فهيم",
+   "gender": "male",
+   "birth_date": "2019-02-02",
+   "study_year": 1,
+   "family_ref": "fam-1",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000001"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p002",
+   "name": "كيرلس سامح نصيف",
+   "gender": "female",
+   "birth_date": "2019-03-03",
+   "study_year": 1,
+   "family_ref": "fam-1",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000002"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p003",
+   "name": "مارينا سامح نصيف",
+   "gender": "male",
+   "birth_date": "2019-04-04",
+   "study_year": 1,
+   "family_ref": "fam-2",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000003"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p004",
+   "name": "بيشوي نبيل سمعان",
+   "gender": "female",
+   "birth_date": "2019-05-05",
+   "study_year": 1,
+   "family_ref": "fam-2",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000004"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p005",
+   "name": "ماريا نبيل سمعان",
+   "gender": "male",
+   "birth_date": "2018-06-06",
+   "study_year": 2,
+   "family_ref": "fam-3",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000005"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p006",
+   "name": "أبانوب ماجد عزيز",
+   "gender": "female",
+   "birth_date": "2018-07-07",
+   "study_year": 2,
+   "family_ref": "fam-3",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000006"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p007",
+   "name": "كاترين ماجد عزيز",
+   "gender": "male",
+   "birth_date": "2018-08-08",
+   "study_year": 2,
+   "family_ref": "fam-4",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000007"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p008",
+   "name": "يوسف فايز داود",
+   "gender": "female",
+   "birth_date": "2018-09-09",
+   "study_year": 2,
+   "family_ref": "fam-4",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000008"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p009",
+   "name": "ميرنا فايز داود",
+   "gender": "male",
+   "birth_date": "2017-10-10",
+   "study_year": 3,
+   "family_ref": "fam-5",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000009"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p010",
+   "name": "بولا سمير حنا",
+   "gender": "female",
+   "birth_date": "2017-11-11",
+   "study_year": 3,
+   "family_ref": "fam-5",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000010"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p011",
+   "name": "دميانة سمير حنا",
+   "gender": "male",
+   "birth_date": "2017-12-12",
+   "study_year": 3,
+   "family_ref": "fam-6",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000011"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p012",
+   "name": "مينا عادل فهيم",
+   "gender": "female",
+   "birth_date": "2017-01-13",
+   "study_year": 3,
+   "family_ref": "fam-6",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000012"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p013",
+   "name": "مريم عادل فهيم",
+   "gender": "male",
+   "birth_date": "2016-02-14",
+   "study_year": 4,
+   "family_ref": "fam-7",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000013"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p014",
+   "name": "كيرلس سامح نصيف",
+   "gender": "female",
+   "birth_date": "2016-03-15",
+   "study_year": 4,
+   "family_ref": "fam-7",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000014"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p015",
+   "name": "مارينا سامح نصيف",
+   "gender": "male",
+   "birth_date": "2016-04-16",
+   "study_year": 4,
+   "family_ref": "fam-8",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000015"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p016",
+   "name": "بيشوي نبيل سمعان",
+   "gender": "female",
+   "birth_date": "2016-05-17",
+   "study_year": 4,
+   "family_ref": "fam-8",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000016"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p017",
+   "name": "ماريا نبيل سمعان",
+   "gender": "male",
+   "birth_date": "2015-06-18",
+   "study_year": 5,
+   "family_ref": "fam-9",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000017"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p018",
+   "name": "أبانوب ماجد عزيز",
+   "gender": "female",
+   "birth_date": "2015-07-19",
+   "study_year": 5,
+   "family_ref": "fam-9",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000018"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p019",
+   "name": "كاترين ماجد عزيز",
+   "gender": "male",
+   "birth_date": "2015-08-20",
+   "study_year": 5,
+   "family_ref": "fam-10",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000019"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p020",
+   "name": "يوسف فايز داود",
+   "gender": "female",
+   "birth_date": "2015-09-21",
+   "study_year": 5,
+   "family_ref": "fam-10",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000020"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p021",
+   "name": "ميرنا فايز داود",
+   "gender": "male",
+   "birth_date": "2014-10-22",
+   "study_year": 6,
+   "family_ref": "fam-11",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000021"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p022",
+   "name": "بولا سمير حنا",
+   "gender": "female",
+   "birth_date": "2014-11-23",
+   "study_year": 6,
+   "family_ref": "fam-11",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000022"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p023",
+   "name": "دميانة سمير حنا",
+   "gender": "male",
+   "birth_date": "2014-12-24",
+   "study_year": 6,
+   "family_ref": "fam-12",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000023"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p024",
+   "name": "مينا عادل فهيم",
+   "gender": "female",
+   "birth_date": "2014-01-25",
+   "study_year": 6,
+   "family_ref": "fam-12",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000024"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p025",
+   "name": "مريم عادل فهيم",
+   "gender": "male",
+   "birth_date": "2013-02-26",
+   "study_year": 7,
+   "family_ref": "fam-13",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000025"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p026",
+   "name": "كيرلس سامح نصيف",
+   "gender": "female",
+   "birth_date": "2013-03-27",
+   "study_year": 7,
+   "family_ref": "fam-13",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000026"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p027",
+   "name": "مارينا سامح نصيف",
+   "gender": "male",
+   "birth_date": "2013-04-01",
+   "study_year": 7,
+   "family_ref": "fam-14",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000027"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p028",
+   "name": "بيشوي نبيل سمعان",
+   "gender": "female",
+   "birth_date": "2013-05-02",
+   "study_year": 7,
+   "family_ref": "fam-14",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000028"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p029",
+   "name": "ماريا نبيل سمعان",
+   "gender": "male",
+   "birth_date": "2012-06-03",
+   "study_year": 8,
+   "family_ref": "fam-15",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000029"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p030",
+   "name": "أبانوب ماجد عزيز",
+   "gender": "female",
+   "birth_date": "2012-07-04",
+   "study_year": 8,
+   "family_ref": "fam-15",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000030"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p031",
+   "name": "كاترين ماجد عزيز",
+   "gender": "male",
+   "birth_date": "2012-08-05",
+   "study_year": 8,
+   "family_ref": "fam-16",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000031"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p032",
+   "name": "يوسف فايز داود",
+   "gender": "female",
+   "birth_date": "2012-09-06",
+   "study_year": 8,
+   "family_ref": "fam-16",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000032"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p033",
+   "name": "ميرنا فايز داود",
+   "gender": "male",
+   "birth_date": "2011-10-07",
+   "study_year": 9,
+   "family_ref": "fam-17",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000033"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p034",
+   "name": "بولا سمير حنا",
+   "gender": "female",
+   "birth_date": "2011-11-08",
+   "study_year": 9,
+   "family_ref": "fam-17",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000034"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p035",
+   "name": "دميانة سمير حنا",
+   "gender": "male",
+   "birth_date": "2011-12-09",
+   "study_year": 9,
+   "family_ref": "fam-18",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000035"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "p036",
+   "name": "مينا عادل فهيم",
+   "gender": "female",
+   "birth_date": "2011-01-10",
+   "study_year": 9,
+   "family_ref": "fam-18",
+   "phones": {
+    "self": [],
+    "father": [
+     "01000000036"
+    ],
+    "mother": []
+   },
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "s01",
+   "name": "خادم مينا عادل فهيم",
+   "gender": "female",
+   "study_year": null,
+   "family_ref": null,
+   "phones": {},
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "s02",
+   "name": "خادم مريم سامح نصيف",
+   "gender": "male",
+   "study_year": null,
+   "family_ref": null,
+   "phones": {},
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "s03",
+   "name": "خادم كيرلس نبيل سمعان",
+   "gender": "female",
+   "study_year": null,
+   "family_ref": null,
+   "phones": {},
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "s04",
+   "name": "خادم مارينا ماجد عزيز",
+   "gender": "male",
+   "study_year": null,
+   "family_ref": null,
+   "phones": {},
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "s05",
+   "name": "خادم بيشوي فايز داود",
+   "gender": "female",
+   "study_year": null,
+   "family_ref": null,
+   "phones": {},
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "s06",
+   "name": "خادم ماريا سمير حنا",
+   "gender": "male",
+   "study_year": null,
+   "family_ref": null,
+   "phones": {},
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "s07",
+   "name": "خادم أبانوب عادل فهيم",
+   "gender": "female",
+   "study_year": null,
+   "family_ref": null,
+   "phones": {},
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "s08",
+   "name": "خادم كاترين سامح نصيف",
+   "gender": "male",
+   "study_year": null,
+   "family_ref": null,
+   "phones": {},
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "s09",
+   "name": "خادم يوسف نبيل سمعان",
+   "gender": "female",
+   "study_year": null,
+   "family_ref": null,
+   "phones": {},
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "priest",
+   "name": "القس يوحنا فايز",
+   "gender": "male",
+   "study_year": null,
+   "family_ref": null,
+   "phones": {},
+   "updated_at": "2026-11-21T08:00:00Z"
+  }
+ ],
+ "users": [
+  {
+   "uid": "uid-s01",
+   "person_ref": "s01",
+   "email": "s01@example.test",
+   "state": "approved",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "uid": "uid-s02",
+   "person_ref": "s02",
+   "email": "s02@example.test",
+   "state": "approved",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "uid": "uid-s03",
+   "person_ref": "s03",
+   "email": "s03@example.test",
+   "state": "approved",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "uid": "uid-s04",
+   "person_ref": "s04",
+   "email": "s04@example.test",
+   "state": "approved",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "uid": "uid-s05",
+   "person_ref": "s05",
+   "email": "s05@example.test",
+   "state": "approved",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "uid": "uid-s06",
+   "person_ref": "s06",
+   "email": "s06@example.test",
+   "state": "approved",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "uid": "uid-s07",
+   "person_ref": "s07",
+   "email": "s07@example.test",
+   "state": "approved",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "uid": "uid-s08",
+   "person_ref": "s08",
+   "email": "s08@example.test",
+   "state": "approved",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "uid": "uid-s09",
+   "person_ref": "s09",
+   "email": "s09@example.test",
+   "state": "approved",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "uid": "uid-priest",
+   "person_ref": "priest",
+   "state": "approved",
+   "updated_at": "2026-11-21T08:00:00Z"
+  }
+ ],
+ "memberships": [
+  {
+   "ref": "m-p001",
+   "kind": "membership",
+   "person_ref": "p001",
+   "cohort_ref": "class-p1",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p002",
+   "kind": "membership",
+   "person_ref": "p002",
+   "cohort_ref": "class-p1",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p003",
+   "kind": "membership",
+   "person_ref": "p003",
+   "cohort_ref": "class-p1",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p004",
+   "kind": "membership",
+   "person_ref": "p004",
+   "cohort_ref": "class-p1",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p005",
+   "kind": "membership",
+   "person_ref": "p005",
+   "cohort_ref": "class-p2",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p006",
+   "kind": "membership",
+   "person_ref": "p006",
+   "cohort_ref": "class-p2",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p007",
+   "kind": "membership",
+   "person_ref": "p007",
+   "cohort_ref": "class-p2",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p008",
+   "kind": "membership",
+   "person_ref": "p008",
+   "cohort_ref": "class-p2",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p009",
+   "kind": "membership",
+   "person_ref": "p009",
+   "cohort_ref": "class-p3",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p010",
+   "kind": "membership",
+   "person_ref": "p010",
+   "cohort_ref": "class-p3",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p011",
+   "kind": "membership",
+   "person_ref": "p011",
+   "cohort_ref": "class-p3",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p012",
+   "kind": "membership",
+   "person_ref": "p012",
+   "cohort_ref": "class-p3",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p013",
+   "kind": "membership",
+   "person_ref": "p013",
+   "cohort_ref": "class-p4",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p014",
+   "kind": "membership",
+   "person_ref": "p014",
+   "cohort_ref": "class-p4",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p015",
+   "kind": "membership",
+   "person_ref": "p015",
+   "cohort_ref": "class-p4",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p016",
+   "kind": "membership",
+   "person_ref": "p016",
+   "cohort_ref": "class-p4",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p017",
+   "kind": "membership",
+   "person_ref": "p017",
+   "cohort_ref": "class-p5",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p018",
+   "kind": "membership",
+   "person_ref": "p018",
+   "cohort_ref": "class-p5",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p019",
+   "kind": "membership",
+   "person_ref": "p019",
+   "cohort_ref": "class-p5",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p020",
+   "kind": "membership",
+   "person_ref": "p020",
+   "cohort_ref": "class-p5",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p021",
+   "kind": "membership",
+   "person_ref": "p021",
+   "cohort_ref": "class-p6",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p022",
+   "kind": "membership",
+   "person_ref": "p022",
+   "cohort_ref": "class-p6",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p023",
+   "kind": "membership",
+   "person_ref": "p023",
+   "cohort_ref": "class-p6",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p024",
+   "kind": "membership",
+   "person_ref": "p024",
+   "cohort_ref": "class-p6",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p025",
+   "kind": "membership",
+   "person_ref": "p025",
+   "cohort_ref": "class-x7",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p026",
+   "kind": "membership",
+   "person_ref": "p026",
+   "cohort_ref": "class-x7",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p027",
+   "kind": "membership",
+   "person_ref": "p027",
+   "cohort_ref": "class-x7",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p028",
+   "kind": "membership",
+   "person_ref": "p028",
+   "cohort_ref": "class-x7",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p029",
+   "kind": "membership",
+   "person_ref": "p029",
+   "cohort_ref": "class-x8",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p030",
+   "kind": "membership",
+   "person_ref": "p030",
+   "cohort_ref": "class-x8",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p031",
+   "kind": "membership",
+   "person_ref": "p031",
+   "cohort_ref": "class-x8",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p032",
+   "kind": "membership",
+   "person_ref": "p032",
+   "cohort_ref": "class-x8",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p033",
+   "kind": "membership",
+   "person_ref": "p033",
+   "cohort_ref": "class-x9",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p034",
+   "kind": "membership",
+   "person_ref": "p034",
+   "cohort_ref": "class-x9",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p035",
+   "kind": "membership",
+   "person_ref": "p035",
+   "cohort_ref": "class-x9",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "m-p036",
+   "kind": "membership",
+   "person_ref": "p036",
+   "cohort_ref": "class-x9",
+   "updated_at": "2026-11-21T08:00:00Z"
+  }
+ ],
+ "assignments": [
+  {
+   "ref": "a-s01",
+   "kind": "servant",
+   "person_ref": "s01",
+   "cohort_ref": "class-p1",
+   "permissions": [
+    "view",
+    "set_rule"
+   ],
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "a-s02",
+   "kind": "servant",
+   "person_ref": "s02",
+   "cohort_ref": "class-p2",
+   "permissions": [
+    "view",
+    "set_rule"
+   ],
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "a-s03",
+   "kind": "servant",
+   "person_ref": "s03",
+   "cohort_ref": "class-p3",
+   "permissions": [
+    "view",
+    "set_rule"
+   ],
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "a-s04",
+   "kind": "servant",
+   "person_ref": "s04",
+   "cohort_ref": "class-p4",
+   "permissions": [
+    "view",
+    "set_rule"
+   ],
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "a-s05",
+   "kind": "servant",
+   "person_ref": "s05",
+   "cohort_ref": "class-p5",
+   "permissions": [
+    "view",
+    "set_rule"
+   ],
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "a-s06",
+   "kind": "servant",
+   "person_ref": "s06",
+   "cohort_ref": "class-p6",
+   "permissions": [
+    "view",
+    "set_rule"
+   ],
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "a-s07",
+   "kind": "servant",
+   "person_ref": "s07",
+   "cohort_ref": "class-x7",
+   "permissions": [
+    "view",
+    "set_rule"
+   ],
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "a-s08",
+   "kind": "servant",
+   "person_ref": "s08",
+   "cohort_ref": "class-x8",
+   "permissions": [
+    "view",
+    "set_rule"
+   ],
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "a-s09",
+   "kind": "servant",
+   "person_ref": "s09",
+   "cohort_ref": "class-x9",
+   "permissions": [
+    "view",
+    "set_rule"
+   ],
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "a-priest",
+   "kind": "priest",
+   "person_ref": "priest",
+   "updated_at": "2026-11-21T08:00:00Z"
+  },
+  {
+   "ref": "a-lead-primary",
+   "kind": "servant",
+   "person_ref": "s01",
+   "cohort_ref": "svc-primary",
+   "permissions": [
+    "follow_servants"
+   ],
+   "updated_at": "2026-11-21T08:00:00Z"
+  }
+ ]
+}

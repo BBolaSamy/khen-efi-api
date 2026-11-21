@@ -91,6 +91,8 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
 
 ### Church Admin backend (integration)
 
+The full guide, with every body, retries and the first migration: `docs/church-admin-sync.md`.
+
 Server to server, with `X-Integration-Key`, never a user session. Every call is a `PUT` of the
 full record with its `updated_at`; repeating it, or sending an older one, changes nothing
 (`applied: false`). Order does not matter: a user or an assignment that points to a person or
