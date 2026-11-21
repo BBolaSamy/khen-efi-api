@@ -66,7 +66,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-023 | done | local | Same builder as the day's progress block |
 | S-024 | done | local | Church Admin side of the exchange comes with S-060 |
 | S-025 | done | local | Grace window 24h until the owner confirms (assumptions 1, 55) |
-| S-026 | todo | | |
+| S-026 | blocked |  | Waits for E3traf's source in docs/reference/e3traf (tree.ts, law.ts, badges.ts, followup.ts) and recorded histories with E3traf's results |
 | S-030 | todo | | |
 | S-031 | todo | | |
 | S-032 | todo | | |
