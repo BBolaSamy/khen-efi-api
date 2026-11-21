@@ -41,3 +41,11 @@ export function effectivePrefs(stored: Preference[]): Preference[] {
     };
   });
 }
+
+/**
+ * The feature each kind belongs to: a kind whose feature is off for the profile is not sent
+ * (design section 10). `link` belongs to none: it is always sent.
+ */
+export function featureOfKind(kind: string): string | null {
+  return kind === 'link' ? null : 'notebook';
+}

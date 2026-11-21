@@ -1,13 +1,14 @@
 import { Body, Controller, HttpCode, Param, Post, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthRequest } from '../../../platform/auth/auth-request';
-import { RequireScopes } from '../../../platform/auth/decorators';
+import { FeatureKey, RequireScopes } from '../../../platform/auth/decorators';
 import { SacramentsService } from '../application/sacraments.service';
 import { RecordSacramentDto, SacramentDto, toSacramentDto } from './sacraments.dto';
 
 @ApiTags('notebook')
 @ApiBearerAuth()
 @RequireScopes('notebook')
+@FeatureKey('notebook')
 @Controller('v1/profiles/:profileId/sacraments')
 export class SacramentsController {
   constructor(private readonly sacraments: SacramentsService) {}

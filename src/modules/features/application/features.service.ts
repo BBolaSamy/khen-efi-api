@@ -3,6 +3,7 @@ import { ProgramsService } from '../../programs';
 import { SupervisionService } from '../../supervision';
 import { resolveFeatures, versionAtLeast } from '../domain/resolve';
 import { FeatureRepository } from '../infra/feature.repository';
+import type { FeatureGate } from '../../../platform/ports/feature-gate';
 
 /** A profile and its church. */
 export interface ProfileRef {
@@ -15,7 +16,7 @@ export interface ProfileRef {
  * A fixed number of queries for any number of profiles.
  */
 @Injectable()
-export class FeaturesService {
+export class FeaturesService implements FeatureGate {
   constructor(
     private readonly repo: FeatureRepository,
     private readonly programs: ProgramsService,

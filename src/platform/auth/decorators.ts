@@ -21,3 +21,11 @@ export const INTEGRATION_ROUTE = 'core:integration';
  * The request runs in system mode for the church the key belongs to.
  */
 export const IntegrationRoute = () => SetMetadata(INTEGRATION_ROUTE, true);
+
+export const FEATURE_KEY = 'core:feature';
+
+/**
+ * The feature a route belongs to (design section 10). The guard in the features module
+ * answers 403 feature_disabled when it is off for the route's profile.
+ */
+export const FeatureKey = (key: string) => SetMetadata(FEATURE_KEY, key);

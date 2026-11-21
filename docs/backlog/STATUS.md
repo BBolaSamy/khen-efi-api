@@ -101,7 +101,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-064 | done | local | 200 chars, 5 sends/day (#130); text written by programs from an event |
 | S-065 | done | local | Servants cohort id servants-<service> (#131); same routes and privacy |
 | S-070 | done | local | Defaults as reference data (#132); service > stage > church |
-| S-071 | todo | | |
+| S-071 | done | local | FeatureKey in platform, guard in features, FEATURE_GATE port (#135) |
 | S-072 | todo | | |
 | S-073 | todo | | |
 | S-074 | todo | | |

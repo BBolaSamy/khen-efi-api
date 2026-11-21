@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
+import { FEATURE_GATE, FeatureGate } from '../../../platform/ports/feature-gate';
 import { Prisma } from '@prisma/client';
 import { ProfileAccess, ProfileGrant } from '../../../platform/auth/profile-access';
 import { UnitOfWork } from '../../../platform/database/unit-of-work';
@@ -49,7 +51,22 @@ export class ProfilesService implements ProfileAccess {
     private readonly uow: UnitOfWork,
     private readonly profiles: ProfileRepository,
     private readonly unlocks: UnlockRepository,
+    private readonly moduleRef: ModuleRef,
   ) {}
+
+  private gate?: FeatureGate | null;
+
+  /** The features port, when the features module is loaded. */
+  private features(): FeatureGate | null {
+    if (this.gate === undefined) {
+      try {
+        this.gate = this.moduleRef.get<FeatureGate>(FEATURE_GATE, { strict: false });
+      } catch {
+        this.gate = null;
+      }
+    }
+    return this.gate;
+  }
 
   /** The first name of the profile's owner, for the start of a notification. */
   async firstName(profileId: string): Promise<string> {
@@ -103,11 +120,21 @@ export class ProfilesService implements ProfileAccess {
     return linked.map((p) => ({ profileId: p.id, tenantId: p.tenantId }));
   }
 
-  /** The profiles this account may open. Runs in the request's unit of work. */
-  async list(accountId: string): Promise<ProfileSummary[]> {
+  /**
+   * The profiles this account may open, with their features (only those the caller's app
+   * version can show, when it says its version). Runs in the request's unit of work.
+   */
+  async list(accountId: string, appVersion?: string | null): Promise<ProfileSummary[]> {
     const linked = await this.profiles.listForAccount(accountId);
     const refs = linked.map((p) => ({ profileId: p.id, tenantId: p.tenantId }));
     const parts = await Promise.all([...this.facets.values()].map((provide) => provide(refs)));
+    const gate = this.features();
+    if (gate) {
+      const features = await gate.effective(refs, appVersion);
+      parts.push(
+        new Map(refs.map((r) => [r.profileId, { features: features.get(r.profileId) ?? [] }])),
+      );
+    }
     return linked.map((p) => ({
       id: p.id,
       displayName: p.displayName,

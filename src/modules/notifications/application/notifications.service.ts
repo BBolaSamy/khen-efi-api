@@ -1,8 +1,10 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
+import { FEATURE_GATE, FeatureGate } from '../../../platform/ports/feature-gate';
 import { CoreError } from '../../../platform/errors/core-error';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { NotificationRequested } from '../../../shared/notification-requested';
-import { effectivePrefs, isKind, Kind, KINDS, Preference } from '../domain/kinds';
+import { effectivePrefs, isKind, Kind, KINDS, Preference, featureOfKind } from '../domain/kinds';
 import { pushFor } from '../domain/push';
 import { PushRequested } from '../events';
 import type { InboxRecord } from '../domain/inbox';
@@ -34,7 +36,24 @@ export class NotificationsService implements OnModuleInit {
     private readonly prefs: PrefRepository,
     private readonly push: PushSender,
     private readonly outbox: Outbox,
+    private readonly moduleRef: ModuleRef,
   ) {}
+
+  private gate?: FeatureGate | null;
+
+  /** A kind whose feature is off for the profile is not sent (design section 10). */
+  private async featureAllows(tenantId: string, profileId: string, kind: string): Promise<boolean> {
+    const feature = featureOfKind(kind);
+    if (!feature) return true;
+    if (this.gate === undefined) {
+      try {
+        this.gate = this.moduleRef.get<FeatureGate>(FEATURE_GATE, { strict: false });
+      } catch {
+        this.gate = null;
+      }
+    }
+    return this.gate ? this.gate.isOn({ profileId, tenantId }, feature) : true;
+  }
 
   onModuleInit(): void {
     this.outbox.on(NotificationRequested, 'notifications.deliver', async (event) => {
@@ -71,6 +90,7 @@ export class NotificationsService implements OnModuleInit {
 
   /** Writes the inbox item and asks for its push; null when the kind is off or it was sent already. */
   async notify(input: NotifyInput): Promise<InboxRecord | null> {
+    if (!(await this.featureAllows(input.tenantId, input.profileId, input.kind))) return null;
     if (!(await this.isEnabled(input.profileId, input.kind))) return null;
     const item = await this.inbox.add({
       tenantId: input.tenantId,

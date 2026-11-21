@@ -1,4 +1,7 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { FEATURE_GATE } from '../../platform/ports/feature-gate';
+import { FeatureGuard } from './api/feature.guard';
 import { ProgramsModule } from '../programs';
 import { SupervisionModule } from '../supervision';
 import { FeaturesService } from './application/features.service';
@@ -6,7 +9,12 @@ import { FeatureRepository } from './infra/feature.repository';
 
 @Module({
   imports: [ProgramsModule, SupervisionModule],
-  providers: [FeaturesService, FeatureRepository],
-  exports: [FeaturesService],
+  providers: [
+    FeaturesService,
+    FeatureRepository,
+    { provide: FEATURE_GATE, useExisting: FeaturesService },
+    { provide: APP_GUARD, useClass: FeatureGuard },
+  ],
+  exports: [FeaturesService, FEATURE_GATE],
 })
 export class FeaturesModule {}

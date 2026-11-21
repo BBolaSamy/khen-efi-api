@@ -137,7 +137,17 @@
     "/v1/profiles": {
       "get": {
         "operationId": "Profiles_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-App-Version",
+            "in": "header",
+            "description": "e.g. 1.4.0: features this version cannot show are left out",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",

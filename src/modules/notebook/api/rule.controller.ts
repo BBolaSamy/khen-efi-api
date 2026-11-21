@@ -1,12 +1,13 @@
 import { Controller, Get, Param } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { RequireScopes } from '../../../platform/auth/decorators';
+import { FeatureKey, RequireScopes } from '../../../platform/auth/decorators';
 import { NotebookService } from '../application/notebook.service';
 import { RuleDto, toRuleDto } from './rule.dto';
 
 @ApiTags('notebook')
 @ApiBearerAuth()
 @RequireScopes('notebook')
+@FeatureKey('notebook')
 @Controller('v1/profiles/:profileId/rule')
 export class RuleController {
   constructor(private readonly notebook: NotebookService) {}

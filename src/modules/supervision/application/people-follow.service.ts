@@ -3,6 +3,7 @@ import { ModuleRef } from '@nestjs/core';
 import { PeopleService } from '../../identity';
 import { LevelChange, ProgressService } from '../../progress';
 import { CoreError } from '../../../platform/errors/core-error';
+import { FEATURE_GATE, FeatureGate } from '../../../platform/ports/feature-gate';
 import {
   FollowerDay,
   NOTEBOOK_READER,
@@ -51,6 +52,7 @@ export interface RuleForFollower extends FollowerRule {
 @Injectable()
 export class PeopleFollowService {
   private reader?: NotebookReader;
+  private gate?: FeatureGate | null;
   private rules?: NotebookRules;
 
   constructor(
@@ -204,6 +206,11 @@ export class PeopleFollowService {
     if (!allowed || profileId === servant.profileId) {
       throw new CoreError('forbidden', 'This person is outside your assignments');
     }
+    // A notebook that is off for him is shown to his servants neither (design section 10).
+    const gate = this.featureGate();
+    if (gate && !(await gate.isOn({ profileId, tenantId: servant.tenantId }, 'notebook'))) {
+      throw new CoreError('feature_disabled', 'The notebook is off for this person');
+    }
     return { profileId, linked: facts.linked };
   }
 
@@ -219,6 +226,17 @@ export class PeopleFollowService {
         detail,
       },
     ]);
+  }
+
+  private featureGate(): FeatureGate | null {
+    if (this.gate === undefined) {
+      try {
+        this.gate = this.moduleRef.get<FeatureGate>(FEATURE_GATE, { strict: false });
+      } catch {
+        this.gate = null;
+      }
+    }
+    return this.gate;
   }
 
   private notebook(): NotebookReader {

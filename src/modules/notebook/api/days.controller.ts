@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import type { AuthRequest } from '../../../platform/auth/auth-request';
-import { RequireScopes } from '../../../platform/auth/decorators';
+import { FeatureKey, RequireScopes } from '../../../platform/auth/decorators';
 import { NotebookService } from '../application/notebook.service';
 import { DayDto, MarkRequestDto, toDayDto } from './day.dto';
 
@@ -10,6 +10,7 @@ const DAY_PARAM = { name: 'day', example: '2026-11-21', description: 'YYYY-MM-DD
 @ApiTags('notebook')
 @ApiBearerAuth()
 @RequireScopes('notebook')
+@FeatureKey('notebook')
 @Controller('v1/profiles/:profileId/days')
 export class DaysController {
   constructor(private readonly notebook: NotebookService) {}
