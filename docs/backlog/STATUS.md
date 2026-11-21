@@ -81,7 +81,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-039 | done | local | Real FCM needs the makhdoum project's service account (FCM_SERVICE_ACCOUNT_JSON) |
 | S-040 | done | local | Kinds and default times assumed (assumption 65) |
 | S-041 | done | local | Texts are placeholders (assumption 67); the owner provides the final ones |
-| S-042 | todo | | |
+| S-042 | done | local | Feature switches (S-070/S-071) must also stop it once they exist |
 | S-043 | todo | | |
 | S-044 | todo | | |
 | S-050 | todo | | |

@@ -40,6 +40,8 @@ export class NotificationsService implements OnModuleInit {
     this.outbox.on(NotificationRequested, 'notifications.deliver', async (event) => {
       const p = event.payload;
       if (!event.tenantId || !isKind(p.kind)) return;
+      // A timed kind waits for the hour the profile chose.
+      if (p.at_hour && (await this.timeOf(p.profile_id, p.kind)) !== p.at_hour) return;
       if (p.dedupe_key && p.group_body) {
         const grouped = await this.group(p.profile_id, p.dedupe_key, p.group_body, p.data);
         if (grouped) return;

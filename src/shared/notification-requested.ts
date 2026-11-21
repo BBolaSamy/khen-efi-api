@@ -19,5 +19,10 @@ export const NotificationRequested = defineEvent<
     dedupe_key: string | null;
     /** With a dedupe key already used: replace the text with this one instead of skipping. */
     group_body: string | null;
+    /**
+     * For a kind sent at a time ("HH:00", Cairo): deliver only when it is the hour the profile
+     * chose. A job asks every hour; the dedupe key keeps one per day.
+     */
+    at_hour: string | null;
   }
 >('notification.requested');

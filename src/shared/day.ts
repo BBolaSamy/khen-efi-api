@@ -49,3 +49,14 @@ export function dateToDay(date: Date): Day {
 export function dayToClose(now: Date = new Date()): Day {
   return addDays(cairoToday(now), -1);
 }
+
+const cairoHourFormat = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Africa/Cairo',
+  hour: '2-digit',
+  hourCycle: 'h23',
+});
+
+/** The Cairo hour at this instant, as "HH:00". */
+export function cairoHour(now: Date = new Date()): string {
+  return `${cairoHourFormat.format(now)}:00`;
+}

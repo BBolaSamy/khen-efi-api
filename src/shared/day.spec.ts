@@ -1,4 +1,4 @@
-import { addDays, cairoToday, daysBetween, isDay } from './day';
+import { addDays, cairoHour, cairoToday, daysBetween, isDay } from './day';
 
 describe('day', () => {
   it("is Cairo's calendar date, not UTC's", () => {
@@ -21,5 +21,13 @@ describe('day', () => {
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
     expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
     expect(daysBetween('2026-11-20', '2026-11-22')).toBe(2);
+  });
+});
+
+describe('cairoHour', () => {
+  it('is the hour in Cairo, summer and winter', () => {
+    expect(cairoHour(new Date('2026-11-21T18:10:00Z'))).toBe('20:00'); // UTC+2
+    expect(cairoHour(new Date('2026-07-01T17:10:00Z'))).toBe('20:00'); // UTC+3
+    expect(cairoHour(new Date('2026-11-21T22:30:00Z'))).toBe('00:00');
   });
 });

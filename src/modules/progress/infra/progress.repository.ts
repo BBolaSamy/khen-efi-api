@@ -98,4 +98,19 @@ export class ProgressRepository {
       closedThrough: day(row.closed_through),
     };
   }
+
+  /**
+   * Profiles with a living tree and no complete day today, a batch at a time in profile id
+   * order (system mode: one church). Missing today would make the tree thirsty or kill it.
+   */
+  async treesAtRisk(today: Day, after: string | null, limit: number): Promise<string[]> {
+    const rows = await this.db.client.$queryRaw<{ profile_id: string }[]>`
+      SELECT profile_id FROM progress
+       WHERE tree_planted_on IS NOT NULL AND NOT tree_dead
+         AND (tree_last_complete_day IS NULL OR tree_last_complete_day < ${dayToDate(today)}::date)
+         AND (${after}::uuid IS NULL OR profile_id > ${after}::uuid)
+       ORDER BY profile_id
+       LIMIT ${limit}`;
+    return rows.map((r) => r.profile_id);
+  }
 }

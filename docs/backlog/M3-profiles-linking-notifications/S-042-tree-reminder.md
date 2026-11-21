@@ -10,8 +10,8 @@
 **As a makhdoum whose tree is on its last day, I am reminded in the evening.**
 
 ## Backend
-- [ ] A job at 20:00 `Africa/Cairo` finds profiles whose tree would be harmed tomorrow and who have not marked today, through `progress`' service.
-- [ ] One notification per profile per day; running the job twice sends nothing new.
-- [ ] Respects preferences and features.
+- [x] A job at 20:00 `Africa/Cairo` finds profiles whose tree would be harmed tomorrow and who have not marked today, through `progress`' service.
+- [x] One notification per profile per day; running the job twice sends nothing new.
+- [x] Respects preferences and features.
 ## App
 - None.

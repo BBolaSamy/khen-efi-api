@@ -122,6 +122,7 @@ export class ProgramsService implements OnModuleInit {
     dedupeKey?: string;
     groupTemplate?: TemplateKind;
     groupParams?: Record<string, string | number>;
+    atHour?: string;
   }): Promise<void> {
     const { title, body } = await this.compose(input.profileId, input.template, input.params);
     const group = input.groupTemplate
@@ -135,6 +136,7 @@ export class ProgramsService implements OnModuleInit {
       data: input.data ?? {},
       dedupe_key: input.dedupeKey ?? null,
       group_body: group?.body ?? null,
+      at_hour: input.atHour ?? null,
     });
   }
 

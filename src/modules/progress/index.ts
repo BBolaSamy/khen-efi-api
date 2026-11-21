@@ -13,4 +13,5 @@ export type { StreakState } from './domain/streak';
 export type { LevelConfig, LevelPosition } from './domain/levels';
 export { DayClosed, LevelUp, MedalAwarded } from './events';
 export { MedalsService } from './application/medals.service';
+export { TreeReminder, TREE_REMINDER } from './application/tree-reminder';
 export type { ClosedDays } from './application/progress.service';
