@@ -11,3 +11,84 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+// ---------------------------------------------------------------- platform
+
+/// A church. Every row of personal data carries its tenant_id.
+model Tenant {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  name      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  profiles        Profile[]
+  accountProfiles AccountProfile[]
+
+  @@map("tenant")
+}
+
+// ---------------------------------------------------------------- identity
+
+/// What signs in. Holds no personal data; profiles do.
+model Account {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  state     String   @default("active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  identities AccountIdentity[]
+  profiles   AccountProfile[]
+
+  @@map("account")
+}
+
+/// One sign-in identity: the Firebase project (provider) and the user's uid there (subject).
+model AccountIdentity {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  accountId String   @map("account_id") @db.Uuid
+  provider  String
+  subject   String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([provider, subject])
+  @@index([accountId])
+  @@map("account_identity")
+}
+
+/// The owner of spiritual data. Row-level security: one profile at a time.
+model Profile {
+  id          String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  personRef   String?   @map("person_ref")
+  displayName String    @map("display_name")
+  birthDate   DateTime? @map("birth_date") @db.Date
+  gender      String?
+  state       String    @default("active")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant   Tenant           @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts AccountProfile[]
+
+  @@unique([tenantId, personRef])
+  @@unique([id, tenantId])
+  @@map("profile")
+}
+
+/// Which account may open which profile, and as what (self or guardian).
+model AccountProfile {
+  accountId String   @map("account_id") @db.Uuid
+  profileId String   @map("profile_id") @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  role      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  profile Profile @relation(fields: [profileId, tenantId], references: [id, tenantId], onDelete: Cascade, onUpdate: NoAction)
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([accountId, profileId])
+  @@index([profileId])
+  @@map("account_profile")
+}

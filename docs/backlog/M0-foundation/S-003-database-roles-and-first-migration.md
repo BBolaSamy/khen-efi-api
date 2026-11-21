@@ -10,10 +10,10 @@
 **As the service, I connect with a role that cannot bypass row-level security, and migrations run with a different role.**
 
 ## Backend
-- [ ] Prisma schema and first migration with `tenant`, `account`, `account_identity`, `profile`, `account_profile`. `profile` has a unique constraint on `(tenant_id, person_ref)`.
-- [ ] Migrations run with `MIGRATION_DATABASE_URL` (`core_owner`); the service uses `DATABASE_URL` (`core_app`). The service refuses to start if it is connected as a table owner or a superuser.
-- [ ] Tables created by `core_owner` are usable by `core_app` without a manual grant.
-- [ ] `npm run db:seed` creates one tenant, two accounts and three profiles with invented names.
-- [ ] `docs/how-to-add-a-migration.md`: add before remove, RLS policy in the same migration as the table, never edit an applied migration.
+- [x] Prisma schema and first migration with `tenant`, `account`, `account_identity`, `profile`, `account_profile`. `profile` has a unique constraint on `(tenant_id, person_ref)`.
+- [x] Migrations run with `MIGRATION_DATABASE_URL` (`core_owner`); the service uses `DATABASE_URL` (`core_app`). The service refuses to start if it is connected as a table owner or a superuser.
+- [x] Tables created by `core_owner` are usable by `core_app` without a manual grant.
+- [x] `npm run db:seed` creates one tenant, two accounts and three profiles with invented names.
+- [x] `docs/how-to-add-a-migration.md`: add before remove, RLS policy in the same migration as the table, never edit an applied migration.
 ## App
 - None.

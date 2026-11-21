@@ -1,9 +1,11 @@
 #!/bin/sh
-# Local only: a second database for integration tests, set up exactly like `core`.
+# Local only: a database for integration tests, set up exactly like `core`, and an
+# empty scratch database Prisma uses to compare schema.prisma with the migrations.
 set -eu
 
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<'EOSQL'
 CREATE DATABASE core_test OWNER core_owner;
+CREATE DATABASE core_shadow;
 EOSQL
 
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname core_test <<'EOSQL'

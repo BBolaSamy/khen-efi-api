@@ -28,7 +28,7 @@ when green; they are listed here so a person reads them afterwards.
 | --- | --- | --- | --- |
 | S-001 | done | local | Dockerfile written but not built here (no Docker on this machine); first CI run in S-009 builds it |
 | S-002 | done | local | boundaries.config.json mirrors section 5; checker unit-tested (12 cases) |
-| S-003 | todo | | |
+| S-003 | done | local | Migration diffed against schema.prisma with no drift; core_app owns nothing |
 | S-004 | todo | | |
 | S-005 | todo | | |
 | S-006 | todo | | |
