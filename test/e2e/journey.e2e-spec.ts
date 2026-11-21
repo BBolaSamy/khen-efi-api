@@ -1134,6 +1134,123 @@ describe('M1 end to end', () => {
         error: 'no URL configured',
       });
     });
+
+    it('the dashboard switches features and settings, and checks integrity', async () => {
+      await person('admin-1', {
+        name: 'القس يوحنا فايز',
+        study_year: null,
+        family_ref: null,
+        phones: {},
+      });
+      await sync(
+        'integrationUser',
+        'Approved user with the admin permission',
+        { uid: 'uid-admin-e2e' },
+        {
+          person_ref: 'admin-1',
+          state: 'approved',
+          admin: true,
+        },
+      );
+      await emulatorUser(CHURCH_ADMIN_PROJECT, 'uid-admin-e2e');
+      const session = await api.call('exchange', {
+        example: 'The dashboard (core-admin) signs in',
+        body: {
+          id_token: emulatorIdToken(CHURCH_ADMIN_PROJECT, 'uid-admin-e2e'),
+          client_app: 'core-admin',
+        },
+      });
+      const adminBearer = session.body.access_token as string;
+      const refused = await api.call('adminFeatures', {
+        example: '403 a Church Admin session',
+        bearer: servantBearer,
+      });
+      expect(refused.status).toBe(403);
+
+      const table = await api.call('adminFeatures', {
+        example: 'Church, stages and services',
+        bearer: adminBearer,
+      });
+      expect(table.body.features.map((f: { key: string }) => f.key)).toEqual([
+        'competitions',
+        'notebook',
+      ]);
+      const service = (
+        await asSystem(owner, CHURCH, (tx) =>
+          tx.cohort.findFirstOrThrow({ where: { externalRef: 'svc-primary' } }),
+        )
+      ).id;
+      const on = await api.call('setServiceFeature', {
+        example: 'Competitions on for one service',
+        params: { cohort_id: service, feature_key: 'competitions' },
+        body: { op_id: randomUUID(), enabled: true },
+        bearer: adminBearer,
+      });
+      expect(on.body).toEqual({
+        scope: 'service',
+        ref: service,
+        feature_key: 'competitions',
+        enabled: true,
+      });
+      const stage = await api.call('setStageFeature', {
+        example: 'Competitions on for the prep stage',
+        params: { stage: 'prep', feature_key: 'competitions' },
+        body: { op_id: randomUUID(), enabled: true },
+        bearer: adminBearer,
+      });
+      expect(stage.status).toBe(200);
+      const church = await api.call('setChurchFeature', {
+        example: 'Competitions off for the church (the default)',
+        params: { feature_key: 'competitions' },
+        body: { op_id: randomUUID(), enabled: false },
+        bearer: adminBearer,
+      });
+      expect(church.status).toBe(200);
+
+      const setting = await api.call('getSetting', {
+        example: 'The minimum study year for an own account',
+        params: { setting_key: 'min_independent_study_year' },
+        bearer: adminBearer,
+      });
+      expect(setting.body).toEqual({ key: 'min_independent_study_year', value: 6 });
+      const changed = await api.call('setSetting', {
+        example: 'From the first prep year',
+        params: { setting_key: 'min_independent_study_year' },
+        body: { op_id: randomUUID(), value: 7 },
+        bearer: adminBearer,
+      });
+      expect(changed.body.value).toBe(7);
+      const bad = await api.call('setSetting', {
+        example: '422 a value that does not fit',
+        params: { setting_key: 'min_independent_study_year' },
+        body: { op_id: randomUUID(), value: 'seven' },
+        bearer: adminBearer,
+      });
+      expect(bad.status).toBe(422);
+
+      const integrity = await api.call('integrity', {
+        example: 'Row counts for the restore drill',
+        bearer: adminBearer,
+      });
+      // Nobody in this church has marked a day yet in the journey: latest_day is null.
+      expect(integrity.body.tables).toContainEqual({ table: 'profile', rows: expect.any(Number) });
+    });
+
+    it("a guardian deletes his child's data", async () => {
+      const wrong = await api.call('deleteData', {
+        example: '422 the confirmation is not the first name',
+        params: { profile_id: minaLinked },
+        body: { op_id: randomUUID(), confirm: 'غلط' },
+      });
+      expect(wrong.status).toBe(422);
+      const res = await api.call('deleteData', {
+        example: 'Deleted: what was removed',
+        params: { profile_id: minaLinked },
+        body: { op_id: randomUUID(), confirm: 'مينا' },
+      });
+      expect(res.status).toBe(200);
+      expect(res.body.removed).toMatchObject({ links: 1 });
+    });
   });
 
   describe('11. refresh and revocation', () => {

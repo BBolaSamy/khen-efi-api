@@ -24,6 +24,7 @@ export interface Endpoint {
 }
 
 const servant = 'servant_access_token';
+const admin = 'admin_access_token';
 const serverKey = { 'X-Integration-Key': '{{integration_key}}' };
 
 const keepTokens = [
@@ -47,6 +48,7 @@ export const FOLDERS = [
   '9. Church Admin: links and invites',
   '10. Integration (Church Admin backend)',
   '11. Church Admin: follow-up',
+  '12. Dashboard (core-admin)',
 ] as const;
 
 export const ENDPOINTS = {
@@ -816,6 +818,106 @@ export const ENDPOINTS = {
     description:
       'Sends a signed ping now and reports what happened. skipped: no CHURCH_ADMIN_EVENTS_URL ' +
       'on this server.',
+  },
+  deleteData: {
+    key: 'deleteData',
+    folder: '3. Profiles',
+    name: "Delete a profile's data",
+    method: 'DELETE',
+    path: '/v1/profiles/:profile_id/data',
+    target: 'api',
+    auth: true,
+    description:
+      'For good: days, marks, rule versions, progress, medals, sacrament dates, inbox and every ' +
+      "account's link. confirm is the profile's first name, typed by the user. The person stays " +
+      "in Church Admin's records, empty; the access log stays. A follower cannot.",
+    postmanBody: { op_id: '{{$guid}}', confirm: 'مينا' },
+  },
+  adminFeatures: {
+    key: 'adminFeatures',
+    folder: '12. Dashboard (core-admin)',
+    name: 'Features table: church, stages and services',
+    method: 'GET',
+    path: '/v1/admin/features',
+    target: 'api',
+    auth: true,
+    bearerVariable: admin,
+    description:
+      "client_app core-admin and a user with Church Admin's admin permission. Each row (the " +
+      'church, each stage, each service) against each feature: enabled, and the level that ' +
+      'decided it (service beats stage beats church).',
+  },
+  setServiceFeature: {
+    key: 'setServiceFeature',
+    folder: '12. Dashboard (core-admin)',
+    name: 'Switch a feature for a service',
+    method: 'PUT',
+    path: '/v1/admin/cohorts/:cohort_id/features/:feature_key',
+    target: 'api',
+    auth: true,
+    bearerVariable: admin,
+    description: 'Logged with who and when; emits feature.changed. Turning off deletes nothing.',
+    postmanBody: { op_id: '{{$guid}}', enabled: true },
+  },
+  setStageFeature: {
+    key: 'setStageFeature',
+    folder: '12. Dashboard (core-admin)',
+    name: 'Switch a feature for a stage',
+    method: 'PUT',
+    path: '/v1/admin/stages/:stage/features/:feature_key',
+    target: 'api',
+    auth: true,
+    bearerVariable: admin,
+    description: 'A stage: primary, prep, secondary, university or servant.',
+    postmanBody: { op_id: '{{$guid}}', enabled: true },
+  },
+  setChurchFeature: {
+    key: 'setChurchFeature',
+    folder: '12. Dashboard (core-admin)',
+    name: 'Switch a feature for the whole church',
+    method: 'PUT',
+    path: '/v1/admin/church/features/:feature_key',
+    target: 'api',
+    auth: true,
+    bearerVariable: admin,
+    description: 'The default every stage and service inherits.',
+    postmanBody: { op_id: '{{$guid}}', enabled: false },
+  },
+  getSetting: {
+    key: 'getSetting',
+    folder: '12. Dashboard (core-admin)',
+    name: 'Read a church setting',
+    method: 'GET',
+    path: '/v1/admin/settings/:setting_key',
+    target: 'api',
+    auth: true,
+    bearerVariable: admin,
+    description:
+      'min_independent_study_year: from this study year a child may have his own account (default 6).',
+  },
+  setSetting: {
+    key: 'setSetting',
+    folder: '12. Dashboard (core-admin)',
+    name: 'Change a church setting',
+    method: 'PUT',
+    path: '/v1/admin/settings/:setting_key',
+    target: 'api',
+    auth: true,
+    bearerVariable: admin,
+    description: 'Typed per key; a value that does not fit is 422.',
+    postmanBody: { op_id: '{{$guid}}', value: 7 },
+  },
+  integrity: {
+    key: 'integrity',
+    folder: '12. Dashboard (core-admin)',
+    name: 'Integrity report (restore drill)',
+    method: 'GET',
+    path: '/v1/admin/integrity',
+    target: 'api',
+    auth: true,
+    bearerVariable: admin,
+    description:
+      "Row counts per table for the admin's church, the last migration and the latest marked day: compare before and after a restore (docs/restore.md).",
   },
 } satisfies Record<string, Endpoint>;
 

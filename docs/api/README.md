@@ -49,7 +49,11 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
 ### Profiles
 
 - `GET /v1/profiles` is the profile picker: `stage` decides the skin, `features` decides the tabs
-  (ignore keys you do not know). Remember the chosen profile; switching reloads everything.
+  (ignore keys you do not know). Send your version in `X-App-Version` (`1.4.0`): features your
+  version cannot show are left out. Remember the chosen profile; switching reloads everything.
+- A feature that is off answers its routes with **403 `feature_disabled`**: hide the tab.
+- **Delete a profile's data** (settings screen): `DELETE /v1/profiles/{id}/data` with the
+  profile's first name typed by the user as `confirm`. It is final; show what will go.
 - Every notebook call names the profile in the path: `/v1/profiles/{profile_id}/...`.
   A profile the account may not open answers **403 `forbidden`**.
 - `POST /v1/dev/profiles` (local and staging only) still creates a test profile linked to you,
@@ -68,6 +72,9 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
      `choice` and a **new** `op_id`.
 3. The answer never contains a name (except the twin choices) or anything that was not typed.
 4. Five attempts per account per day (`429 rate_limited` after that).
+4b. A child with his own phone links his own account with `role: self`; below the church's
+   minimum study year (default sixth primary) that is refused (422, field `role`) and a
+   guardian links him.
 5. **Class invite:** when the app is opened from a class link or QR code, send its token as
    `invite` with the join. Matching stays inside that class.
 6. **Siblings:** after a link, `GET /v1/profiles/suggestions` lists unlinked brothers and
@@ -106,6 +113,14 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
   template. Unlinked people are reported back in `skipped`.
 - Every read of someone else's data is logged; the makhdoum sees his followers with
   `GET /v1/profiles/{id}/followers`.
+
+### The dashboard (core-admin)
+
+Sign in with `client_app: core-admin` (Church Admin's users; the admin permission comes with
+the user sync). `GET /v1/admin/features` (the church, each stage and each service against each
+feature), `PUT .../church|stages/{stage}|cohorts/{id}/features/{key}`, `GET` and
+`PUT /v1/admin/settings/{key}`, and `GET /v1/admin/integrity` for the restore drill.
+`scripts/features.ts` calls the feature routes until the dashboard exists.
 
 ### Church Admin backend (integration)
 

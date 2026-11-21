@@ -43,6 +43,10 @@ const VARIABLES = [
   'cohort_ref',
   'assignment_ref',
   'uid',
+  'admin_access_token',
+  'feature_key',
+  'stage',
+  'setting_key',
 ];
 
 function url(endpoint: Endpoint, path: string) {
