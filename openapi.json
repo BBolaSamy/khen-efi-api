@@ -314,6 +314,110 @@
         ]
       }
     },
+    "/v1/devices": {
+      "post": {
+        "operationId": "Devices_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDeviceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/v1/devices/{deviceId}": {
+      "delete": {
+        "operationId": "Devices_remove",
+        "parameters": [
+          {
+            "name": "deviceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
     "/v1/dev/profiles": {
       "post": {
         "description": "For building the app before linking exists. The profile is enrolled in its stage at once. This route does not exist when ENVIRONMENT=production.",
@@ -1065,6 +1169,53 @@
         },
         "required": [
           "unlocked_until"
+        ]
+      },
+      "RegisterDeviceDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "description": "Client-made UUID"
+          },
+          "push_token": {
+            "type": "string",
+            "description": "The FCM registration token of this install"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "android",
+              "ios"
+            ],
+            "example": "android"
+          }
+        },
+        "required": [
+          "op_id",
+          "push_token",
+          "platform"
+        ]
+      },
+      "DeviceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Keep it: DELETE /v1/devices/{id} on sign-out"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "android",
+              "ios"
+            ],
+            "example": "android"
+          }
+        },
+        "required": [
+          "id",
+          "platform"
         ]
       },
       "CreateDevProfileDto": {

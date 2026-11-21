@@ -53,7 +53,10 @@ describe('S-011 exchange a Firebase token for a Core session', () => {
     const a = await tokens.verify(first.body.access_token);
     const b = await tokens.verify(second.body.access_token);
     expect(b.accountId).toBe(a.accountId);
-    expect(b).toMatchObject({ clientApp: 'makhdoum-app', scopes: ['profiles', 'notebook'] });
+    expect(b).toMatchObject({
+      clientApp: 'makhdoum-app',
+      scopes: ['profiles', 'notebook', 'devices'],
+    });
     await expect(owner.account.count()).resolves.toBe(1);
   });
 

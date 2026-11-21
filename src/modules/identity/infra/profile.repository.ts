@@ -113,4 +113,22 @@ export class ProfileRepository {
       },
     });
   }
+
+  /** Accounts linked to the profile (system mode, or the profile's own scope). */
+  async accountIdsOf(profileId: string): Promise<string[]> {
+    const rows = await this.db.client.accountProfile.findMany({
+      where: { profileId },
+      select: { accountId: true },
+    });
+    return rows.map((r) => r.accountId);
+  }
+
+  /** The first name of the profile's owner, for the start of a notification. */
+  async displayName(profileId: string): Promise<string | null> {
+    const row = await this.db.client.profile.findUnique({
+      where: { id: profileId },
+      select: { displayName: true },
+    });
+    return row?.displayName ?? null;
+  }
 }

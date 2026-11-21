@@ -12,6 +12,8 @@ export interface AppConfig {
   lateMarkGraceHours: number;
   /** HMAC key for phone numbers: only their HMAC is stored. At least 32 characters. */
   phoneHmacKey: string;
+  /** Service account JSON of the makhdoum Firebase project; without it pushes are not sent. */
+  fcmServiceAccountJson?: string;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -40,6 +42,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     authTokenSecret,
     lateMarkGraceHours: Number(env.LATE_MARK_GRACE_HOURS ?? 24),
     phoneHmacKey,
+    fcmServiceAccountJson: env.FCM_SERVICE_ACCOUNT_JSON || undefined,
   };
 }
 

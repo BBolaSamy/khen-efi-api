@@ -55,7 +55,7 @@ describe('S-010 client apps and Core sessions', () => {
     const rows = await owner.clientApp.findMany({ orderBy: { key: 'asc' } });
     expect(rows.map((r) => [r.key, r.scopes])).toEqual([
       ['church-admin', ['profiles', 'notebook', 'supervision']],
-      ['makhdoum-app', ['profiles', 'notebook']],
+      ['makhdoum-app', ['profiles', 'notebook', 'devices']],
     ]);
   });
 
@@ -66,7 +66,7 @@ describe('S-010 client apps and Core sessions', () => {
     expect(claims).toMatchObject({
       accountId,
       clientApp: 'makhdoum-app',
-      scopes: ['profiles', 'notebook'],
+      scopes: ['profiles', 'notebook', 'devices'],
     });
     const stored = await owner.refreshToken.findMany();
     expect(stored).toHaveLength(1);

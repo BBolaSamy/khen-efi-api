@@ -2,14 +2,17 @@ import { Module, Type } from '@nestjs/common';
 import { PROFILE_ACCESS } from '../../platform/auth/profile-access';
 import { AuthController } from './api/auth.controller';
 import { DevProfilesController } from './api/dev-profiles.controller';
+import { DevicesController } from './api/devices.controller';
 import { PinController } from './api/pin.controller';
 import { ProfilesController } from './api/profiles.controller';
+import { DevicesService } from './application/devices.service';
 import { ExchangeService } from './application/exchange.service';
 import { PhoneHasher } from './application/phone-hasher';
 import { PinService } from './application/pin.service';
 import { ProfilesService } from './application/profiles.service';
 import { SessionService } from './application/session.service';
 import { AccountRepository } from './infra/account.repository';
+import { DeviceRepository } from './infra/device.repository';
 import { FirebaseVerifier } from './infra/firebase-verifier';
 import { ProfileRepository } from './infra/profile.repository';
 import { SessionRepository } from './infra/session.repository';
@@ -17,7 +20,7 @@ import { UnlockRepository } from './infra/unlock.repository';
 
 /** Development routes exist only outside production: decided when the module loads. */
 function controllers(): Type[] {
-  const base: Type[] = [AuthController, ProfilesController, PinController];
+  const base: Type[] = [AuthController, ProfilesController, PinController, DevicesController];
   return process.env.ENVIRONMENT === 'production' ? base : [...base, DevProfilesController];
 }
 
@@ -29,6 +32,8 @@ function controllers(): Type[] {
     ProfilesService,
     PhoneHasher,
     PinService,
+    DevicesService,
+    DeviceRepository,
     UnlockRepository,
     { provide: PROFILE_ACCESS, useExisting: ProfilesService },
     SessionRepository,
@@ -36,6 +41,6 @@ function controllers(): Type[] {
     ProfileRepository,
     FirebaseVerifier,
   ],
-  exports: [SessionService, ProfilesService, PhoneHasher, PROFILE_ACCESS],
+  exports: [SessionService, ProfilesService, PhoneHasher, DevicesService, PROFILE_ACCESS],
 })
 export class IdentityModule {}

@@ -77,7 +77,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-036 | todo | | |
 | S-037 | todo | | |
 | S-038 | done | local | Unlock length and lock delays assumed (assumption 61) |
-| S-039 | todo | | |
+| S-039 | done | local | Real FCM needs the makhdoum project's service account (FCM_SERVICE_ACCOUNT_JSON) |
 | S-040 | todo | | |
 | S-041 | todo | | |
 | S-042 | todo | | |

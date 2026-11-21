@@ -67,3 +67,5 @@ confirms or changes each line. Add to it; never remove a line without the owner.
 | 60 | When more than one candidate reaches medium or high, the tier is medium with every such candidate listed for the servant | S-031 | Section 7: "more than one candidate" is medium | no |
 | 61 | A PIN is 4 to 6 digits; an unlock lasts 30 minutes for the session that made it; 3 wrong PINs are free, then the profile locks for 1 minute, doubling with each further wrong PIN up to a day | S-038 | The story asks for an expiring unlock and a growing delay without numbers | no |
 | 62 | A new error code `profile_locked` (403) tells the app to show the PIN screen; setting, changing or removing a PIN needs the profile open (unlocked) | S-038 | The story asks for 403; a distinct code lets the app react without guessing | no |
+| 63 | A push token belongs to one account: registering it from another account moves it there | S-039 | One install signs into one account at a time | no |
+| 64 | Devices are registered with the new scope `devices`, held by the makhdoum app only | S-039 | Church Admin's pushes are sent by its coreEvents function (design section 13) | no |

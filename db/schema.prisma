@@ -80,6 +80,7 @@ model Account {
   profiles     AccountProfile[]
   sessions     Session[]
   ruleVersions RuleVersion[]
+  devices      Device[]
 
   @@map("account")
 }
@@ -385,4 +386,19 @@ model ProfileUnlock {
 
   @@id([sessionId, profileId])
   @@map("profile_unlock")
+}
+
+/// A phone of an account, where pushes go. Unique by its FCM token.
+model Device {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  accountId String   @map("account_id") @db.Uuid
+  pushToken String   @unique @map("push_token")
+  platform  String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  lastSeen  DateTime @default(now()) @map("last_seen") @db.Timestamptz(6)
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([accountId])
+  @@map("device")
 }
