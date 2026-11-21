@@ -505,6 +505,61 @@
           "notebook"
         ]
       }
+    },
+    "/v1/profiles/{profileId}/medals": {
+      "get": {
+        "operationId": "Medals_list",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedalsDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "progress"
+        ]
+      }
     }
   },
   "info": {
@@ -1265,6 +1320,122 @@
           "set_by",
           "effective_date",
           "weekdays"
+        ]
+      },
+      "EarnedMedalDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "streak_7",
+            "description": "Name and art live in the app, by key"
+          },
+          "category": {
+            "type": "string",
+            "example": "streak"
+          },
+          "grade": {
+            "type": "string",
+            "enum": [
+              "bronze",
+              "silver",
+              "gold",
+              "diamond"
+            ],
+            "example": "bronze"
+          },
+          "awarded_on": {
+            "type": "string",
+            "example": "2026-11-21"
+          }
+        },
+        "required": [
+          "key",
+          "category",
+          "grade",
+          "awarded_on"
+        ]
+      },
+      "MedalConditionDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "longest_streak",
+              "complete_days",
+              "tree_stage",
+              "fruits",
+              "level"
+            ],
+            "example": "longest_streak"
+          },
+          "at_least": {
+            "type": "number",
+            "example": 30
+          }
+        },
+        "required": [
+          "type",
+          "at_least"
+        ]
+      },
+      "LockedMedalDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "streak_30"
+          },
+          "category": {
+            "type": "string",
+            "example": "streak"
+          },
+          "grade": {
+            "type": "string",
+            "enum": [
+              "bronze",
+              "silver",
+              "gold",
+              "diamond"
+            ],
+            "example": "silver"
+          },
+          "condition": {
+            "description": "What earns it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MedalConditionDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "category",
+          "grade",
+          "condition"
+        ]
+      },
+      "MedalsDto": {
+        "type": "object",
+        "properties": {
+          "earned": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EarnedMedalDto"
+            }
+          },
+          "locked": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LockedMedalDto"
+            }
+          }
+        },
+        "required": [
+          "earned",
+          "locked"
         ]
       },
       "ErrorCode": {

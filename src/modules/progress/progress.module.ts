@@ -1,11 +1,15 @@
 import { Module } from '@nestjs/common';
 import { ProgramsModule } from '../programs';
+import { MedalsController } from './api/medals.controller';
+import { MedalsService } from './application/medals.service';
 import { ProgressService } from './application/progress.service';
+import { MedalRepository } from './infra/medal.repository';
 import { ProgressRepository } from './infra/progress.repository';
 
 @Module({
   imports: [ProgramsModule],
-  providers: [ProgressService, ProgressRepository],
-  exports: [ProgressService],
+  controllers: [MedalsController],
+  providers: [ProgressService, MedalsService, ProgressRepository, MedalRepository],
+  exports: [ProgressService, MedalsService],
 })
 export class ProgressModule {}

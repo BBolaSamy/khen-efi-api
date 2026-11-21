@@ -23,6 +23,7 @@ when green; they are listed here so a person reads them afterwards.
 | --- | --- | --- |
 | local (S-001) | S-001 | Adds src/platform (config, database client, health) |
 | local (S-003) | S-003 | First RLS policies, runtime role check, system mode setting |
+| local (S-022) | S-022 | RLS policy on medal_award; outbox handlers run in system mode |
 | local (S-021) | S-021 | Nightly close runs in system mode across every profile of each church |
 | local (S-017) | S-017 | RLS policy on rule_version |
 | local (S-016) | S-016 | RLS policy on progress; row lock on progress during a mark |
@@ -60,7 +61,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-019 | done | local | Tree rules assumed (assumptions 42-44); end-of-day thirst and death apply from S-021 |
 | S-020 | done | local | Promotion runs from the nightly close (S-021); assumptions 45-46 |
 | S-021 | done | local | Set HEARTBEAT_URL_NIGHTLY_CLOSE on servers (core-infra I-08) |
-| S-022 | todo | | |
+| S-022 | done | local | Medal list assumed (assumptions 50-52); replace the data when badges.ts arrives |
 | S-023 | todo | | |
 | S-024 | todo | | |
 | S-025 | todo | | |

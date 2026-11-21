@@ -28,6 +28,7 @@ model Tenant {
   markEvents      MarkEvent[]
   progress        Progress[]
   ruleVersions    RuleVersion[]
+  medalAwards     MedalAward[]
 
   @@map("tenant")
 }
@@ -116,6 +117,7 @@ model Profile {
   markEvents   MarkEvent[]
   progress     Progress[]
   ruleVersions RuleVersion[]
+  medalAwards  MedalAward[]
 
   @@unique([tenantId, personRef])
   @@unique([id, tenantId])
@@ -313,4 +315,34 @@ model RuleVersion {
 
   @@index([profileId, effectiveDate])
   @@map("rule_version")
+}
+
+/// A medal anyone can earn: its grade and its condition, as data.
+model MedalDef {
+  key       String @id
+  category  String
+  grade     String
+  condition Json
+  sortOrder Int    @map("sort_order")
+
+  awards MedalAward[]
+
+  @@map("medal_def")
+}
+
+/// A medal a profile earned. Given once, never changed or taken back.
+model MedalAward {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  profileId String   @map("profile_id") @db.Uuid
+  medalKey  String   @map("medal_key")
+  awardedOn DateTime @map("awarded_on") @db.Date
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant  Tenant   @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  profile Profile  @relation(fields: [profileId, tenantId], references: [id, tenantId], onDelete: Cascade, onUpdate: NoAction)
+  medal   MedalDef @relation(fields: [medalKey], references: [key], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([profileId, medalKey])
+  @@map("medal_award")
 }
