@@ -1,0 +1,46 @@
+/**
+ * Port: what a follower may read of someone's notebook (design section 9). Implemented by
+ * notebook, which owns the days and sacrament dates; supervision, which may not import
+ * notebook, resolves it at runtime. Only progress-shaped fields exist here: no writing,
+ * no free text, nothing kept on the device.
+ */
+export interface FollowerDayItem {
+  key: string;
+  type: 'check' | 'count';
+  target: number;
+  value: number;
+  core: boolean;
+}
+
+export interface FollowerDay {
+  day: string;
+  items: FollowerDayItem[];
+  complete: boolean;
+  progress: {
+    streak: number;
+    longestStreak: number;
+    level: number;
+    part: number;
+    completeDays: number;
+    daysNeeded: number;
+    tree: {
+      stage: number;
+      thirsty: boolean;
+      fruits: number;
+      branches: number;
+      dead: boolean;
+      plantedOn: string | null;
+    };
+  };
+}
+
+export interface NotebookReader {
+  /** One day of the profile, read-only. Runs in system mode for the profile's church. */
+  dayForFollower(profileId: string, day: string, now: Date): Promise<FollowerDay>;
+  /** The latest confession and communion dates, from any source. */
+  lastSacraments(
+    profileId: string,
+  ): Promise<{ confession: string | null; communion: string | null }>;
+}
+
+export const NOTEBOOK_READER = Symbol('NOTEBOOK_READER');

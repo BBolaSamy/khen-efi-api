@@ -14,6 +14,7 @@ import {
   rebuildStreak,
 } from '../domain/streak';
 import { applyTreeChange, isThirsty, onDayClosed, rebuildTree, TreeConfig } from '../domain/tree';
+import { MedalRepository } from '../infra/medal.repository';
 import { ProgressRepository } from '../infra/progress.repository';
 
 type Marks = Record<string, number>;
@@ -35,6 +36,7 @@ export interface ProgressSummary {
   level: number | null;
   part: number | null;
   stage: string | null;
+  medals: number;
   tree: { stage: number; thirsty: boolean; dead: boolean };
 }
 
@@ -92,6 +94,7 @@ export class ProgressService {
     private readonly progress: ProgressRepository,
     private readonly programs: ProgramsService,
     private readonly outbox: Outbox,
+    private readonly medals: MedalRepository,
   ) {}
 
   async read(profileId: string, today: Day, rules: ProgressRules): Promise<ProgressSnapshot> {
@@ -163,9 +166,10 @@ export class ProgressService {
    * queries whatever the number of profiles. System mode.
    */
   async summaries(profileIds: string[], today: Day): Promise<Map<string, ProgressSummary>> {
-    const [states, enrollments] = await Promise.all([
+    const [states, enrollments, medals] = await Promise.all([
       this.progress.findMany(profileIds),
       this.programs.currentMany(profileIds),
+      this.medals.countMany(profileIds),
     ]);
     const versionIds = [...new Set([...enrollments.values()].map((e) => e.programVersionId))];
     const versions = new Map(
@@ -185,6 +189,7 @@ export class ProgressService {
         level: enrollment?.level ?? null,
         part: enrollment?.part ?? null,
         stage: enrollment?.stage ?? null,
+        medals: medals.get(id) ?? 0,
         tree: {
           stage: state.tree.stage,
           thirsty: version ? isThirsty(state.tree, today, version.definition.tree) : false,

@@ -1944,6 +1944,124 @@
         ]
       }
     },
+    "/v1/people/{personRef}/summary": {
+      "get": {
+        "operationId": "People_summary",
+        "parameters": [
+          {
+            "name": "personRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonSummaryDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "supervision"
+        ]
+      }
+    },
+    "/v1/people/{personRef}/days/{day}": {
+      "get": {
+        "operationId": "People_day",
+        "parameters": [
+          {
+            "name": "personRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "day",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowerDayDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "supervision"
+        ]
+      }
+    },
     "/v1/integration/people/{ref}": {
       "put": {
         "operationId": "Integration_putPerson",
@@ -4108,6 +4226,266 @@
           "cohort_id",
           "day",
           "items"
+        ]
+      },
+      "SummaryTreeDto": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "number",
+            "example": 3
+          },
+          "thirsty": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "stage",
+          "thirsty"
+        ]
+      },
+      "PersonSummaryDto": {
+        "type": "object",
+        "properties": {
+          "person_ref": {
+            "type": "string",
+            "example": "5512"
+          },
+          "linked": {
+            "type": "boolean",
+            "example": true,
+            "description": "false: has not activated the app; the rest is null"
+          },
+          "stage": {
+            "type": "object",
+            "nullable": true,
+            "example": "primary"
+          },
+          "level": {
+            "type": "object",
+            "nullable": true,
+            "example": 1
+          },
+          "part": {
+            "type": "object",
+            "nullable": true,
+            "example": 2
+          },
+          "streak": {
+            "type": "object",
+            "nullable": true,
+            "example": 9
+          },
+          "longest_streak": {
+            "type": "object",
+            "nullable": true,
+            "example": 21
+          },
+          "tree": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SummaryTreeDto"
+              }
+            ]
+          },
+          "complete_days_7d": {
+            "type": "object",
+            "nullable": true,
+            "example": 5
+          },
+          "complete_days_30d": {
+            "type": "object",
+            "nullable": true,
+            "example": 19
+          },
+          "medals": {
+            "type": "object",
+            "nullable": true,
+            "example": 7
+          },
+          "last_confession": {
+            "type": "object",
+            "nullable": true,
+            "example": "2026-10-30"
+          },
+          "last_communion": {
+            "type": "object",
+            "nullable": true,
+            "example": "2026-11-15"
+          },
+          "needs_encouragement": {
+            "type": "object",
+            "nullable": true,
+            "example": false
+          }
+        },
+        "required": [
+          "person_ref",
+          "linked",
+          "stage",
+          "level",
+          "part",
+          "streak",
+          "longest_streak",
+          "tree",
+          "complete_days_7d",
+          "complete_days_30d",
+          "medals",
+          "last_confession",
+          "last_communion",
+          "needs_encouragement"
+        ]
+      },
+      "FollowerItemDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "bible"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "check",
+              "count"
+            ],
+            "example": "count"
+          },
+          "target": {
+            "type": "number",
+            "example": 2
+          },
+          "value": {
+            "type": "number",
+            "example": 1
+          },
+          "core": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "key",
+          "type",
+          "target",
+          "value",
+          "core"
+        ]
+      },
+      "FollowerTreeDto": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "number",
+            "example": 3
+          },
+          "thirsty": {
+            "type": "boolean",
+            "example": false
+          },
+          "fruits": {
+            "type": "number",
+            "example": 2
+          },
+          "branches": {
+            "type": "number",
+            "example": 1
+          },
+          "dead": {
+            "type": "boolean",
+            "example": false
+          },
+          "planted_on": {
+            "type": "object",
+            "nullable": true,
+            "example": "2026-10-01"
+          }
+        },
+        "required": [
+          "stage",
+          "thirsty",
+          "fruits",
+          "branches",
+          "dead",
+          "planted_on"
+        ]
+      },
+      "FollowerProgressDto": {
+        "type": "object",
+        "properties": {
+          "streak": {
+            "type": "number",
+            "example": 12
+          },
+          "longest_streak": {
+            "type": "number",
+            "example": 21
+          },
+          "level": {
+            "type": "number",
+            "example": 2
+          },
+          "part": {
+            "type": "number",
+            "example": 1
+          },
+          "complete_days": {
+            "type": "number",
+            "example": 47
+          },
+          "days_needed": {
+            "type": "number",
+            "example": 120
+          },
+          "tree": {
+            "$ref": "#/components/schemas/FollowerTreeDto"
+          }
+        },
+        "required": [
+          "streak",
+          "longest_streak",
+          "level",
+          "part",
+          "complete_days",
+          "days_needed",
+          "tree"
+        ]
+      },
+      "FollowerDayDto": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "example": "2026-11-21"
+          },
+          "editable": {
+            "type": "boolean",
+            "example": false,
+            "description": "Always false: a servant never marks for anyone"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowerItemDto"
+            }
+          },
+          "complete": {
+            "type": "boolean",
+            "example": false
+          },
+          "progress": {
+            "$ref": "#/components/schemas/FollowerProgressDto"
+          }
+        },
+        "required": [
+          "day",
+          "editable",
+          "items",
+          "complete",
+          "progress"
         ]
       },
       "PhonesDto": {

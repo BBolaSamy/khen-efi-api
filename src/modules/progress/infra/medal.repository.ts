@@ -24,6 +24,17 @@ export class MedalRepository {
     }));
   }
 
+  /** How many medals each profile holds (one query). */
+  async countMany(profileIds: string[]): Promise<Map<string, number>> {
+    if (profileIds.length === 0) return new Map();
+    const rows = await this.db.client.medalAward.groupBy({
+      by: ['profileId'],
+      where: { profileId: { in: profileIds } },
+      _count: { _all: true },
+    });
+    return new Map(rows.map((r) => [r.profileId, r._count._all]));
+  }
+
   async awards(profileId: string): Promise<Award[]> {
     const rows = await this.db.client.medalAward.findMany({
       where: { profileId },

@@ -91,7 +91,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-054 | done | local | Run per kind in pages; alert = error log + Sentry on after_resend (#110) |
 | S-055 | done | local | Guide docs/church-admin-sync.md; import script tested on an invented export |
 | S-056 | done | local | needs_encouragement assumed, E3traf followup.ts missing (#111); fixed query count tested |
-| S-057 | todo | | |
+| S-057 | done | local | NOTEBOOK_READER port (#114); allowed-field test on both responses |
 | S-058 | todo | | |
 | S-059 | todo | | |
 | S-060 | todo | | |

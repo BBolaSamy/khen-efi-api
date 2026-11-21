@@ -10,10 +10,10 @@
 **As a servant, I open one makhdoum and see his progress, and nothing private.**
 
 ## Backend
-- [ ] `GET /v1/people/{ref}/summary` returns the shape of section 11. Unknown ref: `404 person_not_synced`. Not linked yet: `linked: false` with no progress.
-- [ ] `GET /v1/people/{ref}/days/{day}` returns the day shape, read-only.
-- [ ] Neither response can contain personal writings; a test asserts the allowed field list.
-- [ ] No write route exists for a follower on someone else's days.
-- [ ] A person outside the caller's `supervision` returns `403`.
+- [x] `GET /v1/people/{ref}/summary` returns the shape of section 11. Unknown ref: `404 person_not_synced`. Not linked yet: `linked: false` with no progress.
+- [x] `GET /v1/people/{ref}/days/{day}` returns the day shape, read-only.
+- [x] Neither response can contain personal writings; a test asserts the allowed field list.
+- [x] No write route exists for a follower on someone else's days.
+- [x] A person outside the caller's `supervision` returns `403`.
 ## App
 - [ ] Church Admin: "Notebook" button on the person's page.

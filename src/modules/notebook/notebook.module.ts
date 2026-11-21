@@ -7,7 +7,9 @@ import { DaysController } from './api/days.controller';
 import { ProgressController } from './api/progress.controller';
 import { RuleController } from './api/rule.controller';
 import { SacramentsController } from './api/sacraments.controller';
+import { FollowerReads } from './application/follower-reads';
 import { NightlyClose } from './application/nightly-close';
+import { NOTEBOOK_READER } from '../../platform/ports/notebook-reader';
 import { NotebookService } from './application/notebook.service';
 import { SacramentsService } from './application/sacraments.service';
 import { SundayReminders } from './application/sunday-reminders';
@@ -21,6 +23,8 @@ import { SacramentRepository } from './infra/sacrament.repository';
   controllers: [DaysController, RuleController, ProgressController, SacramentsController],
   providers: [
     NotebookService,
+    FollowerReads,
+    { provide: NOTEBOOK_READER, useExisting: FollowerReads },
     NightlyClose,
     SacramentsService,
     SundayReminders,
@@ -29,7 +33,7 @@ import { SacramentRepository } from './infra/sacrament.repository';
     MarkEventRepository,
     RuleVersionRepository,
   ],
-  exports: [NotebookService],
+  exports: [NotebookService, NOTEBOOK_READER],
 })
 export class NotebookModule implements OnModuleInit {
   constructor(
