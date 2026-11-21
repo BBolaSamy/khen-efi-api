@@ -29,3 +29,11 @@ export const FEATURE_KEY = 'core:feature';
  * answers 403 feature_disabled when it is off for the route's profile.
  */
 export const FeatureKey = (key: string) => SetMetadata(FEATURE_KEY, key);
+
+export const READS_OTHERS_DATA = 'core:reads-others-data';
+
+/**
+ * The route returns another person's data to the caller (a follower): it must write
+ * access_log, and docs/routes.md lists it (S-076).
+ */
+export const ReadsOthersData = () => SetMetadata(READS_OTHERS_DATA, true);

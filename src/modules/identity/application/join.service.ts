@@ -8,7 +8,7 @@ import { RateLimiter } from '../../../platform/rate-limit/rate-limiter';
 import { ChurchSettings } from '../../../platform/settings/church-settings';
 import { type Day, dateToDay, dayToDate } from '../../../shared/day';
 import { LinkRequested, ProfileLinked } from '../events';
-import { decideJoin, JOIN_ATTEMPTS_PER_DAY, JOIN_ATTEMPTS_PER_IP_PER_DAY } from '../domain/join';
+import { decideJoin } from '../domain/join';
 import { evaluate, evaluateInCohort } from '../domain/matching';
 import { matchWithTwins } from '../domain/twins';
 import { AccountRepository } from '../infra/account.repository';
@@ -80,13 +80,13 @@ export class JoinService {
         fields: [{ field: 'phone', problems: ['phone must be an Egyptian mobile number'] }],
       });
     }
-    this.limiter.consume(`join:ip:${ip}`, JOIN_ATTEMPTS_PER_IP_PER_DAY, DAY_MS);
+    this.limiter.consume(`join:ip:${ip}`, this.config.rateLimits.join_per_ip_per_day, DAY_MS);
 
     return this.system.forTenantInRequest(tenantId, 'profiles.join', async () => {
       const earlier = await this.requests.findByOp(accountId, entry.opId);
       if (earlier) return this.resultOf(earlier);
       const tries = await this.requests.attemptsSince(accountId, new Date(now.getTime() - DAY_MS));
-      if (tries >= JOIN_ATTEMPTS_PER_DAY) {
+      if (tries >= this.config.rateLimits.join_per_account_per_day) {
         throw new CoreError('rate_limited', 'Too many attempts today', {
           retry_after_seconds: 24 * 60 * 60,
         });

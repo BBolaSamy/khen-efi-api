@@ -2,7 +2,7 @@ import { Body, Controller, Get, HttpCode, Param, Post, Req } from '@nestjs/commo
 import { CoreError } from '../../../platform/errors/core-error';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { AuthRequest } from '../../../platform/auth/auth-request';
-import { RequireScopes } from '../../../platform/auth/decorators';
+import { ReadsOthersData, RequireScopes } from '../../../platform/auth/decorators';
 import { NoTransaction } from '../../../platform/database/transaction.interceptor';
 import { cairoToday } from '../../../shared/day';
 import { FollowUpService } from '../application/follow-up.service';
@@ -35,6 +35,7 @@ export class CohortsController {
   /** Each member the caller may follow: marked today, the last 7 days, streak, level. */
   @Get(':cohortId/summary')
   @ApiOkResponse({ type: CohortSummaryDto })
+  @ReadsOthersData()
   async summary(
     @Req() req: AuthRequest,
     @Param('cohortId') cohortId: string,

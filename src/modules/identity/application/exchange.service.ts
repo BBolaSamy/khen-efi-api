@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { APP_CONFIG, AppConfig } from '../../../platform/config/config';
 import { Prisma } from '@prisma/client';
 import { ClientAppRecord, ClientApps } from '../../../platform/auth/client-apps';
 import { UnitOfWork } from '../../../platform/database/unit-of-work';
@@ -9,8 +10,6 @@ import { FirebaseVerifier } from '../infra/firebase-verifier';
 import { SessionService, SessionTokens } from './session.service';
 
 const MINUTE = 60_000;
-export const EXCHANGE_LIMIT_PER_IP = 30;
-export const EXCHANGE_LIMIT_PER_IDENTITY = 10;
 
 /** Sign-in: a Firebase ID token from a client app's own project becomes a Core session. */
 @Injectable()
@@ -22,10 +21,24 @@ export class ExchangeService {
     private readonly accounts: AccountRepository,
     private readonly sessions: SessionService,
     private readonly limiter: RateLimiter,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
+  /** A refresh, limited per IP (S-076); the token itself is single-use. */
+  limitRefresh(ip: string): void {
+    this.limiter.consume(
+      `refresh:ip:${ip}`,
+      this.config.rateLimits.refresh_per_ip_per_minute,
+      MINUTE,
+    );
+  }
+
   async exchange(idToken: string, clientAppKey: string, ip: string): Promise<SessionTokens> {
-    this.limiter.consume(`exchange:ip:${ip}`, EXCHANGE_LIMIT_PER_IP, MINUTE);
+    this.limiter.consume(
+      `exchange:ip:${ip}`,
+      this.config.rateLimits.exchange_per_ip_per_minute,
+      MINUTE,
+    );
 
     const app = await this.uow.run({}, () => this.clientApps.find(clientAppKey));
     if (!app) {
@@ -43,7 +56,7 @@ export class ExchangeService {
     }
     this.limiter.consume(
       `exchange:uid:${app.firebaseProjectId}:${uid}`,
-      EXCHANGE_LIMIT_PER_IDENTITY,
+      this.config.rateLimits.exchange_per_identity_per_minute,
       MINUTE,
     );
 

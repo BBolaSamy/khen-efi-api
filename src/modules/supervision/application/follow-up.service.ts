@@ -1,4 +1,5 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
+import { APP_CONFIG, AppConfig } from '../../../platform/config/config';
 import { PeopleService } from '../../identity';
 import { DayClosed, ProgressService } from '../../progress';
 import { defineEvent } from '../../../platform/outbox/event';
@@ -37,8 +38,6 @@ function servantsCohort(c: CohortRow): CohortRow {
   };
 }
 
-/** Encouragements a servant may send per day (assumption 130). */
-export const ENCOURAGEMENTS_PER_DAY = 5;
 const DAY_MS = 24 * 60 * 60_000;
 
 export interface EncourageResult {
@@ -73,6 +72,7 @@ export class FollowUpService implements OnModuleInit {
     private readonly outbox: Outbox,
     private readonly log: AccessLogRepository,
     private readonly limiter: RateLimiter,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
   onModuleInit(): void {
@@ -197,7 +197,11 @@ export class FollowUpService implements OnModuleInit {
   ): Promise<EncourageResult> {
     return this.access.run(accountId, 'cohorts.encourage', async (servant) => {
       const subtree = await this.access.cohortSubtree(servant, cohortId);
-      this.limiter.consume(`encourage:${servant.profileId}`, ENCOURAGEMENTS_PER_DAY, DAY_MS);
+      this.limiter.consume(
+        `encourage:${servant.profileId}`,
+        this.config.rateLimits.encourage_per_servant_per_day,
+        DAY_MS,
+      );
       const facts = (await this.people.memberFacts(await this.repo.membersOf(subtree))).filter(
         (f) => f.active && f.personRef !== null,
       );

@@ -15,9 +15,6 @@ import { ProfileRepository } from '../infra/profile.repository';
 import { CHURCH_ADMIN_APP } from './provisioning.service';
 
 const HOUR_MS = 60 * 60_000;
-/** Claims per account and per IP per hour (assumption 104). */
-export const CLAIMS_PER_ACCOUNT_PER_HOUR = 5;
-export const CLAIMS_PER_IP_PER_HOUR = 20;
 
 /**
  * A servant who is also a parent opens his servant notebook from the makhdoum app too
@@ -69,8 +66,12 @@ export class ClaimService {
     if (clientApp === CHURCH_ADMIN_APP) {
       throw new CoreError('forbidden', 'Church Admin already opens this profile');
     }
-    this.limiter.consume(`claim:ip:${ip}`, CLAIMS_PER_IP_PER_HOUR, HOUR_MS);
-    this.limiter.consume(`claim:account:${accountId}`, CLAIMS_PER_ACCOUNT_PER_HOUR, HOUR_MS);
+    this.limiter.consume(`claim:ip:${ip}`, this.config.rateLimits.claim_per_ip_per_hour, HOUR_MS);
+    this.limiter.consume(
+      `claim:account:${accountId}`,
+      this.config.rateLimits.claim_per_account_per_hour,
+      HOUR_MS,
+    );
     const invalid = () =>
       new CoreError('validation_failed', 'The code is wrong, used or expired', {
         fields: [{ field: 'code', problems: ['code is wrong, used or expired'] }],

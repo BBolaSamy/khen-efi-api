@@ -47,7 +47,13 @@ export class PinController {
     @Body() body: UnlockDto,
   ): Promise<UnlockedDto> {
     const scope = { ...req.coreScope, profileId };
-    const result = await this.pins.unlock(scope, req.auth!.sessionId, body.pin);
+    const result = await this.pins.unlock(
+      scope,
+      req.auth!.sessionId,
+      body.pin,
+      new Date(),
+      req.ip ?? 'unknown',
+    );
     return { unlocked_until: result.unlockedUntil?.toISOString() ?? null };
   }
 }

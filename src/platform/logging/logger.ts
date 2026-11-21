@@ -20,6 +20,19 @@ export const REDACTED_KEYS = [
   'displayName',
   'first_name',
   'last_name',
+  'typed_name',
+  'push_token',
+  'pushToken',
+  'code',
+  'confirm',
+  'pin',
+  'invite',
+  'choice',
+  'email',
+  'birth_date',
+  'x-integration-key',
+  'x-core-signature',
+  'cookie',
 ];
 
 const REDACT_PATHS = REDACTED_KEYS.flatMap((k) => [k, `*.${k}`, `*.*.${k}`]);

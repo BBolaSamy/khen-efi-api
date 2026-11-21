@@ -51,4 +51,18 @@ describe('logger', () => {
     expect(text).not.toMatch(/eyJ|مينا|\+2010|r1"/);
     expect(text).toContain('[redacted]');
   });
+
+  it('never writes push tokens, claim codes, typed names, PINs, emails or the server key', () => {
+    const { lines, log } = capture();
+    log.info(
+      {
+        body: { push_token: 'fcm-SECRET', code: 'ABCD-EF23', pin: '4321', confirm: 'مينا' },
+        request: { typed_name: 'مينا عادل', email: 'x@example.test', birth_date: '2015-03-14' },
+        headers: { 'x-integration-key': 'KEY-SECRET', cookie: 'c=SECRET' },
+      },
+      'sensitive',
+    );
+    const text = JSON.stringify(lines[0]);
+    expect(text).not.toMatch(/SECRET|ABCD-EF23|4321|مينا|example\.test|2015-03-14/);
+  });
 });

@@ -3,6 +3,7 @@ import { ModuleRef, Reflector } from '@nestjs/core';
 import { timingSafeEqual } from 'node:crypto';
 import { APP_CONFIG, AppConfig } from '../config/config';
 import { UnitOfWork } from '../database/unit-of-work';
+import { RateLimiter } from '../rate-limit/rate-limiter';
 import { CoreError } from '../errors/core-error';
 import { AccessTokens } from './access-token';
 import type { AuthRequest } from './auth-request';
@@ -32,6 +33,7 @@ export class AuthGuard implements CanActivate {
     private readonly uow: UnitOfWork,
     private readonly moduleRef: ModuleRef,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
+    private readonly limiter?: RateLimiter,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -78,6 +80,11 @@ export class AuthGuard implements CanActivate {
     if (!key || !tenantId || typeof sent !== 'string' || !sameSecret(sent, key)) {
       throw new CoreError('unauthenticated', 'A valid integration key is required');
     }
+    this.limiter?.consume(
+      `integration:${tenantId}`,
+      this.config.rateLimits.integration_per_minute,
+      60_000,
+    );
     request.coreScope = { tenantId };
     request.coreSystem = true;
     return true;

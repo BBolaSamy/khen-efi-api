@@ -43,7 +43,8 @@ export class AuthController {
   @Post('refresh')
   @HttpCode(200)
   @ApiOkResponse({ type: SessionTokensDto })
-  async refresh(@Body() body: RefreshRequestDto): Promise<SessionTokensDto> {
+  async refresh(@Body() body: RefreshRequestDto, @Ip() ip: string): Promise<SessionTokensDto> {
+    this.exchanges.limitRefresh(ip);
     return toTokensDto(await this.sessions.refresh(body.refresh_token));
   }
 }

@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { AuthRequest } from '../../../platform/auth/auth-request';
-import { RequireScopes } from '../../../platform/auth/decorators';
+import { ReadsOthersData, RequireScopes } from '../../../platform/auth/decorators';
 import { NoTransaction } from '../../../platform/database/transaction.interceptor';
 import { LinkRequestsService } from '../application/link-requests.service';
 import {
@@ -26,6 +26,7 @@ export class LinkRequestsController {
   /** Provisional links and pending requests of the cohort: typed data next to Church Admin's. */
   @Get('cohorts/:cohortId/link-requests')
   @ApiOkResponse({ type: LinkRequestListDto })
+  @ReadsOthersData()
   async list(
     @Req() req: AuthRequest,
     @Param('cohortId') cohortId: string,

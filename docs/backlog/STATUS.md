@@ -106,7 +106,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-073 | done | local | Settings in platform (#139); join role self from the minimum study year (#140) |
 | S-074 | done | local | Level carried over (#141); foreign personal rule ends today (#142) |
 | S-075 | done | local | Confirmation = first name (#143); erasers per module (#144) |
-| S-076 | todo | | |
+| S-076 | done | local | Limits in config; routes.md + check; 403 sweep; audit in docs/security.md (#146) |
 | S-077 | todo | | |
 | S-078 | todo | | |
 | S-079 | todo | | |

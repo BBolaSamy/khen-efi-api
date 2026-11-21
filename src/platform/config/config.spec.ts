@@ -27,4 +27,13 @@ describe('loadConfig', () => {
       loadConfig({ ...base, ENVIRONMENT: 'staging', FIREBASE_AUTH_EMULATOR_HOST: 'x:9099' }),
     ).not.toThrow();
   });
+
+  it('reads each rate limit from RATE_LIMIT_<NAME>, with defaults, and refuses a bad one', () => {
+    expect(loadConfig(base).rateLimits.refresh_per_ip_per_minute).toBe(60);
+    const set = loadConfig({ ...base, RATE_LIMIT_REFRESH_PER_IP_PER_MINUTE: '5' });
+    expect(set.rateLimits.refresh_per_ip_per_minute).toBe(5);
+    expect(() => loadConfig({ ...base, RATE_LIMIT_JOIN_PER_IP_PER_DAY: 'many' })).toThrow(
+      /RATE_LIMIT_JOIN_PER_IP_PER_DAY/,
+    );
+  });
 });

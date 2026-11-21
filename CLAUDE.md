@@ -110,6 +110,8 @@ npm run db:seed                   # fake data for local work
 npm run progress:rebuild          # recalculate every profile's progress from day_log
 npm run openapi                   # write openapi.json
 npm run openapi:check             # fail if openapi.json is out of date
+npm run routes                    # write docs/routes.md (every route, its access and feature)
+npm run routes:check              # fail if docs/routes.md is out of date
 npm run openapi:breaking          # fail on a breaking change under /v1 against staging
 npm run db:check-schema           # fail if schema.prisma and the migrations disagree
 npm run check:boundaries          # module import rules

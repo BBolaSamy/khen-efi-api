@@ -11,11 +11,6 @@ export interface TargetState {
   hasData: boolean;
 }
 
-/** At most this many join attempts per account per day (assumption 89). */
-export const JOIN_ATTEMPTS_PER_DAY = 5;
-/** And per IP address per day, for many accounts behind one address. */
-export const JOIN_ATTEMPTS_PER_IP_PER_DAY = 20;
-
 /**
  * High links at once, provisionally, but only an empty profile nobody opens yet: anything
  * else would expose data on a number that was never verified. Medium waits for the servant.

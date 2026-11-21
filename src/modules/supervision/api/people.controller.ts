@@ -2,7 +2,7 @@ import { Body, Controller, Get, Param, Put, Req } from '@nestjs/common';
 import { CoreError } from '../../../platform/errors/core-error';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { AuthRequest } from '../../../platform/auth/auth-request';
-import { RequireScopes } from '../../../platform/auth/decorators';
+import { ReadsOthersData, RequireScopes } from '../../../platform/auth/decorators';
 import { NoTransaction } from '../../../platform/database/transaction.interceptor';
 import { PeopleFollowService } from '../application/people-follow.service';
 import {
@@ -32,6 +32,7 @@ export class PeopleController {
   /** The summary. 404 person_not_synced: "still being prepared". linked false: not activated. */
   @Get('summary')
   @ApiOkResponse({ type: PersonSummaryDto })
+  @ReadsOthersData()
   async summary(
     @Req() req: AuthRequest,
     @Param('personRef') personRef: string,
@@ -42,6 +43,7 @@ export class PeopleController {
   /** One day, read-only. */
   @Get('days/:day')
   @ApiOkResponse({ type: FollowerDayDto })
+  @ReadsOthersData()
   async day(
     @Req() req: AuthRequest,
     @Param('personRef') personRef: string,
@@ -53,6 +55,7 @@ export class PeopleController {
   /** The rule in force, who set it, and the items the stage offers. */
   @Get('rule')
   @ApiOkResponse({ type: FollowerRuleDto })
+  @ReadsOthersData()
   async rule(
     @Req() req: AuthRequest,
     @Param('personRef') personRef: string,

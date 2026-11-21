@@ -1,4 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { APP_CONFIG, AppConfig } from '../../../platform/config/config';
+import { RateLimiter } from '../../../platform/rate-limit/rate-limiter';
+import { Inject, Injectable } from '@nestjs/common';
 import { DataScope } from '../../../platform/context/request-context';
 import { UnitOfWork } from '../../../platform/database/unit-of-work';
 import { CoreError } from '../../../platform/errors/core-error';
@@ -25,6 +27,8 @@ export class PinService {
     private readonly uow: UnitOfWork,
     private readonly profiles: ProfileRepository,
     private readonly unlocks: UnlockRepository,
+    private readonly limiter: RateLimiter,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
   /**
@@ -57,7 +61,14 @@ export class PinService {
     sessionId: string,
     pin: string,
     now = new Date(),
+    ip = 'unknown',
   ): Promise<{ unlockedUntil: Date | null }> {
+    // Beyond the profile's own growing lock: many profiles tried from one address (S-076).
+    this.limiter.consume(
+      `unlock:ip:${ip}`,
+      this.config.rateLimits.unlock_per_ip_per_minute,
+      60_000,
+    );
     const outcome = await this.uow.run(scope, async (): Promise<UnlockOutcome> => {
       const state = await this.profiles.pinState(scope.profileId);
       if (state.pinHash === null) return { ok: true, unlockedUntil: null };

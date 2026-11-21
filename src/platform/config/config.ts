@@ -1,3 +1,37 @@
+/**
+ * Rate limits (S-076), each overridable with RATE_LIMIT_<NAME> (e.g.
+ * RATE_LIMIT_EXCHANGE_PER_IP_PER_MINUTE=60). Counted per instance, in memory, except the
+ * join's daily count per account, which is counted from link_request.
+ */
+export const DEFAULT_RATE_LIMITS = {
+  exchange_per_ip_per_minute: 30,
+  exchange_per_identity_per_minute: 10,
+  refresh_per_ip_per_minute: 60,
+  join_per_account_per_day: 5,
+  join_per_ip_per_day: 20,
+  claim_per_account_per_hour: 5,
+  claim_per_ip_per_hour: 20,
+  unlock_per_ip_per_minute: 30,
+  encourage_per_servant_per_day: 5,
+  integration_per_minute: 1200,
+};
+
+export type RateLimits = typeof DEFAULT_RATE_LIMITS;
+
+function rateLimits(env: NodeJS.ProcessEnv): RateLimits {
+  const out = { ...DEFAULT_RATE_LIMITS };
+  for (const key of Object.keys(out) as (keyof RateLimits)[]) {
+    const raw = env[`RATE_LIMIT_${key.toUpperCase()}`];
+    if (raw === undefined || raw === '') continue;
+    const value = Number(raw);
+    if (!Number.isInteger(value) || value < 1) {
+      throw new Error(`RATE_LIMIT_${key.toUpperCase()} must be a positive integer`);
+    }
+    out[key] = value;
+  }
+  return out;
+}
+
 /** Settings read once from the environment. Nothing else reads process.env for these. */
 export interface AppConfig {
   environment: string;
@@ -26,6 +60,7 @@ export interface AppConfig {
    */
   churchAdminEventsUrl?: string;
   churchAdminEventsSecret?: string;
+  rateLimits: RateLimits;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -74,6 +109,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     integrationTenantId,
     churchAdminEventsUrl,
     churchAdminEventsSecret,
+    rateLimits: rateLimits(env),
   };
 }
 
