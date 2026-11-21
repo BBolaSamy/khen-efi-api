@@ -73,7 +73,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-031 | done | local | Pure function; used by linking (S-032) once people are synced (S-050) |
 | S-032 | done | local | Join church = INTEGRATION_TENANT_ID (#90); 5 tries/account/day (#89); linked profiles only by review (#91) |
 | S-033 | done | local | Reviewer needs view on the cohort or priest (#96); medals kept on reject (#95, owner to confirm) |
-| S-034 | todo | | |
+| S-034 | done | local | Twin rules as data-free domain (#98); suggestion = unlinked same family with birth date (#100) |
 | S-035 | todo | | |
 | S-036 | todo | | |
 | S-037 | todo | | |

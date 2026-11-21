@@ -48,6 +48,12 @@ export class LinkRequestDto {
   @ApiProperty({ enum: ['high', 'medium'], example: 'high' }) tier!: string;
   @ApiProperty({ example: false, description: 'Matched among twins by the first name' })
   twin!: boolean;
+  @ApiProperty({
+    enum: ['join', 'sibling'],
+    example: 'join',
+    description: 'sibling: the guardian accepted a sibling suggestion (typed shows the held data)',
+  })
+  source!: string;
   @ApiProperty({ type: TypedDto, description: 'What the guardian typed' }) typed!: TypedDto;
   @ApiProperty({ type: [HeldDto], description: 'What Church Admin holds; several: choose one' })
   held!: HeldDto[];
@@ -70,6 +76,7 @@ export function toLinkRequestDto(v: LinkRequestView): LinkRequestDto {
     state: v.state,
     tier: v.tier,
     twin: v.twin,
+    source: v.source,
     typed: { name: v.typedName, birth_date: v.typedBirthDate },
     held: v.held.map((h) => ({
       person_ref: h.personRef,

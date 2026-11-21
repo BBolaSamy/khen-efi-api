@@ -23,6 +23,8 @@ export interface LinkRequestView {
   state: LinkState;
   tier: Tier;
   twin: boolean;
+  /** join: typed by the guardian; sibling: an accepted sibling suggestion. */
+  source: 'join' | 'sibling';
   typedName: string;
   typedBirthDate: Day;
   createdAt: Date;
@@ -149,6 +151,7 @@ export class LinkReviewService {
         state: r.state,
         tier: r.tier,
         twin: r.twin,
+        source: r.source,
         typedName: r.typedName,
         typedBirthDate: dateToDay(r.typedBirthDate),
         createdAt: r.createdAt,

@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsDateString, IsString, IsUUID, Length } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsDateString, IsOptional, IsString, IsUUID, Length } from 'class-validator';
 import { IsArabicName } from './arabic-name.validator';
 
 export class JoinDto {
@@ -22,21 +22,59 @@ export class JoinDto {
   @IsString()
   @Length(8, 20)
   phone!: string;
+
+  @ApiPropertyOptional({
+    example: 'مارك',
+    description: 'The answer to "which one do you mean?": one of the offered first names',
+  })
+  @IsOptional()
+  @IsString()
+  @Length(2, 40)
+  @IsArabicName()
+  choice?: string;
 }
 
 export class JoinResultDto {
   @ApiProperty({
-    enum: ['linked', 'pending', 'not_found'],
+    enum: ['linked', 'pending', 'not_found', 'which_one'],
     example: 'linked',
     description:
       'linked: start now (provisional until the servant reviews). pending: waiting for your ' +
-      'servant. not_found: talk to your servant.',
+      'servant. not_found: talk to your servant. which_one: twins; send again with `choice` ' +
+      'and a new op_id.',
   })
-  outcome!: 'linked' | 'pending' | 'not_found';
+  outcome!: 'linked' | 'pending' | 'not_found' | 'which_one';
 
   @ApiProperty({ nullable: true, description: 'Open it with GET /v1/profiles when linked' })
   profile_id!: string | null;
 
   @ApiProperty({ nullable: true, description: 'The link request, when one was made' })
   request_id!: string | null;
+
+  @ApiProperty({
+    type: [String],
+    nullable: true,
+    example: null,
+    description: 'which_one only: the twins\' first names to choose from',
+  })
+  choices!: string[] | null;
+}
+
+export class AcceptSuggestionDto {
+  @ApiProperty({ description: 'Client-made UUID; the same op_id returns the first answer' })
+  @IsUUID()
+  op_id!: string;
+}
+
+/** "Is this also your child?" */
+export class SuggestionDto {
+  @ApiProperty({ description: 'Accept it with POST /v1/profiles/suggestions/{id}/accept' })
+  id!: string;
+  @ApiProperty({ example: 'مريم', description: 'The first name only' }) first_name!: string;
+  @ApiProperty({ description: "The account's profile he is a sibling of" }) sibling_of!: string;
+}
+
+export class SuggestionListDto {
+  @ApiProperty({ type: [SuggestionDto] }) items!: SuggestionDto[];
+  @ApiProperty({ nullable: true, example: null }) next_cursor!: string | null;
 }

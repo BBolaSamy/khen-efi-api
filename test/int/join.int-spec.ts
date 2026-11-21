@@ -55,6 +55,7 @@ describe('S-032 link a child by matching', () => {
       outcome: 'linked',
       profile_id: await minaId(),
       request_id: expect.any(String),
+      choices: null,
     });
     const profiles = await http(app)
       .get('/v1/profiles')
@@ -83,6 +84,7 @@ describe('S-032 link a child by matching', () => {
       outcome: 'pending',
       profile_id: null,
       request_id: expect.any(String),
+      choices: null,
     });
     await expect(stored((tx) => tx.accountProfile.count())).resolves.toBe(0);
     await expect(stored((tx) => tx.linkRequest.findFirstOrThrow())).resolves.toMatchObject({
@@ -100,7 +102,12 @@ describe('S-032 link a child by matching', () => {
       birth_date: '2014-01-01',
       phone: '01299999999',
     }).expect(200);
-    expect(res.body).toEqual({ outcome: 'not_found', profile_id: null, request_id: null });
+    expect(res.body).toEqual({
+      outcome: 'not_found',
+      profile_id: null,
+      request_id: null,
+      choices: null,
+    });
   });
 
   it('never answers with a name or anything that was not typed', async () => {
@@ -112,7 +119,12 @@ describe('S-032 link a child by matching', () => {
     const me = await signedInAccount(app, owner);
     for (const entry of [MINA, { ...MINA, name: 'مينا عادل' }, { ...MINA, phone: '01299999999' }]) {
       const res = await join(me.bearer, entry).expect(200);
-      expect(Object.keys(res.body).sort()).toEqual(['outcome', 'profile_id', 'request_id']);
+      expect(Object.keys(res.body).sort()).toEqual([
+        'choices',
+        'outcome',
+        'profile_id',
+        'request_id',
+      ]);
       const text = JSON.stringify(res.body);
       for (const word of ['فهيم', 'جرجس', '5512', '5513', '2015']) expect(text).not.toContain(word);
     }

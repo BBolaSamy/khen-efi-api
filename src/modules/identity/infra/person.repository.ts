@@ -83,6 +83,39 @@ export class PersonRepository {
     });
   }
 
+  /**
+   * Unlinked active people of the same Church Admin families as these profiles, with a
+   * birth date: the siblings to suggest. Never the profiles themselves.
+   */
+  async siblingsOf(
+    tenantId: string,
+    profileIds: string[],
+  ): Promise<{ id: string; displayName: string; siblingOf: string }[]> {
+    const own = await this.db.client.profile.findMany({
+      where: { tenantId, id: { in: profileIds }, familyRef: { not: null } },
+      select: { id: true, familyRef: true },
+    });
+    if (own.length === 0) return [];
+    const rows = await this.db.client.profile.findMany({
+      where: {
+        tenantId,
+        state: 'active',
+        personRef: { not: null },
+        birthDate: { not: null },
+        familyRef: { in: own.map((o) => o.familyRef!) },
+        id: { notIn: profileIds },
+        accounts: { none: {} },
+      },
+      select: { id: true, displayName: true, familyRef: true },
+      orderBy: [{ birthDate: 'asc' }, { id: 'asc' }],
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      displayName: r.displayName,
+      siblingOf: own.find((o) => o.familyRef === r.familyRef)!.id,
+    }));
+  }
+
   async facts(
     tenantId: string,
     profileIds: string[],

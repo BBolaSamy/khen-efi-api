@@ -584,6 +584,8 @@ model LinkRequest {
   tier           String
   state          String
   twin           Boolean   @default(false)
+  /// join: typed by the guardian; sibling: an accepted sibling suggestion.
+  source         String    @default("join")
   typedName      String    @map("typed_name")
   typedBirthDate DateTime  @map("typed_birth_date") @db.Date
   phoneHash      String    @map("phone_hash")

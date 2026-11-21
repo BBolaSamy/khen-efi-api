@@ -11,7 +11,7 @@ import {
   JOIN_ATTEMPTS_PER_DAY,
   JOIN_ATTEMPTS_PER_IP_PER_DAY,
 } from '../domain/join';
-import { match } from '../domain/matching';
+import { matchWithTwins } from '../domain/twins';
 import { AccountRepository } from '../infra/account.repository';
 import { LinkRequestRepository, LinkRequestRow } from '../infra/link-request.repository';
 import { PersonRepository } from '../infra/person.repository';
@@ -25,13 +25,17 @@ export interface JoinEntry {
   name: string;
   birthDate: Day;
   phone: string;
+  /** The guardian's answer to the twin question: one of the first names offered. */
+  choice?: string;
 }
 
 /** What the guardian is told. Never a name or anything else he did not type. */
 export interface JoinResult {
-  outcome: 'linked' | 'pending' | 'not_found';
+  outcome: 'linked' | 'pending' | 'not_found' | 'which_one';
   profileId: string | null;
   requestId: string | null;
+  /** Twins only: the first names to choose from. The one exception to "no names". */
+  choices: string[] | null;
 }
 
 /**
@@ -66,7 +70,7 @@ export class JoinService {
 
     return this.system.forTenantInRequest(tenantId, 'profiles.join', async () => {
       const earlier = await this.requests.findByOp(accountId, entry.opId);
-      if (earlier) return toResult(earlier);
+      if (earlier) return this.resultOf(earlier);
       const tries = await this.requests.attemptsSince(accountId, new Date(now.getTime() - DAY_MS));
       if (tries >= JOIN_ATTEMPTS_PER_DAY) {
         throw new CoreError('rate_limited', 'Too many attempts today', {
@@ -80,7 +84,7 @@ export class JoinService {
         phoneHash,
         accountId,
       );
-      const result = match(
+      const result = matchWithTwins(
         { name: entry.name, birthDate: entry.birthDate, phoneHash },
         rows.map((r) => ({
           personRef: r.personRef,
@@ -88,16 +92,19 @@ export class JoinService {
           birthDate: r.birthDate ? dateToDay(r.birthDate) : null,
           phoneHashes: r.phoneHashes,
         })),
+        entry.choice,
       );
       const byRef = new Map(rows.map((r) => [r.personRef, r]));
       const target = result.candidate ? byRef.get(result.candidate.personRef)! : null;
-      const state = decideJoin(
-        result,
-        target && {
-          linked: target.linked,
-          hasData: await this.profiles.hasSpiritualData(target.profileId),
-        },
-      );
+      const state = result.question
+        ? ('question' as const)
+        : decideJoin(
+            result,
+            target && {
+              linked: target.linked,
+              hasData: await this.profiles.hasSpiritualData(target.profileId),
+            },
+          );
 
       const linked = state === 'provisional';
       const request = await this.requests.create({
@@ -108,7 +115,7 @@ export class JoinService {
         candidateIds: result.candidates.map((c) => byRef.get(c.personRef)!.profileId),
         tier: result.tier,
         state,
-        twin: false,
+        twin: result.twin,
         typedName: entry.name.trim(),
         typedBirthDate: dayToDate(entry.birthDate),
         phoneHash,
@@ -122,19 +129,29 @@ export class JoinService {
           account_id: accountId,
         });
       }
-      return toResult(request);
+      return this.resultOf(request);
     });
   }
-}
 
-function toResult(r: LinkRequestRow): JoinResult {
-  switch (r.state) {
-    case 'provisional':
-    case 'approved':
-      return { outcome: 'linked', profileId: r.profileId, requestId: r.id };
-    case 'pending':
-      return { outcome: 'pending', profileId: null, requestId: r.id };
-    default:
-      return { outcome: 'not_found', profileId: null, requestId: null };
+  /** The answer for a stored attempt: the same one on every repeat of its op_id. */
+  async resultOf(r: LinkRequestRow): Promise<JoinResult> {
+    switch (r.state) {
+      case 'provisional':
+      case 'approved':
+        return { outcome: 'linked', profileId: r.profileId, requestId: r.id, choices: null };
+      case 'pending':
+        return { outcome: 'pending', profileId: null, requestId: r.id, choices: null };
+      case 'question': {
+        const held = await this.people.held(r.candidateIds);
+        const first = (name: string) => name.trim().split(/\s+/)[0] ?? '';
+        const order = new Map(r.candidateIds.map((id, i) => [id, i]));
+        const choices = held
+          .sort((a, b) => order.get(a.id)! - order.get(b.id)!)
+          .map((p) => first(p.displayName));
+        return { outcome: 'which_one', profileId: null, requestId: null, choices };
+      }
+      default:
+        return { outcome: 'not_found', profileId: null, requestId: null, choices: null };
+    }
   }
 }

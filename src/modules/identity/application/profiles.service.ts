@@ -84,6 +84,12 @@ export class ProfilesService implements ProfileAccess {
     return { tenantId: link.tenantId, role: link.role, locked };
   }
 
+  /** The account's profiles and their churches, without facets. */
+  async linkedRefs(accountId: string): Promise<ProfileRef[]> {
+    const linked = await this.profiles.listForAccount(accountId);
+    return linked.map((p) => ({ profileId: p.id, tenantId: p.tenantId }));
+  }
+
   /** The profiles this account may open. Runs in the request's unit of work. */
   async list(accountId: string): Promise<ProfileSummary[]> {
     const linked = await this.profiles.listForAccount(accountId);

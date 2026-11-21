@@ -236,6 +236,117 @@
         ]
       }
     },
+    "/v1/profiles/suggestions": {
+      "get": {
+        "operationId": "Join_suggestions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestionListDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profiles"
+        ]
+      }
+    },
+    "/v1/profiles/suggestions/{id}/accept": {
+      "post": {
+        "operationId": "Join_accept",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptSuggestionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinResultDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profiles"
+        ]
+      }
+    },
     "/v1/profiles/{profileId}/pin": {
       "put": {
         "description": "The profile must be open (unlocked if it already has a PIN). Other sessions must unlock again. pin: null removes it.",
@@ -1999,6 +2110,11 @@
             "type": "string",
             "example": "01012345678",
             "description": "The child's, the father's or the mother's"
+          },
+          "choice": {
+            "type": "string",
+            "example": "مارك",
+            "description": "The answer to \"which one do you mean?\": one of the offered first names"
           }
         },
         "required": [
@@ -2016,10 +2132,11 @@
             "enum": [
               "linked",
               "pending",
-              "not_found"
+              "not_found",
+              "which_one"
             ],
             "example": "linked",
-            "description": "linked: start now (provisional until the servant reviews). pending: waiting for your servant. not_found: talk to your servant."
+            "description": "linked: start now (provisional until the servant reviews). pending: waiting for your servant. not_found: talk to your servant. which_one: twins; send again with `choice` and a new op_id."
           },
           "profile_id": {
             "type": "object",
@@ -2030,12 +2147,77 @@
             "type": "object",
             "nullable": true,
             "description": "The link request, when one was made"
+          },
+          "choices": {
+            "nullable": true,
+            "example": null,
+            "description": "which_one only: the twins' first names to choose from",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
           "outcome",
           "profile_id",
-          "request_id"
+          "request_id",
+          "choices"
+        ]
+      },
+      "SuggestionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Accept it with POST /v1/profiles/suggestions/{id}/accept"
+          },
+          "first_name": {
+            "type": "string",
+            "example": "مريم",
+            "description": "The first name only"
+          },
+          "sibling_of": {
+            "type": "string",
+            "description": "The account's profile he is a sibling of"
+          }
+        },
+        "required": [
+          "id",
+          "first_name",
+          "sibling_of"
+        ]
+      },
+      "SuggestionListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuggestionDto"
+            }
+          },
+          "next_cursor": {
+            "type": "object",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "AcceptSuggestionDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "description": "Client-made UUID; the same op_id returns the first answer"
+          }
+        },
+        "required": [
+          "op_id"
         ]
       },
       "SetPinDto": {
@@ -3139,6 +3321,15 @@
             "example": false,
             "description": "Matched among twins by the first name"
           },
+          "source": {
+            "type": "string",
+            "enum": [
+              "join",
+              "sibling"
+            ],
+            "example": "join",
+            "description": "sibling: the guardian accepted a sibling suggestion (typed shows the held data)"
+          },
           "typed": {
             "description": "What the guardian typed",
             "allOf": [
@@ -3163,6 +3354,7 @@
           "state",
           "tier",
           "twin",
+          "source",
           "typed",
           "held",
           "created_at"

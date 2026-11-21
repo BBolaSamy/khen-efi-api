@@ -2,7 +2,14 @@ import { Injectable } from '@nestjs/common';
 import { Db } from '../../../platform/database/db';
 import type { Tier } from '../domain/matching';
 
-export type LinkState = 'provisional' | 'pending' | 'approved' | 'rejected' | 'not_found';
+export type LinkState =
+  | 'provisional'
+  | 'pending'
+  | 'approved'
+  | 'rejected'
+  | 'not_found'
+  | 'question';
+export type LinkSource = 'join' | 'sibling';
 
 export interface LinkRequestRow {
   id: string;
@@ -13,6 +20,7 @@ export interface LinkRequestRow {
   tier: Tier;
   state: LinkState;
   twin: boolean;
+  source: LinkSource;
   typedName: string;
   typedBirthDate: Date;
   phoneHash: string;
@@ -69,6 +77,7 @@ export class LinkRequestRepository {
     tier: Tier;
     state: LinkState;
     twin: boolean;
+    source?: LinkSource;
     typedName: string;
     typedBirthDate: Date;
     phoneHash: string;
@@ -87,6 +96,7 @@ function toRow(r: {
   tier: string;
   state: string;
   twin: boolean;
+  source: string;
   typedName: string;
   typedBirthDate: Date;
   phoneHash: string;
@@ -102,6 +112,7 @@ function toRow(r: {
     tier: r.tier as Tier,
     state: r.state as LinkState,
     twin: r.twin,
+    source: r.source as LinkSource,
     typedName: r.typedName,
     typedBirthDate: r.typedBirthDate,
     phoneHash: r.phoneHash,
