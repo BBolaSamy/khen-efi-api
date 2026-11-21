@@ -103,11 +103,16 @@ export class NotificationsService implements OnModuleInit {
     const existing = await this.inbox.findByDedupeKey(profileId, dedupeKey);
     if (!existing) return false;
     const merged = { ...existing.data };
+    let count = 0;
     for (const [key, value] of Object.entries(data)) {
-      const values = new Set([...(merged[key]?.split(',') ?? []), ...value.split(',')]);
-      merged[key] = [...values].filter(Boolean).join(',');
+      const values = [...new Set([...(merged[key]?.split(',') ?? []), ...value.split(',')])].filter(
+        Boolean,
+      );
+      merged[key] = values.join(',');
+      count = Math.max(count, values.length);
     }
-    await this.inbox.update(existing.id, groupBody, merged);
+    // "{count}" in the group's text is how many values the group now holds.
+    await this.inbox.update(existing.id, groupBody.replace('{count}', String(count)), merged);
     return true;
   }
 
