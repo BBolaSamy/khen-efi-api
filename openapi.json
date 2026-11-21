@@ -3,7 +3,7 @@
   "paths": {
     "/health": {
       "get": {
-        "operationId": "HealthController_check",
+        "operationId": "Health_check",
         "parameters": [],
         "responses": {
           "200": {
@@ -35,7 +35,7 @@
   },
   "info": {
     "title": "Spiritual Core API",
-    "description": "The one API of the Core. See docs/api-conventions.md.",
+    "description": "The one API of the Core. Conventions: errors share one shape (ErrorBodyDto), writes carry op_id, days are YYYY-MM-DD in Africa/Cairo. See docs/api-conventions.md.",
     "version": "1",
     "contact": {}
   },
@@ -78,6 +78,75 @@
           "status",
           "version",
           "database"
+        ]
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "bad_request",
+          "unauthenticated",
+          "token_expired",
+          "forbidden",
+          "user_not_provisioned",
+          "feature_disabled",
+          "not_found",
+          "person_not_synced",
+          "conflict",
+          "validation_failed",
+          "rate_limited",
+          "internal_error"
+        ]
+      },
+      "ErrorDetailDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "example": "validation_failed",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorCode"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "example": "A field is invalid"
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+              "fields": [
+                {
+                  "field": "op_id",
+                  "problems": [
+                    "op_id must be a UUID"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "details"
+        ]
+      },
+      "ErrorBodyDto": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetailDto"
+          },
+          "request_id": {
+            "type": "string",
+            "example": "req_01JD7Z8Q4M9V6T2N0R5K3H1C8B"
+          }
+        },
+        "required": [
+          "error",
+          "request_id"
         ]
       }
     }

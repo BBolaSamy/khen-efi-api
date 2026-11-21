@@ -1,0 +1,62 @@
+# Every check a story must pass before it merges. The image build and deploy come with S-009.
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [staging, main]
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the contract check reads openapi.json from the base branch
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Start PostgreSQL 18 with the same init scripts as local and the servers
+        run: |
+          cp .env.example .env
+          docker compose up -d --wait postgres
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Module boundaries
+        run: npm run check:boundaries
+
+      - name: Committed openapi.json matches the code
+        run: npm run openapi:check
+
+      - name: No breaking change under /v1
+        env:
+          OPENAPI_BASE_REF: origin/${{ github.base_ref || 'staging' }}
+        run: npm run openapi:breaking
+
+      - name: Trial of every migration on an empty database
+        run: npm run db:migrate
+
+      - name: schema.prisma matches the migrations
+        run: npm run db:check-schema
+
+      - name: Integration tests against PostgreSQL
+        run: npm run test:int

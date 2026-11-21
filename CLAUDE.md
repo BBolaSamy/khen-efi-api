@@ -103,6 +103,9 @@ npm run test:int                  # integration tests against real PostgreSQL
 npm run db:migrate                # apply migrations as core_owner
 npm run db:seed                   # fake data for local work
 npm run openapi                   # write openapi.json
+npm run openapi:check             # fail if openapi.json is out of date
+npm run openapi:breaking          # fail on a breaking change under /v1 against staging
+npm run db:check-schema           # fail if schema.prisma and the migrations disagree
 npm run check:boundaries          # module import rules
 ```
 

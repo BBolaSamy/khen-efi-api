@@ -1,5 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { APP_CONFIG, AppConfig } from './platform/config/config';
 import { ErrorFilter } from './platform/errors/error.filter';
@@ -7,6 +8,7 @@ import { createValidationPipe } from './platform/errors/validation';
 import { logger } from './platform/logging/logger';
 import { NestJsonLogger } from './platform/logging/nest-logger';
 import { initSentry } from './platform/logging/sentry';
+import { buildOpenApiDocument } from './platform/openapi/openapi';
 
 /** Global settings every instance of the app gets: main, tests and the OpenAPI script. */
 export function configureApp(app: INestApplication): void {
@@ -16,6 +18,9 @@ export function configureApp(app: INestApplication): void {
   app.useGlobalPipes(createValidationPipe());
   app.useGlobalFilters(new ErrorFilter());
   app.enableShutdownHooks();
+  if (config.environment !== 'production') {
+    SwaggerModule.setup('docs', app, () => buildOpenApiDocument(app));
+  }
 }
 
 /** Builds the application without listening. */

@@ -25,8 +25,11 @@ Start with `CLAUDE.md` (rules and commands) and `docs/system-design.md` (the des
    npm test
    npm run test:int
    npm run check:boundaries
-   npm run openapi && git diff --exit-code openapi.json
+   npm run openapi:check && npm run openapi:breaking
+   npm run db:check-schema
    ```
+
+The same checks run on every pull request (`.github/workflows/checks.yml`).
 
 ## Image
 

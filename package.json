@@ -23,7 +23,9 @@
     "check:boundaries": "ts-node --transpile-only scripts/check-boundaries.ts",
     "prisma:generate": "prisma generate --schema db/schema.prisma",
     "postinstall": "prisma generate --schema db/schema.prisma",
-    "db:check-schema": "node scripts/check-schema.mjs"
+    "db:check-schema": "node scripts/check-schema.mjs",
+    "openapi:check": "ts-node --transpile-only scripts/openapi.ts --check",
+    "openapi:breaking": "ts-node --transpile-only scripts/openapi-breaking.ts"
   },
   "prisma": {
     "schema": "db/schema.prisma"

@@ -34,7 +34,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-003 | done | local | Migration diffed against schema.prisma with no drift; core_app owns nothing |
 | S-004 | done | local | RLS proven on one pooled connection; read by a human before relying on it |
 | S-005 | done | local | Redaction covered by unit test; Sentry wired, inactive without SENTRY_DSN |
-| S-006 | todo | | |
+| S-006 | done | local | Workflow written; first real CI run happens once the repo is on GitHub |
 | S-007 | todo | | |
 | S-008 | todo | | |
 | S-009 | todo | | |
