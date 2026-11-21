@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { SignedTokens } from '../../../platform/auth/signed-token';
 import { APP_CONFIG, AppConfig } from '../../../platform/config/config';
 import { SystemWork } from '../../../platform/database/system-work';
 import { CoreError } from '../../../platform/errors/core-error';
@@ -6,11 +7,8 @@ import { Outbox } from '../../../platform/outbox/outbox';
 import { RateLimiter } from '../../../platform/rate-limit/rate-limiter';
 import { type Day, dateToDay, dayToDate } from '../../../shared/day';
 import { ProfileLinked } from '../events';
-import {
-  decideJoin,
-  JOIN_ATTEMPTS_PER_DAY,
-  JOIN_ATTEMPTS_PER_IP_PER_DAY,
-} from '../domain/join';
+import { decideJoin, JOIN_ATTEMPTS_PER_DAY, JOIN_ATTEMPTS_PER_IP_PER_DAY } from '../domain/join';
+import { evaluate, evaluateInCohort } from '../domain/matching';
 import { matchWithTwins } from '../domain/twins';
 import { AccountRepository } from '../infra/account.repository';
 import { LinkRequestRepository, LinkRequestRow } from '../infra/link-request.repository';
@@ -27,7 +25,12 @@ export interface JoinEntry {
   phone: string;
   /** The guardian's answer to the twin question: one of the first names offered. */
   choice?: string;
+  /** A class invite token (S-035): the search stays inside that class. */
+  invite?: string;
 }
+
+/** The purpose a class invite token is signed for. */
+export const CLASS_INVITE = 'class-invite';
 
 /** What the guardian is told. Never a name or anything else he did not type. */
 export interface JoinResult {
@@ -55,10 +58,17 @@ export class JoinService {
     private readonly accounts: AccountRepository,
     private readonly profiles: ProfilesService,
     private readonly outbox: Outbox,
+    private readonly tokens: SignedTokens,
   ) {}
 
-  async join(accountId: string, ip: string, entry: JoinEntry, now = new Date()): Promise<JoinResult> {
-    const tenantId = this.config.integrationTenantId;
+  async join(
+    accountId: string,
+    ip: string,
+    entry: JoinEntry,
+    now = new Date(),
+  ): Promise<JoinResult> {
+    const invite = entry.invite === undefined ? null : this.readInvite(entry.invite, now);
+    const tenantId = invite?.tenantId ?? this.config.integrationTenantId;
     if (!tenantId) throw new CoreError('conflict', 'Joining is not open yet');
     const phoneHash = this.hasher.hash(entry.phone);
     if (!phoneHash) {
@@ -78,12 +88,13 @@ export class JoinService {
         });
       }
 
-      const rows = await this.people.candidates(
-        tenantId,
-        dayToDate(entry.birthDate),
-        phoneHash,
-        accountId,
-      );
+      const rows = invite
+        ? await this.people.candidatesAmong(
+            tenantId,
+            await this.profiles.cohortMembers(invite.cohortId),
+            accountId,
+          )
+        : await this.people.candidates(tenantId, dayToDate(entry.birthDate), phoneHash, accountId);
       const result = matchWithTwins(
         { name: entry.name, birthDate: entry.birthDate, phoneHash },
         rows.map((r) => ({
@@ -93,6 +104,7 @@ export class JoinService {
           phoneHashes: r.phoneHashes,
         })),
         entry.choice,
+        invite ? evaluateInCohort : evaluate,
       );
       const byRef = new Map(rows.map((r) => [r.personRef, r]));
       const target = result.candidate ? byRef.get(result.candidate.personRef)! : null;
@@ -131,6 +143,16 @@ export class JoinService {
       }
       return this.resultOf(request);
     });
+  }
+
+  private readInvite(token: string, now: Date): { tenantId: string; cohortId: string } {
+    const payload = this.tokens.verify(CLASS_INVITE, token, now);
+    if (!payload || typeof payload.t !== 'string' || typeof payload.c !== 'string') {
+      throw new CoreError('validation_failed', 'The invite link is not valid or has expired', {
+        fields: [{ field: 'invite', problems: ['invite is altered or expired'] }],
+      });
+    }
+    return { tenantId: payload.t, cohortId: payload.c };
   }
 
   /** The answer for a stored attempt: the same one on every repeat of its op_id. */

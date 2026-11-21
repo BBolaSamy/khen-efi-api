@@ -59,7 +59,8 @@ export function matchingNames(typed: string, held: string): number {
   return count;
 }
 
-function evaluate(entry: TypedEntry, candidate: Candidate): Tier {
+/** One candidate's tier against the entry, before counting candidates. */
+export function evaluate(entry: TypedEntry, candidate: Candidate): Tier {
   const phone = candidate.phoneHashes.includes(entry.phoneHash);
   const birth = candidate.birthDate !== null && candidate.birthDate === entry.birthDate;
   const name = matchingNames(entry.name, candidate.name) >= 2;
@@ -72,8 +73,12 @@ function evaluate(entry: TypedEntry, candidate: Candidate): Tier {
  * High: phone, birth date and at least two of the first three names, and a single candidate.
  * Medium: phone or birth date with the name, or more than one candidate. Weak: anything less.
  */
-export function match(entry: TypedEntry, candidates: Candidate[]): MatchResult {
-  const judged = candidates.map((c) => ({ candidate: c, tier: evaluate(entry, c) }));
+export function match(
+  entry: TypedEntry,
+  candidates: Candidate[],
+  judge: (entry: TypedEntry, candidate: Candidate) => Tier = evaluate,
+): MatchResult {
+  const judged = candidates.map((c) => ({ candidate: c, tier: judge(entry, c) }));
   const strong = judged.filter((j) => j.tier !== 'weak');
   if (strong.length === 0) return { tier: 'weak', candidate: null, candidates: [] };
   if (strong.length > 1) {
@@ -81,4 +86,14 @@ export function match(entry: TypedEntry, candidates: Candidate[]): MatchResult {
   }
   const only = strong[0]!;
   return { tier: only.tier, candidate: only.candidate, candidates: [only.candidate] };
+}
+
+/**
+ * Inside a class invite (design section 7): the search is limited to the class, and a
+ * matching name raises each candidate's tier by one step (weak to medium, medium to high).
+ */
+export function evaluateInCohort(entry: TypedEntry, candidate: Candidate): Tier {
+  const tier = evaluate(entry, candidate);
+  if (matchingNames(entry.name, candidate.name) < 2) return tier;
+  return tier === 'weak' ? 'medium' : 'high';
 }

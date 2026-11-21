@@ -1,9 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import { LinkRequestView, LinkReviewService, PeopleService } from '../../identity';
+import { CLASS_INVITE, LinkRequestView, LinkReviewService, PeopleService } from '../../identity';
+import { SignedTokens } from '../../../platform/auth/signed-token';
 import { SystemWork } from '../../../platform/database/system-work';
 import { UnitOfWork } from '../../../platform/database/unit-of-work';
 import { CoreError } from '../../../platform/errors/core-error';
 import { SupervisionRepository } from '../infra/supervision.repository';
+
+/** How long a class invite link works (assumption 101). */
+export const INVITE_DAYS = 30;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -23,7 +27,25 @@ export class LinkRequestsService {
     private readonly links: LinkReviewService,
     private readonly people: PeopleService,
     private readonly repo: SupervisionRepository,
+    private readonly tokens: SignedTokens,
   ) {}
+
+  /**
+   * A class invite link (S-035): a signed token naming the church and the cohort, so
+   * parents who open it are matched inside that class only.
+   */
+  async invite(
+    accountId: string,
+    cohortId: string,
+    now = new Date(),
+  ): Promise<{ token: string; expiresAt: Date }> {
+    return this.asServant(accountId, 'cohorts.invite', async (servant, tenantId) => {
+      await this.reviewableSubtree(servant, cohortId);
+      const expiresAt = new Date(now.getTime() + INVITE_DAYS * 24 * 60 * 60_000);
+      const token = this.tokens.sign(CLASS_INVITE, { t: tenantId, c: cohortId }, expiresAt);
+      return { token, expiresAt };
+    });
+  }
 
   async list(accountId: string, cohortId: string): Promise<LinkRequestView[]> {
     return this.asServant(accountId, 'link-requests.list', async (servant) => {

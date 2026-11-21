@@ -4,6 +4,7 @@ export { SessionService } from './application/session.service';
 export type { SessionTokens } from './application/session.service';
 export { ProfilesService, DEV_TENANT_ID } from './application/profiles.service';
 export type {
+  CohortMembers,
   DataProbe,
   FacetProvider,
   ProfileCreatedHook,
@@ -25,4 +26,5 @@ export type { Candidate, MatchResult, Tier, TypedEntry } from './domain/matching
 export type { ProfileFacet, Stage } from './domain/profile';
 export { LinkRejected, ProfileLinked } from './events';
 export { LinkReviewService } from './application/link-review.service';
+export { CLASS_INVITE } from './application/join.service';
 export type { HeldPerson, LinkRequestView } from './application/link-review.service';

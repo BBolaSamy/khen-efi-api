@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { Db } from '../../../platform/database/db';
 import type { PhoneRelation } from '../domain/person';
 
@@ -60,9 +61,7 @@ export class PersonRepository {
   }
 
   /** What Church Admin holds about these people, for the servant's review. */
-  async held(
-    profileIds: string[],
-  ): Promise<
+  async held(profileIds: string[]): Promise<
     {
       id: string;
       personRef: string | null;
@@ -136,14 +135,29 @@ export class PersonRepository {
     phoneHash: string,
     exceptAccountId: string,
   ): Promise<CandidateRow[]> {
+    return this.findCandidates({
+      tenantId,
+      OR: [{ birthDate }, { phones: { some: { phoneHash } } }],
+      accounts: { none: { accountId: exceptAccountId } },
+    });
+  }
+
+  /** Inside a class invite: every member of the class is a candidate. */
+  async candidatesAmong(
+    tenantId: string,
+    profileIds: string[],
+    exceptAccountId: string,
+  ): Promise<CandidateRow[]> {
+    return this.findCandidates({
+      tenantId,
+      id: { in: profileIds },
+      accounts: { none: { accountId: exceptAccountId } },
+    });
+  }
+
+  private async findCandidates(where: Prisma.ProfileWhereInput): Promise<CandidateRow[]> {
     const rows = await this.db.client.profile.findMany({
-      where: {
-        tenantId,
-        state: 'active',
-        personRef: { not: null },
-        OR: [{ birthDate }, { phones: { some: { phoneHash } } }],
-        accounts: { none: { accountId: exceptAccountId } },
-      },
+      where: { ...where, state: 'active', personRef: { not: null } },
       select: {
         id: true,
         personRef: true,

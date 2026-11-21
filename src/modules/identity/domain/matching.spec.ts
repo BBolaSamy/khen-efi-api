@@ -1,4 +1,11 @@
-import { Candidate, match, matchingNames, TypedEntry, wordsMatch } from './matching';
+import {
+  Candidate,
+  evaluateInCohort,
+  match,
+  matchingNames,
+  TypedEntry,
+  wordsMatch,
+} from './matching';
 
 const PHONE = 'hmac-of-01001234567';
 const FATHER_PHONE = 'hmac-of-01111111111';
@@ -92,5 +99,23 @@ describe('tiers (design section 7)', () => {
       candidates: [],
     });
     expect(match(typed(), []).tier).toBe('weak');
+  });
+});
+
+describe('inside a class invite', () => {
+  it('a matching name raises the tier one step', () => {
+    // Birth date only, with the name: medium outside, high inside the class.
+    const birthOnly = typed({ phoneHash: 'hmac-unknown' });
+    expect(match(birthOnly, [mina]).tier).toBe('medium');
+    expect(match(birthOnly, [mina], evaluateInCohort).tier).toBe('high');
+    // Name only: weak outside, medium inside.
+    const nameOnly = typed({ phoneHash: 'hmac-unknown', birthDate: '2015-04-01' });
+    expect(match(nameOnly, [mina]).tier).toBe('weak');
+    expect(match(nameOnly, [mina], evaluateInCohort).tier).toBe('medium');
+  });
+
+  it('a name that does not match raises nothing', () => {
+    const other = typed({ name: 'بيشوي ماجد فهيم', phoneHash: 'hmac-unknown' });
+    expect(match(other, [mina], evaluateInCohort).tier).toBe('weak');
   });
 });

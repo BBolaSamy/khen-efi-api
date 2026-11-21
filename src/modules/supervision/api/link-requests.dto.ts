@@ -87,3 +87,9 @@ export function toLinkRequestDto(v: LinkRequestView): LinkRequestDto {
     created_at: v.createdAt.toISOString(),
   };
 }
+
+export class InviteDto {
+  @ApiProperty({ description: 'Share it as a link or a QR code that opens the join form' })
+  token!: string;
+  @ApiProperty({ example: '2026-12-21T09:00:00.000Z' }) expires_at!: string;
+}

@@ -3,12 +3,7 @@ import { Db } from '../../../platform/database/db';
 import type { Tier } from '../domain/matching';
 
 export type LinkState =
-  | 'provisional'
-  | 'pending'
-  | 'approved'
-  | 'rejected'
-  | 'not_found'
-  | 'question';
+  'provisional' | 'pending' | 'approved' | 'rejected' | 'not_found' | 'question';
 export type LinkSource = 'join' | 'sibling';
 
 export interface LinkRequestRow {
@@ -63,7 +58,13 @@ export class LinkRequestRepository {
 
   async decide(
     id: string,
-    input: { state: LinkState; decidedBy: string; decidedAt: Date; profileId?: string; linkedAt?: Date },
+    input: {
+      state: LinkState;
+      decidedBy: string;
+      decidedAt: Date;
+      profileId?: string;
+      linkedAt?: Date;
+    },
   ): Promise<LinkRequestRow> {
     return toRow(await this.db.client.linkRequest.update({ where: { id }, data: input }));
   }

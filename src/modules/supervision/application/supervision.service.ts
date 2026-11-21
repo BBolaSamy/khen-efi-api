@@ -80,7 +80,11 @@ export class SupervisionService {
   }
 
   /** The priest's role: view and set the rule of every servant and makhdoum of the church. */
-  async setPriest(tenantId: string, assignmentRef: string, followerProfileId: string): Promise<void> {
+  async setPriest(
+    tenantId: string,
+    assignmentRef: string,
+    followerProfileId: string,
+  ): Promise<void> {
     await this.repo.setSupervision(tenantId, assignmentRef, {
       profileId: followerProfileId,
       scope: 'tenant',

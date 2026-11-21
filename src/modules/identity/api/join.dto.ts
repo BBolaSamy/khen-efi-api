@@ -32,6 +32,12 @@ export class JoinDto {
   @Length(2, 40)
   @IsArabicName()
   choice?: string;
+
+  @ApiPropertyOptional({ description: 'The token of a class invite link or QR code' })
+  @IsOptional()
+  @IsString()
+  @Length(10, 2000)
+  invite?: string;
 }
 
 export class JoinResultDto {
@@ -55,7 +61,7 @@ export class JoinResultDto {
     type: [String],
     nullable: true,
     example: null,
-    description: 'which_one only: the twins\' first names to choose from',
+    description: "which_one only: the twins' first names to choose from",
   })
   choices!: string[] | null;
 }

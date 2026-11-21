@@ -61,42 +61,48 @@ export class SiblingsService {
     now = new Date(),
   ): Promise<JoinResult> {
     for (const [tenantId, ids] of await this.guardedByChurch(accountId)) {
-      const result = await this.system.forTenantInRequest(tenantId, 'profiles.accept-sibling', async () => {
-        const earlier = await this.requests.findByOp(accountId, opId);
-        if (earlier) return this.joins.resultOf(earlier);
-        const sibling = (await this.people.siblingsOf(tenantId, ids)).find((s) => s.id === siblingId);
-        if (!sibling) return null;
-        const [held] = await this.people.held([siblingId]);
-        const empty = !(await this.profiles.hasSpiritualData(siblingId));
-        const state = decideJoin(
-          { tier: 'high', candidate: null, candidates: [] },
-          { linked: false, hasData: !empty },
-        );
-        const request = await this.requests.create({
-          tenantId,
-          accountId,
-          opId,
-          profileId: siblingId,
-          candidateIds: [siblingId],
-          tier: 'high',
-          state,
-          twin: false,
-          source: 'sibling',
-          typedName: held!.displayName,
-          typedBirthDate: held!.birthDate!,
-          phoneHash: '',
-          linkedAt: state === 'provisional' ? now : null,
-        });
-        if (state === 'provisional') {
-          await this.accounts.addLink(accountId, tenantId, siblingId, 'guardian');
-          await this.outbox.publish(ProfileLinked, {
-            profile_id: siblingId,
-            person_ref: held!.personRef ?? '',
-            account_id: accountId,
+      const result = await this.system.forTenantInRequest(
+        tenantId,
+        'profiles.accept-sibling',
+        async () => {
+          const earlier = await this.requests.findByOp(accountId, opId);
+          if (earlier) return this.joins.resultOf(earlier);
+          const sibling = (await this.people.siblingsOf(tenantId, ids)).find(
+            (s) => s.id === siblingId,
+          );
+          if (!sibling) return null;
+          const [held] = await this.people.held([siblingId]);
+          const empty = !(await this.profiles.hasSpiritualData(siblingId));
+          const state = decideJoin(
+            { tier: 'high', candidate: null, candidates: [] },
+            { linked: false, hasData: !empty },
+          );
+          const request = await this.requests.create({
+            tenantId,
+            accountId,
+            opId,
+            profileId: siblingId,
+            candidateIds: [siblingId],
+            tier: 'high',
+            state,
+            twin: false,
+            source: 'sibling',
+            typedName: held!.displayName,
+            typedBirthDate: held!.birthDate!,
+            phoneHash: '',
+            linkedAt: state === 'provisional' ? now : null,
           });
-        }
-        return this.joins.resultOf(request);
-      });
+          if (state === 'provisional') {
+            await this.accounts.addLink(accountId, tenantId, siblingId, 'guardian');
+            await this.outbox.publish(ProfileLinked, {
+              profile_id: siblingId,
+              person_ref: held!.personRef ?? '',
+              account_id: accountId,
+            });
+          }
+          return this.joins.resultOf(request);
+        },
+      );
       if (result) return result;
     }
     throw new CoreError('not_found', 'Unknown suggestion');
@@ -106,7 +112,8 @@ export class SiblingsService {
   private async guardedByChurch(accountId: string): Promise<Map<string, string[]>> {
     const linked = await this.uow.run({ accountId }, () => this.profiles.linkedRefs(accountId));
     const byChurch = new Map<string, string[]>();
-    for (const p of linked) byChurch.set(p.tenantId, [...(byChurch.get(p.tenantId) ?? []), p.profileId]);
+    for (const p of linked)
+      byChurch.set(p.tenantId, [...(byChurch.get(p.tenantId) ?? []), p.profileId]);
     return byChurch;
   }
 }

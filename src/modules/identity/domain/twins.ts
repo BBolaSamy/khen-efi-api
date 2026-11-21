@@ -1,4 +1,4 @@
-import { Candidate, match, MatchResult, TypedEntry, wordsMatch } from './matching';
+import { Candidate, evaluate, match, MatchResult, Tier, TypedEntry, wordsMatch } from './matching';
 import { nameWords } from './normalize';
 
 /** A match that knows twins (design section 7). */
@@ -39,22 +39,26 @@ export function matchWithTwins(
   entry: TypedEntry,
   candidates: Candidate[],
   choice?: string,
+  judge: (entry: TypedEntry, candidate: Candidate) => Tier = evaluate,
 ): TwinAwareMatch {
-  const result = match(entry, candidates);
+  const result = match(entry, candidates, judge);
   const plain = { ...result, twin: false, question: null };
   if (result.candidates.length < 2 || !areTwins(result.candidates)) return plain;
 
   const twins = result.candidates;
   const typed = firstWord(choice ?? entry.name);
   const pick = (candidate: Candidate, twin: boolean): TwinAwareMatch => {
-    const alone = match(entry, [candidate]);
+    const alone = match(entry, [candidate], judge);
     return { ...alone, twin, question: null };
   };
   const exact = twins.filter((c) => firstWord(c.name) === typed);
   if (exact.length === 1) return pick(exact[0]!, false);
+  // The first names cannot tell them apart: only the servant can.
+  if (exact.length > 1) return plain;
   const near = twins.filter((c) => wordsMatch(firstWord(c.name), typed));
   if (near.length === 1) return pick(near[0]!, true);
-  if (near.length > 1) {
+  const distinct = new Set(near.map((c) => firstWord(c.name))).size === near.length;
+  if (near.length > 1 && distinct) {
     return {
       ...result,
       tier: 'medium',

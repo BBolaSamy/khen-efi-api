@@ -142,7 +142,9 @@ export class LinkReviewService {
   }
 
   private async views(rows: LinkRequestRow[]): Promise<LinkRequestView[]> {
-    const ids = [...new Set(rows.flatMap((r) => [...(r.profileId ? [r.profileId] : []), ...r.candidateIds]))];
+    const ids = [
+      ...new Set(rows.flatMap((r) => [...(r.profileId ? [r.profileId] : []), ...r.candidateIds])),
+    ];
     const held = new Map((await this.people.held(ids)).map((p) => [p.id, p]));
     return rows.map((r) => {
       const pointed = r.profileId ? [r.profileId] : r.candidateIds;

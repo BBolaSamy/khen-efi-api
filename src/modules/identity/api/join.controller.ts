@@ -5,12 +5,7 @@ import { RequireScopes } from '../../../platform/auth/decorators';
 import { NoTransaction } from '../../../platform/database/transaction.interceptor';
 import { JoinResult, JoinService } from '../application/join.service';
 import { SiblingsService } from '../application/siblings.service';
-import {
-  AcceptSuggestionDto,
-  JoinDto,
-  JoinResultDto,
-  SuggestionListDto,
-} from './join.dto';
+import { AcceptSuggestionDto, JoinDto, JoinResultDto, SuggestionListDto } from './join.dto';
 
 @ApiTags('profiles')
 @ApiBearerAuth()
@@ -37,6 +32,7 @@ export class JoinController {
       birthDate: body.birth_date,
       phone: body.phone,
       choice: body.choice,
+      invite: body.invite,
     });
     return toJoinResultDto(result);
   }

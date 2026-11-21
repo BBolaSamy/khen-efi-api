@@ -8,6 +8,7 @@ import {
   ApproveAllDto,
   ApproveDto,
   DecisionDto,
+  InviteDto,
   LinkRequestDto,
   LinkRequestListDto,
   toLinkRequestDto,
@@ -43,6 +44,19 @@ export class LinkRequestsController {
     @Body() _body: DecisionDto,
   ): Promise<ApproveAllDto> {
     return { approved: await this.requests.approveAll(req.auth!.accountId, cohortId) };
+  }
+
+  /** A class invite link: parents who open it are matched inside this cohort. */
+  @Post('cohorts/:cohortId/invite')
+  @HttpCode(200)
+  @ApiOkResponse({ type: InviteDto })
+  async invite(
+    @Req() req: AuthRequest,
+    @Param('cohortId') cohortId: string,
+    @Body() _body: DecisionDto,
+  ): Promise<InviteDto> {
+    const { token, expiresAt } = await this.requests.invite(req.auth!.accountId, cohortId);
+    return { token, expires_at: expiresAt.toISOString() };
   }
 
   /** Confirms a provisional link, or links a pending request (to the chosen person). */

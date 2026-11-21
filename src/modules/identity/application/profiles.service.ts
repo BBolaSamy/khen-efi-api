@@ -28,6 +28,9 @@ export type ProfileCreatedHook = (profile: ProfileRef & { stage: Stage }) => Pro
 /** Another module says whether a profile already holds its data (notebook: marks). */
 export type DataProbe = (profileId: string) => Promise<boolean>;
 
+/** supervision says who the members of a cohort (and the cohorts under it) are. */
+export type CohortMembers = (cohortId: string) => Promise<string[]>;
+
 /** A fixed church for profiles made with the development endpoint. Never in production. */
 export const DEV_TENANT_ID = '01937000-0000-7000-8000-0000000000de';
 
@@ -40,6 +43,7 @@ export class ProfilesService implements ProfileAccess {
   private readonly facets = new Map<string, FacetProvider>();
   private readonly createdHooks = new Map<string, ProfileCreatedHook>();
   private readonly dataProbes = new Map<string, DataProbe>();
+  private cohortMembersOf?: CohortMembers;
 
   constructor(
     private readonly uow: UnitOfWork,
@@ -63,6 +67,15 @@ export class ProfilesService implements ProfileAccess {
 
   registerDataProbe(name: string, probe: DataProbe): void {
     this.dataProbes.set(name, probe);
+  }
+
+  registerCohortMembers(provider: CohortMembers): void {
+    this.cohortMembersOf = provider;
+  }
+
+  /** The members of a cohort and of the cohorts under it (system mode). */
+  async cohortMembers(cohortId: string): Promise<string[]> {
+    return this.cohortMembersOf ? this.cohortMembersOf(cohortId) : [];
   }
 
   /** True when any module holds spiritual data of this profile. */

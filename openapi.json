@@ -1471,6 +1471,71 @@
         ]
       }
     },
+    "/v1/cohorts/{cohortId}/invite": {
+      "post": {
+        "operationId": "LinkRequests_invite",
+        "parameters": [
+          {
+            "name": "cohortId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "supervision"
+        ]
+      }
+    },
     "/v1/link-requests/{id}/approve": {
       "post": {
         "operationId": "LinkRequests_approve",
@@ -2115,6 +2180,10 @@
             "type": "string",
             "example": "مارك",
             "description": "The answer to \"which one do you mean?\": one of the offered first names"
+          },
+          "invite": {
+            "type": "string",
+            "description": "The token of a class invite link or QR code"
           }
         },
         "required": [
@@ -3403,6 +3472,23 @@
         },
         "required": [
           "approved"
+        ]
+      },
+      "InviteDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Share it as a link or a QR code that opens the join form"
+          },
+          "expires_at": {
+            "type": "string",
+            "example": "2026-12-21T09:00:00.000Z"
+          }
+        },
+        "required": [
+          "token",
+          "expires_at"
         ]
       },
       "ApproveDto": {

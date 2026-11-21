@@ -47,6 +47,14 @@ describe('twins', () => {
     expect(ask.question).toEqual(['ماركس', 'مارقص']);
   });
 
+  it('two records with the same first name are never asked about: the servant decides', () => {
+    const same = [mark, { ...mark, personRef: 't-9' }];
+    const r = matchWithTwins(entry('مارك عادل جرجس'), same);
+    expect(r).toMatchObject({ tier: 'medium', candidate: null, question: null });
+    const near = matchWithTwins(entry('مارق عادل جرجس'), same);
+    expect(near.question).toBeNull();
+  });
+
   it('the answer to the question links the chosen twin', () => {
     const twins = [
       { ...mark, name: 'ماركس عادل جرجس' },
