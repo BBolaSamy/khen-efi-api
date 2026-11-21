@@ -1,0 +1,26 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { IsString, Length } from 'class-validator';
+
+export class RefreshRequestDto {
+  @ApiProperty({ example: 'Zr3k8m1v...base64url', description: 'The refresh token of the session' })
+  @IsString()
+  @Length(20, 200)
+  refresh_token!: string;
+}
+
+export class SessionTokensDto {
+  @ApiProperty({
+    description: 'Core access token, valid 15 minutes',
+    example: 'eyJhbGciOiJIUzI1NiJ9...',
+  })
+  access_token!: string;
+
+  @ApiProperty({ description: 'Single-use refresh token; a new one comes with every refresh' })
+  refresh_token!: string;
+
+  @ApiProperty({ enum: ['Bearer'], example: 'Bearer' })
+  token_type!: 'Bearer';
+
+  @ApiProperty({ description: 'Seconds until the access token expires', example: 900 })
+  expires_in!: number;
+}

@@ -23,6 +23,7 @@ when green; they are listed here so a person reads them afterwards.
 | --- | --- | --- |
 | local (S-001) | S-001 | Adds src/platform (config, database client, health) |
 | local (S-003) | S-003 | First RLS policies, runtime role check, system mode setting |
+| local (S-010) | S-010 | Authentication: access tokens, refresh rotation, global guard |
 | local (S-007) | S-007 | Outbox worker runs handlers in system mode (app.system) per tenant |
 | local (S-004) | S-004 | Per-request transaction, SET LOCAL scope, SystemWork: the isolation the design rests on |
 
@@ -39,7 +40,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-007 | done | local | SKIP LOCKED proven with two concurrent drains; retry and final failure covered |
 | S-008 | done | local | Advisory lock proven with two instances; sample job daily-check at 03:00 Cairo |
 | S-009 | todo | | |
-| S-010 | todo | | |
+| S-010 | done | local | Needs AUTH_TOKEN_SECRET on each server and the real Firebase project ids in client_app |
 | S-011 | todo | | |
 | S-012 | todo | | |
 | S-013 | todo | | |

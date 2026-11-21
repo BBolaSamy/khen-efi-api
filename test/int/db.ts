@@ -11,16 +11,22 @@ export function appClient(url = process.env.DATABASE_URL): PrismaClient {
 }
 
 /**
- * Empties every table of the test database except Prisma's migration history.
+ * Reference data that migrations insert (client apps, programs). Tests keep it, exactly as
+ * every server has it.
+ */
+export const REFERENCE_TABLES = ['_prisma_migrations', 'client_app'];
+
+/**
+ * Empties every table of the test database except reference data.
  * Only ever pointed at core_test (see test/int/env.ts).
  */
 export async function resetDatabase(owner: PrismaClient): Promise<void> {
   const rows = await owner.$queryRaw<{ name: string }[]>`
     SELECT tablename AS name FROM pg_tables
-     WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`;
+     WHERE schemaname = 'public' AND tablename <> ALL(${REFERENCE_TABLES})`;
   if (rows.length === 0) return;
   const list = rows.map((r) => `"${r.name}"`).join(', ');
-  await owner.$executeRawUnsafe(`TRUNCATE ${list} RESTART IDENTITY CASCADE`);
+  await owner.$executeRawUnsafe(`TRUNCATE ${list} RESTART IDENTITY`);
 }
 
 /** Runs fn as core_owner in system mode for one tenant: how tests create fixtures. */

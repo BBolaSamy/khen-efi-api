@@ -1,4 +1,4 @@
-/** Settings read once from the environment. Nothing else reads process.env. */
+/** Settings read once from the environment. Nothing else reads process.env for these. */
 export interface AppConfig {
   environment: string;
   port: number;
@@ -6,11 +6,17 @@ export interface AppConfig {
   version: string;
   logLevel: string;
   sentryDsn?: string;
+  /** HMAC key for access tokens. At least 32 characters. */
+  authTokenSecret: string;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const databaseUrl = env.DATABASE_URL;
   if (!databaseUrl) throw new Error('DATABASE_URL is not set');
+  const authTokenSecret = env.AUTH_TOKEN_SECRET ?? '';
+  if (authTokenSecret.length < 32) {
+    throw new Error('AUTH_TOKEN_SECRET must be set to at least 32 characters');
+  }
   return {
     environment: env.ENVIRONMENT ?? 'local',
     port: Number(env.PORT ?? 3000),
@@ -18,6 +24,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     version: env.APP_VERSION ?? env.npm_package_version ?? 'dev',
     logLevel: env.LOG_LEVEL ?? 'info',
     sentryDsn: env.SENTRY_DSN || undefined,
+    authTokenSecret,
   };
 }
 

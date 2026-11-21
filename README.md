@@ -47,3 +47,17 @@ The image runs as the non-root `node` user and listens on `PORT`.
 | --- | --- | --- |
 | `DATABASE_URL` | `core_app`: owns nothing, subject to row-level security | the service |
 | `MIGRATION_DATABASE_URL` | `core_owner`: owns the schema | `npm run db:migrate` only |
+
+## Client apps
+
+`client_app` holds each registered client: its scopes and the Firebase project its sign-in
+tokens come from. The migration registers `makhdoum-app` and `church-admin` with the Firebase
+emulator's `demo-` project ids. On each server, set the real ids once, as `core_owner`:
+
+```sql
+UPDATE client_app SET firebase_project_id = '<makhdoum project id>' WHERE key = 'makhdoum-app';
+UPDATE client_app SET firebase_project_id = '<church admin project id>' WHERE key = 'church-admin';
+```
+
+Access tokens are signed with `AUTH_TOKEN_SECRET` (at least 32 characters, different on every
+server). Changing it signs everyone out within 15 minutes; refresh tokens keep working.

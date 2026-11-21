@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import { IsString, IsUUID, MaxLength } from 'class-validator';
 import { AppModule } from '../../src/app.module';
 import { configureApp } from '../../src/bootstrap';
+import { Public } from '../../src/platform/auth/decorators';
 import { CoreError } from '../../src/platform/errors/core-error';
 import { http } from './http';
 
@@ -16,6 +17,7 @@ class ProbeBody {
 }
 
 /** Test-only endpoints that fail in each way the filter must handle. */
+@Public()
 @Controller('probe')
 class ProbeController {
   @Get('ok') ok() {

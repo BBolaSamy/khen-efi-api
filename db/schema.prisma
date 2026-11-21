@@ -46,6 +46,20 @@ model Outbox {
   @@map("outbox")
 }
 
+/// A registered client of the API, with the Firebase project its tokens come from.
+model ClientApp {
+  key               String   @id
+  name              String
+  firebaseProjectId String   @map("firebase_project_id")
+  scopes            String[] @default([])
+  accountCreation   String   @map("account_creation")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  sessions Session[]
+
+  @@map("client_app")
+}
+
 // ---------------------------------------------------------------- identity
 
 /// What signs in. Holds no personal data; profiles do.
@@ -57,6 +71,7 @@ model Account {
 
   identities AccountIdentity[]
   profiles   AccountProfile[]
+  sessions   Session[]
 
   @@map("account")
 }
@@ -111,4 +126,37 @@ model AccountProfile {
   @@id([accountId, profileId])
   @@index([profileId])
   @@map("account_profile")
+}
+
+/// A Core session: one sign-in on one client app. Refresh tokens rotate inside it.
+model Session {
+  id              String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  accountId       String    @map("account_id") @db.Uuid
+  clientAppKey    String    @map("client_app_key")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  lastRefreshedAt DateTime  @default(now()) @map("last_refreshed_at") @db.Timestamptz(6)
+  revokedAt       DateTime? @map("revoked_at") @db.Timestamptz(6)
+  revokedReason   String?   @map("revoked_reason")
+
+  account       Account        @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  clientApp     ClientApp      @relation(fields: [clientAppKey], references: [key], onDelete: NoAction, onUpdate: NoAction)
+  refreshTokens RefreshToken[]
+
+  @@index([accountId])
+  @@map("session")
+}
+
+/// The SHA-256 of a refresh token. Used once; reuse revokes the session.
+model RefreshToken {
+  id        String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  sessionId String    @map("session_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([sessionId])
+  @@map("refresh_token")
 }

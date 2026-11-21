@@ -19,3 +19,6 @@ confirms or changes each line. Add to it; never remove a line without the owner.
 | 12 | `outbox` has `tenant_id` but no profile RLS; payloads carry ids only | S-007 | Design section 5 makes it a platform table read by a worker that spans profiles | no |
 | 13 | A failing handler retries the whole event (all its handlers): 8 attempts, 5 s doubling to 1 h, then `failed` | S-007 | The design asks for retries with backoff and gives no numbers; handlers are idempotent | no |
 | 14 | Delivered events stay in `outbox` as `done`; no clean-up job yet | S-007 | Nothing in the design says how long to keep them; a later story can add pruning | no |
+| 15 | Refresh tokens live 30 days from issue and have no absolute session cap; access tokens are HS256 JWTs signed with `AUTH_TOKEN_SECRET` | S-010 | The design gives 15 minutes for access tokens and nothing for refresh | no |
+| 16 | `/v1/auth/*` takes no `op_id`: a refresh token is single-use, and replaying one revokes the session, including when two refreshes race | S-010 | `op_id` replay would conflict with reuse detection; the conservative reading favours revocation | no |
+| 17 | `client_app` rows ship in a migration with the emulator's `demo-` Firebase project ids; each server sets its real ids by hand | S-010 | Project ids differ per environment and are not secrets | no |
