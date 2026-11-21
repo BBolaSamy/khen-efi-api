@@ -41,6 +41,7 @@ model Tenant {
   accessLogs        AccessLog[]
   webhookDeliveries WebhookDelivery[]
   webhookAttempts   WebhookAttempt[]
+  featureSettings   FeatureSetting[]
   cohorts           Cohort[]
   cohortMembers     CohortMember[]
   supervisions      Supervision[]
@@ -746,4 +747,46 @@ model WebhookAttempt {
 
   @@index([deliveryId])
   @@map("webhook_attempt")
+}
+
+/// A feature key (S-070). Reference data.
+model Feature {
+  key           String   @id
+  name          String
+  minAppVersion String?  @map("min_app_version")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  defaults FeatureDefault[]
+  settings FeatureSetting[]
+
+  @@map("feature")
+}
+
+/// What every church starts with (S-070). Reference data.
+model FeatureDefault {
+  scope      String
+  scopeRef   String  @default("") @map("scope_ref")
+  featureKey String  @map("feature_key")
+  enabled    Boolean
+
+  feature Feature @relation(fields: [featureKey], references: [key], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([scope, scopeRef, featureKey])
+  @@map("feature_default")
+}
+
+/// One church's setting of a feature for itself, a stage or a service (S-070).
+model FeatureSetting {
+  tenantId   String   @map("tenant_id") @db.Uuid
+  scope      String
+  scopeRef   String   @default("") @map("scope_ref")
+  featureKey String   @map("feature_key")
+  enabled    Boolean
+  updatedAt  DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  feature Feature @relation(fields: [featureKey], references: [key], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenantId, scope, scopeRef, featureKey])
+  @@map("feature_setting")
 }

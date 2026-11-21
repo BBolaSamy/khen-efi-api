@@ -55,6 +55,29 @@ export class SupervisionService {
     return lineage.find((c) => c.studyYear !== null)?.studyYear ?? null;
   }
 
+  /**
+   * The service each profile belongs to through its classes: the nearest cohort of kind
+   * service above (or at) each membership (S-070). One query plus one per distinct cohort.
+   */
+  async servicesOf(profileIds: string[]): Promise<Map<string, string[]>> {
+    const memberships = await this.repo.membershipsOf(profileIds);
+    const serviceOf = new Map<string, string | null>();
+    const out = new Map<string, string[]>();
+    for (const [profileId, cohorts] of memberships) {
+      const services = new Set<string>();
+      for (const cohortId of cohorts) {
+        if (!serviceOf.has(cohortId)) {
+          const lineage = await this.repo.lineage(cohortId);
+          serviceOf.set(cohortId, lineage.find((c) => c.kind === 'service')?.id ?? null);
+        }
+        const service = serviceOf.get(cohortId);
+        if (service) services.add(service);
+      }
+      out.set(profileId, [...services]);
+    }
+    return out;
+  }
+
   async setMembership(
     tenantId: string,
     assignmentRef: string,

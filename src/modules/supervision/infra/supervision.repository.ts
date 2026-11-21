@@ -48,16 +48,18 @@ export class SupervisionRepository {
   }
 
   /** The cohort and its active ancestors, nearest first: [cohort, parent, grandparent...]. */
-  async lineage(cohortId: string): Promise<{ id: string; studyYear: number | null }[]> {
-    return this.db.client.$queryRaw<{ id: string; studyYear: number | null }[]>`
+  async lineage(
+    cohortId: string,
+  ): Promise<{ id: string; studyYear: number | null; kind: string }[]> {
+    return this.db.client.$queryRaw<{ id: string; studyYear: number | null; kind: string }[]>`
       WITH RECURSIVE up AS (
-        SELECT id, tenant_id, parent_ref, study_year, 0 AS depth FROM cohort WHERE id = ${cohortId}::uuid
+        SELECT id, tenant_id, parent_ref, study_year, kind, 0 AS depth FROM cohort WHERE id = ${cohortId}::uuid
         UNION ALL
-        SELECT c.id, c.tenant_id, c.parent_ref, c.study_year, up.depth + 1
+        SELECT c.id, c.tenant_id, c.parent_ref, c.study_year, c.kind, up.depth + 1
           FROM cohort c JOIN up ON c.tenant_id = up.tenant_id AND c.external_ref = up.parent_ref
          WHERE c.state = 'active' AND up.depth < 10
       )
-      SELECT id, study_year AS "studyYear" FROM up ORDER BY depth`;
+      SELECT id, study_year AS "studyYear", kind FROM up ORDER BY depth`;
   }
 
   /** The cohort and every active cohort under it. */

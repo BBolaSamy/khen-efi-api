@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ExampleModule } from './modules/example';
+import { FeaturesModule } from './modules/features';
 import { IdentityModule } from './modules/identity';
 import { IntegrationModule } from './modules/integration';
 import { NotebookModule } from './modules/notebook';
@@ -16,6 +17,7 @@ import { PlatformModule } from './platform/platform.module';
     NotebookModule,
     NotificationsModule,
     SupervisionModule,
+    FeaturesModule,
     IntegrationModule,
     ExampleModule,
   ],

@@ -20,6 +20,8 @@ export const REFERENCE_TABLES = [
   'program',
   'program_version',
   'medal_def',
+  'feature',
+  'feature_default',
 ];
 
 /**
