@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { PeopleService, PersonRecord, ProvisioningService } from '../../identity';
 import { ProgramsService } from '../../programs';
+import { CohortRecord, Permission, SupervisionService } from '../../supervision';
+import { CoreError } from '../../../platform/errors/core-error';
 import { isNewer, stageForStudyYear } from '../domain/sync';
 import { PendingRepository } from '../infra/pending.repository';
 import { SyncStateRepository } from '../infra/sync-state.repository';
@@ -23,6 +25,33 @@ export interface UserRecord {
   state: UserState;
 }
 
+/**
+ * A person's place in Church Admin: a makhdoum's membership in a cohort, a servant's
+ * assignment on a cohort (limited to boys, girls or a study year), or the priest's role.
+ */
+export interface AssignmentRecord {
+  ref: string;
+  kind: 'membership' | 'servant' | 'priest';
+  personRef: string;
+  cohortRef: string | null;
+  gender: 'male' | 'female' | null;
+  studyYear: number | null;
+  permissions: Permission[];
+  deleted: boolean;
+}
+
+export type AssignmentState = 'active' | 'removed' | 'waiting_for_person' | 'waiting_for_cohort';
+
+export interface AssignmentSyncResult {
+  applied: boolean;
+  state: AssignmentState | null;
+}
+
+export interface CohortSyncResult {
+  applied: boolean;
+  state: 'active' | 'archived' | null;
+}
+
 export interface UserSyncResult {
   applied: boolean;
   /** provisioned: can sign in. waiting_for_person: kept until the person arrives. */
@@ -40,6 +69,7 @@ export class IntegrationService {
     private readonly people: PeopleService,
     private readonly provisioning: ProvisioningService,
     private readonly programs: ProgramsService,
+    private readonly supervision: SupervisionService,
     private readonly syncState: SyncStateRepository,
     private readonly pending: PendingRepository,
   ) {}
@@ -93,7 +123,109 @@ export class IntegrationService {
     return { applied: true, state: 'provisioned' };
   }
 
-  /** Users (and, from S-052, memberships) that waited for this person. */
+  async syncCohort(
+    tenantId: string,
+    cohort: CohortRecord,
+    updatedAt: Date,
+  ): Promise<CohortSyncResult> {
+    await this.people.ensureTenant(tenantId, TENANT_NAME);
+    const last = await this.syncState.lastAccepted(tenantId, 'cohort', cohort.ref);
+    if (!isNewer(updatedAt, last)) return { applied: false, state: null };
+    await this.supervision.upsertCohort(tenantId, cohort);
+    await this.syncState.accept(tenantId, 'cohort', cohort.ref, updatedAt);
+    if (!cohort.deleted) {
+      for (const row of await this.pending.waitingFor(tenantId, 'cohort', cohort.ref)) {
+        await this.applyAssignment(tenantId, row.body as unknown as AssignmentBody, row.updatedAt);
+      }
+    }
+    return { applied: true, state: cohort.deleted ? 'archived' : 'active' };
+  }
+
+  async syncAssignment(
+    tenantId: string,
+    assignment: AssignmentRecord,
+    updatedAt: Date,
+  ): Promise<AssignmentSyncResult> {
+    if (assignment.kind !== 'priest' && !assignment.cohortRef && !assignment.deleted) {
+      throw new CoreError('validation_failed', 'A membership or a servant needs a cohort', {
+        fields: [{ field: 'cohort_ref', problems: ['cohort_ref is required for this kind'] }],
+      });
+    }
+    await this.people.ensureTenant(tenantId, TENANT_NAME);
+    const last = await this.syncState.lastAccepted(tenantId, 'assignment', assignment.ref);
+    if (!isNewer(updatedAt, last)) return { applied: false, state: null };
+    await this.syncState.accept(tenantId, 'assignment', assignment.ref, updatedAt);
+    const state = await this.applyAssignment(tenantId, toBody(assignment), updatedAt);
+    return { applied: true, state };
+  }
+
+  /**
+   * Applies an assignment, or keeps it pending until its person, then its cohort, arrive.
+   * A makhdoum's membership also puts his profile on the stage of the cohort.
+   */
+  private async applyAssignment(
+    tenantId: string,
+    body: AssignmentBody,
+    updatedAt: Date,
+  ): Promise<AssignmentState> {
+    const a = fromBody(body);
+    if (a.deleted) {
+      await this.supervision.removeAssignment(tenantId, a.ref);
+      await this.pending.drop(tenantId, 'assignment', a.ref);
+      return 'removed';
+    }
+    const wait = async (waitsKind: 'person' | 'cohort', waitsRef: string) => {
+      // Until it applies, an older version of this assignment grants nothing.
+      await this.supervision.removeAssignment(tenantId, a.ref);
+      await this.pending.keep({
+        tenantId,
+        kind: 'assignment',
+        ref: a.ref,
+        waitsKind,
+        waitsRef,
+        body,
+        updatedAt,
+      });
+      return waitsKind === 'person' ? 'waiting_for_person' : 'waiting_for_cohort';
+    };
+    const profileId = await this.people.profileIdOf(tenantId, a.personRef);
+    if (!profileId) return wait('person', a.personRef);
+
+    if (a.kind === 'priest') {
+      await this.supervision.setPriest(tenantId, a.ref, profileId);
+    } else {
+      const cohortId = await this.supervision.cohortIdOf(tenantId, a.cohortRef!);
+      if (!cohortId) return wait('cohort', a.cohortRef!);
+      if (a.kind === 'membership') {
+        await this.supervision.setMembership(tenantId, a.ref, cohortId, profileId);
+        await this.enrollInCohortStage(tenantId, profileId, cohortId);
+      } else {
+        await this.supervision.setServantAssignment(tenantId, a.ref, {
+          followerProfileId: profileId,
+          cohortId,
+          gender: a.gender,
+          studyYear: a.studyYear,
+          permissions: a.permissions,
+        });
+      }
+    }
+    await this.pending.drop(tenantId, 'assignment', a.ref);
+    return 'active';
+  }
+
+  /** The membership sets the stage program; a servant's own notebook stays on "servant". */
+  private async enrollInCohortStage(
+    tenantId: string,
+    profileId: string,
+    cohortId: string,
+  ): Promise<void> {
+    const stage = stageForStudyYear(await this.supervision.studyYearOf(cohortId));
+    if (!stage) return;
+    if ((await this.programs.currentStage(profileId)) === 'servant') return;
+    await this.programs.enroll({ profileId, tenantId }, stage);
+  }
+
+  /** Users and assignments that waited for this person. */
   private async applyWaitingFor(
     tenantId: string,
     personRef: string,
@@ -103,6 +235,8 @@ export class IntegrationService {
       if (row.kind === 'user') {
         await this.provisionServant(tenantId, row.ref, profileId);
         await this.pending.drop(tenantId, 'user', row.ref);
+      } else {
+        await this.applyAssignment(tenantId, row.body as unknown as AssignmentBody, row.updatedAt);
       }
     }
   }
@@ -112,4 +246,42 @@ export class IntegrationService {
     await this.provisioning.provision({ tenantId, uid, profileId });
     await this.programs.enroll({ profileId, tenantId }, 'servant');
   }
+}
+
+/** How an assignment is kept while it waits (pending_record.body). */
+type AssignmentBody = {
+  ref: string;
+  kind: AssignmentRecord['kind'];
+  person_ref: string;
+  cohort_ref: string | null;
+  gender: AssignmentRecord['gender'];
+  study_year: number | null;
+  permissions: Permission[];
+  deleted: boolean;
+};
+
+function toBody(a: AssignmentRecord): AssignmentBody {
+  return {
+    ref: a.ref,
+    kind: a.kind,
+    person_ref: a.personRef,
+    cohort_ref: a.cohortRef,
+    gender: a.gender,
+    study_year: a.studyYear,
+    permissions: a.permissions,
+    deleted: a.deleted,
+  };
+}
+
+function fromBody(b: AssignmentBody): AssignmentRecord {
+  return {
+    ref: b.ref,
+    kind: b.kind,
+    personRef: b.person_ref,
+    cohortRef: b.cohort_ref,
+    gender: b.gender,
+    studyYear: b.study_year,
+    permissions: b.permissions,
+    deleted: b.deleted,
+  };
 }

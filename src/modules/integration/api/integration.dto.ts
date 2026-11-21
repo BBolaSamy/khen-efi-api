@@ -3,6 +3,7 @@ import { Type } from 'class-transformer';
 import {
   Allow,
   ArrayMaxSize,
+  ArrayUnique,
   IsBoolean,
   IsDateString,
   IsIn,
@@ -135,4 +136,120 @@ export class UserSyncDto {
     description: 'waiting_for_person comes with 202: it completes when the person arrives',
   })
   state!: 'provisioned' | 'waiting_for_person' | 'disabled' | null;
+}
+
+const REF_PATTERN = /^[A-Za-z0-9_.:-]{1,128}$/;
+
+/** A service, class or group. The parent may arrive later. */
+export class CohortDto {
+  @ApiProperty({ example: 'فصل رابعة ابتدائي' })
+  @IsString()
+  @Length(1, 200)
+  name!: string;
+
+  @ApiProperty({ enum: ['service', 'class', 'group'], example: 'class' })
+  @IsIn(['service', 'class', 'group'])
+  kind!: 'service' | 'class' | 'group';
+
+  @ApiPropertyOptional({ nullable: true, example: 'svc-primary', description: 'The parent service' })
+  @IsOptional()
+  @IsString()
+  @Matches(REF_PATTERN)
+  parent_ref?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, example: 4, description: 'Sets the stage of members' })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(30)
+  study_year?: number | null;
+
+  @ApiPropertyOptional({ example: false, description: 'True archives the cohort' })
+  @IsOptional()
+  @IsBoolean()
+  deleted?: boolean;
+
+  @ApiProperty({ example: '2026-11-21T09:30:00Z' })
+  @IsISO8601({ strict: true })
+  updated_at!: string;
+}
+
+export class CohortSyncDto {
+  @ApiProperty({ example: 'class-4a' }) ref!: string;
+  @ApiProperty({ example: true }) applied!: boolean;
+  @ApiProperty({ enum: ['active', 'archived'], nullable: true, example: 'active' })
+  state!: 'active' | 'archived' | null;
+}
+
+export class AssignmentScopeDto {
+  @ApiPropertyOptional({ enum: ['male', 'female'], nullable: true, example: 'male' })
+  @IsOptional()
+  @IsIn(['male', 'female'])
+  gender?: 'male' | 'female' | null;
+
+  @ApiPropertyOptional({ nullable: true, example: 4 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(30)
+  study_year?: number | null;
+}
+
+/**
+ * Who, on what, with which permissions: a makhdoum's membership, a servant's assignment on a
+ * cohort, or the priest's role (every servant and makhdoum of the church).
+ */
+export class AssignmentDto {
+  @ApiProperty({ enum: ['membership', 'servant', 'priest'], example: 'servant' })
+  @IsIn(['membership', 'servant', 'priest'])
+  kind!: 'membership' | 'servant' | 'priest';
+
+  @ApiProperty({ example: '900', description: 'The member, the servant or the priest' })
+  @IsString()
+  @Matches(REF_PATTERN)
+  person_ref!: string;
+
+  @ApiPropertyOptional({ nullable: true, example: 'class-4a', description: 'Not for the priest' })
+  @IsOptional()
+  @IsString()
+  @Matches(REF_PATTERN)
+  cohort_ref?: string | null;
+
+  @ApiPropertyOptional({ type: AssignmentScopeDto, description: "A servant's scope" })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => AssignmentScopeDto)
+  scope?: AssignmentScopeDto;
+
+  @ApiPropertyOptional({
+    enum: ['view', 'set_rule', 'follow_servants'],
+    isArray: true,
+    example: ['view', 'set_rule'],
+    description: "A servant's permissions; the priest always has view and set_rule",
+  })
+  @IsOptional()
+  @IsIn(['view', 'set_rule', 'follow_servants'], { each: true })
+  @ArrayUnique()
+  permissions?: ('view' | 'set_rule' | 'follow_servants')[];
+
+  @ApiPropertyOptional({ example: false, description: 'True removes the permission at once' })
+  @IsOptional()
+  @IsBoolean()
+  deleted?: boolean;
+
+  @ApiProperty({ example: '2026-11-21T09:30:00Z' })
+  @IsISO8601({ strict: true })
+  updated_at!: string;
+}
+
+export class AssignmentSyncDto {
+  @ApiProperty({ example: 'asg-77' }) ref!: string;
+  @ApiProperty({ example: true }) applied!: boolean;
+  @ApiProperty({
+    enum: ['active', 'removed', 'waiting_for_person', 'waiting_for_cohort'],
+    nullable: true,
+    example: 'active',
+    description: 'waiting_* comes with 202: it applies when the record it points to arrives',
+  })
+  state!: 'active' | 'removed' | 'waiting_for_person' | 'waiting_for_cohort' | null;
 }

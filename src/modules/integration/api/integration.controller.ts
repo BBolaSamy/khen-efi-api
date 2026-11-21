@@ -5,7 +5,16 @@ import type { AuthRequest } from '../../../platform/auth/auth-request';
 import { IntegrationRoute } from '../../../platform/auth/decorators';
 import { CoreError } from '../../../platform/errors/core-error';
 import { IntegrationService } from '../application/integration.service';
-import { PersonDto, PersonSyncDto, UserDto, UserSyncDto } from './integration.dto';
+import {
+  AssignmentDto,
+  AssignmentSyncDto,
+  CohortDto,
+  CohortSyncDto,
+  PersonDto,
+  PersonSyncDto,
+  UserDto,
+  UserSyncDto,
+} from './integration.dto';
 
 /** Church Admin ids and Firebase uids: letters, digits and _ . : - only. */
 export const REF = /^[A-Za-z0-9_.:-]{1,128}$/;
@@ -77,5 +86,64 @@ export class IntegrationController {
     );
     if (result.state === 'waiting_for_person') res.status(202);
     return { uid: userUid, ...result };
+  }
+
+  /** Creates or updates a service, class or group. A deleted one is archived. */
+  @Put('cohorts/:ref')
+  @HttpCode(200)
+  @ApiOkResponse({ type: CohortSyncDto })
+  async putCohort(
+    @Req() req: AuthRequest,
+    @Param('ref') ref: string,
+    @Body() body: CohortDto,
+  ): Promise<CohortSyncDto> {
+    const cohortRef = refParam(ref);
+    const result = await this.integration.syncCohort(
+      req.coreScope!.tenantId!,
+      {
+        ref: cohortRef,
+        name: body.name,
+        kind: body.kind,
+        parentRef: body.parent_ref ?? null,
+        studyYear: body.study_year ?? null,
+        deleted: body.deleted ?? false,
+      },
+      new Date(body.updated_at),
+    );
+    return { ref: cohortRef, ...result };
+  }
+
+  /**
+   * A membership puts the makhdoum in the cohort and on its stage. A servant's assignment
+   * lets him follow the cohort's members within its scope. Removing one removes it at once.
+   * One that points to a person or cohort not yet here is kept and answered with 202.
+   */
+  @Put('assignments/:ref')
+  @HttpCode(200)
+  @ApiOkResponse({ type: AssignmentSyncDto })
+  @ApiAcceptedResponse({ type: AssignmentSyncDto, description: 'Kept until what it points to arrives' })
+  async putAssignment(
+    @Req() req: AuthRequest,
+    @Res({ passthrough: true }) res: Response,
+    @Param('ref') ref: string,
+    @Body() body: AssignmentDto,
+  ): Promise<AssignmentSyncDto> {
+    const assignmentRef = refParam(ref);
+    const result = await this.integration.syncAssignment(
+      req.coreScope!.tenantId!,
+      {
+        ref: assignmentRef,
+        kind: body.kind,
+        personRef: body.person_ref,
+        cohortRef: body.cohort_ref ?? null,
+        gender: body.scope?.gender ?? null,
+        studyYear: body.scope?.study_year ?? null,
+        permissions: body.permissions ?? [],
+        deleted: body.deleted ?? false,
+      },
+      new Date(body.updated_at),
+    );
+    if (result.state?.startsWith('waiting_')) res.status(202);
+    return { ref: assignmentRef, ...result };
   }
 }

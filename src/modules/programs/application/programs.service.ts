@@ -78,6 +78,12 @@ export class ProgramsService implements OnModuleInit {
     });
   }
 
+  /** The stage of the program the profile follows, or null when it follows none. */
+  async currentStage(profileId: string): Promise<Stage | null> {
+    const current = (await this.enrollments.currentFor([profileId])).get(profileId);
+    return current ? (current.stage as Stage) : null;
+  }
+
   /** What the profile follows today: its version (with the rules) and its level. */
   async currentEnrollment(profileId: string): Promise<CurrentEnrollment> {
     const current = (await this.enrollments.currentFor([profileId])).get(profileId);

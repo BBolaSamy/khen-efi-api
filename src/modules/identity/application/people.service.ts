@@ -29,6 +29,15 @@ export class PeopleService {
     return (await this.people.findByRef(tenantId, personRef))?.profileId ?? null;
   }
 
+  /** Gender and study year: what an assignment's scope (boys, girls, year) looks at. */
+  async facts(
+    tenantId: string,
+    profileIds: string[],
+  ): Promise<Map<string, { gender: string | null; studyYear: number | null }>> {
+    const rows = await this.people.facts(tenantId, profileIds);
+    return new Map(rows.map((r) => [r.id, { gender: r.gender, studyYear: r.studyYear }]));
+  }
+
   /** Creates or updates the person's profile. A deleted person is archived, never removed. */
   async upsert(tenantId: string, person: PersonRecord): Promise<PersonUpsert> {
     const fields = {

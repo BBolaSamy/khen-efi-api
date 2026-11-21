@@ -58,4 +58,14 @@ export class PersonRepository {
       skipDuplicates: true,
     });
   }
+
+  async facts(
+    tenantId: string,
+    profileIds: string[],
+  ): Promise<{ id: string; gender: string | null; studyYear: number | null }[]> {
+    return this.db.client.profile.findMany({
+      where: { tenantId, id: { in: profileIds } },
+      select: { id: true, gender: true, studyYear: true },
+    });
+  }
 }

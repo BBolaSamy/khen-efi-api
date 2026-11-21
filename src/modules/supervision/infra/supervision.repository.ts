@@ -1,0 +1,142 @@
+import { Injectable } from '@nestjs/common';
+import { Db } from '../../../platform/database/db';
+import type { Permission } from '../domain/follow';
+
+export interface CohortFields {
+  name: string;
+  kind: 'service' | 'class' | 'group';
+  parentRef: string | null;
+  studyYear: number | null;
+  state: 'active' | 'archived';
+}
+
+export interface SupervisionFields {
+  profileId: string;
+  scope: 'cohort' | 'tenant';
+  cohortId: string | null;
+  gender: 'male' | 'female' | null;
+  studyYear: number | null;
+  permissions: Permission[];
+}
+
+export interface SupervisionRow extends SupervisionFields {
+  assignmentRef: string;
+}
+
+/** cohort, cohort_member and supervision. */
+@Injectable()
+export class SupervisionRepository {
+  constructor(private readonly db: Db) {}
+
+  async upsertCohort(tenantId: string, externalRef: string, fields: CohortFields): Promise<string> {
+    const row = await this.db.client.cohort.upsert({
+      where: { tenantId_externalRef: { tenantId, externalRef } },
+      update: fields,
+      create: { tenantId, externalRef, ...fields },
+      select: { id: true },
+    });
+    return row.id;
+  }
+
+  async activeCohortId(tenantId: string, externalRef: string): Promise<string | null> {
+    const row = await this.db.client.cohort.findUnique({
+      where: { tenantId_externalRef: { tenantId, externalRef } },
+      select: { id: true, state: true },
+    });
+    return row?.state === 'active' ? row.id : null;
+  }
+
+  /** The cohort and its active ancestors, nearest first: [cohort, parent, grandparent...]. */
+  async lineage(cohortId: string): Promise<{ id: string; studyYear: number | null }[]> {
+    return this.db.client.$queryRaw<{ id: string; studyYear: number | null }[]>`
+      WITH RECURSIVE up AS (
+        SELECT id, tenant_id, parent_ref, study_year, 0 AS depth FROM cohort WHERE id = ${cohortId}::uuid
+        UNION ALL
+        SELECT c.id, c.tenant_id, c.parent_ref, c.study_year, up.depth + 1
+          FROM cohort c JOIN up ON c.tenant_id = up.tenant_id AND c.external_ref = up.parent_ref
+         WHERE c.state = 'active' AND up.depth < 10
+      )
+      SELECT id, study_year AS "studyYear" FROM up ORDER BY depth`;
+  }
+
+  /** The cohort and every active cohort under it. */
+  async subtree(cohortId: string): Promise<string[]> {
+    const rows = await this.db.client.$queryRaw<{ id: string }[]>`
+      WITH RECURSIVE down AS (
+        SELECT id, tenant_id, external_ref, 0 AS depth FROM cohort
+         WHERE id = ${cohortId}::uuid AND state = 'active'
+        UNION ALL
+        SELECT c.id, c.tenant_id, c.external_ref, down.depth + 1
+          FROM cohort c JOIN down ON c.tenant_id = down.tenant_id AND c.parent_ref = down.external_ref
+         WHERE c.state = 'active' AND down.depth < 10
+      )
+      SELECT id FROM down`;
+    return rows.map((r) => r.id);
+  }
+
+  /** Removes whatever this assignment record had made: a membership or a supervision. */
+  async removeAssignment(tenantId: string, assignmentRef: string): Promise<void> {
+    await this.db.client.cohortMember.deleteMany({ where: { tenantId, assignmentRef } });
+    await this.db.client.supervision.deleteMany({ where: { tenantId, assignmentRef } });
+  }
+
+  async setMembership(
+    tenantId: string,
+    assignmentRef: string,
+    cohortId: string,
+    profileId: string,
+  ): Promise<void> {
+    await this.db.client.supervision.deleteMany({ where: { tenantId, assignmentRef } });
+    await this.db.client.cohortMember.upsert({
+      where: { tenantId_assignmentRef: { tenantId, assignmentRef } },
+      update: { cohortId, profileId },
+      create: { tenantId, assignmentRef, cohortId, profileId },
+    });
+  }
+
+  async setSupervision(
+    tenantId: string,
+    assignmentRef: string,
+    fields: SupervisionFields,
+  ): Promise<void> {
+    await this.db.client.cohortMember.deleteMany({ where: { tenantId, assignmentRef } });
+    await this.db.client.supervision.upsert({
+      where: { tenantId_assignmentRef: { tenantId, assignmentRef } },
+      update: fields,
+      create: { tenantId, assignmentRef, ...fields },
+    });
+  }
+
+  async grantsOf(profileId: string): Promise<SupervisionRow[]> {
+    const rows = await this.db.client.supervision.findMany({
+      where: { profileId },
+      orderBy: { assignmentRef: 'asc' },
+    });
+    return rows.map((r) => ({
+      assignmentRef: r.assignmentRef,
+      profileId: r.profileId,
+      scope: r.scope as SupervisionRow['scope'],
+      cohortId: r.cohortId,
+      gender: r.gender as SupervisionRow['gender'],
+      studyYear: r.studyYear,
+      permissions: r.permissions as Permission[],
+    }));
+  }
+
+  async memberOf(profileId: string): Promise<string[]> {
+    const rows = await this.db.client.cohortMember.findMany({
+      where: { profileId },
+      select: { cohortId: true },
+    });
+    return rows.map((r) => r.cohortId);
+  }
+
+  /** Cohorts the profile serves in: those of its cohort-scoped supervision rows. */
+  async servesIn(profileId: string): Promise<string[]> {
+    const rows = await this.db.client.supervision.findMany({
+      where: { profileId, scope: 'cohort' },
+      select: { cohortId: true },
+    });
+    return rows.flatMap((r) => (r.cohortId ? [r.cohortId] : []));
+  }
+}

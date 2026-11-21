@@ -35,6 +35,9 @@ model Tenant {
   personPhones      PersonPhone[]
   syncStates        SyncState[]
   pendingRecords    PendingRecord[]
+  cohorts           Cohort[]
+  cohortMembers     CohortMember[]
+  supervisions      Supervision[]
 
   @@map("tenant")
 }
@@ -137,6 +140,8 @@ model Profile {
   notificationPrefs NotificationPref[]
   profileUnlocks    ProfileUnlock[]
   phones            PersonPhone[]
+  memberships       CohortMember[]
+  supervisions      Supervision[]
 
   @@unique([tenantId, personRef])
   @@unique([id, tenantId])
@@ -499,4 +504,67 @@ model PendingRecord {
   @@id([tenantId, kind, ref])
   @@index([tenantId, waitsKind, waitsRef], map: "pending_record_waits_idx")
   @@map("pending_record")
+}
+
+/// A service, class or group from Church Admin (S-052).
+model Cohort {
+  id          String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  externalRef String   @map("external_ref")
+  name        String
+  kind        String
+  parentRef   String?  @map("parent_ref")
+  studyYear   Int?     @map("study_year")
+  state       String   @default("active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant       Tenant         @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  members      CohortMember[]
+  supervisions Supervision[]
+
+  @@unique([tenantId, externalRef])
+  @@index([tenantId, parentRef])
+  @@map("cohort")
+}
+
+/// A makhdoum's membership in a cohort (S-052).
+model CohortMember {
+  tenantId      String   @map("tenant_id") @db.Uuid
+  assignmentRef String   @map("assignment_ref")
+  cohortId      String   @map("cohort_id") @db.Uuid
+  profileId     String   @map("profile_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  cohort  Cohort  @relation(fields: [cohortId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  profile Profile @relation(fields: [profileId, tenantId], references: [id, tenantId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([tenantId, assignmentRef])
+  @@index([cohortId])
+  @@index([profileId])
+  @@map("cohort_member")
+}
+
+/// Who follows whom, from a servant's or the priest's assignment (S-052).
+model Supervision {
+  tenantId      String   @map("tenant_id") @db.Uuid
+  assignmentRef String   @map("assignment_ref")
+  /// The follower's own profile.
+  profileId     String   @map("profile_id") @db.Uuid
+  scope         String
+  cohortId      String?  @map("cohort_id") @db.Uuid
+  gender        String?
+  studyYear     Int?     @map("study_year")
+  permissions   String[]
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  cohort  Cohort? @relation(fields: [cohortId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  profile Profile @relation(fields: [profileId, tenantId], references: [id, tenantId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([tenantId, assignmentRef])
+  @@index([profileId])
+  @@index([cohortId])
+  @@map("supervision")
 }

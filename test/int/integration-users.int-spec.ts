@@ -89,7 +89,10 @@ describe('S-051 users sync and servant provisioning', () => {
 
     const res = await user('disabled', '2026-11-21T10:00:00Z').expect(200);
     expect(res.body).toMatchObject({ applied: true, state: 'disabled' });
-    await http(app).post('/v1/auth/refresh').send({ refresh_token: session.refresh_token }).expect(401);
+    await http(app)
+      .post('/v1/auth/refresh')
+      .send({ refresh_token: session.refresh_token })
+      .expect(401);
     expect((await exchange()).status).toBe(401);
     await expect(owner.session.count({ where: { revokedAt: null } })).resolves.toBe(0);
 

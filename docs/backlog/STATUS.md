@@ -86,7 +86,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-044 | done | local | Periods are program data (version 3: 7 and 30 days) |
 | S-050 | done | local | One key per church (INTEGRATION_API_KEY + INTEGRATION_TENANT_ID); stage by study year is assumed (#74) |
 | S-051 | done | local | Email not kept; non-approved disables and revokes sessions; servant program on provisioning |
-| S-052 | todo | | |
+| S-052 | done | local | Scopes resolved at check time; priest is kind=priest; follow_servants = view of servants (#85) |
 | S-053 | todo | | |
 | S-054 | todo | | |
 | S-055 | todo | | |

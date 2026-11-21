@@ -1,0 +1,130 @@
+import { Injectable } from '@nestjs/common';
+import { PeopleService } from '../../identity';
+import { Action, Grant, mayFollow, Permission, PRIEST_PERMISSIONS } from '../domain/follow';
+import { CohortFields, SupervisionRepository } from '../infra/supervision.repository';
+
+export type CohortKind = CohortFields['kind'];
+
+export interface CohortRecord {
+  ref: string;
+  name: string;
+  kind: CohortKind;
+  parentRef: string | null;
+  studyYear: number | null;
+  deleted: boolean;
+}
+
+/** A servant's assignment on a cohort, limited to boys, girls or one study year. */
+export interface ServantAssignment {
+  followerProfileId: string;
+  cohortId: string;
+  gender: 'male' | 'female' | null;
+  studyYear: number | null;
+  permissions: Permission[];
+}
+
+/**
+ * Cohorts, memberships and who follows whom (design section 9). Written by the sync only
+ * (system mode); the follow-up screens (S-056, S-057) ask mayFollow before every read.
+ */
+@Injectable()
+export class SupervisionService {
+  constructor(
+    private readonly repo: SupervisionRepository,
+    private readonly people: PeopleService,
+  ) {}
+
+  /** Creates or updates a cohort. A deleted one is archived and stops granting anything. */
+  async upsertCohort(tenantId: string, cohort: CohortRecord): Promise<string> {
+    return this.repo.upsertCohort(tenantId, cohort.ref, {
+      name: cohort.name.trim(),
+      kind: cohort.kind,
+      parentRef: cohort.parentRef,
+      studyYear: cohort.studyYear,
+      state: cohort.deleted ? 'archived' : 'active',
+    });
+  }
+
+  async cohortIdOf(tenantId: string, ref: string): Promise<string | null> {
+    return this.repo.activeCohortId(tenantId, ref);
+  }
+
+  /** The study year of the cohort, or of the nearest service above it that has one. */
+  async studyYearOf(cohortId: string): Promise<number | null> {
+    const lineage = await this.repo.lineage(cohortId);
+    return lineage.find((c) => c.studyYear !== null)?.studyYear ?? null;
+  }
+
+  async setMembership(
+    tenantId: string,
+    assignmentRef: string,
+    cohortId: string,
+    profileId: string,
+  ): Promise<void> {
+    await this.repo.setMembership(tenantId, assignmentRef, cohortId, profileId);
+  }
+
+  async setServantAssignment(
+    tenantId: string,
+    assignmentRef: string,
+    a: ServantAssignment,
+  ): Promise<void> {
+    await this.repo.setSupervision(tenantId, assignmentRef, {
+      profileId: a.followerProfileId,
+      scope: 'cohort',
+      cohortId: a.cohortId,
+      gender: a.gender,
+      studyYear: a.studyYear,
+      permissions: [...new Set(a.permissions)],
+    });
+  }
+
+  /** The priest's role: view and set the rule of every servant and makhdoum of the church. */
+  async setPriest(tenantId: string, assignmentRef: string, followerProfileId: string): Promise<void> {
+    await this.repo.setSupervision(tenantId, assignmentRef, {
+      profileId: followerProfileId,
+      scope: 'tenant',
+      cohortId: null,
+      gender: null,
+      studyYear: null,
+      permissions: [...PRIEST_PERMISSIONS],
+    });
+  }
+
+  /** Removing an assignment removes its permission at once. */
+  async removeAssignment(tenantId: string, assignmentRef: string): Promise<void> {
+    await this.repo.removeAssignment(tenantId, assignmentRef);
+  }
+
+  /** May this follower do this on the target's notebook? Reads every profile: system mode. */
+  async mayFollow(
+    tenantId: string,
+    followerProfileId: string,
+    targetProfileId: string,
+    action: Action,
+  ): Promise<boolean> {
+    const rows = await this.repo.grantsOf(followerProfileId);
+    if (rows.length === 0) return false;
+    const grants: Grant[] = await Promise.all(
+      rows.map(async (r) => ({
+        scope: r.scope,
+        cohortIds: new Set(r.cohortId ? await this.repo.subtree(r.cohortId) : []),
+        gender: r.gender,
+        studyYear: r.studyYear,
+        permissions: r.permissions,
+      })),
+    );
+    const facts = (await this.people.facts(tenantId, [targetProfileId])).get(targetProfileId);
+    if (!facts) return false;
+    return mayFollow(
+      grants,
+      {
+        gender: facts.gender,
+        studyYear: facts.studyYear,
+        memberOf: await this.repo.memberOf(targetProfileId),
+        servesIn: await this.repo.servesIn(targetProfileId),
+      },
+      action,
+    );
+  }
+}
