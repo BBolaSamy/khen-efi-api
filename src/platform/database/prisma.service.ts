@@ -12,13 +12,16 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
     // Tests count queries (a cohort summary must not grow with its members); nowhere else.
     super({
       datasourceUrl: config.databaseUrl,
-      ...(config.environment === 'test' && { log: [{ emit: 'event', level: 'query' }] }),
+      ...(process.env.PRISMA_QUERY_EVENTS === '1' && { log: [{ emit: 'event', level: 'query' }] }),
     });
   }
 
-  /** Test environment only: calls `listener` for every query sent to the database. */
-  onQuery(listener: () => void): void {
-    (this as unknown as { $on(event: 'query', cb: () => void): void }).$on('query', listener);
+  /** With PRISMA_QUERY_EVENTS=1 (tests only): calls `listener` for every query sent. */
+  onQuery(listener: (query: string) => void): void {
+    (this as unknown as { $on(event: 'query', cb: (e: { query: string }) => void): void }).$on(
+      'query',
+      (e) => listener(e.query),
+    );
   }
 
   /**

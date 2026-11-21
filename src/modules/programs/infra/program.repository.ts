@@ -35,12 +35,20 @@ export class ProgramRepository {
     return row && { ...row, stage: row.program.stage, skin: row.program.skin };
   }
 
+  /** A published version never changes (a trigger refuses it), so each is read once (S-077). */
+  private readonly versions = new Map<string, ProgramVersionRecord>();
+
   async versionById(id: string): Promise<ProgramVersionRecord | null> {
+    const cached = this.versions.get(id);
+    if (cached) return cached;
     const row = await this.db.client.programVersion.findUnique({
       where: { id },
       select: { ...SELECT, program: { select: { stage: true, skin: true } } },
     });
-    return row && { ...row, stage: row.program.stage, skin: row.program.skin };
+    if (!row) return null;
+    const record = { ...row, stage: row.program.stage, skin: row.program.skin };
+    this.versions.set(id, record);
+    return record;
   }
 
   async stages(): Promise<string[]> {

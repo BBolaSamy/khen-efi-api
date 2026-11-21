@@ -8,3 +8,6 @@ coverage/
 .DS_Store
 .local/
 .local-db.log
+
+# Load test sessions (S-077): generated, secret-bearing.
+load/tokens.csv

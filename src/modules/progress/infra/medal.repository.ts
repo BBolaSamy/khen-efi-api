@@ -13,7 +13,15 @@ export interface Award {
 export class MedalRepository {
   constructor(private readonly db: Db) {}
 
-  async definitions(): Promise<MedalDefinition[]> {
+  /** Reference data, seeded by migrations: read once per process (S-077). */
+  private defs?: Promise<MedalDefinition[]>;
+
+  definitions(): Promise<MedalDefinition[]> {
+    this.defs ??= this.loadDefinitions();
+    return this.defs;
+  }
+
+  private async loadDefinitions(): Promise<MedalDefinition[]> {
     const rows = await this.db.client.medalDef.findMany({ orderBy: { sortOrder: 'asc' } });
     return rows.map((r) => ({
       key: r.key,

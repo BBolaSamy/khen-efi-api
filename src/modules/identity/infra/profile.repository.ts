@@ -39,20 +39,22 @@ export class ProfileRepository {
       }));
   }
 
+  /** The account's link to the profile, in one query (every profile request, S-077). */
   async findLink(
     accountId: string,
     profileId: string,
   ): Promise<{ tenantId: string; role: ProfileRole; pinProtected: boolean } | null> {
-    const row = await this.db.client.accountProfile.findUnique({
-      where: { accountId_profileId: { accountId, profileId } },
-      include: { profile: { select: { state: true, pinHash: true } } },
-    });
-    if (!row || row.profile.state !== 'active') return null;
-    return {
-      tenantId: row.tenantId,
-      role: row.role as ProfileRole,
-      pinProtected: row.profile.pinHash !== null,
-    };
+    const [row] = await this.db.client.$queryRaw<
+      { tenant_id: string; role: string; pin_protected: boolean }[]
+    >`
+      SELECT ap.tenant_id, ap.role, (p.pin_hash IS NOT NULL) AS pin_protected
+        FROM account_profile ap
+        JOIN profile p ON p.id = ap.profile_id
+       WHERE ap.account_id = ${accountId}::uuid AND ap.profile_id = ${profileId}::uuid
+         AND p.state = 'active'`;
+    return row
+      ? { tenantId: row.tenant_id, role: row.role as ProfileRole, pinProtected: row.pin_protected }
+      : null;
   }
 
   async pinState(profileId: string): Promise<PinState> {

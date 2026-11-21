@@ -110,15 +110,6 @@ export class DayLogRepository {
     }));
   }
 
-  /** Profiles with at least one day, in the current scope (system mode for a whole church). */
-  async profilesWithDays(): Promise<string[]> {
-    const rows = await this.db.client.dayLog.findMany({
-      distinct: ['profileId'],
-      select: { profileId: true },
-    });
-    return rows.map((r) => r.profileId);
-  }
-
   async firstDay(profileId: string): Promise<Day | null> {
     const row = await this.db.client.dayLog.findFirst({
       where: { profileId },

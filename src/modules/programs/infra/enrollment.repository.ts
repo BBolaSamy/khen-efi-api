@@ -16,28 +16,41 @@ export interface EnrollmentRecord {
 export class EnrollmentRepository {
   constructor(private readonly db: Db) {}
 
-  /** The latest enrollment of each profile that the current scope may read. */
+  /**
+   * The latest enrollment of each profile that the current scope may read: one query with its
+   * program (it is on every request's path, S-077).
+   */
   async currentFor(profileIds: string[]): Promise<Map<string, EnrollmentRecord>> {
     if (profileIds.length === 0) return new Map();
-    const rows = await this.db.client.enrollment.findMany({
-      where: { profileId: { in: profileIds } },
-      orderBy: { startedAt: 'desc' },
-      distinct: ['profileId'],
-      include: {
-        programVersion: { select: { programId: true, program: { select: { stage: true } } } },
-      },
-    });
+    const rows = await this.db.client.$queryRaw<
+      {
+        profile_id: string;
+        program_version_id: string;
+        program_id: string;
+        stage: string;
+        level: number;
+        part: number;
+        level_since: Date;
+      }[]
+    >`
+      SELECT DISTINCT ON (e.profile_id)
+             e.profile_id, e.program_version_id, v.program_id, p.stage, e.level, e.part, e.level_since
+        FROM enrollment e
+        JOIN program_version v ON v.id = e.program_version_id
+        JOIN program p ON p.id = v.program_id
+       WHERE e.profile_id = ANY(${profileIds}::uuid[])
+       ORDER BY e.profile_id, e.started_at DESC`;
     return new Map(
       rows.map((r) => [
-        r.profileId,
+        r.profile_id,
         {
-          profileId: r.profileId,
-          programVersionId: r.programVersionId,
-          programId: r.programVersion.programId,
-          stage: r.programVersion.program.stage,
+          profileId: r.profile_id,
+          programVersionId: r.program_version_id,
+          programId: r.program_id,
+          stage: r.stage,
           level: r.level,
           part: r.part,
-          levelSince: r.levelSince,
+          levelSince: r.level_since,
         },
       ]),
     );

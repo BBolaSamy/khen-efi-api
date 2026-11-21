@@ -430,11 +430,6 @@ export class NotebookService {
     return { milestones: definition.streak.milestones, tree: definition.tree };
   }
 
-  /** Profiles that have days, in the current scope. */
-  profilesWithDays(): Promise<string[]> {
-    return this.days.profilesWithDays();
-  }
-
   /** Every day with the counted items of the version it was written under. */
   private async history(profileId: string): Promise<HistoryDay[]> {
     const days = await this.days.allDays(profileId);

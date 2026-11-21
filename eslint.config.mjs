@@ -4,7 +4,8 @@ import tseslint from 'typescript-eslint';
 import prettier from 'eslint-config-prettier';
 
 export default tseslint.config(
-  { ignores: ['dist/', 'coverage/', 'node_modules/', 'test/fixtures/', '.local/'] },
+  // load/ holds k6 scripts: they run in k6's own runtime, not in Node.
+  { ignores: ['dist/', 'coverage/', 'node_modules/', 'test/fixtures/', '.local/', 'load/'] },
   eslint.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   prettier,

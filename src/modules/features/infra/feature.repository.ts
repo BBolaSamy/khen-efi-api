@@ -20,15 +20,25 @@ export class FeatureRepository {
     });
   }
 
+  /** Every church's defaults: reference data seeded by migrations, read once (S-077). */
+  private defaultRules?: Promise<FeatureRule[]>;
+
+  private defaults(): Promise<FeatureRule[]> {
+    this.defaultRules ??= this.db.client.featureDefault.findMany().then((rows) =>
+      rows.map((d) => ({
+        scope: d.scope as Scope,
+        scopeRef: d.scopeRef,
+        key: d.featureKey,
+        enabled: d.enabled,
+        own: false,
+      })),
+    );
+    return this.defaultRules;
+  }
+
   /** The defaults and the settings of these churches (as far as the scope may read them). */
   async rules(tenantIds: string[]): Promise<Map<string, FeatureRule[]>> {
-    const defaults = (await this.db.client.featureDefault.findMany()).map((d) => ({
-      scope: d.scope as Scope,
-      scopeRef: d.scopeRef,
-      key: d.featureKey,
-      enabled: d.enabled,
-      own: false,
-    }));
+    const defaults = await this.defaults();
     const settings = await this.db.client.featureSetting.findMany({
       where: { tenantId: { in: tenantIds } },
     });

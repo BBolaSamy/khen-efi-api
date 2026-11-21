@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ProgramsService } from '../../programs';
 import { SupervisionService } from '../../supervision';
-import { resolveFeatures, versionAtLeast } from '../domain/resolve';
+import { featureOn, resolveFeatures, versionAtLeast } from '../domain/resolve';
 import { FeatureRepository } from '../infra/feature.repository';
 import type { FeatureGate } from '../../../platform/ports/feature-gate';
 
@@ -47,7 +47,16 @@ export class FeaturesService implements FeatureGate {
     );
   }
 
+  /** One feature for one profile: the guard's question, without reading the catalog. */
   async isOn(ref: ProfileRef, key: string): Promise<boolean> {
-    return ((await this.effective([ref])).get(ref.profileId) ?? []).includes(key);
+    const [rules, enrollments, services] = await Promise.all([
+      this.repo.rules([ref.tenantId]),
+      this.programs.currentMany([ref.profileId]),
+      this.supervision.servicesOf([ref.profileId]),
+    ]);
+    return featureOn(key, rules.get(ref.tenantId) ?? [], {
+      stage: enrollments.get(ref.profileId)?.stage ?? null,
+      serviceIds: services.get(ref.profileId) ?? [],
+    });
   }
 }

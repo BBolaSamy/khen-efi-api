@@ -263,6 +263,7 @@ describe('S-056 cohorts and class summary', () => {
     const large = await count();
     expect(small.members).toBe(3);
     expect(large.members).toBe(40);
+    expect(small.queries).toBeGreaterThan(0); // the counter counts
     expect(large.queries).toBe(small.queries);
   });
 });
