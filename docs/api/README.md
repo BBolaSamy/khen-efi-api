@@ -22,6 +22,10 @@ are what the server really returns. Tokens in examples are cut short.
 3. Run **0. Local setup → Sign in on the Firebase Auth Emulator**. It stores `id_token`.
 4. Run **2. Auth → Exchange**. It stores `access_token` and `refresh_token`.
 5. Run **3. Profiles → Create a test profile**, then everything under **4** and **5**.
+6. For linking: run **10. Integration** first (it needs `integration_key`, the same value as
+   `INTEGRATION_API_KEY` in your `.env`), then **8. Linking**. The Church Admin calls in **9**
+   use `servant_access_token`: sign in with a synced Church Admin user and put its access token
+   there. `cohort_id` is the Core's id of a cohort.
 
 Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e docs/api/local.postman_environment.json`.
 
@@ -32,7 +36,8 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
 1. Sign in with Firebase in the app (Google or Apple for the makhdoum app; email and password
    in Church Admin). Take the Firebase **ID token**.
 2. `POST /v1/auth/exchange` with `id_token` and `client_app` (`makhdoum-app` or `church-admin`).
-   You get `access_token` (15 minutes) and `refresh_token`. Keep both in secure storage.
+   You get `access_token` (15 minutes), `refresh_token` and `account_id`. Keep the tokens in
+   secure storage; keep `account_id` to leave a profile later.
 3. Send `Authorization: Bearer <access_token>` on every call.
 4. When a call answers **401 `token_expired`**: `POST /v1/auth/refresh` with the refresh token,
    store **both** new tokens, retry the call **once**.
@@ -47,8 +52,56 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
   (ignore keys you do not know). Remember the chosen profile; switching reloads everything.
 - Every notebook call names the profile in the path: `/v1/profiles/{profile_id}/...`.
   A profile the account may not open answers **403 `forbidden`**.
-- Until linking exists, `POST /v1/dev/profiles` (local and staging only) creates a test
-  profile linked to you, already enrolled in its stage.
+- `POST /v1/dev/profiles` (local and staging only) still creates a test profile linked to you,
+  already enrolled in its stage, without any linking.
+
+### Linking a child (makhdoum app)
+
+1. **Join form:** the child's three or four names (Arabic letters only), birth date, and one
+   phone (the child's, the father's or the mother's). `POST /v1/profiles/join` with an `op_id`.
+2. Switch on `outcome`:
+   - `linked`: open `profile_id` now (reload `GET /v1/profiles`). The class servant confirms
+     later; if he rejects, the profile leaves the picker.
+   - `pending`: "waiting for your servant". It appears in the picker once he approves.
+   - `not_found`: "we could not find him, talk to your servant".
+   - `which_one`: twins. Show `choices` (first names only) and send the join again with
+     `choice` and a **new** `op_id`.
+3. The answer never contains a name (except the twin choices) or anything that was not typed.
+4. Five attempts per account per day (`429 rate_limited` after that).
+5. **Class invite:** when the app is opened from a class link or QR code, send its token as
+   `invite` with the join. Matching stays inside that class.
+6. **Siblings:** after a link, `GET /v1/profiles/suggestions` lists unlinked brothers and
+   sisters by first name ("is this also your child?"). `POST .../suggestions/{id}/accept`
+   answers like a join.
+7. **"I have a code":** a servant who is also a parent opens his servant notebook here with the
+   code Church Admin shows him: `POST /v1/profiles/claim`. A wrong, used or expired code is 422.
+8. **Leave a profile:** `DELETE /v1/profiles/{id}/links/{account_id}` with your own
+   `account_id`. The last link of a profile cannot be removed (409).
+
+### Church Admin: link requests, invites and codes
+
+- `GET /v1/cohorts/{id}/link-requests`: what the guardian typed next to what Church Admin holds
+  (`phone_matches`: whose number), the `tier`, `twin`, and `source` (`join` or `sibling`).
+  Only a servant assigned to the cohort (or the priest) may call it; others get 403.
+- `POST /v1/link-requests/{id}/approve` (send `person_ref` when `held` proposes several),
+  `.../reject` (removes a provisional link and deletes its marks), and
+  `POST /v1/cohorts/{id}/link-requests/approve-all` (every high-tier provisional link).
+- `POST /v1/cohorts/{id}/invite`: a token for a class link or QR code (30 days).
+- `POST /v1/profiles/{id}/claim-code` on the servant's own profile: a code for 10 minutes.
+
+### Church Admin backend (integration)
+
+Server to server, with `X-Integration-Key`, never a user session. Every call is a `PUT` of the
+full record with its `updated_at`; repeating it, or sending an older one, changes nothing
+(`applied: false`). Order does not matter: a user or an assignment that points to a person or
+cohort not yet synced answers **202** and is applied when it arrives.
+
+| Call | Sends |
+| --- | --- |
+| `PUT /v1/integration/cohorts/{ref}` | name, kind (service, class, group), parent_ref, study_year |
+| `PUT /v1/integration/people/{ref}` | name, gender, birth_date, study_year, family_ref, phones (self, father, mother), deleted |
+| `PUT /v1/integration/assignments/{ref}` | kind (membership, servant, priest), person_ref, cohort_ref, scope, permissions, deleted |
+| `PUT /v1/integration/users/{uid}` | person_ref, state (approved, pending, disabled); the email is not kept |
 
 ### PIN
 

@@ -12,6 +12,7 @@ export function toTokensDto(tokens: SessionTokens): SessionTokensDto {
     refresh_token: tokens.refreshToken,
     token_type: 'Bearer',
     expires_in: tokens.expiresIn,
+    account_id: tokens.accountId,
   };
 }
 

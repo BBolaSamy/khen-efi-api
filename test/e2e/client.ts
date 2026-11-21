@@ -33,6 +33,7 @@ const TOKEN_KEYS = new Set([
   'id_token',
   'idToken',
   'refreshToken',
+  'token',
 ]);
 
 /** Tokens never go into the docs: keep the first characters only. */
@@ -98,7 +99,11 @@ export class E2eClient {
         path,
         headers: Object.fromEntries(
           Object.entries(headers).map(([k, v]) =>
-            k === 'Authorization' ? [k, 'Bearer {{access_token}}'] : [k, v],
+            k === 'Authorization'
+              ? [k, `Bearer {{${endpoint.bearerVariable ?? 'access_token'}}}`]
+              : k === 'X-Integration-Key'
+                ? [k, '{{integration_key}}']
+                : [k, v],
           ),
         ),
         body: redact(options.body),

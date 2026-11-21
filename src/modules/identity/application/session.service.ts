@@ -16,6 +16,8 @@ export interface SessionTokens {
   accessToken: string;
   refreshToken: string;
   expiresIn: number;
+  /** The signed-in account: the app needs it to remove its own link to a profile. */
+  accountId: string;
 }
 
 type RefreshOutcome = { ok: true; tokens: SessionTokens } | { ok: false; reason: string };
@@ -94,6 +96,6 @@ export class SessionService {
       refreshTokenExpiry(now),
     );
     const accessToken = await this.tokens.sign({ accountId, clientApp, scopes, sessionId }, now);
-    return { accessToken, refreshToken, expiresIn: ACCESS_TOKEN_TTL_SECONDS };
+    return { accessToken, refreshToken, expiresIn: ACCESS_TOKEN_TTL_SECONDS, accountId };
   }
 }

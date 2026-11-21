@@ -2228,13 +2228,18 @@
             "type": "number",
             "description": "Seconds until the access token expires",
             "example": 900
+          },
+          "account_id": {
+            "type": "string",
+            "description": "The signed-in account (for DELETE /v1/profiles/{id}/links/{account})"
           }
         },
         "required": [
           "access_token",
           "refresh_token",
           "token_type",
-          "expires_in"
+          "expires_in",
+          "account_id"
         ]
       },
       "RefreshRequestDto": {

@@ -17,7 +17,14 @@ export interface Endpoint {
   postmanBody?: Record<string, unknown>;
   /** Postman test script lines run after the response (store tokens and ids). */
   postmanScript?: string[];
+  /** Extra headers Postman sends (the integration server key). */
+  postmanHeaders?: Record<string, string>;
+  /** The Postman variable holding the bearer token, when not {{access_token}}. */
+  bearerVariable?: string;
 }
+
+const servant = 'servant_access_token';
+const serverKey = { 'X-Integration-Key': '{{integration_key}}' };
 
 const keepTokens = [
   'if (pm.response.code === 200) {',
@@ -36,6 +43,9 @@ export const FOLDERS = [
   '5. Notebook',
   '6. Progress',
   '7. Notifications',
+  '8. Linking (makhdoum app)',
+  '9. Church Admin: links and invites',
+  '10. Integration (Church Admin backend)',
 ] as const;
 
 export const ENDPOINTS = {
@@ -357,6 +367,267 @@ export const ENDPOINTS = {
       op_id: '{{$guid}}',
       items: [{ kind: 'tree_reminder', enabled: true, time: '21:00' }],
     },
+  },
+  integrationCohort: {
+    key: 'integrationCohort',
+    folder: '10. Integration (Church Admin backend)',
+    name: 'Sync a service, class or group',
+    method: 'PUT',
+    path: '/v1/integration/cohorts/:cohort_ref',
+    target: 'api',
+    auth: false,
+    postmanHeaders: serverKey,
+    description:
+      "Church Admin's backend only, with the server key in X-Integration-Key (never a user " +
+      'session). The full record each time with its updated_at: a repeat or an older record ' +
+      'changes nothing (applied: false). A deleted cohort is archived.',
+    postmanBody: {
+      name: 'فصل رابعة ابتدائي',
+      kind: 'class',
+      parent_ref: 'svc-primary',
+      study_year: 4,
+      updated_at: '2026-11-21T09:00:00Z',
+    },
+  },
+  integrationPerson: {
+    key: 'integrationPerson',
+    folder: '10. Integration (Church Admin backend)',
+    name: 'Sync a person',
+    method: 'PUT',
+    path: '/v1/integration/people/:person_ref',
+    target: 'api',
+    auth: false,
+    postmanHeaders: serverKey,
+    description:
+      'Creates or updates the profile of this person_ref. Phones are kept as HMAC only and the ' +
+      'address is dropped. deleted: true archives the profile and keeps its data. Users and ' +
+      'assignments that waited for this person are applied in the same call.',
+    postmanBody: {
+      name: 'مينا عادل فهيم',
+      gender: 'male',
+      birth_date: '2015-03-14',
+      study_year: 4,
+      family_ref: 'fam-1',
+      phones: { self: [], father: ['01012345678'], mother: [] },
+      updated_at: '2026-11-21T09:00:00Z',
+    },
+  },
+  integrationAssignment: {
+    key: 'integrationAssignment',
+    folder: '10. Integration (Church Admin backend)',
+    name: 'Sync a membership, a servant assignment or the priest role',
+    method: 'PUT',
+    path: '/v1/integration/assignments/:assignment_ref',
+    target: 'api',
+    auth: false,
+    postmanHeaders: serverKey,
+    description:
+      'kind membership puts a makhdoum in a cohort and on its stage; kind servant lets him ' +
+      'follow the cohort within scope (gender, study_year) with permissions view, set_rule, ' +
+      'follow_servants; kind priest follows the whole church. deleted: true removes it at ' +
+      'once. One that points to a person or cohort not yet synced answers 202 and applies later.',
+    postmanBody: {
+      kind: 'servant',
+      person_ref: '900',
+      cohort_ref: 'class-4a',
+      scope: { gender: null, study_year: null },
+      permissions: ['view', 'set_rule'],
+      updated_at: '2026-11-21T09:00:00Z',
+    },
+  },
+  integrationUser: {
+    key: 'integrationUser',
+    folder: '10. Integration (Church Admin backend)',
+    name: 'Sync a Church Admin user',
+    method: 'PUT',
+    path: '/v1/integration/users/:uid',
+    target: 'api',
+    auth: false,
+    postmanHeaders: serverKey,
+    description:
+      'The Firebase uid of an approved user, with the person he is: his account can then sign ' +
+      'in to the Core (POST /v1/auth/exchange with client_app church-admin) and opens his own ' +
+      'profile on the "servant" program. Any other state disables the account and ends its ' +
+      'sessions. The email is not kept. A user whose person has not arrived answers 202.',
+    postmanBody: {
+      person_ref: '900',
+      email: 'servant@example.test',
+      state: 'approved',
+      updated_at: '2026-11-21T09:00:00Z',
+    },
+  },
+  join: {
+    key: 'join',
+    folder: '8. Linking (makhdoum app)',
+    name: 'Link a child by his data (join)',
+    method: 'POST',
+    path: '/v1/profiles/join',
+    target: 'api',
+    auth: true,
+    description:
+      "The guardian types the child's three or four names (Arabic), birth date and one phone " +
+      "(the child's, the father's or the mother's). outcome linked: start now (the servant " +
+      'confirms later); pending: waiting for your servant; not_found: talk to your servant; ' +
+      'which_one: twins, send again with choice (one of choices) and a new op_id. With a ' +
+      'class invite, send its token as invite. The answer never shows a name except the twin ' +
+      'choices. Five attempts per account per day.',
+    postmanBody: {
+      op_id: '{{$guid}}',
+      name: 'مينا عادل فهيم',
+      birth_date: '2015-03-14',
+      phone: '01012345678',
+    },
+    postmanScript: [
+      'const body = pm.response.json();',
+      "if (body.profile_id) pm.environment.set('profile_id', body.profile_id);",
+      "if (body.request_id) pm.environment.set('link_request_id', body.request_id);",
+    ],
+  },
+  suggestions: {
+    key: 'suggestions',
+    folder: '8. Linking (makhdoum app)',
+    name: '"Is this also your child?" suggestions',
+    method: 'GET',
+    path: '/v1/profiles/suggestions',
+    target: 'api',
+    auth: true,
+    description:
+      'After a link: unlinked siblings from the same family in Church Admin, by first name only.',
+    postmanScript: [
+      'const items = pm.response.json().items || [];',
+      "if (items.length > 0) pm.environment.set('suggestion_id', items[0].id);",
+    ],
+  },
+  acceptSuggestion: {
+    key: 'acceptSuggestion',
+    folder: '8. Linking (makhdoum app)',
+    name: 'Accept a sibling suggestion',
+    method: 'POST',
+    path: '/v1/profiles/suggestions/:suggestion_id/accept',
+    target: 'api',
+    auth: true,
+    description:
+      'Same answer as a join: linked at once if he has no data yet (the servant confirms), ' +
+      'otherwise pending.',
+    postmanBody: { op_id: '{{$guid}}' },
+  },
+  claim: {
+    key: 'claim',
+    folder: '8. Linking (makhdoum app)',
+    name: 'Open a servant profile with a code ("I have a code")',
+    method: 'POST',
+    path: '/v1/profiles/claim',
+    target: 'api',
+    auth: true,
+    description:
+      'The code shown in Church Admin (10 minutes, single use; dash and case do not matter) ' +
+      'links this makhdoum-app account to the servant profile as self. A wrong, used or ' +
+      'expired code is 422; wrong codes are rate limited.',
+    postmanBody: { op_id: '{{$guid}}', code: '{{claim_code}}' },
+  },
+  removeLink: {
+    key: 'removeLink',
+    folder: '8. Linking (makhdoum app)',
+    name: 'Remove my link to a profile',
+    method: 'DELETE',
+    path: '/v1/profiles/:profile_id/links/:account_id',
+    target: 'api',
+    auth: true,
+    description:
+      'A guardian leaves a profile: only his own link (account_id is his own), never the last ' +
+      'link of the profile (409).',
+  },
+  linkRequests: {
+    key: 'linkRequests',
+    folder: '9. Church Admin: links and invites',
+    name: 'Link requests of a cohort',
+    method: 'GET',
+    path: '/v1/cohorts/:cohort_id/link-requests',
+    target: 'api',
+    auth: true,
+    bearerVariable: servant,
+    description:
+      'Church Admin session of a servant assigned to the cohort (or the priest); others get ' +
+      '403. Provisional links and pending requests: what the guardian typed next to what ' +
+      'Church Admin holds (phone_matches says whose number it was), with the tier. cohort_id ' +
+      "is the Core's id of the cohort.",
+    postmanScript: [
+      'const items = pm.response.json().items || [];',
+      "if (items.length > 0) pm.environment.set('link_request_id', items[0].id);",
+    ],
+  },
+  approveLink: {
+    key: 'approveLink',
+    folder: '9. Church Admin: links and invites',
+    name: 'Approve a link request',
+    method: 'POST',
+    path: '/v1/link-requests/:link_request_id/approve',
+    target: 'api',
+    auth: true,
+    bearerVariable: servant,
+    description:
+      'Confirms a provisional link, or links a pending request. When it proposes several ' +
+      'people, send person_ref to choose.',
+    postmanBody: { op_id: '{{$guid}}' },
+  },
+  rejectLink: {
+    key: 'rejectLink',
+    folder: '9. Church Admin: links and invites',
+    name: 'Reject a link request',
+    method: 'POST',
+    path: '/v1/link-requests/:link_request_id/reject',
+    target: 'api',
+    auth: true,
+    bearerVariable: servant,
+    description:
+      'A provisional link is removed and the marks made during it are deleted; a pending ' +
+      'request is closed.',
+    postmanBody: { op_id: '{{$guid}}' },
+  },
+  approveAll: {
+    key: 'approveAll',
+    folder: '9. Church Admin: links and invites',
+    name: 'Approve every high-tier link of a cohort',
+    method: 'POST',
+    path: '/v1/cohorts/:cohort_id/link-requests/approve-all',
+    target: 'api',
+    auth: true,
+    bearerVariable: servant,
+    description: 'Confirms every provisional high-tier link of the cohort; returns how many.',
+    postmanBody: { op_id: '{{$guid}}' },
+  },
+  invite: {
+    key: 'invite',
+    folder: '9. Church Admin: links and invites',
+    name: 'Class invite link',
+    method: 'POST',
+    path: '/v1/cohorts/:cohort_id/invite',
+    target: 'api',
+    auth: true,
+    bearerVariable: servant,
+    description:
+      'A signed token (30 days) to share as a link or QR code. A join that carries it is ' +
+      'matched inside the class only, and a matching name raises the tier one step.',
+    postmanBody: { op_id: '{{$guid}}' },
+    postmanScript: [
+      "if (pm.response.code === 200) pm.environment.set('invite_token', pm.response.json().token);",
+    ],
+  },
+  claimCode: {
+    key: 'claimCode',
+    folder: '9. Church Admin: links and invites',
+    name: 'Code to open my servant profile in the makhdoum app',
+    method: 'POST',
+    path: '/v1/profiles/:profile_id/claim-code',
+    target: 'api',
+    auth: true,
+    bearerVariable: servant,
+    description:
+      'Church Admin session, own profile only. Show the code; it works once, for 10 minutes.',
+    postmanBody: { op_id: '{{$guid}}' },
+    postmanScript: [
+      "if (pm.response.code === 200) pm.environment.set('claim_code', pm.response.json().code);",
+    ],
   },
 } satisfies Record<string, Endpoint>;
 

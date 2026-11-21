@@ -18,9 +18,10 @@ import {
 import { E2eClient, writeExamples } from './client';
 
 /**
- * The whole M1 journey of the apps, in order, against the running service:
+ * The whole journey of the apps, in order, against the running service:
  * sign in -> profiles -> program -> a day -> marks -> streak -> rule, sacraments, late marks
- * -> progress and medals -> refresh, plus every refusal on the way.
+ * -> progress and medals -> notifications -> Church Admin sync -> linking and review -> refresh,
+ * plus every refusal on the way.
  * Each call is recorded as a named example for the Postman collection.
  */
 describe('M1 end to end', () => {
@@ -32,6 +33,7 @@ describe('M1 end to end', () => {
 
   // State carried from one step to the next, as the app would keep it.
   let firebaseIdToken: string;
+  let guardianAccountId: string;
   let refreshToken: string;
   let mina: { id: string; programId: string };
   let mariam: { id: string };
@@ -85,6 +87,7 @@ describe('M1 end to end', () => {
       expect(res.body).toMatchObject({ token_type: 'Bearer', expires_in: 900 });
       api.bearer = res.body.access_token;
       refreshToken = res.body.refresh_token;
+      guardianAccountId = res.body.account_id;
     });
 
     it("refuses a token from another app's Firebase project", async () => {
@@ -638,7 +641,369 @@ describe('M1 end to end', () => {
     });
   });
 
-  describe('10. refresh and revocation', () => {
+  describe('10. Church Admin sync, linking and review', () => {
+    const KEY = { 'X-Integration-Key': process.env.INTEGRATION_API_KEY! };
+    const CHURCH = process.env.INTEGRATION_TENANT_ID!;
+    const AT = '2026-11-21T09:00:00Z';
+    let servantBearer: string;
+    let servantProfile: string;
+    let guardian2: string;
+    let guardian1Account: string;
+    let cohortId: string;
+    let minaLinked: string;
+
+    const sync = (
+      key: 'integrationCohort' | 'integrationPerson' | 'integrationAssignment' | 'integrationUser',
+      example: string,
+      params: Record<string, string>,
+      body: object,
+    ) => api.call(key, { example, params, body: { updated_at: AT, ...body }, headers: KEY });
+    const person = (ref: string, over: object = {}) =>
+      sync(
+        'integrationPerson',
+        `Person ${ref}`,
+        { person_ref: ref },
+        {
+          name: 'مينا عادل فهيم',
+          gender: 'male',
+          birth_date: '2015-03-14',
+          study_year: 4,
+          family_ref: 'fam-1',
+          phones: { self: [], father: ['01012345678'], mother: [] },
+          ...over,
+        },
+      );
+    const member = (ref: string) =>
+      sync(
+        'integrationAssignment',
+        `Membership of ${ref}`,
+        { assignment_ref: `m-${ref}` },
+        {
+          kind: 'membership',
+          person_ref: ref,
+          cohort_ref: 'class-4a',
+        },
+      );
+
+    it('the Church Admin backend syncs cohorts, people, memberships, a servant and his user', async () => {
+      const refused = await api.call('integrationPerson', {
+        example: '401 without the server key',
+        params: { person_ref: '5512' },
+        body: { name: 'مينا عادل فهيم', updated_at: AT },
+      });
+      expect(refused.status).toBe(401);
+
+      expect(
+        (
+          await sync(
+            'integrationCohort',
+            'Service',
+            { cohort_ref: 'svc-primary' },
+            { name: 'خدمة ابتدائي', kind: 'service' },
+          )
+        ).status,
+      ).toBe(200);
+      const cls = await sync(
+        'integrationCohort',
+        'Class under its service',
+        { cohort_ref: 'class-4a' },
+        { name: 'فصل رابعة ابتدائي', kind: 'class', parent_ref: 'svc-primary', study_year: 4 },
+      );
+      expect(cls.body).toEqual({ ref: 'class-4a', applied: true, state: 'active' });
+
+      const mina = await person('5512');
+      expect(mina.body).toEqual({ person_ref: '5512', applied: true, state: 'active' });
+      const again = await person('5512');
+      expect(again.body).toMatchObject({ applied: false }); // a repeat changes nothing
+      await person('5514', {
+        name: 'مريم عادل فهيم',
+        gender: 'female',
+        birth_date: '2017-01-01',
+        study_year: 2,
+        phones: {},
+      });
+      await person('5520', {
+        name: 'كيرلس نبيل سمعان',
+        family_ref: 'fam-2',
+        phones: { father: ['01055550000'] },
+      });
+      await person('5530', {
+        name: 'جورج سامي لبيب',
+        family_ref: 'fam-3',
+        birth_date: '2015-09-09',
+        phones: { mother: ['01066660000'] },
+      });
+      const twins = {
+        birth_date: '2016-05-10',
+        family_ref: 'fam-7',
+        study_year: 3,
+        phones: { father: ['01077770000'] },
+      };
+      await person('7001', { ...twins, name: 'ماركس عادل جرجس' });
+      await person('7002', { ...twins, name: 'مارقص عادل جرجس' });
+      await person('900', {
+        name: 'بيشوي سمير حنا',
+        study_year: null,
+        family_ref: null,
+        phones: {},
+      });
+      for (const ref of ['5512', '5514', '5520', '5530'])
+        expect((await member(ref)).status).toBe(200);
+
+      const servant = await sync(
+        'integrationAssignment',
+        'Servant of the class (view, set_rule)',
+        { assignment_ref: 'a-900' },
+        {
+          kind: 'servant',
+          person_ref: '900',
+          cohort_ref: 'class-4a',
+          scope: { gender: null, study_year: null },
+          permissions: ['view', 'set_rule'],
+        },
+      );
+      expect(servant.body).toEqual({ ref: 'a-900', applied: true, state: 'active' });
+
+      const early = await sync(
+        'integrationUser',
+        '202 user whose person has not arrived',
+        { uid: 'uid-early' },
+        { person_ref: 'p-later', state: 'approved' },
+      );
+      expect(early.status).toBe(202);
+      const user = await sync(
+        'integrationUser',
+        'Approved servant: provisioned',
+        { uid: 'uid-servant-e2e' },
+        { person_ref: '900', email: 'servant@example.test', state: 'approved' },
+      );
+      expect(user.body).toEqual({ uid: 'uid-servant-e2e', applied: true, state: 'provisioned' });
+      cohortId = (
+        await asSystem(owner, CHURCH, (tx) =>
+          tx.cohort.findFirstOrThrow({ where: { externalRef: 'class-4a' } }),
+        )
+      ).id;
+    });
+
+    it('the servant signs in to Church Admin and opens his own notebook', async () => {
+      const res = await api.call('exchange', {
+        example: 'Church Admin: servant provisioned by the sync',
+        body: { id_token: churchAdminToken(), client_app: 'church-admin' },
+      });
+      expect(res.status).toBe(200);
+      servantBearer = res.body.access_token;
+      const profiles = await api.call('listProfiles', {
+        example: 'Church Admin: the servant profile',
+        bearer: servantBearer,
+      });
+      expect(profiles.body.items).toEqual([
+        expect.objectContaining({ role: 'self', stage: 'servant' }),
+      ]);
+      servantProfile = profiles.body.items[0].id;
+    });
+
+    it('a guardian links a child by his data, and is offered the sibling', async () => {
+      guardian1Account = guardianAccountId;
+      const linked = await api.call('join', {
+        example: 'High: linked at once (provisional)',
+        body: {
+          op_id: randomUUID(),
+          name: 'مينا عادل فهيم',
+          birth_date: '2015-03-14',
+          phone: '01012345678',
+        },
+      });
+      expect(linked.body).toMatchObject({
+        outcome: 'linked',
+        profile_id: expect.any(String),
+        choices: null,
+      });
+      minaLinked = linked.body.profile_id;
+
+      const suggestions = await api.call('suggestions', { example: 'The sister, by first name' });
+      expect(suggestions.body.items).toEqual([
+        expect.objectContaining({ first_name: 'مريم', sibling_of: minaLinked }),
+      ]);
+      const accepted = await api.call('acceptSuggestion', {
+        example: 'Sibling linked (provisional)',
+        params: { suggestion_id: suggestions.body.items[0].id },
+        body: { op_id: randomUUID() },
+      });
+      expect(accepted.body.outcome).toBe('linked');
+
+      const pending = await api.call('join', {
+        example: 'Medium: waiting for the servant',
+        body: {
+          op_id: randomUUID(),
+          name: 'كيرلس نبيل سمعان',
+          birth_date: '2015-03-14',
+          phone: '01299999999',
+        },
+      });
+      expect(pending.body).toMatchObject({ outcome: 'pending', profile_id: null });
+      const unknown = await api.call('join', {
+        example: 'Weak: not found, talk to your servant',
+        body: {
+          op_id: randomUUID(),
+          name: 'بولا ماجد عزيز',
+          birth_date: '2013-01-01',
+          phone: '01288888888',
+        },
+      });
+      expect(unknown.body).toEqual({
+        outcome: 'not_found',
+        profile_id: null,
+        request_id: null,
+        choices: null,
+      });
+    });
+
+    it('twins: the guardian is asked which one, then answers', async () => {
+      await api
+        .call('emulatorSignIn', {
+          example: 'Another guardian on the emulator',
+          body: { returnSecureToken: true },
+        })
+        .then(async (signIn) => {
+          const session = await api.call('exchange', {
+            example: 'Makhdoum app: a second guardian',
+            body: { id_token: signIn.body.idToken, client_app: 'makhdoum-app' },
+          });
+          guardian2 = session.body.access_token;
+        });
+      const entry = { name: 'مارقس عادل جرجس', birth_date: '2016-05-10', phone: '01077770000' };
+      const asked = await api.call('join', {
+        example: 'Twins: which one?',
+        body: { op_id: randomUUID(), ...entry },
+        bearer: guardian2,
+      });
+      expect(asked.body).toEqual({
+        outcome: 'which_one',
+        profile_id: null,
+        request_id: null,
+        choices: ['ماركس', 'مارقص'],
+      });
+      const answered = await api.call('join', {
+        example: 'Twins: the answer links the chosen one',
+        body: { op_id: randomUUID(), ...entry, choice: 'مارقص' },
+        bearer: guardian2,
+      });
+      expect(answered.body.outcome).toBe('linked');
+    });
+
+    it('the servant reviews the link requests of his class', async () => {
+      const refused = await api.call('linkRequests', {
+        example: '403 a makhdoum-app session',
+        params: { cohort_id: cohortId },
+      });
+      expect(refused.status).toBe(403);
+      const list = await api.call('linkRequests', {
+        example: 'Provisional links and a pending request',
+        params: { cohort_id: cohortId },
+        bearer: servantBearer,
+      });
+      expect(list.status).toBe(200);
+      const items = list.body.items as { id: string; held: { person_ref: string }[] }[];
+      const byRef = (ref: string) => items.find((i) => i.held.some((h) => h.person_ref === ref))!;
+      expect(byRef('5512')).toMatchObject({
+        state: 'provisional',
+        tier: 'high',
+        held: [expect.objectContaining({ phone_matches: 'father' })],
+      });
+
+      const rejected = await api.call('rejectLink', {
+        example: 'Provisional link rejected (its marks are deleted)',
+        params: { link_request_id: byRef('5514').id },
+        body: { op_id: randomUUID() },
+        bearer: servantBearer,
+      });
+      expect(rejected.body.state).toBe('rejected');
+      const all = await api.call('approveAll', {
+        example: 'Every high-tier link confirmed',
+        params: { cohort_id: cohortId },
+        body: { op_id: randomUUID() },
+        bearer: servantBearer,
+      });
+      expect(all.body).toEqual({ approved: 1 });
+      const approved = await api.call('approveLink', {
+        example: 'Pending request approved: the guardian is linked',
+        params: { link_request_id: byRef('5520').id },
+        body: { op_id: randomUUID() },
+        bearer: servantBearer,
+      });
+      expect(approved.body.state).toBe('approved');
+    });
+
+    it('a class invite matches inside the class, with the tier raised', async () => {
+      const invite = await api.call('invite', {
+        example: 'Invite token for the class',
+        params: { cohort_id: cohortId },
+        body: { op_id: randomUUID() },
+        bearer: servantBearer,
+      });
+      expect(invite.body).toEqual({ token: expect.any(String), expires_at: expect.any(String) });
+      const joined = await api.call('join', {
+        example: 'With a class invite: name and birth date are enough',
+        body: {
+          op_id: randomUUID(),
+          name: 'جورج سامي لبيب',
+          birth_date: '2015-09-09',
+          phone: '01299990000',
+          invite: invite.body.token,
+        },
+        bearer: guardian2,
+      });
+      expect(joined.body.outcome).toBe('linked');
+      const bad = await api.call('join', {
+        example: '422 an altered invite',
+        body: {
+          op_id: randomUUID(),
+          name: 'جورج سامي لبيب',
+          birth_date: '2015-09-09',
+          phone: '01299990000',
+          invite: `${invite.body.token}x`,
+        },
+        bearer: guardian2,
+      });
+      expect(bad.status).toBe(422);
+    });
+
+    it('the servant opens his notebook from the makhdoum app with a code', async () => {
+      const code = await api.call('claimCode', {
+        example: 'A code for 10 minutes',
+        params: { profile_id: servantProfile },
+        body: { op_id: randomUUID() },
+        bearer: servantBearer,
+      });
+      expect(code.body.code).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+      const claimed = await api.call('claim', {
+        example: 'Claimed: the profile opens as self',
+        body: { op_id: randomUUID(), code: code.body.code },
+      });
+      expect(claimed.body).toEqual({ profile_id: servantProfile, role: 'self' });
+      const reused = await api.call('claim', {
+        example: '422 a used code',
+        body: { op_id: randomUUID(), code: code.body.code },
+        bearer: guardian2,
+      });
+      expect(reused.status).toBe(422);
+    });
+
+    it('a guardian leaves a profile, but never takes its last link', async () => {
+      const left = await api.call('removeLink', {
+        example: 'My link removed (204)',
+        params: { profile_id: servantProfile, account_id: guardian1Account },
+      });
+      expect(left.status).toBe(204);
+      const last = await api.call('removeLink', {
+        example: '409 the last link of a profile',
+        params: { profile_id: minaLinked, account_id: guardian1Account },
+      });
+      expect(last.status).toBe(409);
+    });
+  });
+
+  describe('11. refresh and revocation', () => {
     it('rotates the refresh token, and a reused one revokes the session', async () => {
       const res = await api.call('refresh', {
         example: 'New pair (store both tokens)',

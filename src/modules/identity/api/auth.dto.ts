@@ -35,4 +35,9 @@ export class SessionTokensDto {
 
   @ApiProperty({ description: 'Seconds until the access token expires', example: 900 })
   expires_in!: number;
+
+  @ApiProperty({
+    description: 'The signed-in account (for DELETE /v1/profiles/{id}/links/{account})',
+  })
+  account_id!: string;
 }

@@ -31,6 +31,18 @@ const VARIABLES = [
   'today',
   'device_id',
   'inbox_item_id',
+  'servant_access_token',
+  'integration_key',
+  'cohort_id',
+  'link_request_id',
+  'suggestion_id',
+  'claim_code',
+  'invite_token',
+  'account_id',
+  'person_ref',
+  'cohort_ref',
+  'assignment_ref',
+  'uid',
 ];
 
 function url(endpoint: Endpoint, path: string) {
@@ -67,6 +79,9 @@ function headerList(headers: Record<string, string>) {
 function request(endpoint: Endpoint, examples: Recorded[]) {
   const headers = [{ key: 'Accept', value: 'application/json' }];
   if (endpoint.postmanBody) headers.push({ key: 'Content-Type', value: 'application/json' });
+  for (const [key, value] of Object.entries(endpoint.postmanHeaders ?? {})) {
+    headers.push({ key, value });
+  }
   const seen = new Set<string>();
   const responses = examples
     .filter((e) => !seen.has(e.example) && seen.add(e.example))
@@ -93,7 +108,16 @@ function request(endpoint: Endpoint, examples: Recorded[]) {
       url: url(endpoint, templatePath(endpoint.path)),
       body: body(endpoint.postmanBody),
       description: endpoint.description,
-      ...(endpoint.auth ? {} : { auth: { type: 'noauth' } }),
+      ...(!endpoint.auth
+        ? { auth: { type: 'noauth' } }
+        : endpoint.bearerVariable
+          ? {
+              auth: {
+                type: 'bearer',
+                bearer: [{ key: 'token', value: `{{${endpoint.bearerVariable}}}`, type: 'string' }],
+              },
+            }
+          : {}),
     },
     ...(endpoint.postmanScript && {
       event: [
@@ -164,6 +188,7 @@ function main(): void {
       environment('Core local', {
         base_url: 'http://localhost:3000',
         emulator_url: 'http://127.0.0.1:9099',
+        integration_key: 'local-only-integration-key-change-me-0123456789',
       }),
       null,
       2,
