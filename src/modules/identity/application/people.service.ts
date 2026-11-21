@@ -35,6 +35,11 @@ export class PeopleService {
     return row?.personRef ?? null;
   }
 
+  /** The servant (or priest) behind each account, by name. */
+  async accountNames(accountIds: string[]): Promise<Map<string, string>> {
+    return this.people.selfNames(accountIds);
+  }
+
   /** Display names (as Church Admin writes them), for "who follows me". */
   async names(profileIds: string[]): Promise<Map<string, string>> {
     const rows = profileIds.length === 0 ? [] : await this.people.held(profileIds);

@@ -10,6 +10,8 @@ export const TEMPLATE_KINDS = [
   'medals',
   'link',
   'encouragement',
+  'rule_changed',
+  'level_changed',
   'communion_reminder',
   'confession_reminder',
 ] as const;
@@ -23,6 +25,8 @@ export const DEFAULT_TEMPLATES: Record<TemplateKind, string> = {
   medals: 'مبروك! كسبت {count} ميداليات جديدة النهارده',
   link: 'اتربطت بفصلك، أهلاً بيك معانا',
   encouragement: 'خادمك بيشجعك: كمل يا بطل',
+  rule_changed: 'قانونك الروحي اتجدد، شوف قانونك الجديد',
+  level_changed: 'مستواك دلوقتي المستوى {level}، الجزء {part}',
   communion_reminder: 'القداس الجاي مستنيك، ربنا يفرح قلبك بالتناول',
   confession_reminder: 'وقت حلو للاعتراف الشهر ده، أب اعترافك مستنيك',
 };

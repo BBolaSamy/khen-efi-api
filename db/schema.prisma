@@ -348,6 +348,8 @@ model RuleVersion {
   weekdays       Json
   setByKind      String   @map("set_by_kind")
   setByAccountId String?  @map("set_by_account_id") @db.Uuid
+  /// The follower's op_id (S-062): the same request twice makes one version.
+  opId           String?  @map("op_id") @db.Uuid
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   tenant  Tenant   @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -355,6 +357,7 @@ model RuleVersion {
   setBy   Account? @relation(fields: [setByAccountId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   dayLogs DayLog[]
 
+  @@unique([profileId, opId])
   @@index([profileId, effectiveDate])
   @@map("rule_version")
 }

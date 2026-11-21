@@ -2062,6 +2062,124 @@
         ]
       }
     },
+    "/v1/people/{personRef}/rule": {
+      "get": {
+        "operationId": "People_rule",
+        "parameters": [
+          {
+            "name": "personRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowerRuleDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "supervision"
+        ]
+      },
+      "put": {
+        "operationId": "People_setRule",
+        "parameters": [
+          {
+            "name": "personRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetRuleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowerRuleDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "supervision"
+        ]
+      }
+    },
     "/v1/profiles/{profileId}/followers": {
       "get": {
         "operationId": "Followers_list",
@@ -3921,6 +4039,8 @@
               "medal",
               "link",
               "encouragement",
+              "rule_changed",
+              "level_changed",
               "communion_reminder",
               "confession_reminder"
             ],
@@ -4007,6 +4127,8 @@
               "medal",
               "link",
               "encouragement",
+              "rule_changed",
+              "level_changed",
               "communion_reminder",
               "confession_reminder"
             ],
@@ -4660,6 +4782,185 @@
           "items",
           "complete",
           "progress"
+        ]
+      },
+      "RuleSetByViewDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "program",
+              "account"
+            ],
+            "example": "account"
+          },
+          "name": {
+            "type": "object",
+            "nullable": true,
+            "example": "بيشوي سمير حنا",
+            "description": "Who set it"
+          }
+        },
+        "required": [
+          "kind",
+          "name"
+        ]
+      },
+      "RuleItemViewDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "bible"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "check",
+              "count"
+            ],
+            "example": "count"
+          },
+          "target": {
+            "type": "number",
+            "example": 2
+          },
+          "core": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "key",
+          "type",
+          "target",
+          "core"
+        ]
+      },
+      "RuleWeekdayViewDto": {
+        "type": "object",
+        "properties": {
+          "weekday": {
+            "type": "number",
+            "example": 0,
+            "description": "0 = Sunday ... 6 = Saturday"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleItemViewDto"
+            }
+          }
+        },
+        "required": [
+          "weekday",
+          "items"
+        ]
+      },
+      "FollowerRuleDto": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "program",
+              "personal"
+            ],
+            "example": "personal"
+          },
+          "set_by": {
+            "$ref": "#/components/schemas/RuleSetByViewDto"
+          },
+          "effective_date": {
+            "type": "object",
+            "nullable": true,
+            "example": "2026-11-22"
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleWeekdayViewDto"
+            }
+          },
+          "offered_items": {
+            "description": "The stage's items with their default targets: the only items a rule may hold",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleItemViewDto"
+            }
+          }
+        },
+        "required": [
+          "source",
+          "set_by",
+          "effective_date",
+          "weekdays",
+          "offered_items"
+        ]
+      },
+      "RuleEntryDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "bible"
+          },
+          "target": {
+            "type": "number",
+            "example": 3
+          }
+        },
+        "required": [
+          "key",
+          "target"
+        ]
+      },
+      "RuleWeekdayInputDto": {
+        "type": "object",
+        "properties": {
+          "weekday": {
+            "type": "number",
+            "example": 0,
+            "description": "0 = Sunday ... 6 = Saturday"
+          },
+          "items": {
+            "description": "Empty: nothing that weekday",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleEntryDto"
+            }
+          }
+        },
+        "required": [
+          "weekday",
+          "items"
+        ]
+      },
+      "SetRuleDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "description": "Client-made UUID"
+          },
+          "effective_date": {
+            "type": "string",
+            "example": "2026-11-22",
+            "description": "Today or later; past days keep their rule"
+          },
+          "weekdays": {
+            "description": "All seven weekdays",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleWeekdayInputDto"
+            }
+          }
+        },
+        "required": [
+          "op_id",
+          "effective_date",
+          "weekdays"
         ]
       },
       "FollowerDto": {

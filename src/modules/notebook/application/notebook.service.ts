@@ -100,6 +100,15 @@ export class NotebookService {
     await this.rebuildProgress(tenantId, profileId);
   }
 
+  /** The program's items for the profile's stage: what a rule may contain. */
+  async offeredItems(profileId: string): Promise<ItemRule[]> {
+    return (await this.programs.currentEnrollment(profileId)).version.definition.items;
+  }
+
+  async ruleOpIdUsed(profileId: string, opId: string): Promise<boolean> {
+    return this.rules.opIdUsed(profileId, opId);
+  }
+
   /** Any mark or sacrament date: the profile is no longer empty. */
   async hasData(profileId: string): Promise<boolean> {
     return (await this.days.hasAny(profileId)) || (await this.sacraments.hasAny(profileId));
@@ -289,6 +298,7 @@ export class NotebookService {
     effectiveDate: Day;
     weekdays: Weekdays;
     setByAccountId: string | null;
+    opId?: string;
     now?: Date;
   }): Promise<RuleView> {
     const today = cairoToday(input.now);
@@ -314,6 +324,7 @@ export class NotebookService {
       effectiveDate: input.effectiveDate,
       weekdays: input.weekdays,
       setByAccountId: input.setByAccountId,
+      opId: input.opId,
     });
     return this.readRule(input.profileId, input.now);
   }

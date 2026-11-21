@@ -1,6 +1,19 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  IsDateString,
+  IsInt,
+  IsString,
+  IsUUID,
+  Length,
+  Max,
+  Min,
+  ValidateNested,
+} from 'class-validator';
 import type { FollowerDay } from '../../../platform/ports/notebook-reader';
-import type { PersonSummary } from '../application/people-follow.service';
+import type { PersonSummary, RuleForFollower } from '../application/people-follow.service';
 
 export class SummaryTreeDto {
   @ApiProperty({ example: 3 }) stage!: number;
@@ -111,5 +124,97 @@ export function toFollowerDayDto(d: FollowerDay): FollowerDayDto {
         planted_on: p.tree.plantedOn,
       },
     },
+  };
+}
+
+export class RuleItemViewDto {
+  @ApiProperty({ example: 'bible' }) key!: string;
+  @ApiProperty({ enum: ['check', 'count'], example: 'count' }) type!: string;
+  @ApiProperty({ example: 2 }) target!: number;
+  @ApiProperty({ example: true }) core!: boolean;
+}
+
+export class RuleWeekdayViewDto {
+  @ApiProperty({ example: 0, description: '0 = Sunday ... 6 = Saturday' }) weekday!: number;
+  @ApiProperty({ type: [RuleItemViewDto] }) items!: RuleItemViewDto[];
+}
+
+export class RuleSetByViewDto {
+  @ApiProperty({ enum: ['program', 'account'], example: 'account' }) kind!: string;
+  @ApiProperty({ nullable: true, example: 'بيشوي سمير حنا', description: 'Who set it' })
+  name!: string | null;
+}
+
+/** The Rule screen: the rule in force, who set it and since when, and what may be chosen. */
+export class FollowerRuleDto {
+  @ApiProperty({ enum: ['program', 'personal'], example: 'personal' }) source!: string;
+  @ApiProperty({ type: RuleSetByViewDto }) set_by!: RuleSetByViewDto;
+  @ApiProperty({ nullable: true, example: '2026-11-22' }) effective_date!: string | null;
+  @ApiProperty({ type: [RuleWeekdayViewDto] }) weekdays!: RuleWeekdayViewDto[];
+  @ApiProperty({
+    type: [RuleItemViewDto],
+    description: "The stage's items with their default targets: the only items a rule may hold",
+  })
+  offered_items!: RuleItemViewDto[];
+}
+
+export class RuleEntryDto {
+  @ApiProperty({ example: 'bible' })
+  @IsString()
+  @Length(1, 64)
+  key!: string;
+
+  @ApiProperty({ example: 3 })
+  @IsInt()
+  @Min(1)
+  @Max(1000)
+  target!: number;
+}
+
+export class RuleWeekdayInputDto {
+  @ApiProperty({ example: 0, description: '0 = Sunday ... 6 = Saturday' })
+  @IsInt()
+  @Min(0)
+  @Max(6)
+  weekday!: number;
+
+  @ApiProperty({ type: [RuleEntryDto], description: 'Empty: nothing that weekday' })
+  @ValidateNested({ each: true })
+  @Type(() => RuleEntryDto)
+  @ArrayMaxSize(50)
+  items!: RuleEntryDto[];
+}
+
+export class SetRuleDto {
+  @ApiProperty({ description: 'Client-made UUID' })
+  @IsUUID()
+  op_id!: string;
+
+  @ApiProperty({ example: '2026-11-22', description: 'Today or later; past days keep their rule' })
+  @IsDateString({ strict: true })
+  @Length(10, 10)
+  effective_date!: string;
+
+  @ApiProperty({ type: [RuleWeekdayInputDto], description: 'All seven weekdays' })
+  @ValidateNested({ each: true })
+  @Type(() => RuleWeekdayInputDto)
+  @ArrayMinSize(7)
+  @ArrayMaxSize(7)
+  weekdays!: RuleWeekdayInputDto[];
+}
+
+export function toFollowerRuleDto(r: RuleForFollower): FollowerRuleDto {
+  const pick = (i: { key: string; type: string; target: number; core: boolean }) => ({
+    key: i.key,
+    type: i.type,
+    target: i.target,
+    core: i.core,
+  });
+  return {
+    source: r.source,
+    set_by: { kind: r.setByAccountId ? 'account' : 'program', name: r.setByName },
+    effective_date: r.effectiveDate,
+    weekdays: r.weekdays.map((w) => ({ weekday: w.weekday, items: w.items.map(pick) })),
+    offered_items: r.offered.map(pick),
   };
 }

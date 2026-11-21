@@ -10,6 +10,7 @@ import { SacramentsController } from './api/sacraments.controller';
 import { FollowerReads } from './application/follower-reads';
 import { NightlyClose } from './application/nightly-close';
 import { NOTEBOOK_READER } from '../../platform/ports/notebook-reader';
+import { NOTEBOOK_RULES } from '../../platform/ports/notebook-rules';
 import { NotebookService } from './application/notebook.service';
 import { SacramentsService } from './application/sacraments.service';
 import { SundayReminders } from './application/sunday-reminders';
@@ -25,6 +26,7 @@ import { SacramentRepository } from './infra/sacrament.repository';
     NotebookService,
     FollowerReads,
     { provide: NOTEBOOK_READER, useExisting: FollowerReads },
+    { provide: NOTEBOOK_RULES, useExisting: FollowerReads },
     NightlyClose,
     SacramentsService,
     SundayReminders,
@@ -33,7 +35,7 @@ import { SacramentRepository } from './infra/sacrament.repository';
     MarkEventRepository,
     RuleVersionRepository,
   ],
-  exports: [NotebookService, SacramentsService, NOTEBOOK_READER],
+  exports: [NotebookService, SacramentsService, NOTEBOOK_READER, NOTEBOOK_RULES],
 })
 export class NotebookModule implements OnModuleInit {
   constructor(

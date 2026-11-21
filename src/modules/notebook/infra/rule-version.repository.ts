@@ -29,6 +29,7 @@ export class RuleVersionRepository {
     effectiveDate: Day;
     weekdays: Weekdays;
     setByAccountId: string | null;
+    opId?: string;
   }): Promise<RuleVersionRecord> {
     const row = await this.db.client.ruleVersion.create({
       data: {
@@ -38,6 +39,7 @@ export class RuleVersionRepository {
         weekdays: input.weekdays as unknown as Prisma.InputJsonValue,
         setByKind: input.setByAccountId ? 'account' : 'program',
         setByAccountId: input.setByAccountId,
+        opId: input.opId,
       },
     });
     return this.toRecord(row);
@@ -57,5 +59,9 @@ export class RuleVersionRepository {
       createdAt: row.createdAt,
       setByAccountId: row.setByAccountId,
     };
+  }
+
+  async opIdUsed(profileId: string, opId: string): Promise<boolean> {
+    return (await this.db.client.ruleVersion.count({ where: { profileId, opId } })) > 0;
   }
 }

@@ -8,6 +8,8 @@ export const KINDS = {
   medal: { time: null },
   link: { time: null },
   encouragement: { time: null },
+  rule_changed: { time: null },
+  level_changed: { time: null },
   communion_reminder: { time: '12:00' },
   confession_reminder: { time: '12:00' },
 } as const satisfies Record<string, { time: string | null }>;

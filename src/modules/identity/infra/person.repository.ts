@@ -138,6 +138,19 @@ export class PersonRepository {
     }));
   }
 
+  /** The name of the profile each account opens as "self" (who set a rule). */
+  async selfNames(accountIds: string[]): Promise<Map<string, string>> {
+    if (accountIds.length === 0) return new Map();
+    const rows = await this.db.client.accountProfile.findMany({
+      where: { accountId: { in: accountIds }, role: 'self' },
+      select: { accountId: true, profile: { select: { displayName: true } } },
+      orderBy: { createdAt: 'asc' },
+    });
+    const out = new Map<string, string>();
+    for (const r of rows) if (!out.has(r.accountId)) out.set(r.accountId, r.profile.displayName);
+    return out;
+  }
+
   async facts(
     tenantId: string,
     profileIds: string[],

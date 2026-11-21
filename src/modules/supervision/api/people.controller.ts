@@ -1,4 +1,5 @@
-import { Controller, Get, Param, Req } from '@nestjs/common';
+import { Body, Controller, Get, Param, Put, Req } from '@nestjs/common';
+import { CoreError } from '../../../platform/errors/core-error';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { AuthRequest } from '../../../platform/auth/auth-request';
 import { RequireScopes } from '../../../platform/auth/decorators';
@@ -6,14 +7,17 @@ import { NoTransaction } from '../../../platform/database/transaction.intercepto
 import { PeopleFollowService } from '../application/people-follow.service';
 import {
   FollowerDayDto,
+  FollowerRuleDto,
   PersonSummaryDto,
+  SetRuleDto,
   toFollowerDayDto,
+  toFollowerRuleDto,
   toPersonSummaryDto,
 } from './people.dto';
 
 /**
- * Church Admin's Makhdoum notebook screen, by Church Admin's person id. Read-only: there is
- * no route for a follower to write on someone else's notebook.
+ * Church Admin's Makhdoum notebook and Rule screens, by Church Admin's person id. A follower
+ * reads; with set_rule he also sets the rule. No route writes on someone else's days.
  */
 @ApiTags('supervision')
 @ApiBearerAuth()
@@ -42,5 +46,42 @@ export class PeopleController {
     @Param('day') day: string,
   ): Promise<FollowerDayDto> {
     return toFollowerDayDto(await this.people.day(req.auth!.accountId, personRef, day));
+  }
+
+  /** The rule in force, who set it, and the items the stage offers. */
+  @Get('rule')
+  @ApiOkResponse({ type: FollowerRuleDto })
+  async rule(
+    @Req() req: AuthRequest,
+    @Param('personRef') personRef: string,
+  ): Promise<FollowerRuleDto> {
+    return toFollowerRuleDto(await this.people.rule(req.auth!.accountId, personRef));
+  }
+
+  /** A new rule from a date (today or later). Needs set_rule; the owner is notified. */
+  @Put('rule')
+  @ApiOkResponse({ type: FollowerRuleDto })
+  async setRule(
+    @Req() req: AuthRequest,
+    @Param('personRef') personRef: string,
+    @Body() body: SetRuleDto,
+  ): Promise<FollowerRuleDto> {
+    const weekdays: { key: string; target: number }[][] = Array.from({ length: 7 }, () => []);
+    const seen = new Set<number>();
+    for (const w of body.weekdays) {
+      if (seen.has(w.weekday)) {
+        throw new CoreError('validation_failed', 'Each weekday once', {
+          fields: [{ field: 'weekdays', problems: [`weekday ${w.weekday} appears twice`] }],
+        });
+      }
+      seen.add(w.weekday);
+      weekdays[w.weekday] = w.items.map((i) => ({ key: i.key, target: i.target }));
+    }
+    const rule = await this.people.setRule(req.auth!.accountId, personRef, {
+      opId: body.op_id,
+      effectiveDate: body.effective_date,
+      weekdays,
+    });
+    return toFollowerRuleDto(rule);
   }
 }

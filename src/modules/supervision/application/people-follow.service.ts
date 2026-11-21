@@ -8,6 +8,11 @@ import {
   NOTEBOOK_READER,
   NotebookReader,
 } from '../../../platform/ports/notebook-reader';
+import {
+  FollowerRule,
+  NOTEBOOK_RULES,
+  NotebookRules,
+} from '../../../platform/ports/notebook-rules';
 import { addDays, cairoToday } from '../../../shared/day';
 import { completeDaysIn, needsEncouragement, SummaryDay } from '../domain/encouragement';
 import { Action, mayFollow } from '../domain/follow';
@@ -34,6 +39,11 @@ export interface PersonSummary {
   needsEncouragement: boolean | null;
 }
 
+/** The rule as the Rule screen shows it: who set it, by name. */
+export interface RuleForFollower extends FollowerRule {
+  setByName: string | null;
+}
+
 /**
  * A makhdoum's notebook, for a follower (S-057): his summary and his days, read-only. No
  * route here writes anything on someone else's notebook.
@@ -41,6 +51,7 @@ export interface PersonSummary {
 @Injectable()
 export class PeopleFollowService {
   private reader?: NotebookReader;
+  private rules?: NotebookRules;
 
   constructor(
     private readonly access: ServantAccess,
@@ -100,6 +111,57 @@ export class PeopleFollowService {
       await this.logRead(servant, profileId, 'day', day);
       return result;
     });
+  }
+
+  /** The rule in force, who set it, and the items the stage offers (S-062). Needs view. */
+  async rule(accountId: string, personRef: string, now = new Date()): Promise<RuleForFollower> {
+    return this.access.run(accountId, 'people.rule', async (servant) => {
+      const { profileId } = await this.target(servant, personRef, 'view');
+      const rule = await this.notebookRules().ruleForFollower(profileId, now);
+      await this.logRead(servant, profileId, 'rule');
+      return this.withName(rule);
+    });
+  }
+
+  /**
+   * A new rule version from a date (today or later), set by a follower with set_rule; the
+   * owner is notified and the change is written to access_log (S-062).
+   */
+  async setRule(
+    accountId: string,
+    personRef: string,
+    input: { opId: string; effectiveDate: string; weekdays: { key: string; target: number }[][] },
+    now = new Date(),
+  ): Promise<RuleForFollower> {
+    return this.access.run(accountId, 'people.set-rule', async (servant) => {
+      const { profileId } = await this.target(servant, personRef, 'set_rule');
+      const rule = await this.notebookRules().setRuleByFollower({
+        tenantId: servant.tenantId,
+        profileId,
+        opId: input.opId,
+        effectiveDate: input.effectiveDate,
+        weekdays: input.weekdays,
+        setByAccountId: accountId,
+        now,
+      });
+      await this.logRead(servant, profileId, 'rule_change', input.effectiveDate);
+      return this.withName(rule);
+    });
+  }
+
+  private async withName(rule: FollowerRule): Promise<RuleForFollower> {
+    const names = rule.setByAccountId
+      ? await this.people.accountNames([rule.setByAccountId])
+      : new Map<string, string>();
+    return {
+      ...rule,
+      setByName: rule.setByAccountId ? (names.get(rule.setByAccountId) ?? null) : null,
+    };
+  }
+
+  private notebookRules(): NotebookRules {
+    this.rules ??= this.moduleRef.get<NotebookRules>(NOTEBOOK_RULES, { strict: false });
+    return this.rules;
   }
 
   /** The person's profile, if the servant may do `action` on it: 404 or 403 otherwise. */

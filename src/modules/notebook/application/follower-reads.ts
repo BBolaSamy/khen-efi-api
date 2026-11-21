@@ -1,15 +1,65 @@
 import { Injectable } from '@nestjs/common';
 import type { FollowerDay, NotebookReader } from '../../../platform/ports/notebook-reader';
+import type { FollowerRule, NotebookRules } from '../../../platform/ports/notebook-rules';
+import { ProgramsService } from '../../programs';
+import type { RuleView } from './notebook.service';
 import { SacramentRepository } from '../infra/sacrament.repository';
 import { NotebookService } from './notebook.service';
 
-/** notebook's side of NOTEBOOK_READER: progress-shaped fields only, picked one by one. */
+/**
+ * notebook's side of NOTEBOOK_READER and NOTEBOOK_RULES: progress-shaped fields only, picked
+ * one by one, and the rule a follower may set.
+ */
 @Injectable()
-export class FollowerReads implements NotebookReader {
+export class FollowerReads implements NotebookReader, NotebookRules {
   constructor(
     private readonly notebook: NotebookService,
     private readonly sacraments: SacramentRepository,
+    private readonly programs: ProgramsService,
   ) {}
+
+  async ruleForFollower(profileId: string, now: Date): Promise<FollowerRule> {
+    return this.followerRule(profileId, await this.notebook.readRule(profileId, now));
+  }
+
+  async setRuleByFollower(input: Parameters<NotebookRules['setRuleByFollower']>[0]) {
+    if (await this.notebook.ruleOpIdUsed(input.profileId, input.opId)) {
+      return this.ruleForFollower(input.profileId, input.now);
+    }
+    const view = await this.notebook.setRule({
+      tenantId: input.tenantId,
+      profileId: input.profileId,
+      effectiveDate: input.effectiveDate,
+      weekdays: input.weekdays,
+      setByAccountId: input.setByAccountId,
+      opId: input.opId,
+      now: input.now,
+    });
+    await this.programs.requestNotification({
+      profileId: input.profileId,
+      kind: 'rule_changed',
+      template: 'rule_changed',
+      data: { effective_date: input.effectiveDate },
+      dedupeKey: `rule_changed:${input.opId}`,
+    });
+    return this.followerRule(input.profileId, view);
+  }
+
+  private async followerRule(profileId: string, view: RuleView): Promise<FollowerRule> {
+    const pick = (i: { key: string; type: 'check' | 'count'; target: number; core: boolean }) => ({
+      key: i.key,
+      type: i.type,
+      target: i.target,
+      core: i.core,
+    });
+    return {
+      source: view.source,
+      setByAccountId: view.setBy.accountId,
+      effectiveDate: view.effectiveDate,
+      weekdays: view.weekdays.map((w) => ({ weekday: w.weekday, items: w.items.map(pick) })),
+      offered: (await this.notebook.offeredItems(profileId)).map(pick),
+    };
+  }
 
   async dayForFollower(profileId: string, day: string, now: Date): Promise<FollowerDay> {
     const view = await this.notebook.readDay(profileId, day, now);
