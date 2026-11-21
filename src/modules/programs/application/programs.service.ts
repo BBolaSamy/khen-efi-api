@@ -136,6 +136,32 @@ export class ProgramsService implements OnModuleInit {
     return { title: firstName, body: render(firstName, text, params) };
   }
 
+  /**
+   * A servant's encouragement (S-064): his own words, or the stage's `encouragement`
+   * template, after the owner's first name and signed with the servant's name.
+   */
+  async requestEncouragement(input: {
+    profileId: string;
+    opId: string;
+    text: string | null;
+    servantName: string;
+  }): Promise<void> {
+    const firstName = await this.profiles.firstName(input.profileId);
+    const base = input.text
+      ? { title: firstName, body: `${firstName}، ${input.text.trim()}` }
+      : await this.compose(input.profileId, 'encouragement');
+    await this.outbox.publish(NotificationRequested, {
+      profile_id: input.profileId,
+      kind: 'encouragement',
+      title: base.title,
+      body: `${base.body} — ${input.servantName}`,
+      data: { from: input.servantName },
+      dedupe_key: `encouragement:${input.opId}`,
+      group_body: null,
+      at_hour: null,
+    });
+  }
+
   /** Composes a notification and asks notifications to deliver it (after the commit). */
   async requestNotification(input: {
     profileId: string;

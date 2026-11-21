@@ -14,6 +14,12 @@ const MedalAwardedNotice = defineEvent<
   'medal.awarded',
   { profile_id: string; medal_key: string; awarded_on: string }
 >('medal.awarded');
+/** supervision's `encouragement.requested` (supervision/events.ts), declared here. */
+const EncouragementNotice = defineEvent<
+  'encouragement.requested',
+  { profile_id: string; op_id: string; text: string | null; servant_name: string }
+>('encouragement.requested');
+
 const ProfileLinkedNotice = defineEvent<
   'profile.linked',
   { profile_id: string; account_id: string }
@@ -52,6 +58,16 @@ export class ProgressNotifications implements OnModuleInit {
         data: { medal_keys: payload.medal_key },
         dedupeKey: `medals:${payload.awarded_on}`,
         groupTemplate: 'medals',
+      });
+    });
+
+    // A servant's encouragement: his words or the stage's template, signed with his name.
+    this.outbox.on(EncouragementNotice, 'programs.notify-encouragement', async ({ payload }) => {
+      await this.programs.requestEncouragement({
+        profileId: payload.profile_id,
+        opId: payload.op_id,
+        text: payload.text,
+        servantName: payload.servant_name,
       });
     });
 

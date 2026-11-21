@@ -9,3 +9,4 @@ export type {
 } from './application/supervision.service';
 export { PERMISSIONS } from './domain/follow';
 export type { Action, Permission } from './domain/follow';
+export { EncouragementRequested } from './events';

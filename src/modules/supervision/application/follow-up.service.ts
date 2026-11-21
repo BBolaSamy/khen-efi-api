@@ -3,6 +3,8 @@ import { PeopleService } from '../../identity';
 import { DayClosed, ProgressService } from '../../progress';
 import { defineEvent } from '../../../platform/outbox/event';
 import { Outbox } from '../../../platform/outbox/outbox';
+import { RateLimiter } from '../../../platform/rate-limit/rate-limiter';
+import { EncouragementRequested } from '../events';
 import { addDays, cairoToday, Day } from '../../../shared/day';
 import { completeDaysIn, needsEncouragement } from '../domain/encouragement';
 import { mayFollow } from '../domain/follow';
@@ -20,6 +22,15 @@ const DayMarkedNotice = defineEvent<
   'day.marked',
   { profile_id: string; day: string; complete: boolean }
 >('day.marked');
+
+/** Encouragements a servant may send per day (assumption 130). */
+export const ENCOURAGEMENTS_PER_DAY = 5;
+const DAY_MS = 24 * 60 * 60_000;
+
+export interface EncourageResult {
+  sent: string[];
+  skipped: { personRef: string; reason: 'not_linked' | 'outside_assignment' }[];
+}
 
 /** One member of a cohort, as his servant sees him: progress only (design section 9). */
 export interface MemberSummary {
@@ -47,6 +58,7 @@ export class FollowUpService implements OnModuleInit {
     private readonly progress: ProgressService,
     private readonly outbox: Outbox,
     private readonly log: AccessLogRepository,
+    private readonly limiter: RateLimiter,
   ) {}
 
   onModuleInit(): void {
@@ -102,6 +114,68 @@ export class FollowUpService implements OnModuleInit {
         })),
       );
       return result;
+    });
+  }
+
+  /**
+   * Encouragement from the servant (S-064): to the members he names, or to all who need it.
+   * Each one gets an inbox item and a push in the makhdoum app, signed with his name.
+   * Unlinked people, and people outside his assignment, are skipped and reported.
+   */
+  async encourage(
+    accountId: string,
+    cohortId: string,
+    input: { opId: string; personRefs: string[] | 'all_needing'; text: string | null },
+    now = new Date(),
+  ): Promise<EncourageResult> {
+    return this.access.run(accountId, 'cohorts.encourage', async (servant) => {
+      const subtree = await this.access.cohortSubtree(servant, cohortId);
+      this.limiter.consume(`encourage:${servant.profileId}`, ENCOURAGEMENTS_PER_DAY, DAY_MS);
+      const facts = (await this.people.memberFacts(await this.repo.membersOf(subtree))).filter(
+        (f) => f.active && f.personRef !== null,
+      );
+      const memberships = await this.repo.membershipsOf(facts.map((f) => f.profileId));
+      const visible = facts.filter((f) =>
+        mayFollow(
+          servant.grants,
+          {
+            gender: f.gender,
+            studyYear: f.studyYear,
+            memberOf: memberships.get(f.profileId) ?? [],
+            servesIn: [],
+          },
+          'view',
+        ),
+      );
+      const byRef = new Map(visible.map((f) => [f.personRef!, f]));
+      const skipped: EncourageResult['skipped'] = [];
+      let targets: typeof visible;
+      if (input.personRefs === 'all_needing') {
+        const summaries = await this.summarize(visible, cairoToday(now));
+        const needing = new Set(
+          summaries.filter((m) => m.needsEncouragement).map((m) => m.personRef),
+        );
+        targets = visible.filter((f) => needing.has(f.personRef!));
+      } else {
+        targets = [];
+        for (const ref of [...new Set(input.personRefs)]) {
+          const member = byRef.get(ref);
+          if (!member) skipped.push({ personRef: ref, reason: 'outside_assignment' });
+          else if (!member.linked) skipped.push({ personRef: ref, reason: 'not_linked' });
+          else targets.push(member);
+        }
+      }
+      const servantName =
+        (await this.people.names([servant.profileId])).get(servant.profileId) ?? '';
+      for (const t of targets) {
+        await this.outbox.publish(EncouragementRequested, {
+          profile_id: t.profileId,
+          op_id: input.opId,
+          text: input.text,
+          servant_name: servantName,
+        });
+      }
+      return { sent: targets.map((t) => t.personRef!).sort(), skipped };
     });
   }
 

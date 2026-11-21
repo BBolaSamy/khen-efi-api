@@ -98,7 +98,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-061 | done | local | Digest Sunday 12:00 (#123), link-request push throttled per cohort (#124) |
 | S-062 | done | local | NOTEBOOK_RULES port; GET needs view, PUT set_rule (#126); owner notified (rule_changed) |
 | S-063 | done | local | New part from tomorrow (#129); op_id on enrollment; logged and notified |
-| S-064 | todo | | |
+| S-064 | done | local | 200 chars, 5 sends/day (#130); text written by programs from an event |
 | S-065 | todo | | |
 | S-070 | todo | | |
 | S-071 | todo | | |

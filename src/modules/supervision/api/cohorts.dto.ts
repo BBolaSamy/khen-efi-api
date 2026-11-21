@@ -1,4 +1,15 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsBoolean,
+  IsIn,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Length,
+  Matches,
+} from 'class-validator';
 import type { MemberSummary } from '../application/follow-up.service';
 import type { CohortRow } from '../domain/cohort';
 
@@ -58,4 +69,51 @@ export function toMemberSummaryDto(m: MemberSummary): MemberSummaryDto {
     part: m.part,
     needs_encouragement: m.needsEncouragement,
   };
+}
+
+/** Encouragement: to named members, or to all who need it; the servant's words or a template. */
+export class EncourageDto {
+  @ApiProperty({ description: 'Client-made UUID; the same op_id sends each person one message' })
+  @IsUUID()
+  op_id!: string;
+
+  @ApiPropertyOptional({ type: [String], example: ['5512'], description: 'Or all_needing: true' })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(200)
+  @Matches(/^[A-Za-z0-9_.:-]{1,128}$/, { each: true })
+  person_refs?: string[];
+
+  @ApiPropertyOptional({
+    example: false,
+    description: 'Everyone in the cohort who needs encouragement',
+  })
+  @IsOptional()
+  @IsBoolean()
+  all_needing?: boolean;
+
+  @ApiPropertyOptional({ example: 'وحشتنا يا بطل، مستنيينك', description: 'Up to 200 characters' })
+  @IsOptional()
+  @IsString()
+  @Length(1, 200)
+  text?: string;
+
+  @ApiPropertyOptional({
+    enum: ['encouragement'],
+    description: "Without text: the stage's template",
+  })
+  @IsOptional()
+  @IsIn(['encouragement'])
+  template?: 'encouragement';
+}
+
+export class SkippedDto {
+  @ApiProperty({ example: '5513' }) person_ref!: string;
+  @ApiProperty({ enum: ['not_linked', 'outside_assignment'], example: 'not_linked' })
+  reason!: string;
+}
+
+export class EncourageResultDto {
+  @ApiProperty({ type: [String], example: ['5512'] }) sent!: string[];
+  @ApiProperty({ type: [SkippedDto] }) skipped!: SkippedDto[];
 }

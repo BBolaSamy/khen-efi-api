@@ -1944,6 +1944,71 @@
         ]
       }
     },
+    "/v1/cohorts/{cohortId}/encourage": {
+      "post": {
+        "operationId": "Cohorts_encourage",
+        "parameters": [
+          {
+            "name": "cohortId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EncourageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncourageResultDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "supervision"
+        ]
+      }
+    },
     "/v1/people/{personRef}/summary": {
       "get": {
         "operationId": "People_summary",
@@ -4587,6 +4652,90 @@
           "cohort_id",
           "day",
           "items"
+        ]
+      },
+      "EncourageDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "description": "Client-made UUID; the same op_id sends each person one message"
+          },
+          "person_refs": {
+            "example": [
+              "5512"
+            ],
+            "description": "Or all_needing: true",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "all_needing": {
+            "type": "boolean",
+            "example": false,
+            "description": "Everyone in the cohort who needs encouragement"
+          },
+          "text": {
+            "type": "string",
+            "example": "وحشتنا يا بطل، مستنيينك",
+            "description": "Up to 200 characters"
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "encouragement"
+            ],
+            "description": "Without text: the stage's template"
+          }
+        },
+        "required": [
+          "op_id"
+        ]
+      },
+      "SkippedDto": {
+        "type": "object",
+        "properties": {
+          "person_ref": {
+            "type": "string",
+            "example": "5513"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "not_linked",
+              "outside_assignment"
+            ],
+            "example": "not_linked"
+          }
+        },
+        "required": [
+          "person_ref",
+          "reason"
+        ]
+      },
+      "EncourageResultDto": {
+        "type": "object",
+        "properties": {
+          "sent": {
+            "example": [
+              "5512"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkippedDto"
+            }
+          }
+        },
+        "required": [
+          "sent",
+          "skipped"
         ]
       },
       "SummaryTreeDto": {
