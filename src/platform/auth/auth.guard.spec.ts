@@ -6,7 +6,7 @@ import { CoreError } from '../errors/core-error';
 import { AccessTokens } from './access-token';
 import { AuthGuard } from './auth.guard';
 import type { AuthRequest } from './auth-request';
-import { AllowLockedProfile, Public, RequireScopes } from './decorators';
+import { AllowLockedProfile, IntegrationRoute, Public, RequireScopes } from './decorators';
 
 @Controller()
 class Sample {
@@ -14,7 +14,11 @@ class Sample {
   @Get() closed(): void {}
   @RequireScopes('supervision') @Get() supervised(): void {}
   @AllowLockedProfile() @Get() unlock(): void {}
+  @IntegrationRoute() @Get() sync(): void {}
 }
+
+const INTEGRATION_KEY = 'integration-test-key-0123456789abcdef';
+const CHURCH = '0193a000-0000-7000-8000-00000000c0de';
 
 const tokens = new AccessTokens({
   authTokenSecret: 'guard-test-secret-0123456789abcdefghij',
@@ -28,7 +32,8 @@ const access = {
 };
 const uow = { run: (_scope: unknown, fn: () => Promise<unknown>) => fn() } as unknown as UnitOfWork;
 const moduleRef = { get: () => access } as unknown as ModuleRef;
-const guard = new AuthGuard(tokens, new Reflector(), uow, moduleRef);
+const config = { integrationApiKey: INTEGRATION_KEY, integrationTenantId: CHURCH } as AppConfig;
+const guard = new AuthGuard(tokens, new Reflector(), uow, moduleRef, config);
 
 function contextFor(handler: keyof Sample, request: Partial<AuthRequest>): ExecutionContext {
   return {
@@ -52,6 +57,38 @@ async function codeOf(promise: Promise<unknown>): Promise<string | undefined> {
 }
 
 describe('AuthGuard', () => {
+  describe('integration routes', () => {
+    it('accept the server key and run in system mode for its church', async () => {
+      const request: Partial<AuthRequest> = { headers: { 'x-integration-key': INTEGRATION_KEY } };
+      await expect(guard.canActivate(contextFor('sync', request))).resolves.toBe(true);
+      expect(request.coreScope).toEqual({ tenantId: CHURCH });
+      expect(request.coreSystem).toBe(true);
+    });
+
+    it('refuse a wrong key, no key, and a user session', async () => {
+      const wrong = { headers: { 'x-integration-key': `${INTEGRATION_KEY}x` } };
+      expect(await codeOf(guard.canActivate(contextFor('sync', wrong)))).toBe('unauthenticated');
+      expect(await codeOf(guard.canActivate(contextFor('sync', { headers: {} })))).toBe(
+        'unauthenticated',
+      );
+      const user = { headers: { authorization: await bearer(['notebook']) } };
+      expect(await codeOf(guard.canActivate(contextFor('sync', user)))).toBe('unauthenticated');
+    });
+
+    it('refuse everything when the service has no key configured', async () => {
+      const bare = new AuthGuard(tokens, new Reflector(), uow, moduleRef, {} as AppConfig);
+      const request = { headers: { 'x-integration-key': INTEGRATION_KEY } };
+      expect(await codeOf(bare.canActivate(contextFor('sync', request)))).toBe('unauthenticated');
+    });
+
+    it('a user route never accepts the server key', async () => {
+      const request = { headers: { 'x-integration-key': INTEGRATION_KEY } };
+      expect(await codeOf(guard.canActivate(contextFor('closed', request)))).toBe(
+        'unauthenticated',
+      );
+    });
+  });
+
   it('opens a linked profile and scopes the request to its tenant and profile', async () => {
     const request: Partial<AuthRequest> = {
       headers: { authorization: await bearer(['notebook']) },

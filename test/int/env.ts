@@ -8,6 +8,9 @@ process.env.MIGRATION_DATABASE_URL =
 process.env.ENVIRONMENT ??= 'test';
 process.env.AUTH_TOKEN_SECRET ??= 'integration-test-secret-0123456789abcdef';
 process.env.PHONE_HMAC_KEY ??= 'integration-test-phone-key-0123456789abcdef';
+// Church Admin's server key, and the church it speaks for (test/int/integration.ts).
+process.env.INTEGRATION_API_KEY ??= 'integration-test-server-key-0123456789abcdef';
+process.env.INTEGRATION_TENANT_ID ??= '01937000-0000-7000-8000-00000000c4a1';
 process.env.LOG_LEVEL = process.env.TEST_LOG_LEVEL ?? 'silent';
 // Tests drive the outbox worker by hand.
 process.env.OUTBOX_WORKER = 'off';

@@ -11,6 +11,10 @@ export type {
 } from './application/profiles.service';
 export { STAGES } from './domain/profile';
 export { PhoneHasher } from './application/phone-hasher';
+export { PeopleService } from './application/people.service';
+export type { PersonUpsert } from './application/people.service';
+export { PHONE_RELATIONS } from './domain/person';
+export type { PersonRecord, PhoneRelation } from './domain/person';
 export { DevicesService } from './application/devices.service';
 export { isArabicName, nameWords, normalizeName, normalizePhone } from './domain/normalize';
 export { IsArabicName } from './api/arabic-name.validator';

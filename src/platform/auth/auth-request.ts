@@ -6,4 +6,6 @@ import type { AccessClaims } from './access-token';
 export interface AuthRequest extends Request {
   auth?: AccessClaims;
   coreScope?: DataScope;
+  /** Set by the guard only, for a request that carried the integration server key. */
+  coreSystem?: boolean;
 }

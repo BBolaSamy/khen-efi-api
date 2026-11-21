@@ -14,7 +14,15 @@ export interface AppConfig {
   phoneHmacKey: string;
   /** Service account JSON of the makhdoum Firebase project; without it pushes are not sent. */
   fcmServiceAccountJson?: string;
+  /**
+   * Church Admin's server key for /v1/integration/* (at least 32 characters) and the church
+   * it speaks for. Without both, every integration call is refused.
+   */
+  integrationApiKey?: string;
+  integrationTenantId?: string;
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const databaseUrl = env.DATABASE_URL;
@@ -26,6 +34,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const phoneHmacKey = env.PHONE_HMAC_KEY ?? '';
   if (phoneHmacKey.length < 32) {
     throw new Error('PHONE_HMAC_KEY must be set to at least 32 characters');
+  }
+  const integrationApiKey = env.INTEGRATION_API_KEY || undefined;
+  if (integrationApiKey !== undefined && integrationApiKey.length < 32) {
+    throw new Error('INTEGRATION_API_KEY must be at least 32 characters');
+  }
+  const integrationTenantId = env.INTEGRATION_TENANT_ID || undefined;
+  if (integrationTenantId !== undefined && !UUID.test(integrationTenantId)) {
+    throw new Error('INTEGRATION_TENANT_ID must be a UUID');
   }
   const environment = env.ENVIRONMENT ?? 'local';
   // The Auth Emulator mode skips token signatures: never allowed in production.
@@ -43,6 +59,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     lateMarkGraceHours: Number(env.LATE_MARK_GRACE_HOURS ?? 24),
     phoneHmacKey,
     fcmServiceAccountJson: env.FCM_SERVICE_ACCOUNT_JSON || undefined,
+    integrationApiKey,
+    integrationTenantId,
   };
 }
 

@@ -1,0 +1,54 @@
+import { Injectable } from '@nestjs/common';
+import { dayToDate } from '../../../shared/day';
+import { PersonRecord, phoneHashes } from '../domain/person';
+import { PersonRepository } from '../infra/person.repository';
+import { PhoneHasher } from './phone-hasher';
+
+export interface PersonUpsert {
+  profileId: string;
+  created: boolean;
+  archived: boolean;
+}
+
+/**
+ * People synced from Church Admin: one profile per (tenant, person_ref). Runs in system mode
+ * (the integration request, or SystemWork). Spiritual data is never touched here.
+ */
+@Injectable()
+export class PeopleService {
+  constructor(
+    private readonly people: PersonRepository,
+    private readonly phones: PhoneHasher,
+  ) {}
+
+  async ensureTenant(tenantId: string, name: string): Promise<void> {
+    await this.people.ensureTenant(tenantId, name);
+  }
+
+  async profileIdOf(tenantId: string, personRef: string): Promise<string | null> {
+    return (await this.people.findByRef(tenantId, personRef))?.profileId ?? null;
+  }
+
+  /** Creates or updates the person's profile. A deleted person is archived, never removed. */
+  async upsert(tenantId: string, person: PersonRecord): Promise<PersonUpsert> {
+    const fields = {
+      displayName: person.name.trim(),
+      gender: person.gender,
+      birthDate: person.birthDate ? dayToDate(person.birthDate) : null,
+      studyYear: person.studyYear,
+      familyRef: person.familyRef,
+      state: person.deleted ? ('archived' as const) : ('active' as const),
+    };
+    const existing = await this.people.findByRef(tenantId, person.personRef);
+    const profileId = existing
+      ? existing.profileId
+      : await this.people.create(tenantId, person.personRef, fields);
+    if (existing) await this.people.update(profileId, fields);
+    await this.people.replacePhones(
+      tenantId,
+      profileId,
+      phoneHashes(person.phones, (raw) => this.phones.hash(raw)),
+    );
+    return { profileId, created: !existing, archived: person.deleted };
+  }
+}

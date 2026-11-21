@@ -32,6 +32,8 @@ model Tenant {
   sacraments        SacramentEvent[]
   inboxItems        InboxItem[]
   notificationPrefs NotificationPref[]
+  personPhones      PersonPhone[]
+  syncStates        SyncState[]
 
   @@map("tenant")
 }
@@ -117,6 +119,9 @@ model Profile {
   pinHash        String?   @map("pin_hash")
   pinFailures    Int       @default(0) @map("pin_failures")
   pinLockedUntil DateTime? @map("pin_locked_until") @db.Timestamptz(6)
+  /// From Church Admin: the study year and the family, for the stage and for siblings.
+  studyYear      Int?      @map("study_year")
+  familyRef      String?   @map("family_ref")
 
   tenant            Tenant             @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   accounts          AccountProfile[]
@@ -130,9 +135,11 @@ model Profile {
   inboxItems        InboxItem[]
   notificationPrefs NotificationPref[]
   profileUnlocks    ProfileUnlock[]
+  phones            PersonPhone[]
 
   @@unique([tenantId, personRef])
   @@unique([id, tenantId])
+  @@index([tenantId, familyRef])
   @@map("profile")
 }
 
@@ -444,4 +451,33 @@ model NotificationPref {
 
   @@id([profileId, kind])
   @@map("notification_pref")
+}
+
+/// A person's numbers and the father's and mother's, as HMAC only (S-050).
+model PersonPhone {
+  tenantId  String @map("tenant_id") @db.Uuid
+  profileId String @map("profile_id") @db.Uuid
+  relation  String
+  phoneHash String @map("phone_hash")
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  profile Profile @relation(fields: [profileId, tenantId], references: [id, tenantId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([profileId, relation, phoneHash])
+  @@index([tenantId, phoneHash])
+  @@map("person_phone")
+}
+
+/// The last accepted updated_at of each record sent by Church Admin (S-050).
+model SyncState {
+  tenantId   String   @map("tenant_id") @db.Uuid
+  kind       String
+  ref        String
+  updatedAt  DateTime @map("updated_at") @db.Timestamptz(6)
+  receivedAt DateTime @default(now()) @map("received_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenantId, kind, ref])
+  @@map("sync_state")
 }

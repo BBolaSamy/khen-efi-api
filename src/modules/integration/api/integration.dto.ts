@@ -1,0 +1,100 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+  Allow,
+  ArrayMaxSize,
+  IsBoolean,
+  IsDateString,
+  IsIn,
+  IsInt,
+  IsISO8601,
+  IsOptional,
+  IsString,
+  Length,
+  Max,
+  Min,
+  ValidateNested,
+} from 'class-validator';
+
+export class PhonesDto {
+  @ApiPropertyOptional({ type: [String], example: ['01012345678'] })
+  @IsOptional()
+  @IsString({ each: true })
+  @ArrayMaxSize(10)
+  self?: string[];
+
+  @ApiPropertyOptional({ type: [String], example: ['+201112345678'] })
+  @IsOptional()
+  @IsString({ each: true })
+  @ArrayMaxSize(10)
+  father?: string[];
+
+  @ApiPropertyOptional({ type: [String], example: [] })
+  @IsOptional()
+  @IsString({ each: true })
+  @ArrayMaxSize(10)
+  mother?: string[];
+}
+
+/** The full person record, as Church Admin holds it. Sending it again is safe. */
+export class PersonDto {
+  @ApiProperty({ example: 'مينا عادل فهيم' })
+  @IsString()
+  @Length(1, 200)
+  name!: string;
+
+  @ApiPropertyOptional({ enum: ['male', 'female'], nullable: true, example: 'male' })
+  @IsOptional()
+  @IsIn(['male', 'female'])
+  gender?: 'male' | 'female' | null;
+
+  @ApiPropertyOptional({ nullable: true, example: '2015-03-14' })
+  @IsOptional()
+  @IsDateString({ strict: true })
+  @Length(10, 10)
+  birth_date?: string | null;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    example: 4,
+    description: '1-6 primary, 7-9 prep, 10-12 secondary, 13+ university',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(30)
+  study_year?: number | null;
+
+  @ApiPropertyOptional({ nullable: true, example: 'fam-204' })
+  @IsOptional()
+  @IsString()
+  @Length(1, 100)
+  family_ref?: string | null;
+
+  @ApiPropertyOptional({ type: PhonesDto, description: 'Stored as HMAC only' })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => PhonesDto)
+  phones?: PhonesDto;
+
+  @ApiPropertyOptional({ description: 'Accepted and dropped: addresses stay in Church Admin' })
+  @Allow()
+  address?: unknown;
+
+  @ApiPropertyOptional({ example: false, description: 'True archives the profile; data is kept' })
+  @IsOptional()
+  @IsBoolean()
+  deleted?: boolean;
+
+  @ApiProperty({ example: '2026-11-21T09:30:00Z', description: 'Last change in Church Admin' })
+  @IsISO8601({ strict: true })
+  updated_at!: string;
+}
+
+export class PersonSyncDto {
+  @ApiProperty({ example: '5512' }) person_ref!: string;
+  @ApiProperty({ example: true, description: 'False when this record was not newer' })
+  applied!: boolean;
+  @ApiProperty({ enum: ['active', 'archived'], nullable: true, example: 'active' })
+  state!: 'active' | 'archived' | null;
+}

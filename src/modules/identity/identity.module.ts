@@ -7,6 +7,7 @@ import { PinController } from './api/pin.controller';
 import { ProfilesController } from './api/profiles.controller';
 import { DevicesService } from './application/devices.service';
 import { ExchangeService } from './application/exchange.service';
+import { PeopleService } from './application/people.service';
 import { PhoneHasher } from './application/phone-hasher';
 import { PinService } from './application/pin.service';
 import { ProfilesService } from './application/profiles.service';
@@ -14,6 +15,7 @@ import { SessionService } from './application/session.service';
 import { AccountRepository } from './infra/account.repository';
 import { DeviceRepository } from './infra/device.repository';
 import { FirebaseVerifier } from './infra/firebase-verifier';
+import { PersonRepository } from './infra/person.repository';
 import { ProfileRepository } from './infra/profile.repository';
 import { SessionRepository } from './infra/session.repository';
 import { UnlockRepository } from './infra/unlock.repository';
@@ -31,6 +33,8 @@ function controllers(): Type[] {
     ExchangeService,
     ProfilesService,
     PhoneHasher,
+    PeopleService,
+    PersonRepository,
     PinService,
     DevicesService,
     DeviceRepository,
@@ -41,6 +45,13 @@ function controllers(): Type[] {
     ProfileRepository,
     FirebaseVerifier,
   ],
-  exports: [SessionService, ProfilesService, PhoneHasher, DevicesService, PROFILE_ACCESS],
+  exports: [
+    SessionService,
+    ProfilesService,
+    PeopleService,
+    PhoneHasher,
+    DevicesService,
+    PROFILE_ACCESS,
+  ],
 })
 export class IdentityModule {}

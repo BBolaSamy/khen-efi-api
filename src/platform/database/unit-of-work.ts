@@ -37,7 +37,10 @@ export class UnitOfWork {
     return this.open(scope, false, fn, options);
   }
 
-  /** @internal Used by SystemWork only. */
+  /**
+   * @internal Used by SystemWork, and by the transaction interceptor for an integration
+   * request whose server key the auth guard has checked.
+   */
   openSystem<T>(tenantId: string, fn: () => Promise<T>, options: UnitOfWorkOptions): Promise<T> {
     return this.open({ tenantId }, true, fn, options);
   }

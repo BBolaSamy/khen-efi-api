@@ -1183,6 +1183,75 @@
           "notifications"
         ]
       }
+    },
+    "/v1/integration/people/{ref}": {
+      "put": {
+        "operationId": "Integration_putPerson",
+        "parameters": [
+          {
+            "name": "X-Integration-Key",
+            "in": "header",
+            "description": "The server key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ref",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonSyncDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "integration"
+        ]
+      }
     }
   },
   "info": {
@@ -2393,6 +2462,124 @@
         "required": [
           "op_id",
           "items"
+        ]
+      },
+      "PhonesDto": {
+        "type": "object",
+        "properties": {
+          "self": {
+            "example": [
+              "01012345678"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "father": {
+            "example": [
+              "+201112345678"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mother": {
+            "example": [],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PersonDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "مينا عادل فهيم"
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "male",
+              "female"
+            ],
+            "nullable": true,
+            "example": "male"
+          },
+          "birth_date": {
+            "type": "object",
+            "nullable": true,
+            "example": "2015-03-14"
+          },
+          "study_year": {
+            "type": "object",
+            "nullable": true,
+            "example": 4,
+            "description": "1-6 primary, 7-9 prep, 10-12 secondary, 13+ university"
+          },
+          "family_ref": {
+            "type": "object",
+            "nullable": true,
+            "example": "fam-204"
+          },
+          "phones": {
+            "description": "Stored as HMAC only",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PhonesDto"
+              }
+            ]
+          },
+          "address": {
+            "type": "object",
+            "description": "Accepted and dropped: addresses stay in Church Admin"
+          },
+          "deleted": {
+            "type": "boolean",
+            "example": false,
+            "description": "True archives the profile; data is kept"
+          },
+          "updated_at": {
+            "type": "string",
+            "example": "2026-11-21T09:30:00Z",
+            "description": "Last change in Church Admin"
+          }
+        },
+        "required": [
+          "name",
+          "updated_at"
+        ]
+      },
+      "PersonSyncDto": {
+        "type": "object",
+        "properties": {
+          "person_ref": {
+            "type": "string",
+            "example": "5512"
+          },
+          "applied": {
+            "type": "boolean",
+            "example": true,
+            "description": "False when this record was not newer"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "nullable": true,
+            "example": "active"
+          }
+        },
+        "required": [
+          "person_ref",
+          "applied",
+          "state"
         ]
       },
       "ErrorCode": {

@@ -1,10 +1,17 @@
-import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+import { CanActivate, ExecutionContext, Inject, Injectable } from '@nestjs/common';
 import { ModuleRef, Reflector } from '@nestjs/core';
+import { timingSafeEqual } from 'node:crypto';
+import { APP_CONFIG, AppConfig } from '../config/config';
 import { UnitOfWork } from '../database/unit-of-work';
 import { CoreError } from '../errors/core-error';
 import { AccessTokens } from './access-token';
 import type { AuthRequest } from './auth-request';
-import { ALLOW_LOCKED_PROFILE, PUBLIC_ROUTE, REQUIRED_SCOPES } from './decorators';
+import {
+  ALLOW_LOCKED_PROFILE,
+  INTEGRATION_ROUTE,
+  PUBLIC_ROUTE,
+  REQUIRED_SCOPES,
+} from './decorators';
 import { PROFILE_ACCESS, PROFILE_PARAM, ProfileAccess } from './profile-access';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -24,6 +31,7 @@ export class AuthGuard implements CanActivate {
     private readonly reflector: Reflector,
     private readonly uow: UnitOfWork,
     private readonly moduleRef: ModuleRef,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -32,6 +40,9 @@ export class AuthGuard implements CanActivate {
     if (this.reflector.getAllAndOverride<boolean>(PUBLIC_ROUTE, targets)) return true;
 
     const request = context.switchToHttp().getRequest<AuthRequest>();
+    if (this.reflector.getAllAndOverride<boolean>(INTEGRATION_ROUTE, targets)) {
+      return this.integration(request);
+    }
     const header = request.headers.authorization ?? '';
     const match = /^Bearer (\S+)$/.exec(header);
     if (!match?.[1]) throw new CoreError('unauthenticated');
@@ -60,8 +71,26 @@ export class AuthGuard implements CanActivate {
     return true;
   }
 
+  /** The server key of Church Admin's backend: system mode for its church, nothing else. */
+  private integration(request: AuthRequest): boolean {
+    const { integrationApiKey: key, integrationTenantId: tenantId } = this.config;
+    const sent = request.headers['x-integration-key'];
+    if (!key || !tenantId || typeof sent !== 'string' || !sameSecret(sent, key)) {
+      throw new CoreError('unauthenticated', 'A valid integration key is required');
+    }
+    request.coreScope = { tenantId };
+    request.coreSystem = true;
+    return true;
+  }
+
   private profileAccess(): ProfileAccess {
     this.access ??= this.moduleRef.get<ProfileAccess>(PROFILE_ACCESS, { strict: false });
     return this.access;
   }
+}
+
+function sameSecret(a: string, b: string): boolean {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
 }

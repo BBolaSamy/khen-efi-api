@@ -13,3 +13,11 @@ export const ALLOW_LOCKED_PROFILE = 'core:allow-locked-profile';
 
 /** A route that works on a profile locked by its PIN (only the unlock itself). */
 export const AllowLockedProfile = () => SetMetadata(ALLOW_LOCKED_PROFILE, true);
+
+export const INTEGRATION_ROUTE = 'core:integration';
+
+/**
+ * Church Admin's backend only: the server key in X-Integration-Key, never a user session.
+ * The request runs in system mode for the church the key belongs to.
+ */
+export const IntegrationRoute = () => SetMetadata(INTEGRATION_ROUTE, true);
