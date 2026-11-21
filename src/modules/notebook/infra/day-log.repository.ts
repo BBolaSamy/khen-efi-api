@@ -27,4 +27,41 @@ export class DayLogRepository {
       complete: row.complete,
     };
   }
+
+  /**
+   * The day's row, created with the version in force if missing, and locked until the
+   * transaction ends: two marks on the same day are applied one after the other.
+   */
+  async lockOrCreate(input: {
+    tenantId: string;
+    profileId: string;
+    day: Day;
+    programVersionId: string;
+  }): Promise<DayLogRecord> {
+    const day = dayToDate(input.day);
+    await this.db.client.$executeRaw`
+      INSERT INTO day_log (tenant_id, profile_id, day, program_version_id)
+      VALUES (${input.tenantId}::uuid, ${input.profileId}::uuid, ${day}::date, ${input.programVersionId}::uuid)
+      ON CONFLICT (profile_id, day) DO NOTHING`;
+    const [row] = await this.db.client.$queryRaw<
+      { program_version_id: string; marks: Marks; complete: boolean }[]
+    >`
+      SELECT program_version_id, marks, complete FROM day_log
+       WHERE profile_id = ${input.profileId}::uuid AND day = ${day}::date
+         FOR UPDATE`;
+    if (!row) throw new Error('day_log row vanished under its lock');
+    return {
+      day: input.day,
+      programVersionId: row.program_version_id,
+      marks: row.marks,
+      complete: row.complete,
+    };
+  }
+
+  async save(profileId: string, day: Day, marks: Marks, complete: boolean): Promise<void> {
+    await this.db.client.dayLog.update({
+      where: { profileId_day: { profileId, day: dayToDate(day) } },
+      data: { marks: marks, complete },
+    });
+  }
 }

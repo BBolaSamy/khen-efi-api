@@ -1,8 +1,11 @@
-import { Controller, Get, Param } from '@nestjs/common';
-import { ApiBearerAuth, ApiOkResponse, ApiParam, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, HttpCode, Param, Post, Req } from '@nestjs/common';
+import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import type { AuthRequest } from '../../../platform/auth/auth-request';
 import { RequireScopes } from '../../../platform/auth/decorators';
 import { NotebookService } from '../application/notebook.service';
-import { DayDto, toDayDto } from './day.dto';
+import { DayDto, MarkRequestDto, toDayDto } from './day.dto';
+
+const DAY_PARAM = { name: 'day', example: '2026-11-21', description: 'YYYY-MM-DD in Africa/Cairo' };
 
 @ApiTags('notebook')
 @ApiBearerAuth()
@@ -13,9 +16,33 @@ export class DaysController {
 
   /** A day with no marks still returns every item at 0. A future day is refused. */
   @Get(':day')
-  @ApiParam({ name: 'day', example: '2026-11-21', description: 'YYYY-MM-DD in Africa/Cairo' })
+  @ApiParam(DAY_PARAM)
   @ApiOkResponse({ type: DayDto })
   async read(@Param('profileId') profileId: string, @Param('day') day: string): Promise<DayDto> {
     return toDayDto(await this.notebook.readDay(profileId, day));
+  }
+
+  @Post(':day/marks')
+  @HttpCode(200)
+  @ApiParam(DAY_PARAM)
+  @ApiOperation({
+    summary: 'Mark an item and get the updated day',
+    description:
+      'Sets the value of one item. Repeating the same op_id changes nothing and returns the ' +
+      'first answer. 422 for an item not in that day, 409 for a day that is not editable.',
+  })
+  @ApiOkResponse({ type: DayDto })
+  async mark(
+    @Req() req: AuthRequest,
+    @Param('profileId') profileId: string,
+    @Param('day') day: string,
+    @Body() body: MarkRequestDto,
+  ): Promise<DayDto> {
+    const view = await this.notebook.mark(profileId, req.coreScope!.tenantId!, day, {
+      opId: body.op_id,
+      item: body.item,
+      value: body.value,
+    });
+    return toDayDto(view);
   }
 }

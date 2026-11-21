@@ -1,4 +1,4 @@
-import { dayItems, dayKind, isDayComplete, isEditable, ItemRule } from './day';
+import { applyMark, capValue, dayItems, dayKind, isDayComplete, isEditable, ItemRule } from './day';
 
 const rule: ItemRule[] = [
   { key: 'prayer_prime', type: 'check', target: 1, core: true },
@@ -33,5 +33,24 @@ describe('the day', () => {
     expect(dayKind('2026-11-20', '2026-11-21')).toBe('past');
     expect(isEditable('2026-11-21', '2026-11-21')).toBe(true);
     expect(isEditable('2026-11-20', '2026-11-21')).toBe(false);
+  });
+});
+
+describe('a mark', () => {
+  it('caps a value above the target', () => {
+    expect(capValue(rule[1]!, 7)).toBe(2);
+    expect(capValue(rule[1]!, 1)).toBe(1);
+    expect(capValue(rule[0]!, 3)).toBe(1);
+  });
+
+  it('sets one item, keeps the others and recalculates complete', () => {
+    const first = applyMark(rule, { bible: 2 }, 'prayer_prime', 1);
+    expect(first).toEqual({ marks: { bible: 2, prayer_prime: 1 }, complete: true, value: 1 });
+    const undone = applyMark(rule, first!.marks, 'bible', 0);
+    expect(undone).toEqual({ marks: { bible: 0, prayer_prime: 1 }, complete: false, value: 0 });
+  });
+
+  it('refuses an item that is not in the rule', () => {
+    expect(applyMark(rule, {}, 'psalm', 1)).toBeNull();
   });
 });

@@ -35,3 +35,22 @@ export function dayKind(day: Day, today: Day): DayKind {
 export function isEditable(day: Day, today: Day): boolean {
   return dayKind(day, today) === 'today';
 }
+
+/** A mark above the item's target counts as the target. Negative values never get here. */
+export function capValue(item: ItemRule, value: number): number {
+  return Math.min(value, item.target);
+}
+
+/** The marks after setting one item, and whether that day is now complete. */
+export function applyMark(
+  rule: ItemRule[],
+  marks: Marks,
+  key: string,
+  value: number,
+): { marks: Marks; complete: boolean; value: number } | null {
+  const item = rule.find((i) => i.key === key);
+  if (!item) return null;
+  const capped = capValue(item, value);
+  const next = { ...marks, [key]: capped };
+  return { marks: next, complete: isDayComplete(rule, next), value: capped };
+}

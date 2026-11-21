@@ -25,6 +25,7 @@ model Tenant {
   outbox          Outbox[]
   enrollments     Enrollment[]
   dayLogs         DayLog[]
+  markEvents      MarkEvent[]
 
   @@map("tenant")
 }
@@ -109,6 +110,7 @@ model Profile {
   accounts    AccountProfile[]
   enrollments Enrollment[]
   dayLogs     DayLog[]
+  markEvents  MarkEvent[]
 
   @@unique([tenantId, personRef])
   @@unique([id, tenantId])
@@ -234,4 +236,24 @@ model DayLog {
 
   @@id([profileId, day])
   @@map("day_log")
+}
+
+/// One accepted mark. Immutable; (profile_id, op_id) makes repeats harmless.
+model MarkEvent {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  profileId String   @map("profile_id") @db.Uuid
+  opId      String   @map("op_id") @db.Uuid
+  day       DateTime @db.Date
+  item      String
+  value     Int
+  response  Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  profile Profile @relation(fields: [profileId, tenantId], references: [id, tenantId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([profileId, opId])
+  @@index([profileId, day])
+  @@map("mark_event")
 }

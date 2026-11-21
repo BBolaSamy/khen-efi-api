@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { IsInt, IsString, IsUUID, Matches, Max, Min } from 'class-validator';
 import type { DayView } from '../application/notebook.service';
 
 export class DayItemDto {
@@ -54,4 +55,24 @@ export function toDayDto(view: DayView): DayDto {
       days_needed: view.progress.daysNeeded,
     },
   };
+}
+
+export class MarkRequestDto {
+  @ApiProperty({
+    example: '0193a7c2-9b1e-7c3a-9f00-1b2c3d4e5f61',
+    description: 'Made by the app per mark; send the same one again when retrying',
+  })
+  @IsUUID()
+  op_id!: string;
+
+  @ApiProperty({ example: 'bible', description: "An item key of that day's rule" })
+  @IsString()
+  @Matches(/^[a-z][a-z0-9_]{0,40}$/, { message: 'item must be an item key' })
+  item!: string;
+
+  @ApiProperty({ example: 2, description: 'New value; above the target counts as the target' })
+  @IsInt()
+  @Min(0)
+  @Max(10000)
+  value!: number;
 }

@@ -373,6 +373,83 @@
           "notebook"
         ]
       }
+    },
+    "/v1/profiles/{profileId}/days/{day}/marks": {
+      "post": {
+        "description": "Sets the value of one item. Repeating the same op_id changes nothing and returns the first answer. 422 for an item not in that day, 409 for a day that is not editable.",
+        "operationId": "Days_mark",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "day",
+            "required": true,
+            "in": "path",
+            "description": "YYYY-MM-DD in Africa/Cairo",
+            "schema": {
+              "example": "2026-11-21",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark an item and get the updated day",
+        "tags": [
+          "notebook"
+        ]
+      }
     }
   },
   "info": {
@@ -930,6 +1007,31 @@
           "items",
           "complete",
           "progress"
+        ]
+      },
+      "MarkRequestDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "example": "0193a7c2-9b1e-7c3a-9f00-1b2c3d4e5f61",
+            "description": "Made by the app per mark; send the same one again when retrying"
+          },
+          "item": {
+            "type": "string",
+            "example": "bible",
+            "description": "An item key of that day's rule"
+          },
+          "value": {
+            "type": "number",
+            "example": 2,
+            "description": "New value; above the target counts as the target"
+          }
+        },
+        "required": [
+          "op_id",
+          "item",
+          "value"
         ]
       },
       "ErrorCode": {

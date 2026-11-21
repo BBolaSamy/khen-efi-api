@@ -36,3 +36,5 @@ confirms or changes each line. Add to it; never remove a line without the owner.
 | 29 | A profile's current enrollment is its most recently started one; history is kept | S-013 | Section 8: a stage change opens a new enrollment and keeps everything | no |
 | 30 | Only today (Cairo) is editable until S-025 adds late marks; a past day is readable | S-014 | The story says `editable` is true for today; the grace period is S-025's | no |
 | 31 | A day already written is drawn with the program version stored on it; an unwritten day uses the profile's current version | S-014 | Section 8: each day keeps the rule version that applied then | no |
+| 32 | A mark sets an item's value (not an increment); a repeated `op_id` returns the stored first response, even after the day stops being editable | S-015 | The story asks for "the same result"; a retry after midnight must not fail | no |
+| 33 | `POST .../marks` answers 200 with the day, since it updates an existing resource | S-015 | The conventions say a write returns the updated resource | no |
