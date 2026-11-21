@@ -83,7 +83,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-041 | done | local | Texts are placeholders (assumption 67); the owner provides the final ones |
 | S-042 | done | local | Feature switches (S-070/S-071) must also stop it once they exist |
 | S-043 | done | local | profile.linked is emitted by linking (S-032); its handler is tested with a published event |
-| S-044 | todo | | |
+| S-044 | done | local | Periods are program data (version 3: 7 and 30 days) |
 | S-050 | todo | | |
 | S-051 | todo | | |
 | S-052 | todo | | |

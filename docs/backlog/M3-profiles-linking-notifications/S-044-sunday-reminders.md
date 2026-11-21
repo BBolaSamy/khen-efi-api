@@ -10,8 +10,8 @@
 **As a makhdoum, I am gently reminded of communion and confession.**
 
 ## Backend
-- [ ] The Sunday 12:00 job reminds a profile with no communion date in the last 7 days, and on the first Sunday of the month one with no confession date in the last 30 days.
-- [ ] The periods are values of the program version.
-- [ ] Dates recorded by Church Admin count the same as dates recorded by the makhdoum.
+- [x] The Sunday 12:00 job reminds a profile with no communion date in the last 7 days, and on the first Sunday of the month one with no confession date in the last 30 days.
+- [x] The periods are values of the program version.
+- [x] Dates recorded by Church Admin count the same as dates recorded by the makhdoum.
 ## App
 - None.

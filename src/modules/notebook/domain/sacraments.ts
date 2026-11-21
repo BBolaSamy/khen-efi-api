@@ -29,3 +29,25 @@ export function lastDate(
       null,
     );
 }
+
+/** Which Sunday reminders a profile is due (design section 8, "Reminders"). */
+export function sundayRemindersDue(
+  sunday: Day,
+  dates: { kind: SacramentKind; date: Day }[],
+  periods: { communion_days: number; confession_days: number },
+): SacramentKind[] {
+  const due: SacramentKind[] = [];
+  const since = (days: number) => addDays(sunday, -(days - 1));
+  const lastCommunion = lastDate(dates, 'communion');
+  if (lastCommunion === null || lastCommunion < since(periods.communion_days))
+    due.push('communion');
+  const firstSundayOfMonth = Number(sunday.slice(8, 10)) <= 7;
+  const lastConfession = lastDate(dates, 'confession');
+  if (
+    firstSundayOfMonth &&
+    (lastConfession === null || lastConfession < since(periods.confession_days))
+  ) {
+    due.push('confession');
+  }
+  return due;
+}
