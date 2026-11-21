@@ -43,7 +43,9 @@ export class TransactionInterceptor implements NestInterceptor {
     const scope = request.coreScope ?? {};
     const handle = () => lastValueFrom(next.handle(), { defaultValue: undefined });
     if (request.coreSystem && scope.tenantId) {
-      return from(this.uow.openSystem(scope.tenantId, handle, { timeoutMs: INTEGRATION_TIMEOUT_MS }));
+      return from(
+        this.uow.openSystem(scope.tenantId, handle, { timeoutMs: INTEGRATION_TIMEOUT_MS }),
+      );
     }
     return from(this.uow.run(scope, handle));
   }

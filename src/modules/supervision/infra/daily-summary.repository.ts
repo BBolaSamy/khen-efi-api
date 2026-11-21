@@ -1,0 +1,46 @@
+import { Injectable } from '@nestjs/common';
+import { Db } from '../../../platform/database/db';
+import { dateToDay, Day, dayToDate } from '../../../shared/day';
+import type { SummaryDay } from '../domain/encouragement';
+
+/** daily_summary: derived, per profile and day. Written by the outbox handlers (system mode). */
+@Injectable()
+export class DailySummaryRepository {
+  constructor(private readonly db: Db) {}
+
+  /** A mark was accepted: the day is marked, and complete or not as the mark left it. */
+  async marked(tenantId: string, profileId: string, day: Day, complete: boolean): Promise<void> {
+    await this.db.client.dailySummary.upsert({
+      where: { profileId_day: { profileId, day: dayToDate(day) } },
+      update: { marked: true, complete, updatedAt: new Date() },
+      create: { tenantId, profileId, day: dayToDate(day), marked: true, complete },
+    });
+  }
+
+  /** The nightly close settled the day. */
+  async closed(tenantId: string, profileId: string, day: Day, complete: boolean): Promise<void> {
+    await this.db.client.dailySummary.upsert({
+      where: { profileId_day: { profileId, day: dayToDate(day) } },
+      update: { closed: true, complete, updatedAt: new Date() },
+      create: { tenantId, profileId, day: dayToDate(day), closed: true, complete },
+    });
+  }
+
+  /** Every row of these profiles from `from` on, in one query. */
+  async since(profileIds: string[], from: Day): Promise<Map<string, SummaryDay[]>> {
+    const out = new Map<string, SummaryDay[]>(profileIds.map((id) => [id, []]));
+    if (profileIds.length === 0) return out;
+    const rows = await this.db.client.dailySummary.findMany({
+      where: { profileId: { in: profileIds }, day: { gte: dayToDate(from) } },
+    });
+    for (const r of rows) {
+      out.get(r.profileId)?.push({
+        day: dateToDay(r.day),
+        marked: r.marked,
+        complete: r.complete,
+        closed: r.closed,
+      });
+    }
+    return out;
+  }
+}

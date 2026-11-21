@@ -37,6 +37,7 @@ model Tenant {
   pendingRecords    PendingRecord[]
   reconcileRuns     ReconcileRun[]
   reconcileSeen     ReconcileSeen[]
+  dailySummaries    DailySummary[]
   cohorts           Cohort[]
   cohortMembers     CohortMember[]
   supervisions      Supervision[]
@@ -152,6 +153,7 @@ model Profile {
   supervisions      Supervision[]
   linkRequests      LinkRequest[]
   claimCodes        ClaimCode[]
+  dailySummaries    DailySummary[]
 
   @@unique([tenantId, personRef])
   @@unique([id, tenantId])
@@ -665,4 +667,21 @@ model ReconcileSeen {
 
   @@id([runId, ref])
   @@map("reconcile_seen")
+}
+
+/// Per profile and day, for followers: marked, complete, closed (S-056). Derived data.
+model DailySummary {
+  tenantId  String   @map("tenant_id") @db.Uuid
+  profileId String   @map("profile_id") @db.Uuid
+  day       DateTime @db.Date
+  marked    Boolean  @default(false)
+  complete  Boolean  @default(false)
+  closed    Boolean  @default(false)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  profile Profile @relation(fields: [profileId, tenantId], references: [id, tenantId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([profileId, day])
+  @@map("daily_summary")
 }

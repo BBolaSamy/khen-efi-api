@@ -36,6 +36,14 @@ export class ProgressRepository {
     return row ? this.toState(row) : structuredClone(EMPTY_PROGRESS);
   }
 
+  /** Several profiles in one query (system mode); a missing row is empty progress. */
+  async findMany(profileIds: string[]): Promise<Map<string, ProgressState>> {
+    if (profileIds.length === 0) return new Map();
+    const rows = await this.db.client.$queryRaw<(ProgressRow & { profile_id: string })[]>`
+      SELECT * FROM progress WHERE profile_id = ANY(${profileIds}::uuid[])`;
+    return new Map(rows.map((r) => [r.profile_id, this.toState(r)]));
+  }
+
   /** The row locked until the transaction ends (created first if missing). */
   async lock(tenantId: string, profileId: string): Promise<ProgressState> {
     await this.db.client.$executeRaw`

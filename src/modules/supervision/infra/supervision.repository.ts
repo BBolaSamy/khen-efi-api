@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Db } from '../../../platform/database/db';
+import type { CohortRow } from '../domain/cohort';
 import type { Permission } from '../domain/follow';
 
 export interface CohortFields {
@@ -163,4 +164,32 @@ export class SupervisionRepository {
     });
     return rows.map((r) => r.cohortId);
   }
+
+  /** For each profile, the cohorts it is a member of (one query). */
+  async membershipsOf(profileIds: string[]): Promise<Map<string, string[]>> {
+    const out = new Map<string, string[]>(profileIds.map((id) => [id, []]));
+    if (profileIds.length === 0) return out;
+    const rows = await this.db.client.cohortMember.findMany({
+      where: { profileId: { in: profileIds } },
+      select: { profileId: true, cohortId: true },
+    });
+    for (const r of rows) out.get(r.profileId)?.push(r.cohortId);
+    return out;
+  }
+
+  async cohorts(ids: string[] | 'all'): Promise<CohortRow[]> {
+    const rows = await this.db.client.cohort.findMany({
+      where: { state: 'active', ...(ids === 'all' ? {} : { id: { in: ids } }) },
+      orderBy: [{ kind: 'desc' }, { studyYear: 'asc' }, { name: 'asc' }],
+    });
+    return rows.map((c) => ({
+      id: c.id,
+      ref: c.externalRef,
+      name: c.name,
+      kind: c.kind,
+      parentRef: c.parentRef,
+      studyYear: c.studyYear,
+    }));
+  }
 }
+

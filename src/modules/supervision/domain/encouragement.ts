@@ -1,0 +1,58 @@
+import { addDays, type Day } from '../../../shared/day';
+
+/**
+ * When a follower should send encouragement (design section 9, `needs_encouragement`).
+ * E3traf's followup.ts is not in docs/reference/e3traf, so the rule is assumed (assumption
+ * 111) and its numbers are data, to be replaced by the owner's.
+ */
+export interface EncouragementConfig {
+  /** No mark for this many days in a row, today included. */
+  quietDays: number;
+  /** Fewer complete days than this share of the closed days of the last 7. */
+  minCompleteShare: number;
+}
+
+export const DEFAULT_ENCOURAGEMENT: EncouragementConfig = { quietDays: 3, minCompleteShare: 0.4 };
+
+/** One day of a person, as daily_summary keeps it. `complete` is judged on his own rule. */
+export interface SummaryDay {
+  day: Day;
+  marked: boolean;
+  complete: boolean;
+  closed: boolean;
+}
+
+export interface FollowedState {
+  /** Nobody opens the profile yet: there is no one to encourage in the app. */
+  linked: boolean;
+  /** The last 7 days (today and the 6 before), any order, missing days allowed. */
+  days: readonly SummaryDay[];
+  treeThirsty: boolean;
+}
+
+export function lastSevenDays(today: Day): Day[] {
+  return Array.from({ length: 7 }, (_, i) => addDays(today, -i));
+}
+
+export function completeDaysIn(days: readonly SummaryDay[], today: Day): number {
+  const window = new Set(lastSevenDays(today));
+  return days.filter((d) => window.has(d.day) && d.complete).length;
+}
+
+export function needsEncouragement(
+  state: FollowedState,
+  today: Day,
+  config: EncouragementConfig = DEFAULT_ENCOURAGEMENT,
+): boolean {
+  if (!state.linked) return false;
+  const byDay = new Map(state.days.map((d) => [d.day, d]));
+  const quiet = lastSevenDays(today)
+    .slice(0, config.quietDays)
+    .every((day) => !byDay.get(day)?.marked);
+  if (quiet) return true;
+  if (state.treeThirsty) return true;
+  const closed = lastSevenDays(today).filter((day) => byDay.get(day)?.closed);
+  if (closed.length === 0) return false;
+  const complete = closed.filter((day) => byDay.get(day)?.complete).length;
+  return complete / closed.length < config.minCompleteShare;
+}

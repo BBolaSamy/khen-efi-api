@@ -1843,6 +1843,107 @@
         ]
       }
     },
+    "/v1/cohorts": {
+      "get": {
+        "operationId": "Cohorts_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CohortListDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "supervision"
+        ]
+      }
+    },
+    "/v1/cohorts/{cohortId}/summary": {
+      "get": {
+        "operationId": "Cohorts_summary",
+        "parameters": [
+          {
+            "name": "cohortId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CohortSummaryDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "supervision"
+        ]
+      }
+    },
     "/v1/integration/people/{ref}": {
       "put": {
         "operationId": "Integration_putPerson",
@@ -3870,6 +3971,145 @@
           "op_id"
         ]
       },
+      "CohortDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "فصل رابعة ابتدائي"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "service",
+              "class",
+              "group"
+            ],
+            "example": "class"
+          },
+          "parent_ref": {
+            "type": "object",
+            "nullable": true,
+            "example": "svc-primary",
+            "description": "The parent service"
+          },
+          "study_year": {
+            "type": "object",
+            "nullable": true,
+            "example": 4,
+            "description": "Sets the stage of members"
+          },
+          "deleted": {
+            "type": "boolean",
+            "example": false,
+            "description": "True archives the cohort"
+          },
+          "updated_at": {
+            "type": "string",
+            "example": "2026-11-21T09:30:00Z"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "updated_at"
+        ]
+      },
+      "CohortListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CohortDto"
+            }
+          },
+          "next_cursor": {
+            "type": "object",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "MemberSummaryDto": {
+        "type": "object",
+        "properties": {
+          "person_ref": {
+            "type": "string",
+            "example": "5512"
+          },
+          "linked": {
+            "type": "boolean",
+            "example": true,
+            "description": "false: has not activated the app yet"
+          },
+          "marked_today": {
+            "type": "boolean",
+            "example": true
+          },
+          "complete_days_7d": {
+            "type": "number",
+            "example": 5,
+            "description": "Complete days among the last 7"
+          },
+          "streak": {
+            "type": "number",
+            "example": 9
+          },
+          "level": {
+            "type": "object",
+            "nullable": true,
+            "example": 1
+          },
+          "part": {
+            "type": "object",
+            "nullable": true,
+            "example": 2
+          },
+          "needs_encouragement": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "person_ref",
+          "linked",
+          "marked_today",
+          "complete_days_7d",
+          "streak",
+          "level",
+          "part",
+          "needs_encouragement"
+        ]
+      },
+      "CohortSummaryDto": {
+        "type": "object",
+        "properties": {
+          "cohort_id": {
+            "type": "string"
+          },
+          "day": {
+            "type": "string",
+            "example": "2026-11-21",
+            "description": "Today, in Cairo"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemberSummaryDto"
+            }
+          }
+        },
+        "required": [
+          "cohort_id",
+          "day",
+          "items"
+        ]
+      },
       "PhonesDto": {
         "type": "object",
         "properties": {
@@ -4050,50 +4290,6 @@
           "uid",
           "applied",
           "state"
-        ]
-      },
-      "CohortDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "example": "فصل رابعة ابتدائي"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "service",
-              "class",
-              "group"
-            ],
-            "example": "class"
-          },
-          "parent_ref": {
-            "type": "object",
-            "nullable": true,
-            "example": "svc-primary",
-            "description": "The parent service"
-          },
-          "study_year": {
-            "type": "object",
-            "nullable": true,
-            "example": 4,
-            "description": "Sets the stage of members"
-          },
-          "deleted": {
-            "type": "boolean",
-            "example": false,
-            "description": "True archives the cohort"
-          },
-          "updated_at": {
-            "type": "string",
-            "example": "2026-11-21T09:30:00Z"
-          }
-        },
-        "required": [
-          "name",
-          "kind",
-          "updated_at"
         ]
       },
       "CohortSyncDto": {

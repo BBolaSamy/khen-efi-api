@@ -4,7 +4,7 @@ import { addDays, dateToDay, Day, dayToDate } from '../../../shared/day';
 import { ProgramsService } from '../../programs';
 import { LevelConfig, LevelPosition, promotion } from '../domain/levels';
 import { DayClosed, LevelUp } from '../events';
-import { ProgressState } from '../domain/progress-state';
+import { EMPTY_PROGRESS, ProgressState } from '../domain/progress-state';
 import {
   applyDayChange,
   countsForStreak,
@@ -27,6 +27,17 @@ export interface HistoryDay {
 }
 
 /** The rules progress needs from the profile's program version. */
+/** A follower's view of one profile's progress. */
+export interface ProgressSummary {
+  streak: number;
+  longestStreak: number;
+  completeDays: number;
+  level: number | null;
+  part: number | null;
+  stage: string | null;
+  tree: { stage: number; thirsty: boolean; dead: boolean };
+}
+
 export interface ProgressRules {
   milestones: Milestones;
   tree: TreeConfig;
@@ -145,6 +156,43 @@ export class ProgressService {
     const state = this.fromHistory(days, current.closedThrough, rules, levelSince);
     await this.progress.save(tenantId, profileId, state);
     return state;
+  }
+
+  /**
+   * What a follower sees of each profile (S-056): streak, level, tree. A fixed number of
+   * queries whatever the number of profiles. System mode.
+   */
+  async summaries(profileIds: string[], today: Day): Promise<Map<string, ProgressSummary>> {
+    const [states, enrollments] = await Promise.all([
+      this.progress.findMany(profileIds),
+      this.programs.currentMany(profileIds),
+    ]);
+    const versionIds = [...new Set([...enrollments.values()].map((e) => e.programVersionId))];
+    const versions = new Map(
+      await Promise.all(
+        versionIds.map(async (id) => [id, await this.programs.versionById(id)] as const),
+      ),
+    );
+    const out = new Map<string, ProgressSummary>();
+    for (const id of profileIds) {
+      const state = states.get(id) ?? structuredClone(EMPTY_PROGRESS);
+      const enrollment = enrollments.get(id);
+      const version = enrollment && versions.get(enrollment.programVersionId);
+      out.set(id, {
+        streak: state.streak.current,
+        longestStreak: state.streak.longest,
+        completeDays: state.streak.completeDays,
+        level: enrollment?.level ?? null,
+        part: enrollment?.part ?? null,
+        stage: enrollment?.stage ?? null,
+        tree: {
+          stage: state.tree.stage,
+          thirsty: version ? isThirsty(state.tree, today, version.definition.tree) : false,
+          dead: state.tree.dead,
+        },
+      });
+    }
+    return out;
   }
 
   async stored(profileId: string): Promise<ProgressState> {

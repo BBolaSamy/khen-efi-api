@@ -15,6 +15,7 @@ export { STAGES } from './domain/profile';
 export { PhoneHasher } from './application/phone-hasher';
 export { PeopleService } from './application/people.service';
 export type { PersonUpsert } from './application/people.service';
+export type { MemberFacts } from './infra/person.repository';
 export { ProvisioningService, CHURCH_ADMIN_APP } from './application/provisioning.service';
 export { PHONE_RELATIONS } from './domain/person';
 export type { PersonRecord, PhoneRelation } from './domain/person';

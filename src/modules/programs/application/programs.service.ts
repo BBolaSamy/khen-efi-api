@@ -78,6 +78,19 @@ export class ProgramsService implements OnModuleInit {
     });
   }
 
+  /** What each profile follows, in one query (follow-up screens). */
+  async currentMany(
+    profileIds: string[],
+  ): Promise<Map<string, { programVersionId: string; stage: Stage; level: number; part: number }>> {
+    const rows = await this.enrollments.currentFor(profileIds);
+    return new Map(
+      [...rows].map(([id, e]) => [
+        id,
+        { programVersionId: e.programVersionId, stage: e.stage as Stage, level: e.level, part: e.part },
+      ]),
+    );
+  }
+
   /** The stage of the program the profile follows, or null when it follows none. */
   async currentStage(profileId: string): Promise<Stage | null> {
     const current = (await this.enrollments.currentFor([profileId])).get(profileId);

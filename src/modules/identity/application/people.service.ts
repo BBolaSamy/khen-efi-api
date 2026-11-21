@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { dayToDate } from '../../../shared/day';
 import { PersonRecord, phoneHashes } from '../domain/person';
-import { PersonRepository } from '../infra/person.repository';
+import { MemberFacts, PersonRepository } from '../infra/person.repository';
 import { PhoneHasher } from './phone-hasher';
 
 export interface PersonUpsert {
@@ -27,6 +27,10 @@ export class PeopleService {
 
   async profileIdOf(tenantId: string, personRef: string): Promise<string | null> {
     return (await this.people.findByRef(tenantId, personRef))?.profileId ?? null;
+  }
+
+  async memberFacts(profileIds: string[]): Promise<MemberFacts[]> {
+    return profileIds.length === 0 ? [] : this.people.memberFacts(profileIds);
   }
 
   /** Gender and study year: what an assignment's scope (boys, girls, year) looks at. */

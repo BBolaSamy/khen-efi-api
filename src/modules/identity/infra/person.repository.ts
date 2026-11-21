@@ -115,6 +115,29 @@ export class PersonRepository {
     }));
   }
 
+  /** person_ref, scope facts and whether anyone opens it, for each member (one query). */
+  async memberFacts(profileIds: string[]): Promise<MemberFacts[]> {
+    const rows = await this.db.client.profile.findMany({
+      where: { id: { in: profileIds } },
+      select: {
+        id: true,
+        personRef: true,
+        gender: true,
+        studyYear: true,
+        state: true,
+        _count: { select: { accounts: true } },
+      },
+    });
+    return rows.map((r) => ({
+      profileId: r.id,
+      personRef: r.personRef,
+      gender: r.gender,
+      studyYear: r.studyYear,
+      active: r.state === 'active',
+      linked: r._count.accounts > 0,
+    }));
+  }
+
   async facts(
     tenantId: string,
     profileIds: string[],
@@ -189,5 +212,15 @@ export interface CandidateRow {
   birthDate: Date | null;
   familyRef: string | null;
   phoneHashes: string[];
+  linked: boolean;
+}
+
+export interface MemberFacts {
+  profileId: string;
+  personRef: string | null;
+  gender: string | null;
+  studyYear: number | null;
+  active: boolean;
+  /** At least one account opens the profile: the person has activated the app. */
   linked: boolean;
 }
