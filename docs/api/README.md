@@ -89,6 +89,24 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
 - `POST /v1/cohorts/{id}/invite`: a token for a class link or QR code (30 days).
 - `POST /v1/profiles/{id}/claim-code` on the servant's own profile: a code for 10 minutes.
 
+### Church Admin: follow-up (design section 12, part C)
+
+- `GET /v1/cohorts`: the cohorts the servant may follow; show the Notebook button only for
+  people of these. A leader with `follow_servants` and the priest also get `kind: servants`
+  (the servants of a service): the same summary and person screens work on them.
+- `GET /v1/cohorts/{id}/summary`: one row per member (`person_ref`, linked, marked today,
+  complete days of the last 7, streak, level, `needs_encouragement`). Join on `person_ref`
+  with the names Church Admin already has.
+- `GET /v1/people/{ref}/summary` and `.../days/{day}`: read-only, progress only.
+  `404 person_not_synced` → "still being prepared"; `linked: false` → "has not activated the
+  app yet".
+- `GET` / `PUT /v1/people/{ref}/rule` (Rule screen; PUT needs `set_rule`), and
+  `PUT /v1/people/{ref}/level`.
+- `POST /v1/cohorts/{id}/encourage`: named people or `all_needing`, your words or the
+  template. Unlinked people are reported back in `skipped`.
+- Every read of someone else's data is logged; the makhdoum sees his followers with
+  `GET /v1/profiles/{id}/followers`.
+
 ### Church Admin backend (integration)
 
 The full guide, with every body, retries and the first migration: `docs/church-admin-sync.md`.
@@ -104,6 +122,10 @@ cohort not yet synced answers **202** and is applied when it arrives.
 | `PUT /v1/integration/people/{ref}` | name, gender, birth_date, study_year, family_ref, phones (self, father, mother), deleted |
 | `PUT /v1/integration/assignments/{ref}` | kind (membership, servant, priest), person_ref, cohort_ref, scope, permissions, deleted |
 | `PUT /v1/integration/users/{uid}` | person_ref, state (approved, pending, disabled); the email is not kept |
+| `PUT /v1/integration/people/{ref}/sacraments` | confession and communion dates |
+| `POST /v1/integration/reconcile` | every ref and its updated_at, per kind, in pages |
+
+Messages from the Core to Church Admin (`coreEvents`): `docs/church-admin-events.md`.
 
 ### PIN
 

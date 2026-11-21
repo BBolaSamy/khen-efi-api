@@ -46,6 +46,7 @@ export const FOLDERS = [
   '8. Linking (makhdoum app)',
   '9. Church Admin: links and invites',
   '10. Integration (Church Admin backend)',
+  '11. Church Admin: follow-up',
 ] as const;
 
 export const ENDPOINTS = {
@@ -628,6 +629,193 @@ export const ENDPOINTS = {
     postmanScript: [
       "if (pm.response.code === 200) pm.environment.set('claim_code', pm.response.json().code);",
     ],
+  },
+  followers: {
+    key: 'followers',
+    folder: '3. Profiles',
+    name: 'Who follows me',
+    method: 'GET',
+    path: '/v1/profiles/:profile_id/followers',
+    target: 'api',
+    auth: true,
+    description:
+      'Everyone who holds a permission on this profile (priest, class servant, service leader), ' +
+      'with view or set_rule, and the last time each one looked at it.',
+  },
+  listCohorts: {
+    key: 'listCohorts',
+    folder: '11. Church Admin: follow-up',
+    name: 'Cohorts I may follow',
+    method: 'GET',
+    path: '/v1/cohorts',
+    target: 'api',
+    auth: true,
+    bearerVariable: servant,
+    description:
+      "The cohorts of the servant's assignments (all of them for the priest). A holder of " +
+      'follow_servants and the priest also get kind servants: the servants of a service. Show ' +
+      'the Notebook button only for people of these cohorts.',
+    postmanScript: [
+      'const items = pm.response.json().items || [];',
+      "if (items.length > 0) pm.environment.set('cohort_id', items[0].id);",
+    ],
+  },
+  cohortSummary: {
+    key: 'cohortSummary',
+    folder: '11. Church Admin: follow-up',
+    name: 'Class follow-up',
+    method: 'GET',
+    path: '/v1/cohorts/:cohort_id/summary',
+    target: 'api',
+    auth: true,
+    bearerVariable: servant,
+    description:
+      "Each member within the assignment's scope: linked, marked today, complete days of the " +
+      'last 7, streak, level, needs_encouragement. Names come from Church Admin; join on ' +
+      'person_ref. Every member shown is written to the access log.',
+  },
+  personSummary: {
+    key: 'personSummary',
+    folder: '11. Church Admin: follow-up',
+    name: "A makhdoum's notebook summary",
+    method: 'GET',
+    path: '/v1/people/:person_ref/summary',
+    target: 'api',
+    auth: true,
+    bearerVariable: servant,
+    description:
+      'Progress only. 404 person_not_synced: "still being prepared". linked false: "has not ' +
+      'activated the app yet" (the rest is null). Outside the assignment: 403.',
+  },
+  personDay: {
+    key: 'personDay',
+    folder: '11. Church Admin: follow-up',
+    name: "A makhdoum's day (read-only)",
+    method: 'GET',
+    path: '/v1/people/:person_ref/days/:today',
+    target: 'api',
+    auth: true,
+    bearerVariable: servant,
+    description: 'The day shape, always editable: false. A servant never marks for anyone.',
+  },
+  personRule: {
+    key: 'personRule',
+    folder: '11. Church Admin: follow-up',
+    name: "Read a makhdoum's rule",
+    method: 'GET',
+    path: '/v1/people/:person_ref/rule',
+    target: 'api',
+    auth: true,
+    bearerVariable: servant,
+    description:
+      'The rule in force, who set it (by name) and since when, and offered_items: the only ' +
+      "items of the person's stage a rule may hold.",
+  },
+  setPersonRule: {
+    key: 'setPersonRule',
+    folder: '11. Church Admin: follow-up',
+    name: "Set a makhdoum's rule",
+    method: 'PUT',
+    path: '/v1/people/:person_ref/rule',
+    target: 'api',
+    auth: true,
+    bearerVariable: servant,
+    description:
+      'Needs set_rule on that person. All seven weekdays (0 = Sunday), items of the stage only, ' +
+      'from today or later (past days keep their rule). The owner is notified.',
+    postmanBody: {
+      op_id: '{{$guid}}',
+      effective_date: '{{today}}',
+      weekdays: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({
+        weekday,
+        items: [{ key: 'bible', target: 3 }],
+      })),
+    },
+  },
+  setPersonLevel: {
+    key: 'setPersonLevel',
+    folder: '11. Church Admin: follow-up',
+    name: "Change a makhdoum's level",
+    method: 'PUT',
+    path: '/v1/people/:person_ref/level',
+    target: 'api',
+    auth: true,
+    bearerVariable: servant,
+    description:
+      'Needs set_rule. The new part counts from tomorrow, from zero complete days. The owner ' +
+      'is notified.',
+    postmanBody: { op_id: '{{$guid}}', level: 2, part: 1 },
+  },
+  encourage: {
+    key: 'encourage',
+    folder: '11. Church Admin: follow-up',
+    name: 'Encourage members of a cohort',
+    method: 'POST',
+    path: '/v1/cohorts/:cohort_id/encourage',
+    target: 'api',
+    auth: true,
+    bearerVariable: servant,
+    description:
+      'person_refs, or all_needing: true. text (up to 200 characters) or the stage template. ' +
+      "Signed with the servant's name; unlinked people are skipped and reported. Five a day.",
+    postmanBody: { op_id: '{{$guid}}', all_needing: true, template: 'encouragement' },
+  },
+  integrationSacraments: {
+    key: 'integrationSacraments',
+    folder: '10. Integration (Church Admin backend)',
+    name: 'Sync confession and communion dates',
+    method: 'PUT',
+    path: '/v1/integration/people/:person_ref/sacraments',
+    target: 'api',
+    auth: false,
+    postmanHeaders: serverKey,
+    description:
+      'Dates recorded in Church Admin; dates already held are ignored. They are never sent back.',
+    postmanBody: { sacraments: [{ kind: 'confession', date: '2026-11-20' }] },
+  },
+  reconcile: {
+    key: 'reconcile',
+    folder: '10. Integration (Church Admin backend)',
+    name: 'Nightly reconciliation (one page)',
+    method: 'POST',
+    path: '/v1/integration/reconcile',
+    target: 'api',
+    auth: false,
+    postmanHeaders: serverKey,
+    description:
+      'Per kind, every ref with its updated_at, in pages under one run_id. Answers missing and ' +
+      'stale (send them again) and, on the last page, extra. after_resend: true for the check ' +
+      'after resending; a difference then raises an alert.',
+    postmanBody: {
+      run_id: '{{$guid}}',
+      kind: 'person',
+      items: [{ ref: '5512', updated_at: '2026-11-21T09:00:00Z' }],
+      last_page: true,
+    },
+  },
+  integrationCounts: {
+    key: 'integrationCounts',
+    folder: '10. Integration (Church Admin backend)',
+    name: 'Counts, to compare with Church Admin',
+    method: 'GET',
+    path: '/v1/integration/counts',
+    target: 'api',
+    auth: false,
+    postmanHeaders: serverKey,
+    description: 'How many people, users, cohorts and assignments the Core holds.',
+  },
+  ping: {
+    key: 'ping',
+    folder: '10. Integration (Church Admin backend)',
+    name: "Ping Church Admin's coreEvents function",
+    method: 'POST',
+    path: '/v1/admin/integration/ping',
+    target: 'api',
+    auth: false,
+    postmanHeaders: serverKey,
+    description:
+      'Sends a signed ping now and reports what happened. skipped: no CHURCH_ADMIN_EVENTS_URL ' +
+      'on this server.',
   },
 } satisfies Record<string, Endpoint>;
 

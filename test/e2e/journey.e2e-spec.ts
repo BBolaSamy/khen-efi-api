@@ -1001,6 +1001,139 @@ describe('M1 end to end', () => {
       });
       expect(last.status).toBe(409);
     });
+
+    it('the servant follows his class, a makhdoum and his day; the owner sees who follows him', async () => {
+      const cohorts = await api.call('listCohorts', {
+        example: 'My cohorts',
+        bearer: servantBearer,
+      });
+      expect(cohorts.body.items).toContainEqual(
+        expect.objectContaining({ id: cohortId, ref: 'class-4a' }),
+      );
+      const summary = await api.call('cohortSummary', {
+        example: 'Class follow-up',
+        params: { cohort_id: cohortId },
+        bearer: servantBearer,
+      });
+      expect(summary.body.items).toContainEqual(
+        expect.objectContaining({ person_ref: '5512', linked: true }),
+      );
+      const person = await api.call('personSummary', {
+        example: 'Linked makhdoum: progress only',
+        params: { person_ref: '5512' },
+        bearer: servantBearer,
+      });
+      expect(person.body).toMatchObject({ person_ref: '5512', linked: true, stage: 'primary' });
+      const unknown = await api.call('personSummary', {
+        example: '404 person not synced yet',
+        params: { person_ref: 'nobody' },
+        bearer: servantBearer,
+      });
+      expect(unknown.body.error.code).toBe('person_not_synced');
+      const day = await api.call('personDay', {
+        example: 'His day, read-only',
+        params: { person_ref: '5512', today },
+        bearer: servantBearer,
+      });
+      expect(day.body).toMatchObject({ day: today, editable: false });
+      const followers = await api.call('followers', {
+        example: 'His servant, and when he last looked',
+        params: { profile_id: minaLinked },
+      });
+      expect(followers.body.items).toContainEqual(
+        expect.objectContaining({
+          name: 'بيشوي سمير حنا',
+          role: 'servant',
+          last_viewed_at: expect.any(String),
+        }),
+      );
+    });
+
+    it('the servant sets the rule and the level, and encourages', async () => {
+      const rule = await api.call('personRule', {
+        example: "The stage's rule and the items it offers",
+        params: { person_ref: '5512' },
+        bearer: servantBearer,
+      });
+      expect(rule.body.source).toBe('program');
+      const weekdays = [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({
+        weekday,
+        items: [{ key: 'bible', target: 3 }],
+      }));
+      const set = await api.call('setPersonRule', {
+        example: 'A new rule from today',
+        params: { person_ref: '5512' },
+        body: { op_id: randomUUID(), effective_date: today, weekdays },
+        bearer: servantBearer,
+      });
+      expect(set.body).toMatchObject({
+        source: 'personal',
+        set_by: { kind: 'account', name: 'بيشوي سمير حنا' },
+      });
+      const past = await api.call('setPersonRule', {
+        example: '422 a rule that starts in the past',
+        params: { person_ref: '5512' },
+        body: { op_id: randomUUID(), effective_date: addDays(today, -1), weekdays },
+        bearer: servantBearer,
+      });
+      expect(past.status).toBe(422);
+      const level = await api.call('setPersonLevel', {
+        example: 'Level 2, part 1, from tomorrow',
+        params: { person_ref: '5512' },
+        body: { op_id: randomUUID(), level: 2, part: 1 },
+        bearer: servantBearer,
+      });
+      expect(level.body).toMatchObject({ level: 2, part: 1, complete_days: 0 });
+      const encouraged = await api.call('encourage', {
+        example: 'Encouragement, with an unlinked member skipped',
+        params: { cohort_id: cohortId },
+        body: { op_id: randomUUID(), person_refs: ['5512', '5530x'], text: 'وحشتنا يا بطل' },
+        bearer: servantBearer,
+      });
+      expect(encouraged.body).toEqual({
+        sent: ['5512'],
+        skipped: [{ person_ref: '5530x', reason: 'outside_assignment' }],
+      });
+    });
+
+    it('the Church Admin backend: sacrament dates, reconciliation, counts and ping', async () => {
+      const dates = await api.call('integrationSacraments', {
+        example: 'Dates from Church Admin',
+        params: { person_ref: '5512' },
+        body: { sacraments: [{ kind: 'confession', date: addDays(today, -3) }] },
+        headers: KEY,
+      });
+      expect(dates.body).toEqual({ person_ref: '5512', added: 1 });
+      const run = await api.call('reconcile', {
+        example: 'Last page: one missing, the rest held',
+        body: {
+          run_id: randomUUID(),
+          kind: 'cohort',
+          items: [
+            { ref: 'svc-primary', updated_at: AT },
+            { ref: 'class-4a', updated_at: AT },
+            { ref: 'class-9z', updated_at: AT },
+          ],
+          last_page: true,
+        },
+        headers: KEY,
+      });
+      expect(run.body).toEqual({ missing: ['class-9z'], stale: [], extra: [], done: true });
+      const counts = await api.call('integrationCounts', {
+        example: 'What the Core holds',
+        headers: KEY,
+      });
+      expect(counts.body).toMatchObject({ cohorts: 2 });
+      const ping = await api.call('ping', {
+        example: 'No URL on this server: skipped',
+        headers: KEY,
+      });
+      expect(ping.body).toEqual({
+        status: 'skipped',
+        http_status: null,
+        error: 'no URL configured',
+      });
+    });
   });
 
   describe('11. refresh and revocation', () => {
