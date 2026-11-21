@@ -1,19 +1,29 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
-import { Reflector } from '@nestjs/core';
+import { ModuleRef, Reflector } from '@nestjs/core';
+import { UnitOfWork } from '../database/unit-of-work';
 import { CoreError } from '../errors/core-error';
 import { AccessTokens } from './access-token';
 import type { AuthRequest } from './auth-request';
 import { PUBLIC_ROUTE, REQUIRED_SCOPES } from './decorators';
+import { PROFILE_ACCESS, PROFILE_PARAM, ProfileAccess } from './profile-access';
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * Global guard. Every route needs a valid Core access token unless marked @Public().
  * An expired token answers 401 token_expired so the app refreshes and retries once.
+ * A route with :profileId opens that profile only if the account is linked to it; the
+ * request then runs with that tenant and profile set for row-level security.
  */
 @Injectable()
 export class AuthGuard implements CanActivate {
+  private access?: ProfileAccess;
+
   constructor(
     private readonly tokens: AccessTokens,
     private readonly reflector: Reflector,
+    private readonly uow: UnitOfWork,
+    private readonly moduleRef: ModuleRef,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -34,6 +44,21 @@ export class AuthGuard implements CanActivate {
 
     request.auth = claims;
     request.coreScope = { accountId: claims.accountId };
+
+    const profileId = (request.params as Record<string, string> | undefined)?.[PROFILE_PARAM];
+    if (profileId !== undefined) {
+      if (!UUID.test(profileId)) throw new CoreError('not_found', 'Unknown profile');
+      const grant = await this.uow.run({ accountId: claims.accountId }, () =>
+        this.profileAccess().grant(claims.accountId, profileId),
+      );
+      if (!grant) throw new CoreError('forbidden', 'This account may not open this profile');
+      request.coreScope = { accountId: claims.accountId, tenantId: grant.tenantId, profileId };
+    }
     return true;
+  }
+
+  private profileAccess(): ProfileAccess {
+    this.access ??= this.moduleRef.get<ProfileAccess>(PROFILE_ACCESS, { strict: false });
+    return this.access;
   }
 }

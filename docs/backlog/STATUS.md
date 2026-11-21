@@ -23,6 +23,7 @@ when green; they are listed here so a person reads them afterwards.
 | --- | --- | --- |
 | local (S-001) | S-001 | Adds src/platform (config, database client, health) |
 | local (S-003) | S-003 | First RLS policies, runtime role check, system mode setting |
+| local (S-012) | S-012 | RLS policy: an account reads its linked profiles; profile check in the global guard |
 | local (S-011) | S-011 | Authentication: Firebase token exchange and rate limits |
 | local (S-010) | S-010 | Authentication: access tokens, refresh rotation, global guard |
 | local (S-007) | S-007 | Outbox worker runs handlers in system mode (app.system) per tenant |
@@ -43,7 +44,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-009 | todo | | |
 | S-010 | done | local | Needs AUTH_TOKEN_SECRET on each server and the real Firebase project ids in client_app |
 | S-011 | done | local | Tested against the real Auth Emulator; real projects need the Firebase project ids in client_app |
-| S-012 | todo | | |
+| S-012 | done | local | Stage and program appear once S-013 registers its facet |
 | S-013 | todo | | |
 | S-014 | todo | | |
 | S-015 | todo | | |

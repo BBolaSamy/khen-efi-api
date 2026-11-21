@@ -1,5 +1,6 @@
 import { Controller, ExecutionContext, Get } from '@nestjs/common';
-import { Reflector } from '@nestjs/core';
+import { ModuleRef, Reflector } from '@nestjs/core';
+import type { UnitOfWork } from '../database/unit-of-work';
 import type { AppConfig } from '../config/config';
 import { CoreError } from '../errors/core-error';
 import { AccessTokens } from './access-token';
@@ -17,7 +18,15 @@ class Sample {
 const tokens = new AccessTokens({
   authTokenSecret: 'guard-test-secret-0123456789abcdefghij',
 } as AppConfig);
-const guard = new AuthGuard(tokens, new Reflector());
+const grants = new Map([
+  ['0193a000-0000-7000-8000-0000000000aa', { tenantId: 't1', role: 'self' }],
+]);
+const access = {
+  grant: (_acc: string, profileId: string) => Promise.resolve(grants.get(profileId) ?? null),
+};
+const uow = { run: (_scope: unknown, fn: () => Promise<unknown>) => fn() } as unknown as UnitOfWork;
+const moduleRef = { get: () => access } as unknown as ModuleRef;
+const guard = new AuthGuard(tokens, new Reflector(), uow, moduleRef);
 
 function contextFor(handler: keyof Sample, request: Partial<AuthRequest>): ExecutionContext {
   return {
@@ -41,6 +50,27 @@ async function codeOf(promise: Promise<unknown>): Promise<string | undefined> {
 }
 
 describe('AuthGuard', () => {
+  it('opens a linked profile and scopes the request to its tenant and profile', async () => {
+    const request: Partial<AuthRequest> = {
+      headers: { authorization: await bearer(['notebook']) },
+      params: { profileId: '0193a000-0000-7000-8000-0000000000aa' },
+    };
+    await expect(guard.canActivate(contextFor('closed', request))).resolves.toBe(true);
+    expect(request.coreScope).toEqual({
+      accountId: 'acc',
+      tenantId: 't1',
+      profileId: '0193a000-0000-7000-8000-0000000000aa',
+    });
+  });
+
+  it('refuses a profile the account is not linked to, and a malformed profile id', async () => {
+    const headers = { authorization: await bearer(['notebook']) };
+    const other = { headers, params: { profileId: '0193a000-0000-7000-8000-0000000000bb' } };
+    expect(await codeOf(guard.canActivate(contextFor('closed', other)))).toBe('forbidden');
+    const junk = { headers, params: { profileId: 'not-a-uuid' } };
+    expect(await codeOf(guard.canActivate(contextFor('closed', junk)))).toBe('not_found');
+  });
+
   it('lets public routes through without a token', async () => {
     await expect(guard.canActivate(contextFor('open', { headers: {} }))).resolves.toBe(true);
   });
