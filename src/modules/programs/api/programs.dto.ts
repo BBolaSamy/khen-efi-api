@@ -31,8 +31,14 @@ export class TreeStageDto {
 
 export class ProgramTreeDto {
   @ApiProperty({ type: [TreeStageDto] }) stages!: TreeStageDto[];
-  @ApiProperty({ example: 7, description: 'Streak length that gives a fruit' })
+  @ApiProperty({ example: 7, description: 'Complete days in a row that give a fruit' })
   fruit_after_streak!: number;
+  @ApiProperty({ example: 30, description: 'A new branch every N complete days on the tree' })
+  branch_every_complete_days!: number;
+  @ApiProperty({ example: 1, description: 'Thirsty after this many missed days in a row' })
+  thirsty_after_missed_days!: number;
+  @ApiProperty({ example: 7, description: 'The tree dies after this many missed days in a row' })
+  dies_after_missed_days!: number;
 }
 
 export class StreakMilestonesDto {

@@ -14,12 +14,33 @@ function sampleDefinition(): ProgramDefinition {
         { stage: 2, name: 'sprout', from_complete_days: 10 },
       ],
       fruit_after_streak: 7,
+      branch_every_complete_days: 30,
+      thirsty_after_missed_days: 1,
+      dies_after_missed_days: 7,
     },
     streak: { counted_items: ['prayer_prime', 'bible'], milestones: { first: [5, 15], every: 10 } },
   };
 }
 
 describe('parseDefinition', () => {
+  it('reads a version 1 tree, published without the version 2 thresholds, with their values', () => {
+    const v1 = sampleDefinition() as unknown as { tree: Record<string, unknown> };
+    delete v1.tree.branch_every_complete_days;
+    delete v1.tree.thirsty_after_missed_days;
+    delete v1.tree.dies_after_missed_days;
+    expect(parseDefinition(v1).tree).toMatchObject({
+      branch_every_complete_days: 30,
+      thirsty_after_missed_days: 1,
+      dies_after_missed_days: 7,
+    });
+  });
+
+  it('refuses a tree that dies before it is thirsty', () => {
+    const d = sampleDefinition();
+    d.tree.dies_after_missed_days = 1;
+    expect(() => parseDefinition(d)).toThrow(/thirsty before it dies/);
+  });
+
   it('accepts a complete definition', () => {
     expect(parseDefinition(sampleDefinition())).toEqual(sampleDefinition());
   });

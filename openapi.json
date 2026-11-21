@@ -844,12 +844,30 @@
           "fruit_after_streak": {
             "type": "number",
             "example": 7,
-            "description": "Streak length that gives a fruit"
+            "description": "Complete days in a row that give a fruit"
+          },
+          "branch_every_complete_days": {
+            "type": "number",
+            "example": 30,
+            "description": "A new branch every N complete days on the tree"
+          },
+          "thirsty_after_missed_days": {
+            "type": "number",
+            "example": 1,
+            "description": "Thirsty after this many missed days in a row"
+          },
+          "dies_after_missed_days": {
+            "type": "number",
+            "example": 7,
+            "description": "The tree dies after this many missed days in a row"
           }
         },
         "required": [
           "stages",
-          "fruit_after_streak"
+          "fruit_after_streak",
+          "branch_every_complete_days",
+          "thirsty_after_missed_days",
+          "dies_after_missed_days"
         ]
       },
       "StreakMilestonesDto": {
@@ -989,6 +1007,47 @@
           "core"
         ]
       },
+      "DayTreeDto": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "number",
+            "example": 3,
+            "description": "0 before the first complete day plants it"
+          },
+          "thirsty": {
+            "type": "boolean",
+            "example": false,
+            "description": "Yesterday was missed: show the thirsty tree"
+          },
+          "fruits": {
+            "type": "number",
+            "example": 2
+          },
+          "branches": {
+            "type": "number",
+            "example": 1
+          },
+          "dead": {
+            "type": "boolean",
+            "example": false,
+            "description": "Too many missed days: the next complete day plants a new one"
+          },
+          "planted_on": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-10-01"
+          }
+        },
+        "required": [
+          "stage",
+          "thirsty",
+          "fruits",
+          "branches",
+          "dead",
+          "planted_on"
+        ]
+      },
       "DayProgressDto": {
         "type": "object",
         "properties": {
@@ -1024,6 +1083,9 @@
             "nullable": true,
             "example": 15,
             "description": "Set when this mark made the streak reach a milestone: celebrate it"
+          },
+          "tree": {
+            "$ref": "#/components/schemas/DayTreeDto"
           }
         },
         "required": [
@@ -1033,7 +1095,8 @@
           "part",
           "complete_days",
           "days_needed",
-          "streak_milestone"
+          "streak_milestone",
+          "tree"
         ]
       },
       "DayDto": {

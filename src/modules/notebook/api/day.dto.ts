@@ -11,6 +11,21 @@ export class DayItemDto {
   @ApiProperty({ example: true }) core!: boolean;
 }
 
+export class DayTreeDto {
+  @ApiProperty({ example: 3, description: '0 before the first complete day plants it' })
+  stage!: number;
+  @ApiProperty({ example: false, description: 'Yesterday was missed: show the thirsty tree' })
+  thirsty!: boolean;
+  @ApiProperty({ example: 2 }) fruits!: number;
+  @ApiProperty({ example: 1 }) branches!: number;
+  @ApiProperty({
+    example: false,
+    description: 'Too many missed days: the next complete day plants a new one',
+  })
+  dead!: boolean;
+  @ApiProperty({ type: String, nullable: true, example: '2026-10-01' }) planted_on!: string | null;
+}
+
 export class DayProgressDto {
   @ApiProperty({ example: 12, description: 'Days in a row, alive if today or yesterday counted' })
   streak!: number;
@@ -28,6 +43,7 @@ export class DayProgressDto {
     description: 'Set when this mark made the streak reach a milestone: celebrate it',
   })
   streak_milestone!: number | null;
+  @ApiProperty({ type: DayTreeDto }) tree!: DayTreeDto;
 }
 
 /** One day of the notebook: everything the screen draws. The app calculates nothing. */
@@ -61,6 +77,14 @@ export function toDayDto(view: DayView): DayDto {
       complete_days: view.progress.completeDays,
       days_needed: view.progress.daysNeeded,
       streak_milestone: view.progress.streakMilestone,
+      tree: {
+        stage: view.progress.tree.stage,
+        thirsty: view.progress.tree.thirsty,
+        fruits: view.progress.tree.fruits,
+        branches: view.progress.tree.branches,
+        dead: view.progress.tree.dead,
+        planted_on: view.progress.tree.plantedOn,
+      },
     },
   };
 }

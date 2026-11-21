@@ -140,7 +140,7 @@ describe('S-016 streak', () => {
     const v2 = await owner.programVersion.create({
       data: {
         programId: v1.programId,
-        version: 2,
+        version: 100, // a test-only version, removed at the end
         definition: {
           ...(v1.definition as object),
           streak: { ...definition.streak, milestones: { first: [2], every: 3 } },
@@ -183,6 +183,6 @@ describe('S-016 streak', () => {
       .forTenant(DEV_TENANT_ID, () => app.get(ProgressService).stored(c.profileId));
     const rebuilt = await rebuild(c.profileId);
     expect(rebuilt).toEqual(kept);
-    expect(kept).toMatchObject({ current: 3, longest: 3, completeDays: 0 });
+    expect(kept.streak).toMatchObject({ current: 3, longest: 3, completeDays: 0 });
   });
 });

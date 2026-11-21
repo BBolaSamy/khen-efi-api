@@ -62,6 +62,7 @@ describe('S-014 read a day', () => {
       complete_days: 0,
       days_needed: 120,
       streak_milestone: null,
+      tree: { stage: 0, thirsty: false, fruits: 0, branches: 0, dead: false, planted_on: null },
     });
   });
 
@@ -102,7 +103,7 @@ describe('S-014 read a day', () => {
     const v2 = await owner.programVersion.create({
       data: {
         programId: program.id,
-        version: 2,
+        version: 100, // a test-only version, removed at the end
         definition: {
           ...(v1.definition as object),
           items: [...definition.items, { key: 'psalm', type: 'check', target: 1, core: false }],

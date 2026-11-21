@@ -1,5 +1,12 @@
 // The only file other modules may import.
 export { ProgressModule } from './progress.module';
 export { ProgressService } from './application/progress.service';
-export type { HistoryDay, MarkedDay, ProgressSnapshot } from './application/progress.service';
+export type {
+  HistoryDay,
+  MarkedDay,
+  ProgressRules,
+  ProgressSnapshot,
+  TreeView,
+} from './application/progress.service';
+export type { ProgressState } from './domain/progress-state';
 export type { StreakState } from './domain/streak';

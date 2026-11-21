@@ -1,47 +1,67 @@
 import { Injectable } from '@nestjs/common';
 import { Db } from '../../../platform/database/db';
-import { dateToDay, dayToDate } from '../../../shared/day';
-import { EMPTY_STREAK, StreakState } from '../domain/streak';
+import { dateToDay, Day, dayToDate } from '../../../shared/day';
+import { EMPTY_PROGRESS, ProgressState } from '../domain/progress-state';
+
+interface ProgressRow {
+  current_streak: number;
+  longest_streak: number;
+  last_counted_day: Date | null;
+  complete_days: number;
+  tree_planted_on: Date | null;
+  tree_stage: number;
+  tree_complete_days: number;
+  tree_run: number;
+  tree_last_complete_day: Date | null;
+  tree_fruits: number;
+  tree_branches: number;
+  tree_missed_in_row: number;
+  tree_dead: boolean;
+  trees_planted: number;
+}
+
+const day = (d: Date | null): Day | null => (d ? dateToDay(d) : null);
+const date = (d: Day | null): Date | null => (d ? dayToDate(d) : null);
 
 /** progress: one row per profile, under row-level security. */
 @Injectable()
 export class ProgressRepository {
   constructor(private readonly db: Db) {}
 
-  async find(profileId: string): Promise<StreakState> {
-    const row = await this.db.client.progress.findUnique({ where: { profileId } });
-    return row ? this.toState(row) : { ...EMPTY_STREAK };
+  async find(profileId: string): Promise<ProgressState> {
+    const [row] = await this.db.client.$queryRaw<ProgressRow[]>`
+      SELECT * FROM progress WHERE profile_id = ${profileId}::uuid`;
+    return row ? this.toState(row) : structuredClone(EMPTY_PROGRESS);
   }
 
   /** The row locked until the transaction ends (created first if missing). */
-  async lock(tenantId: string, profileId: string): Promise<StreakState> {
+  async lock(tenantId: string, profileId: string): Promise<ProgressState> {
     await this.db.client.$executeRaw`
       INSERT INTO progress (tenant_id, profile_id) VALUES (${tenantId}::uuid, ${profileId}::uuid)
       ON CONFLICT (profile_id) DO NOTHING`;
-    const [row] = await this.db.client.$queryRaw<
-      {
-        current_streak: number;
-        longest_streak: number;
-        last_counted_day: Date | null;
-        complete_days: number;
-      }[]
-    >`SELECT current_streak, longest_streak, last_counted_day, complete_days
-        FROM progress WHERE profile_id = ${profileId}::uuid FOR UPDATE`;
+    const [row] = await this.db.client.$queryRaw<ProgressRow[]>`
+      SELECT * FROM progress WHERE profile_id = ${profileId}::uuid FOR UPDATE`;
     if (!row) throw new Error('progress row vanished under its lock');
-    return {
-      current: row.current_streak,
-      longest: row.longest_streak,
-      lastCountedDay: row.last_counted_day ? dateToDay(row.last_counted_day) : null,
-      completeDays: row.complete_days,
-    };
+    return this.toState(row);
   }
 
-  async save(tenantId: string, profileId: string, state: StreakState): Promise<void> {
+  async save(tenantId: string, profileId: string, state: ProgressState): Promise<void> {
+    const { streak, tree } = state;
     const data = {
-      currentStreak: state.current,
-      longestStreak: state.longest,
-      lastCountedDay: state.lastCountedDay ? dayToDate(state.lastCountedDay) : null,
-      completeDays: state.completeDays,
+      currentStreak: streak.current,
+      longestStreak: streak.longest,
+      lastCountedDay: date(streak.lastCountedDay),
+      completeDays: streak.completeDays,
+      treePlantedOn: date(tree.plantedOn),
+      treeStage: tree.stage,
+      treeCompleteDays: tree.completeDays,
+      treeRun: tree.run,
+      treeLastCompleteDay: date(tree.lastCompleteDay),
+      treeFruits: tree.fruits,
+      treeBranches: tree.branches,
+      treeMissedInRow: tree.missedInRow,
+      treeDead: tree.dead,
+      treesPlanted: tree.treesPlanted,
     };
     await this.db.client.progress.upsert({
       where: { profileId },
@@ -50,17 +70,27 @@ export class ProgressRepository {
     });
   }
 
-  private toState(row: {
-    currentStreak: number;
-    longestStreak: number;
-    lastCountedDay: Date | null;
-    completeDays: number;
-  }): StreakState {
+  private toState(row: ProgressRow): ProgressState {
     return {
-      current: row.currentStreak,
-      longest: row.longestStreak,
-      lastCountedDay: row.lastCountedDay ? dateToDay(row.lastCountedDay) : null,
-      completeDays: row.completeDays,
+      streak: {
+        current: row.current_streak,
+        longest: row.longest_streak,
+        lastCountedDay: day(row.last_counted_day),
+        completeDays: row.complete_days,
+      },
+      tree: {
+        plantedOn: day(row.tree_planted_on),
+        stage: row.tree_stage,
+        completeDays: row.tree_complete_days,
+        run: row.tree_run,
+        lastCompleteDay: day(row.tree_last_complete_day),
+        fruits: row.tree_fruits,
+        branches: row.tree_branches,
+        missedInRow: row.tree_missed_in_row,
+        dead: row.tree_dead,
+        treesPlanted: row.trees_planted,
+      },
+      closedThrough: null,
     };
   }
 }

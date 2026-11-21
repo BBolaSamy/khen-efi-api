@@ -13,7 +13,14 @@ export interface ProgramDefinition {
   levels: { count: number; parts_per_level: number; days_per_part: number; names: string[] };
   tree: {
     stages: { stage: number; name: string; from_complete_days: number }[];
+    /** Complete days in a row that give a fruit. */
     fruit_after_streak: number;
+    /** A new branch every N complete days on the tree (version 2). */
+    branch_every_complete_days: number;
+    /** The tree is thirsty after this many missed days in a row (version 2). */
+    thirsty_after_missed_days: number;
+    /** The tree dies after this many missed days in a row (version 2). */
+    dies_after_missed_days: number;
   };
   streak: { counted_items: string[]; milestones: { first: number[]; every: number } };
 }
@@ -25,6 +32,16 @@ function fail(message: string): never {
 }
 
 const positiveInt = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0;
+
+/**
+ * Tree thresholds added in version 2. Version 1 was published without them and reads them
+ * as these values, which version 2 publishes as data. NOT E3traf's values (assumption 42).
+ */
+const TREE_V2_DEFAULTS = {
+  branch_every_complete_days: 30,
+  thirsty_after_missed_days: 1,
+  dies_after_missed_days: 7,
+};
 
 /** Checks a stored definition and returns it typed. A bad version must never reach a day. */
 export function parseDefinition(raw: unknown): ProgramDefinition {
@@ -42,6 +59,7 @@ export function parseDefinition(raw: unknown): ProgramDefinition {
   }
   if (!d.items.some((i) => i.core)) fail('at least one item must be core');
 
+  if (d.tree) d.tree = { ...TREE_V2_DEFAULTS, ...d.tree };
   const { levels, tree, streak } = d;
   if (!levels || !positiveInt(levels.count) || !positiveInt(levels.parts_per_level)) {
     fail('levels need count and parts_per_level');
@@ -58,6 +76,12 @@ export function parseDefinition(raw: unknown): ProgramDefinition {
   });
   if (tree.stages[0]?.from_complete_days !== 0) fail('the first tree stage starts at 0');
   if (!positiveInt(tree.fruit_after_streak)) fail('tree needs fruit_after_streak');
+  for (const key of Object.keys(TREE_V2_DEFAULTS) as (keyof typeof TREE_V2_DEFAULTS)[]) {
+    if (!positiveInt(tree[key])) fail(`tree needs ${key}`);
+  }
+  if (tree.dies_after_missed_days <= tree.thirsty_after_missed_days) {
+    fail('a tree is thirsty before it dies');
+  }
   if (!streak || !Array.isArray(streak.counted_items) || streak.counted_items.length === 0) {
     fail('streak needs counted_items');
   }

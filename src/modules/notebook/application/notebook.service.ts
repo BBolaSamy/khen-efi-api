@@ -3,7 +3,14 @@ import { Outbox } from '../../../platform/outbox/outbox';
 import { CoreError } from '../../../platform/errors/core-error';
 import { cairoToday, Day, isDay } from '../../../shared/day';
 import { CurrentEnrollment, ProgramsService } from '../../programs';
-import { HistoryDay, ProgressService, ProgressSnapshot, StreakState } from '../../progress';
+import {
+  HistoryDay,
+  ProgressRules,
+  ProgressService,
+  ProgressSnapshot,
+  ProgressState,
+  TreeView,
+} from '../../progress';
 import { applyMark, DayItem, dayItems, dayKind, isEditable, ItemRule, Marks } from '../domain/day';
 import {
   defaultWeekdays,
@@ -27,6 +34,7 @@ export interface ProgressBlock {
   daysNeeded: number;
   /** The streak milestone this mark reached; null otherwise and on reads. */
   streakMilestone: number | null;
+  tree: TreeView;
 }
 
 /** Everything the notebook screen needs for one day (design section 11). */
@@ -76,7 +84,7 @@ export class NotebookService {
       : enrollment.version;
     const ruleId = log ? log.ruleVersionId : await this.ruleIdFor(profileId, day);
     const items = await this.itemsOf(day, version.definition.items, ruleId);
-    const progress = await this.progress.read(profileId, today);
+    const progress = await this.progress.read(profileId, today, this.rulesOf(enrollment));
     return this.view(
       day,
       today,
@@ -137,7 +145,7 @@ export class NotebookService {
         day,
         today,
         countedItems: version.definition.streak.counted_items,
-        milestones: version.definition.streak.milestones,
+        rules: this.rulesOf(enrollment),
         before: { marks: log.marks, complete: log.complete },
         after: { marks: applied.marks, complete: applied.complete },
       },
@@ -195,6 +203,7 @@ export class NotebookService {
         completeDays: progress.completeDays,
         daysNeeded: enrollment.version.definition.levels.days_per_part,
         streakMilestone: progress.milestone,
+        tree: progress.tree,
       },
     };
   }
@@ -286,8 +295,20 @@ export class NotebookService {
   }
 
   /** Recalculates the profile's progress from day_log. Used by `npm run progress:rebuild`. */
-  async rebuildProgress(tenantId: string, profileId: string): Promise<StreakState> {
-    return this.progress.rebuild(tenantId, profileId, await this.history(profileId));
+  async rebuildProgress(tenantId: string, profileId: string): Promise<ProgressState> {
+    const enrollment = await this.programs.currentEnrollment(profileId);
+    return this.progress.rebuild(
+      tenantId,
+      profileId,
+      await this.history(profileId),
+      this.rulesOf(enrollment),
+    );
+  }
+
+  /** Milestones and tree thresholds come from the profile's current program version. */
+  private rulesOf(enrollment: CurrentEnrollment): ProgressRules {
+    const { definition } = enrollment.version;
+    return { milestones: definition.streak.milestones, tree: definition.tree };
   }
 
   /** Profiles that have days, in the current scope. */

@@ -56,7 +56,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-016 | done | local | Streak rules assumed from section 8 (assumptions 34-37); swap for E3traf's when the source arrives |
 | S-017 | done | local | Writing a rule over HTTP comes with S-062 (permissions) |
 | S-018 | done | local | Cases assumed from section 8 (assumption 41); compare with E3traf in S-026 |
-| S-019 | todo | | |
+| S-019 | done | local | Tree rules assumed (assumptions 42-44); end-of-day thirst and death apply from S-021 |
 | S-020 | todo | | |
 | S-021 | todo | | |
 | S-022 | todo | | |

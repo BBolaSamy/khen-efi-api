@@ -269,13 +269,23 @@ model MarkEvent {
 
 /// Streak and complete days of a profile: calculated from day_log, rebuildable.
 model Progress {
-  tenantId       String    @map("tenant_id") @db.Uuid
-  profileId      String    @id @map("profile_id") @db.Uuid
-  currentStreak  Int       @default(0) @map("current_streak")
-  longestStreak  Int       @default(0) @map("longest_streak")
-  lastCountedDay DateTime? @map("last_counted_day") @db.Date
-  completeDays   Int       @default(0) @map("complete_days")
-  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  tenantId            String    @map("tenant_id") @db.Uuid
+  profileId           String    @id @map("profile_id") @db.Uuid
+  currentStreak       Int       @default(0) @map("current_streak")
+  longestStreak       Int       @default(0) @map("longest_streak")
+  lastCountedDay      DateTime? @map("last_counted_day") @db.Date
+  completeDays        Int       @default(0) @map("complete_days")
+  treePlantedOn       DateTime? @map("tree_planted_on") @db.Date
+  treeStage           Int       @default(0) @map("tree_stage")
+  treeCompleteDays    Int       @default(0) @map("tree_complete_days")
+  treeRun             Int       @default(0) @map("tree_run")
+  treeLastCompleteDay DateTime? @map("tree_last_complete_day") @db.Date
+  treeFruits          Int       @default(0) @map("tree_fruits")
+  treeBranches        Int       @default(0) @map("tree_branches")
+  treeMissedInRow     Int       @default(0) @map("tree_missed_in_row")
+  treeDead            Boolean   @default(false) @map("tree_dead")
+  treesPlanted        Int       @default(0) @map("trees_planted")
+  updatedAt           DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   profile Profile @relation(fields: [profileId, tenantId], references: [id, tenantId], onDelete: Cascade, onUpdate: NoAction)
