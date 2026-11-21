@@ -165,8 +165,19 @@ export class ProgramsService implements OnModuleInit {
   }
 
   /** Sets the level and part of the current enrollment; the part starts on `since`. */
-  async setLevel(profileId: string, level: number, part: number, since: Date): Promise<void> {
-    await this.enrollments.updateCurrentLevel(profileId, level, part, since);
+  async setLevel(
+    profileId: string,
+    level: number,
+    part: number,
+    since: Date,
+    opId?: string,
+  ): Promise<void> {
+    await this.enrollments.updateCurrentLevel(profileId, level, part, since, opId);
+  }
+
+  /** A level set by hand with this op_id already (S-063). */
+  async levelOpIdUsed(profileId: string, opId: string): Promise<boolean> {
+    return this.enrollments.levelOpIdUsed(profileId, opId);
   }
 
   /** Enrolled profiles of the current church, a batch at a time (system mode). */

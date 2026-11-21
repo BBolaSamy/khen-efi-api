@@ -218,3 +218,30 @@ export function toFollowerRuleDto(r: RuleForFollower): FollowerRuleDto {
     offered_items: r.offered.map(pick),
   };
 }
+
+export class SetLevelDto {
+  @ApiProperty({ description: 'Client-made UUID' })
+  @IsUUID()
+  op_id!: string;
+
+  @ApiProperty({ example: 2 })
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  level!: number;
+
+  @ApiProperty({ example: 1 })
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  part!: number;
+}
+
+export class LevelDto {
+  @ApiProperty({ example: 2 }) level!: number;
+  @ApiProperty({ example: 1 }) part!: number;
+  @ApiProperty({ example: '2026-11-22', description: 'The new part counts from this day' })
+  level_since!: string;
+  @ApiProperty({ example: 0 }) complete_days!: number;
+  @ApiProperty({ example: 120 }) days_needed!: number;
+}

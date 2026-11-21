@@ -14,4 +14,4 @@ export type { LevelConfig, LevelPosition } from './domain/levels';
 export { DayClosed, LevelUp, MedalAwarded } from './events';
 export { MedalsService } from './application/medals.service';
 export { TreeReminder, TREE_REMINDER } from './application/tree-reminder';
-export type { ClosedDays, ProgressSummary } from './application/progress.service';
+export type { ClosedDays, LevelChange, ProgressSummary } from './application/progress.service';

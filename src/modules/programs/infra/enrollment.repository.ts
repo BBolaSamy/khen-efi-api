@@ -58,6 +58,7 @@ export class EnrollmentRepository {
     level: number,
     part: number,
     levelSince: Date,
+    levelOpId?: string,
   ): Promise<void> {
     const current = await this.db.client.enrollment.findFirst({
       where: { profileId },
@@ -67,7 +68,7 @@ export class EnrollmentRepository {
     if (!current) throw new Error('No enrollment to update');
     await this.db.client.enrollment.update({
       where: { id: current.id },
-      data: { level, part, levelSince },
+      data: { level, part, levelSince, ...(levelOpId && { levelOpId }) },
     });
   }
 
@@ -91,5 +92,9 @@ export class EnrollmentRepository {
       select: { startedAt: true },
     });
     return row?.startedAt ?? null;
+  }
+
+  async levelOpIdUsed(profileId: string, levelOpId: string): Promise<boolean> {
+    return (await this.db.client.enrollment.count({ where: { profileId, levelOpId } })) > 0;
   }
 }

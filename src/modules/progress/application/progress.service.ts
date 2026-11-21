@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
+import { CoreError } from '../../../platform/errors/core-error';
 import { Outbox } from '../../../platform/outbox/outbox';
-import { addDays, dateToDay, Day, dayToDate } from '../../../shared/day';
+import { addDays, cairoToday, dateToDay, Day, dayToDate } from '../../../shared/day';
 import { ProgramsService } from '../../programs';
 import { LevelConfig, LevelPosition, promotion } from '../domain/levels';
 import { DayClosed, LevelUp } from '../events';
@@ -28,6 +29,15 @@ export interface HistoryDay {
 }
 
 /** The rules progress needs from the profile's program version. */
+/** Where a profile stands after its level was set by hand. */
+export interface LevelChange {
+  level: number;
+  part: number;
+  levelSince: Day;
+  completeDays: number;
+  daysNeeded: number;
+}
+
 /** A follower's view of one profile's progress. */
 export interface ProgressSummary {
   streak: number;
@@ -198,6 +208,63 @@ export class ProgressService {
       });
     }
     return out;
+  }
+
+  /**
+   * A follower with set_rule changes the level by hand (S-063). The new part starts
+   * tomorrow, so its complete days start from zero (a day already complete today counts for
+   * neither part, and a rebuild agrees). The owner is notified. Same op_id: no change.
+   */
+  async setLevelByHand(input: {
+    tenantId: string;
+    profileId: string;
+    opId: string;
+    level: number;
+    part: number;
+    now: Date;
+  }): Promise<LevelChange> {
+    const enrollment = await this.programs.currentEnrollment(input.profileId);
+    const config = enrollment.version.definition.levels;
+    const answer = (level: number, part: number, since: Date, completeDays: number) => ({
+      level,
+      part,
+      levelSince: dateToDay(since),
+      completeDays,
+      daysNeeded: config.days_per_part,
+    });
+    if (await this.programs.levelOpIdUsed(input.profileId, input.opId)) {
+      const state = await this.progress.find(input.profileId);
+      return answer(
+        enrollment.level,
+        enrollment.part,
+        enrollment.levelSince,
+        state.partCompleteDays,
+      );
+    }
+    const problems: string[] = [];
+    if (!Number.isInteger(input.level) || input.level < 1 || input.level > config.count) {
+      problems.push(`level is 1 to ${config.count}`);
+    }
+    if (!Number.isInteger(input.part) || input.part < 1 || input.part > config.parts_per_level) {
+      problems.push(`part is 1 to ${config.parts_per_level}`);
+    }
+    if (problems.length > 0) {
+      throw new CoreError('validation_failed', 'No such level or part in this program', {
+        fields: [{ field: 'level', problems }],
+      });
+    }
+    const since = dayToDate(addDays(cairoToday(input.now), 1));
+    await this.programs.setLevel(input.profileId, input.level, input.part, since, input.opId);
+    const state = await this.progress.lock(input.tenantId, input.profileId);
+    await this.progress.save(input.tenantId, input.profileId, { ...state, partCompleteDays: 0 });
+    await this.programs.requestNotification({
+      profileId: input.profileId,
+      kind: 'level_changed',
+      template: 'level_changed',
+      params: { level: input.level, part: input.part },
+      dedupeKey: `level_changed:${input.opId}`,
+    });
+    return answer(input.level, input.part, since, 0);
   }
 
   async stored(profileId: string): Promise<ProgressState> {

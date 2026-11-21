@@ -97,7 +97,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-060 | done | local | Dates in with source church_admin; self dates out as sacrament.recorded; never echoed |
 | S-061 | done | local | Digest Sunday 12:00 (#123), link-request push throttled per cohort (#124) |
 | S-062 | done | local | NOTEBOOK_RULES port; GET needs view, PUT set_rule (#126); owner notified (rule_changed) |
-| S-063 | todo | | |
+| S-063 | done | local | New part from tomorrow (#129); op_id on enrollment; logged and notified |
 | S-064 | todo | | |
 | S-065 | todo | | |
 | S-070 | todo | | |

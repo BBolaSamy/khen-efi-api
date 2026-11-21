@@ -8,7 +8,9 @@ import { PeopleFollowService } from '../application/people-follow.service';
 import {
   FollowerDayDto,
   FollowerRuleDto,
+  LevelDto,
   PersonSummaryDto,
+  SetLevelDto,
   SetRuleDto,
   toFollowerDayDto,
   toFollowerRuleDto,
@@ -83,5 +85,27 @@ export class PeopleController {
       weekdays,
     });
     return toFollowerRuleDto(rule);
+  }
+
+  /** The level and part by hand. Needs set_rule; the new part counts from tomorrow. */
+  @Put('level')
+  @ApiOkResponse({ type: LevelDto })
+  async setLevel(
+    @Req() req: AuthRequest,
+    @Param('personRef') personRef: string,
+    @Body() body: SetLevelDto,
+  ): Promise<LevelDto> {
+    const c = await this.people.setLevel(req.auth!.accountId, personRef, {
+      opId: body.op_id,
+      level: body.level,
+      part: body.part,
+    });
+    return {
+      level: c.level,
+      part: c.part,
+      level_since: c.levelSince,
+      complete_days: c.completeDays,
+      days_needed: c.daysNeeded,
+    };
   }
 }

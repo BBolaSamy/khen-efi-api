@@ -2180,6 +2180,71 @@
         ]
       }
     },
+    "/v1/people/{personRef}/level": {
+      "put": {
+        "operationId": "People_setLevel",
+        "parameters": [
+          {
+            "name": "personRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetLevelDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LevelDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "supervision"
+        ]
+      }
+    },
     "/v1/profiles/{profileId}/followers": {
       "get": {
         "operationId": "Followers_list",
@@ -4961,6 +5026,61 @@
           "op_id",
           "effective_date",
           "weekdays"
+        ]
+      },
+      "SetLevelDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "description": "Client-made UUID"
+          },
+          "level": {
+            "type": "number",
+            "example": 2
+          },
+          "part": {
+            "type": "number",
+            "example": 1
+          }
+        },
+        "required": [
+          "op_id",
+          "level",
+          "part"
+        ]
+      },
+      "LevelDto": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "number",
+            "example": 2
+          },
+          "part": {
+            "type": "number",
+            "example": 1
+          },
+          "level_since": {
+            "type": "string",
+            "example": "2026-11-22",
+            "description": "The new part counts from this day"
+          },
+          "complete_days": {
+            "type": "number",
+            "example": 0
+          },
+          "days_needed": {
+            "type": "number",
+            "example": 120
+          }
+        },
+        "required": [
+          "level",
+          "part",
+          "level_since",
+          "complete_days",
+          "days_needed"
         ]
       },
       "FollowerDto": {

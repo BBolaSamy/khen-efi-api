@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { PeopleService } from '../../identity';
-import { ProgressService } from '../../progress';
+import { LevelChange, ProgressService } from '../../progress';
 import { CoreError } from '../../../platform/errors/core-error';
 import {
   FollowerDay,
@@ -146,6 +146,28 @@ export class PeopleFollowService {
       });
       await this.logRead(servant, profileId, 'rule_change', input.effectiveDate);
       return this.withName(rule);
+    });
+  }
+
+  /** The level and part by hand (S-063): needs set_rule; logged; the owner is notified. */
+  async setLevel(
+    accountId: string,
+    personRef: string,
+    input: { opId: string; level: number; part: number },
+    now = new Date(),
+  ): Promise<LevelChange> {
+    return this.access.run(accountId, 'people.set-level', async (servant) => {
+      const { profileId } = await this.target(servant, personRef, 'set_rule');
+      const change = await this.progress.setLevelByHand({
+        tenantId: servant.tenantId,
+        profileId,
+        opId: input.opId,
+        level: input.level,
+        part: input.part,
+        now,
+      });
+      await this.logRead(servant, profileId, 'level_change', `${input.level}.${input.part}`);
+      return change;
     });
   }
 

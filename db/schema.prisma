@@ -256,6 +256,8 @@ model Enrollment {
   level            Int      @default(1)
   part             Int      @default(1)
   levelSince       DateTime @map("level_since") @db.Date
+  /// The op_id of the last level set by hand (S-063).
+  levelOpId        String?  @map("level_op_id") @db.Uuid
   startedAt        DateTime @default(now()) @map("started_at") @db.Timestamptz(6)
 
   tenant         Tenant         @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
