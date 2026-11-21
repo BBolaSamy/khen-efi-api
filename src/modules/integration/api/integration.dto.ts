@@ -4,6 +4,7 @@ import {
   Allow,
   ArrayMaxSize,
   ArrayUnique,
+  IsUUID,
   IsBoolean,
   IsDateString,
   IsIn,
@@ -151,7 +152,11 @@ export class CohortDto {
   @IsIn(['service', 'class', 'group'])
   kind!: 'service' | 'class' | 'group';
 
-  @ApiPropertyOptional({ nullable: true, example: 'svc-primary', description: 'The parent service' })
+  @ApiPropertyOptional({
+    nullable: true,
+    example: 'svc-primary',
+    description: 'The parent service',
+  })
   @IsOptional()
   @IsString()
   @Matches(REF_PATTERN)
@@ -252,4 +257,67 @@ export class AssignmentSyncDto {
     description: 'waiting_* comes with 202: it applies when the record it points to arrives',
   })
   state!: 'active' | 'removed' | 'waiting_for_person' | 'waiting_for_cohort' | null;
+}
+
+export class HeldRefDto {
+  @ApiProperty({ example: '5512' })
+  @IsString()
+  @Matches(REF_PATTERN)
+  ref!: string;
+
+  @ApiProperty({ example: '2026-11-21T09:30:00Z' })
+  @IsISO8601({ strict: true })
+  updated_at!: string;
+}
+
+/** One page of the nightly reconciliation of one record kind. */
+export class ReconcileDto {
+  @ApiProperty({ description: 'Client-made UUID, the same for every page of one run' })
+  @IsUUID()
+  run_id!: string;
+
+  @ApiProperty({ enum: ['person', 'user', 'cohort', 'assignment'], example: 'person' })
+  @IsIn(['person', 'user', 'cohort', 'assignment'])
+  kind!: 'person' | 'user' | 'cohort' | 'assignment';
+
+  @ApiProperty({ type: [HeldRefDto], description: 'Up to 1000 refs per page' })
+  @ValidateNested({ each: true })
+  @Type(() => HeldRefDto)
+  @ArrayMaxSize(1000)
+  items!: HeldRefDto[];
+
+  @ApiProperty({ example: true, description: 'True on the last page: the Core then lists extra' })
+  @IsBoolean()
+  last_page!: boolean;
+
+  @ApiPropertyOptional({
+    example: false,
+    description: 'True for the check after resending: a difference left raises an alert',
+  })
+  @IsOptional()
+  @IsBoolean()
+  after_resend?: boolean;
+}
+
+export class ReconcileResultDto {
+  @ApiProperty({ type: [String], example: ['5530'], description: 'Never arrived: send them' })
+  missing!: string[];
+  @ApiProperty({ type: [String], example: [], description: 'Older in the Core: send them again' })
+  stale!: string[];
+  @ApiProperty({
+    type: [String],
+    nullable: true,
+    example: [],
+    description:
+      'Last page only: refs the Core holds that were not sent (deleted in Church Admin?)',
+  })
+  extra!: string[] | null;
+  @ApiProperty({ example: true }) done!: boolean;
+}
+
+export class CountsDto {
+  @ApiProperty({ example: 120 }) people!: number;
+  @ApiProperty({ example: 14 }) users!: number;
+  @ApiProperty({ example: 9 }) cohorts!: number;
+  @ApiProperty({ example: 140 }) assignments!: number;
 }

@@ -39,7 +39,11 @@ export class PendingRepository {
   }
 
   /** Records waiting for this person or cohort, oldest first. */
-  async waitingFor(tenantId: string, waitsKind: WaitsKind, waitsRef: string): Promise<PendingRow[]> {
+  async waitingFor(
+    tenantId: string,
+    waitsKind: WaitsKind,
+    waitsRef: string,
+  ): Promise<PendingRow[]> {
     const rows = await this.db.client.pendingRecord.findMany({
       where: { tenantId, waitsKind, waitsRef },
       orderBy: [{ updatedAt: 'asc' }, { ref: 'asc' }],

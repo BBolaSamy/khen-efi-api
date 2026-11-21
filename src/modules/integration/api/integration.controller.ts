@@ -1,17 +1,21 @@
-import { Body, Controller, HttpCode, Param, Put, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, Put, Req, Res } from '@nestjs/common';
 import { ApiAcceptedResponse, ApiHeader, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import type { AuthRequest } from '../../../platform/auth/auth-request';
 import { IntegrationRoute } from '../../../platform/auth/decorators';
 import { CoreError } from '../../../platform/errors/core-error';
 import { IntegrationService } from '../application/integration.service';
+import { ReconcileService } from '../application/reconcile.service';
 import {
   AssignmentDto,
   AssignmentSyncDto,
   CohortDto,
   CohortSyncDto,
+  CountsDto,
   PersonDto,
   PersonSyncDto,
+  ReconcileDto,
+  ReconcileResultDto,
   UserDto,
   UserSyncDto,
 } from './integration.dto';
@@ -30,7 +34,10 @@ function refParam(ref: string): string {
 @IntegrationRoute()
 @Controller('v1/integration')
 export class IntegrationController {
-  constructor(private readonly integration: IntegrationService) {}
+  constructor(
+    private readonly integration: IntegrationService,
+    private readonly reconcile: ReconcileService,
+  ) {}
 
   /** Creates or updates the profile of this person. An older updated_at changes nothing. */
   @Put('people/:ref')
@@ -121,7 +128,10 @@ export class IntegrationController {
   @Put('assignments/:ref')
   @HttpCode(200)
   @ApiOkResponse({ type: AssignmentSyncDto })
-  @ApiAcceptedResponse({ type: AssignmentSyncDto, description: 'Kept until what it points to arrives' })
+  @ApiAcceptedResponse({
+    type: AssignmentSyncDto,
+    description: 'Kept until what it points to arrives',
+  })
   async putAssignment(
     @Req() req: AuthRequest,
     @Res({ passthrough: true }) res: Response,
@@ -145,5 +155,33 @@ export class IntegrationController {
     );
     if (result.state?.startsWith('waiting_')) res.status(202);
     return { ref: assignmentRef, ...result };
+  }
+
+  /**
+   * The nightly reconciliation, one page at a time: what is missing or stale in the Core,
+   * and on the last page what the Core holds that was not sent.
+   */
+  @Post('reconcile')
+  @HttpCode(200)
+  @ApiOkResponse({ type: ReconcileResultDto })
+  async reconcilePage(
+    @Req() req: AuthRequest,
+    @Body() body: ReconcileDto,
+  ): Promise<ReconcileResultDto> {
+    return this.reconcile.page(req.coreScope!.tenantId!, {
+      runId: body.run_id,
+      kind: body.kind,
+      items: body.items.map((i) => ({ ref: i.ref, updatedAt: new Date(i.updated_at) })),
+      lastPage: body.last_page,
+      afterResend: body.after_resend ?? false,
+    });
+  }
+
+  /** How many records of each kind the Core holds, to compare with Church Admin. */
+  @Get('counts')
+  @ApiOkResponse({ type: CountsDto })
+  async counts(@Req() req: AuthRequest): Promise<CountsDto> {
+    const c = await this.reconcile.counts(req.coreScope!.tenantId!);
+    return { people: c.person, users: c.user, cohorts: c.cohort, assignments: c.assignment };
   }
 }

@@ -35,6 +35,8 @@ model Tenant {
   personPhones      PersonPhone[]
   syncStates        SyncState[]
   pendingRecords    PendingRecord[]
+  reconcileRuns     ReconcileRun[]
+  reconcileSeen     ReconcileSeen[]
   cohorts           Cohort[]
   cohortMembers     CohortMember[]
   supervisions      Supervision[]
@@ -630,4 +632,37 @@ model ClaimCode {
 
   @@index([profileId])
   @@map("claim_code")
+}
+
+/// One nightly reconciliation of one record kind (S-054).
+model ReconcileRun {
+  id          String    @id @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  kind        String
+  afterResend Boolean   @default(false) @map("after_resend")
+  startedAt   DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  finishedAt  DateTime? @map("finished_at") @db.Timestamptz(6)
+  sent        Int       @default(0)
+  missing     Int       @default(0)
+  stale       Int       @default(0)
+  extra       Int       @default(0)
+
+  tenant Tenant          @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  seen   ReconcileSeen[]
+
+  @@index([tenantId, startedAt])
+  @@map("reconcile_run")
+}
+
+/// The refs a reconciliation run has been sent so far (S-054).
+model ReconcileSeen {
+  runId    String @map("run_id") @db.Uuid
+  tenantId String @map("tenant_id") @db.Uuid
+  ref      String
+
+  run    ReconcileRun @relation(fields: [runId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tenant Tenant       @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([runId, ref])
+  @@map("reconcile_seen")
 }

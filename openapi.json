@@ -2138,6 +2138,118 @@
           "integration"
         ]
       }
+    },
+    "/v1/integration/reconcile": {
+      "post": {
+        "operationId": "Integration_reconcilePage",
+        "parameters": [
+          {
+            "name": "X-Integration-Key",
+            "in": "header",
+            "description": "The server key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReconcileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconcileResultDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "integration"
+        ]
+      }
+    },
+    "/v1/integration/counts": {
+      "get": {
+        "operationId": "Integration_counts",
+        "parameters": [
+          {
+            "name": "X-Integration-Key",
+            "in": "header",
+            "description": "The server key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountsDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "integration"
+        ]
+      }
     }
   },
   "info": {
@@ -4121,6 +4233,134 @@
           "ref",
           "applied",
           "state"
+        ]
+      },
+      "HeldRefDto": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "example": "5512"
+          },
+          "updated_at": {
+            "type": "string",
+            "example": "2026-11-21T09:30:00Z"
+          }
+        },
+        "required": [
+          "ref",
+          "updated_at"
+        ]
+      },
+      "ReconcileDto": {
+        "type": "object",
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "description": "Client-made UUID, the same for every page of one run"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "person",
+              "user",
+              "cohort",
+              "assignment"
+            ],
+            "example": "person"
+          },
+          "items": {
+            "description": "Up to 1000 refs per page",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeldRefDto"
+            }
+          },
+          "last_page": {
+            "type": "boolean",
+            "example": true,
+            "description": "True on the last page: the Core then lists extra"
+          },
+          "after_resend": {
+            "type": "boolean",
+            "example": false,
+            "description": "True for the check after resending: a difference left raises an alert"
+          }
+        },
+        "required": [
+          "run_id",
+          "kind",
+          "items",
+          "last_page"
+        ]
+      },
+      "ReconcileResultDto": {
+        "type": "object",
+        "properties": {
+          "missing": {
+            "example": [
+              "5530"
+            ],
+            "description": "Never arrived: send them",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "stale": {
+            "example": [],
+            "description": "Older in the Core: send them again",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "extra": {
+            "nullable": true,
+            "example": [],
+            "description": "Last page only: refs the Core holds that were not sent (deleted in Church Admin?)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "done": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "missing",
+          "stale",
+          "extra",
+          "done"
+        ]
+      },
+      "CountsDto": {
+        "type": "object",
+        "properties": {
+          "people": {
+            "type": "number",
+            "example": 120
+          },
+          "users": {
+            "type": "number",
+            "example": 14
+          },
+          "cohorts": {
+            "type": "number",
+            "example": 9
+          },
+          "assignments": {
+            "type": "number",
+            "example": 140
+          }
+        },
+        "required": [
+          "people",
+          "users",
+          "cohorts",
+          "assignments"
         ]
       },
       "ErrorCode": {

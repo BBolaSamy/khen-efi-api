@@ -88,7 +88,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-051 | done | local | Email not kept; non-approved disables and revokes sessions; servant program on provisioning |
 | S-052 | done | local | Scopes resolved at check time; priest is kind=priest; follow_servants = view of servants (#85) |
 | S-053 | done | local | Pending + 202 since S-051/S-052; three-order test proves identical tables |
-| S-054 | todo | | |
+| S-054 | done | local | Run per kind in pages; alert = error log + Sentry on after_resend (#110) |
 | S-055 | todo | | |
 | S-056 | todo | | |
 | S-057 | todo | | |
