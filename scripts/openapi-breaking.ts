@@ -2,7 +2,7 @@
 // staging branch). Usage: npm run openapi:breaking [-- <base.json>]
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { findBreakingChanges } from './openapi/diff';
+import { Doc, findBreakingChanges } from './openapi/diff';
 
 const baseArg = process.argv[2];
 let baseText: string;
@@ -16,7 +16,7 @@ if (baseArg) {
       stdio: ['ignore', 'pipe', 'pipe'],
     });
   } catch (error) {
-    const stderr = String((error as { stderr?: unknown }).stderr ?? '');
+    const stderr = (error as { stderr?: Buffer | string }).stderr?.toString() ?? '';
     // Only a missing file on the base branch means "nothing to compare"; anything else fails.
     if (/does not exist in|exists on disk, but not in/.test(stderr)) {
       console.log(`openapi:breaking: no openapi.json on ${ref} yet, nothing to compare`);
@@ -28,8 +28,8 @@ if (baseArg) {
 }
 
 const problems = findBreakingChanges(
-  JSON.parse(baseText),
-  JSON.parse(readFileSync('openapi.json', 'utf8')),
+  JSON.parse(baseText) as Doc,
+  JSON.parse(readFileSync('openapi.json', 'utf8')) as Doc,
 );
 for (const p of problems) console.error(`breaking: ${p}`);
 if (problems.length > 0) {

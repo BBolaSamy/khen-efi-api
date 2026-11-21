@@ -95,10 +95,10 @@ describe('findBreakingChanges', () => {
 
   it('fails on a changed type or format', () => {
     const problems = changed((c) => {
-      c.components.schemas.Day.properties.complete = { type: 'string' } as never;
+      c.components.schemas.Day.properties.complete = { type: 'string' };
       c.paths['/v1/profiles/{id}/days/{day}'].get.parameters[1]!.schema = {
         type: 'string',
-      } as never;
+      };
     });
     expect(problems).toEqual(
       expect.arrayContaining([

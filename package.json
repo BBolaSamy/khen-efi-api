@@ -25,7 +25,8 @@
     "postinstall": "prisma generate --schema db/schema.prisma",
     "db:check-schema": "node scripts/check-schema.mjs",
     "openapi:check": "ts-node --transpile-only scripts/openapi.ts --check",
-    "openapi:breaking": "ts-node --transpile-only scripts/openapi-breaking.ts"
+    "openapi:breaking": "ts-node --transpile-only scripts/openapi-breaking.ts",
+    "check:all": "npm run lint && npm run typecheck && npm test && npm run check:boundaries && npm run openapi:check && npm run openapi:breaking && npm run db:check-schema && npm run test:int"
   },
   "prisma": {
     "schema": "db/schema.prisma"

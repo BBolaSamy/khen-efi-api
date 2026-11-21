@@ -107,6 +107,7 @@ npm run openapi:check             # fail if openapi.json is out of date
 npm run openapi:breaking          # fail on a breaking change under /v1 against staging
 npm run db:check-schema           # fail if schema.prisma and the migrations disagree
 npm run check:boundaries          # module import rules
+npm run check:all                 # every check above, stops at the first failure
 ```
 
 ## Never do without asking

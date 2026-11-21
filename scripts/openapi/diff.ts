@@ -4,12 +4,15 @@
  * value (including error codes), a new required parameter or request field.
  */
 type Json = Record<string, unknown>;
-interface Doc {
+export interface Doc {
   paths?: Record<string, Record<string, Json>>;
   components?: { schemas?: Record<string, Json> };
 }
 
 const METHODS = ['get', 'put', 'post', 'delete', 'patch'];
+
+const show = (v: unknown): string =>
+  typeof v === 'string' ? v : (JSON.stringify(v) ?? 'undefined');
 
 export function findBreakingChanges(base: Doc, head: Doc): string[] {
   const problems: string[] = [];
@@ -38,7 +41,7 @@ export function findBreakingChanges(base: Doc, head: Doc): string[] {
     }
     for (const attr of ['type', 'format']) {
       if (bs[attr] !== undefined && bs[attr] !== hs[attr]) {
-        problems.push(`${where}: ${attr} changed from ${String(bs[attr])} to ${String(hs[attr])}`);
+        problems.push(`${where}: ${attr} changed from ${show(bs[attr])} to ${show(hs[attr])}`);
       }
     }
     if (Array.isArray(bs.enum)) {
@@ -66,10 +69,10 @@ export function findBreakingChanges(base: Doc, head: Doc): string[] {
     if (!path.startsWith('/v1/')) continue;
     const headItem = head.paths?.[path];
     for (const method of METHODS) {
-      const bOp = baseItem[method] as Json | undefined;
+      const bOp = baseItem[method];
       if (!bOp) continue;
       const op = `${method.toUpperCase()} ${path}`;
-      const hOp = headItem?.[method] as Json | undefined;
+      const hOp = headItem?.[method];
       if (!hOp) {
         problems.push(`${op}: operation removed`);
         continue;
