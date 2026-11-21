@@ -108,5 +108,5 @@ when green; they are listed here so a person reads them afterwards.
 | S-075 | done | local | Confirmation = first name (#143); erasers per module (#144) |
 | S-076 | done | local | Limits in config; routes.md + check; 403 sweep; audit in docs/security.md (#146) |
 | S-077 | done | local | Script, seed, local results and query fixes done; the k6 run on staging waits for S-009 (#147) |
-| S-078 | todo | | |
+| S-078 | done | local | Integrity report per church (#148); drill in docs/restore.md, run monthly once staging exists |
 | S-079 | todo | | |

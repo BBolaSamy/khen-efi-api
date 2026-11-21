@@ -32,6 +32,52 @@
         ]
       }
     },
+    "/v1/admin/integrity": {
+      "get": {
+        "operationId": "Integrity_report",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrityDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/auth/exchange": {
       "post": {
         "operationId": "Auth_exchange",
@@ -3388,6 +3434,55 @@
           "status",
           "version",
           "database"
+        ]
+      },
+      "TableCountDto": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string",
+            "example": "day_log"
+          },
+          "rows": {
+            "type": "number",
+            "example": 3650000
+          }
+        },
+        "required": [
+          "table",
+          "rows"
+        ]
+      },
+      "IntegrityDto": {
+        "type": "object",
+        "properties": {
+          "checked_at": {
+            "type": "string",
+            "example": "2026-11-21T09:00:00.000Z"
+          },
+          "migration": {
+            "type": "object",
+            "nullable": true,
+            "example": "20261121340000_enrollment_ended_at"
+          },
+          "latest_day": {
+            "type": "object",
+            "nullable": true,
+            "example": "2026-11-20",
+            "description": "The latest marked day"
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TableCountDto"
+            }
+          }
+        },
+        "required": [
+          "checked_at",
+          "migration",
+          "latest_day",
+          "tables"
         ]
       },
       "ExchangeRequestDto": {
