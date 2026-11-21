@@ -58,4 +58,18 @@ export class AccountRepository {
       create: { accountId, profileId, tenantId, role },
     });
   }
+
+  async removeLink(accountId: string, profileId: string): Promise<void> {
+    await this.db.client.accountProfile.deleteMany({ where: { accountId, profileId } });
+  }
+
+  /** The profile this account opens as "self", in any church (Church Admin's servant). */
+  async selfProfile(accountId: string): Promise<{ profileId: string; tenantId: string } | null> {
+    const row = await this.db.client.accountProfile.findFirst({
+      where: { accountId, role: 'self', profile: { state: 'active' } },
+      orderBy: { createdAt: 'asc' },
+      select: { profileId: true, tenantId: true },
+    });
+    return row;
+  }
 }

@@ -36,6 +36,30 @@ export class LinkRequestRepository {
     return this.db.client.linkRequest.count({ where: { accountId, createdAt: { gte: since } } });
   }
 
+  async find(id: string): Promise<LinkRequestRow | null> {
+    const row = await this.db.client.linkRequest.findUnique({ where: { id } });
+    return row ? toRow(row) : null;
+  }
+
+  /** Open requests (provisional or pending) that point to any of these profiles. */
+  async openFor(profileIds: string[]): Promise<LinkRequestRow[]> {
+    const rows = await this.db.client.linkRequest.findMany({
+      where: {
+        state: { in: ['provisional', 'pending'] },
+        OR: [{ profileId: { in: profileIds } }, { candidateIds: { hasSome: profileIds } }],
+      },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    });
+    return rows.map(toRow);
+  }
+
+  async decide(
+    id: string,
+    input: { state: LinkState; decidedBy: string; decidedAt: Date; profileId?: string; linkedAt?: Date },
+  ): Promise<LinkRequestRow> {
+    return toRow(await this.db.client.linkRequest.update({ where: { id }, data: input }));
+  }
+
   async create(input: {
     tenantId: string;
     accountId: string;

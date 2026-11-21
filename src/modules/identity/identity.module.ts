@@ -9,6 +9,7 @@ import { ProfilesController } from './api/profiles.controller';
 import { DevicesService } from './application/devices.service';
 import { ExchangeService } from './application/exchange.service';
 import { JoinService } from './application/join.service';
+import { LinkReviewService } from './application/link-review.service';
 import { PeopleService } from './application/people.service';
 import { PhoneHasher } from './application/phone-hasher';
 import { PinService } from './application/pin.service';
@@ -47,6 +48,7 @@ function controllers(): Type[] {
     PersonRepository,
     ProvisioningService,
     JoinService,
+    LinkReviewService,
     LinkRequestRepository,
     PinService,
     DevicesService,
@@ -63,6 +65,7 @@ function controllers(): Type[] {
     ProfilesService,
     PeopleService,
     ProvisioningService,
+    LinkReviewService,
     PhoneHasher,
     DevicesService,
     PROFILE_ACCESS,

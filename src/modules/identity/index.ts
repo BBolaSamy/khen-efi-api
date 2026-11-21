@@ -23,4 +23,6 @@ export { IsArabicName } from './api/arabic-name.validator';
 export { match, matchingNames, wordsMatch } from './domain/matching';
 export type { Candidate, MatchResult, Tier, TypedEntry } from './domain/matching';
 export type { ProfileFacet, Stage } from './domain/profile';
-export { ProfileLinked } from './events';
+export { LinkRejected, ProfileLinked } from './events';
+export { LinkReviewService } from './application/link-review.service';
+export type { HeldPerson, LinkRequestView } from './application/link-review.service';

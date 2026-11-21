@@ -76,6 +76,15 @@ export class DayLogRepository {
     });
   }
 
+  /** Days first written at or after `since`, with their marks: a rejected link's data. */
+  async deleteCreatedSince(profileId: string, since: Date): Promise<number> {
+    await this.db.client.markEvent.deleteMany({ where: { profileId, createdAt: { gte: since } } });
+    const { count } = await this.db.client.dayLog.deleteMany({
+      where: { profileId, createdAt: { gte: since } },
+    });
+    return count;
+  }
+
   async hasAny(profileId: string): Promise<boolean> {
     return (await this.db.client.dayLog.count({ where: { profileId }, take: 1 })) > 0;
   }

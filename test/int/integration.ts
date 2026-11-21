@@ -1,4 +1,5 @@
 import { INestApplication } from '@nestjs/common';
+import { CHURCH_ADMIN_PROJECT, signedIn } from './firebase-tokens';
 import { http } from './http';
 
 /** The church Church Admin's server key speaks for in tests (test/int/env.ts). */
@@ -25,4 +26,26 @@ export function personBody(over: Record<string, unknown> = {}) {
     updated_at: '2026-11-21T09:00:00Z',
     ...over,
   };
+}
+
+/**
+ * A servant signed in to Church Admin, the real way: his person and an approved user are
+ * synced, then his emulator ID token is exchanged. Returns the bearer header value.
+ */
+export async function servantSession(
+  app: INestApplication,
+  uid: string,
+  personRef: string,
+): Promise<string> {
+  await integrationPut(app, `users/${uid}`, {
+    person_ref: personRef,
+    state: 'approved',
+    updated_at: '2026-11-21T09:00:00Z',
+  }).expect(200);
+  const idToken = await signedIn(CHURCH_ADMIN_PROJECT, uid);
+  const res = await http(app)
+    .post('/v1/auth/exchange')
+    .send({ id_token: idToken, client_app: 'church-admin' })
+    .expect(200);
+  return `Bearer ${(res.body as { access_token: string }).access_token}`;
 }

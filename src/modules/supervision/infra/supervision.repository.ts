@@ -139,4 +139,28 @@ export class SupervisionRepository {
     });
     return rows.flatMap((r) => (r.cohortId ? [r.cohortId] : []));
   }
+
+  async cohortExists(cohortId: string): Promise<boolean> {
+    return (await this.db.client.cohort.count({ where: { id: cohortId, state: 'active' } })) > 0;
+  }
+
+  /** Profiles that are members of any of these cohorts. */
+  async membersOf(cohortIds: string[]): Promise<string[]> {
+    const rows = await this.db.client.cohortMember.findMany({
+      where: { cohortId: { in: cohortIds } },
+      select: { profileId: true },
+      distinct: ['profileId'],
+    });
+    return rows.map((r) => r.profileId);
+  }
+
+  /** Cohorts these profiles are members of. */
+  async cohortsOf(profileIds: string[]): Promise<string[]> {
+    const rows = await this.db.client.cohortMember.findMany({
+      where: { profileId: { in: profileIds } },
+      select: { cohortId: true },
+      distinct: ['cohortId'],
+    });
+    return rows.map((r) => r.cohortId);
+  }
 }

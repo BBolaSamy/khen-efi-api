@@ -59,6 +59,30 @@ export class PersonRepository {
     });
   }
 
+  /** What Church Admin holds about these people, for the servant's review. */
+  async held(
+    profileIds: string[],
+  ): Promise<
+    {
+      id: string;
+      personRef: string | null;
+      displayName: string;
+      birthDate: Date | null;
+      phones: { relation: string; phoneHash: string }[];
+    }[]
+  > {
+    return this.db.client.profile.findMany({
+      where: { id: { in: profileIds } },
+      select: {
+        id: true,
+        personRef: true,
+        displayName: true,
+        birthDate: true,
+        phones: { select: { relation: true, phoneHash: true } },
+      },
+    });
+  }
+
   async facts(
     tenantId: string,
     profileIds: string[],

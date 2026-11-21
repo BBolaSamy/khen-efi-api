@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { APP_CONFIG, AppConfig } from '../../../platform/config/config';
+import { logger } from '../../../platform/logging/logger';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { CoreError } from '../../../platform/errors/core-error';
 import { cairoToday, dateToDay, Day, isDay } from '../../../shared/day';
@@ -86,6 +87,18 @@ export class NotebookService {
     private readonly outbox: Outbox,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
+
+  /**
+   * A servant rejected a provisional link: what was marked since it was made belonged to
+   * someone else. Deletes it and rebuilds progress. Medals stay (they are never taken back;
+   * assumption 95). Runs in system mode (the outbox handler).
+   */
+  async forgetSince(tenantId: string, profileId: string, since: Date): Promise<void> {
+    const days = await this.days.deleteCreatedSince(profileId, since);
+    const dates = await this.sacraments.deleteOwnSince(profileId, since);
+    logger.info({ profile_id: profileId, days, dates }, 'rejected link: its marks were deleted');
+    await this.rebuildProgress(tenantId, profileId);
+  }
 
   /** Any mark or sacrament date: the profile is no longer empty. */
   async hasData(profileId: string): Promise<boolean> {

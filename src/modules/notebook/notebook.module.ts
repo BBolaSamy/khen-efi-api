@@ -1,5 +1,6 @@
 import { Module, OnModuleInit } from '@nestjs/common';
-import { IdentityModule, ProfilesService } from '../identity';
+import { IdentityModule, LinkRejected, ProfilesService } from '../identity';
+import { Outbox } from '../../platform/outbox/outbox';
 import { ProgramsModule } from '../programs';
 import { ProgressModule } from '../progress';
 import { DaysController } from './api/days.controller';
@@ -34,10 +35,15 @@ export class NotebookModule implements OnModuleInit {
   constructor(
     private readonly profiles: ProfilesService,
     private readonly notebook: NotebookService,
+    private readonly outbox: Outbox,
   ) {}
 
   /** Linking at once is only allowed on a profile with no marks or sacrament dates. */
   onModuleInit(): void {
     this.profiles.registerDataProbe('notebook', (id) => this.notebook.hasData(id));
+    this.outbox.on(LinkRejected, 'notebook.forget-rejected-link', async (event) => {
+      const { profile_id, since } = event.payload;
+      await this.notebook.forgetSince(event.tenantId!, profile_id, new Date(since));
+    });
   }
 }

@@ -16,6 +16,14 @@ export class SacramentRepository {
     return rows.map((r) => ({ kind: r.kind as SacramentKind, date: dateToDay(r.date) }));
   }
 
+  /** Dates the owner recorded at or after `since`; Church Admin's own dates stay. */
+  async deleteOwnSince(profileId: string, since: Date): Promise<number> {
+    const { count } = await this.db.client.sacramentEvent.deleteMany({
+      where: { profileId, source: 'self', createdAt: { gte: since } },
+    });
+    return count;
+  }
+
   async hasAny(profileId: string): Promise<boolean> {
     return (await this.db.client.sacramentEvent.count({ where: { profileId }, take: 1 })) > 0;
   }
