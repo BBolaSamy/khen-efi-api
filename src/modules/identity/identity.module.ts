@@ -5,6 +5,7 @@ import { ClaimController } from './api/claim.controller';
 import { DevProfilesController } from './api/dev-profiles.controller';
 import { DevicesController } from './api/devices.controller';
 import { JoinController } from './api/join.controller';
+import { LinksController } from './api/links.controller';
 import { PinController } from './api/pin.controller';
 import { ProfilesController } from './api/profiles.controller';
 import { ClaimService } from './application/claim.service';
@@ -12,6 +13,7 @@ import { DevicesService } from './application/devices.service';
 import { ExchangeService } from './application/exchange.service';
 import { JoinService } from './application/join.service';
 import { LinkReviewService } from './application/link-review.service';
+import { LinksService } from './application/links.service';
 import { SiblingsService } from './application/siblings.service';
 import { PeopleService } from './application/people.service';
 import { PhoneHasher } from './application/phone-hasher';
@@ -36,6 +38,7 @@ function controllers(): Type[] {
     ProfilesController,
     JoinController,
     ClaimController,
+    LinksController,
     PinController,
     DevicesController,
   ];
@@ -56,6 +59,7 @@ function controllers(): Type[] {
     SiblingsService,
     ClaimService,
     ClaimCodeRepository,
+    LinksService,
     LinkReviewService,
     LinkRequestRepository,
     PinService,

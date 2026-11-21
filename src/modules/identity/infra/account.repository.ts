@@ -72,4 +72,9 @@ export class AccountRepository {
     });
     return row;
   }
+
+  /** How many accounts open the profile (visible in the profile's own scope). */
+  async linkCount(profileId: string): Promise<number> {
+    return this.db.client.accountProfile.count({ where: { profileId } });
+  }
 }

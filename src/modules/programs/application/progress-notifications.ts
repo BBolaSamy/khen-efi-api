@@ -14,7 +14,10 @@ const MedalAwardedNotice = defineEvent<
   'medal.awarded',
   { profile_id: string; medal_key: string; awarded_on: string }
 >('medal.awarded');
-const ProfileLinkedNotice = defineEvent<'profile.linked', { profile_id: string }>('profile.linked');
+const ProfileLinkedNotice = defineEvent<
+  'profile.linked',
+  { profile_id: string; account_id: string }
+>('profile.linked');
 
 /**
  * Notifications for a new level, a new medal and a link (design section 13), written from
@@ -57,7 +60,8 @@ export class ProgressNotifications implements OnModuleInit {
         profileId: payload.profile_id,
         kind: 'link',
         template: 'link',
-        dedupeKey: `link:${payload.profile_id}`,
+        // One per account that opens the profile: a second parent's link tells the first.
+        dedupeKey: `link:${payload.profile_id}:${payload.account_id}`,
       });
     });
   }
