@@ -19,7 +19,8 @@ import { E2eClient, writeExamples } from './client';
 
 /**
  * The whole M1 journey of the apps, in order, against the running service:
- * sign in -> profiles -> program -> a day -> marks -> streak, plus every refusal on the way.
+ * sign in -> profiles -> program -> a day -> marks -> streak -> rule, sacraments, late marks
+ * -> progress and medals -> refresh, plus every refusal on the way.
  * Each call is recorded as a named example for the Postman collection.
  */
 describe('M1 end to end', () => {
@@ -392,7 +393,128 @@ describe('M1 end to end', () => {
     });
   });
 
-  describe('7. refresh and revocation', () => {
+  describe('7. rule, sacraments and late marks', () => {
+    it("shows the stage's default rule for each weekday", async () => {
+      const res = await api.call('readRule', {
+        example: "The stage's default rule",
+        params: { profile_id: mina.id },
+      });
+      expect(res.status).toBe(200);
+      expect(res.body).toMatchObject({ source: 'program', effective_date: null });
+      expect(res.body.weekdays).toHaveLength(7);
+    });
+
+    it('records a communion and a confession, and refuses a confession for yesterday', async () => {
+      const communion = await api.call('recordSacrament', {
+        example: 'Communion recorded (any day in the last 90 days)',
+        params: { profile_id: mina.id },
+        body: { op_id: randomUUID(), kind: 'communion', date: addDays(today, -6) },
+      });
+      expect(communion.status).toBe(200);
+      const confession = await api.call('recordSacrament', {
+        example: 'Confession recorded (today only)',
+        params: { profile_id: mina.id },
+        body: { op_id: randomUUID(), kind: 'confession', date: today },
+      });
+      expect(confession.body).toMatchObject({
+        last_confession: today,
+        last_communion: addDays(today, -6),
+      });
+      const refused = await api.call('recordSacrament', {
+        example: '422 a confession is recorded on its day',
+        params: { profile_id: mina.id },
+        body: { op_id: randomUUID(), kind: 'confession', date: addDays(today, -1) },
+      });
+      expect(refused.status).toBe(422);
+    });
+
+    it('accepts a late mark on yesterday within the grace window', async () => {
+      const res = await api.call('mark', {
+        example: 'Late mark on yesterday (within 24 hours of its end)',
+        params: { profile_id: mina.id, today: addDays(today, -1) },
+        body: { op_id: randomUUID(), item: 'bible', value: 1 },
+      });
+      expect(res.status).toBe(200);
+      expect(res.body).toMatchObject({ day: addDays(today, -1), editable: true });
+    });
+  });
+
+  describe('8. progress and medals', () => {
+    it('reads progress, equal to the day response block', async () => {
+      const res = await api.call('readProgress', {
+        example: 'Progress for the home screen',
+        params: { profile_id: mina.id },
+      });
+      const day = await api.call('readDay', {
+        example: 'Day after marks',
+        params: { profile_id: mina.id, today },
+      });
+      expect(res.body).toEqual(day.body.progress);
+    });
+
+    it('earns medals a few seconds after the marks that reach them', async () => {
+      // Six complete days before today, then today completed through the API.
+      const child = await api.call('createDevProfile', {
+        example: 'Created',
+        body: {
+          op_id: randomUUID(),
+          display_name: 'أبانوب سمير',
+          stage: 'primary',
+          role: 'guardian',
+        },
+      });
+      const { programVersionId } = await asSystem(owner, DEV_TENANT_ID, (tx) =>
+        tx.enrollment.findFirstOrThrow({ where: { profileId: child.body.id } }),
+      );
+      await asSystem(owner, DEV_TENANT_ID, (tx) =>
+        tx.dayLog.createMany({
+          data: [6, 5, 4, 3, 2, 1].map((n) => ({
+            tenantId: DEV_TENANT_ID,
+            profileId: child.body.id,
+            day: dayToDate(addDays(today, -n)),
+            programVersionId,
+            marks: { prayer_prime: 1, prayer_compline: 1, bible: 2 },
+            complete: true,
+          })),
+        }),
+      );
+      await app
+        .get(SystemWork)
+        .forTenant(DEV_TENANT_ID, () =>
+          app.get(NotebookService).rebuildProgress(DEV_TENANT_ID, child.body.id),
+        );
+      for (const [item, value] of [
+        ['prayer_prime', 1],
+        ['prayer_compline', 1],
+        ['bible', 2],
+      ] as const) {
+        await api.call('mark', {
+          example: 'Marked',
+          params: { profile_id: child.body.id, today },
+          body: { op_id: randomUUID(), item, value },
+        });
+      }
+
+      const deadline = Date.now() + 10_000;
+      let earned: { key: string }[] = [];
+      while (Date.now() < deadline && earned.length < 2) {
+        await new Promise((r) => setTimeout(r, 250));
+        const res = await api.call('listMedals', {
+          example: 'Medals while the outbox catches up',
+          params: { profile_id: child.body.id },
+        });
+        earned = res.body.earned;
+      }
+      const res = await api.call('listMedals', {
+        example: 'Earned and locked medals',
+        params: { profile_id: child.body.id },
+      });
+      expect(res.body.earned.map((m: { key: string }) => m.key)).toEqual(['streak_7', 'fruit_1']);
+      expect(res.body.locked.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('9. refresh and revocation', () => {
     it('rotates the refresh token, and a reused one revokes the session', async () => {
       const res = await api.call('refresh', {
         example: 'New pair (store both tokens)',

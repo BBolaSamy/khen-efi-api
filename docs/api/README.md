@@ -65,14 +65,40 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
 - `day` is `YYYY-MM-DD` in **Africa/Cairo**, sent explicitly with every call, so a mark made at
   23:59 never lands on the next day.
 - `progress.streak_milestone` is set only on the mark that reached a milestone: celebrate then.
+- `progress.tree`: `stage` 0 means no tree yet (the first complete day plants it); draw
+  `thirsty` when yesterday was missed; `dead` after too many missed days (the next complete
+  day plants a new one); `fruits` and `branches` are counts to draw.
+- `progress.complete_days` counts toward the current `part` of the `level`, out of `days_needed`.
+  Levels move at midnight; `level.up` reaches the app as a notification (milestone 3).
+
+### The rule
+
+- `GET /v1/profiles/{id}/rule` lists, for each weekday (0 = Sunday), the items that apply and
+  their targets. `source: "personal"` means a servant or the priest set it: show who
+  (`set_by`) and since when (`effective_date`). The makhdoum cannot edit it.
+- The day response already follows the rule of that day; use the rule screen only to show it.
+
+### Confession and communion
+
+- `POST /v1/profiles/{id}/sacraments` with `op_id`, `kind`, `date`: communion any day in the
+  last 90 days, confession today only. Dates only: never send any text.
+- They do not change the day, the streak or the tree. The response gives the last date of each.
+
+### Progress and medals
+
+- `GET /v1/profiles/{id}/progress` is the home screen: the same block as the day response.
+- `GET /v1/profiles/{id}/medals`: `earned` with dates, `locked` with what earns them. Medals
+  arrive a few seconds after the mark that earns them, so refresh the medals screen when it
+  opens rather than expecting them in the mark's answer. A medal is never taken back.
 
 ### Offline
 
 - Make a new `op_id` (UUID) per mark and store it **with** the mark in the offline queue.
 - Send the queue in order when the connection returns, each with its **original** `op_id`. A
   mark the server already has answers 200 with the first result; nothing is applied twice.
-- Today is editable; a day that is no longer editable answers **409 `conflict`**: drop that
-  mark from the queue and reload the day.
+- Today and yesterday are editable (yesterday for 24 hours after it ends); the day response
+  says so in `editable`. An older day answers **409 `conflict`**: drop that mark from the
+  queue and reload the day.
 
 ## Errors
 

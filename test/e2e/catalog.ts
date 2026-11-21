@@ -34,6 +34,7 @@ export const FOLDERS = [
   '3. Profiles',
   '4. Programs',
   '5. Notebook',
+  '6. Progress',
 ] as const;
 
 export const ENDPOINTS = {
@@ -185,6 +186,58 @@ export const ENDPOINTS = {
       '422 for an item not in that day, 409 for a day that is not editable. When ' +
       'progress.streak_milestone is set, celebrate it.',
     postmanBody: { op_id: '{{$guid}}', item: 'bible', value: 2 },
+  },
+  readRule: {
+    key: 'readRule',
+    folder: '5. Notebook',
+    name: 'Read the rule in force',
+    method: 'GET',
+    path: '/v1/profiles/:profile_id/rule',
+    target: 'api',
+    auth: true,
+    description:
+      'The rule in force today for each weekday (0 = Sunday): which items apply and their ' +
+      'targets. source is "program" (the stage default) or "personal" (set by a servant or the ' +
+      'priest from Church Admin); show who set it and since when.',
+  },
+  recordSacrament: {
+    key: 'recordSacrament',
+    folder: '5. Notebook',
+    name: 'Record a confession or communion date',
+    method: 'POST',
+    path: '/v1/profiles/:profile_id/sacraments',
+    target: 'api',
+    auth: true,
+    description:
+      'Dates only, never text. Communion: any day in the last 90 days; confession: today. ' +
+      'Other dates 422. It does not change the day, the streak or the tree. Returns the last ' +
+      'date of each kind.',
+    postmanBody: { op_id: '{{$guid}}', kind: 'communion', date: '{{today}}' },
+  },
+  readProgress: {
+    key: 'readProgress',
+    folder: '6. Progress',
+    name: 'Read progress',
+    method: 'GET',
+    path: '/v1/profiles/:profile_id/progress',
+    target: 'api',
+    auth: true,
+    description:
+      'Streak, level, part, complete days in the part, days needed and the tree: the same block ' +
+      "as today's day response, for the home screen.",
+  },
+  listMedals: {
+    key: 'listMedals',
+    folder: '6. Progress',
+    name: 'List medals',
+    method: 'GET',
+    path: '/v1/profiles/:profile_id/medals',
+    target: 'api',
+    auth: true,
+    description:
+      'Earned medals with their date, and locked ones with what earns them. Medals are judged ' +
+      'a few seconds after a mark or the nightly close, never in the mark itself. Names and art ' +
+      'live in the app, by key.',
   },
 } satisfies Record<string, Endpoint>;
 

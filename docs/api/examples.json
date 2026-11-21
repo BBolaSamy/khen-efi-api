@@ -16,7 +16,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"31-NLCB6PSjF3jFhYCnX0UQ3GrmbZ8\"",
-          "x-request-id": "req_01M7YFMJG8CBQ9JBHS8PRFNNYB"
+          "x-request-id": "req_01M7YJCB14BR2FJRPNV2ZGWJMX"
         },
         "body": {
           "status": "ok",
@@ -46,7 +46,7 @@
         },
         "body": {
           "kind": "identitytoolkit#SignupNewUserResponse",
-          "localId": "aU59B6IlHqWSNHb48t5vW5742j8X",
+          "localId": "YqQGMifb4i5rHjjsI85kxZfX58Y8",
           "idToken": "eyJhbGciOiJu…(example)",
           "refreshToken": "eyJfQXV0aEVt…(example)",
           "expiresIn": "3600"
@@ -72,12 +72,12 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"1e5-y+LgXH+z6E4FfkVECBZkzF5OC70\"",
-          "x-request-id": "req_01M7YFMJGZ6EZZTJNCFWMSPKQA"
+          "etag": "W/\"1e5-kHEWUBxWSMOja1ArLnBol+P3rUo\"",
+          "x-request-id": "req_01M7YJCB1Q0GKHN4VTSA5YJXGC"
         },
         "body": {
           "access_token": "eyJhbGciOiJI…(example)",
-          "refresh_token": "zb3tneYPkTyy…(example)",
+          "refresh_token": "Lp7w6dto1L4P…(example)",
           "token_type": "Bearer",
           "expires_in": 900
         }
@@ -102,8 +102,8 @@
         "status": 401,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"98-t4udySJf5pPqa73JVigRfxPHKpk\"",
-          "x-request-id": "req_01M7YFMJHZTFR9Q73THGX7W34E"
+          "etag": "W/\"98-dgywYKCuUkmCIDSHZZtRbtM3bO4\"",
+          "x-request-id": "req_01M7YJCB2H21AQ6NAQPA2CVHM2"
         },
         "body": {
           "error": {
@@ -111,7 +111,7 @@
             "message": "The Firebase token is not valid for this app",
             "details": {}
           },
-          "request_id": "req_01M7YFMJHZTFR9Q73THGX7W34E"
+          "request_id": "req_01M7YJCB2H21AQ6NAQPA2CVHM2"
         }
       }
     },
@@ -134,8 +134,8 @@
         "status": 403,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"a4-OCR9elHFrSiuL5U0l2aczQMngQ4\"",
-          "x-request-id": "req_01M7YFMJJ6FY42Z2WHAMMDJDKB"
+          "etag": "W/\"a4-6SdehSnZtvAIxmz69cQmCXIDpKY\"",
+          "x-request-id": "req_01M7YJCB2QYTCX0FAQM5ABE0YT"
         },
         "body": {
           "error": {
@@ -143,7 +143,7 @@
             "message": "This user has not been synced from Church Admin yet",
             "details": {}
           },
-          "request_id": "req_01M7YFMJJ6FY42Z2WHAMMDJDKB"
+          "request_id": "req_01M7YJCB2QYTCX0FAQM5ABE0YT"
         }
       }
     },
@@ -166,12 +166,12 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"1f8-laDw40r+WpHcq4an+4glXy3vFLI\"",
-          "x-request-id": "req_01M7YFMJJM27HHBV7A8Q8JJKPP"
+          "etag": "W/\"1f8-n9eN59RY+YyYQyBLziMIFKku9Jk\"",
+          "x-request-id": "req_01M7YJCB33DY9ZD3R8GYWKFE2J"
         },
         "body": {
           "access_token": "eyJhbGciOiJI…(example)",
-          "refresh_token": "hO3NZWtUVL-U…(example)",
+          "refresh_token": "bhEYWqThP_Zw…(example)",
           "token_type": "Bearer",
           "expires_in": 900
         }
@@ -196,8 +196,8 @@
         "status": 422,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"cd-DYB2GZPS6CxxVFPNU+ZAtXZ+lyM\"",
-          "x-request-id": "req_01M7YFMJJZPEXDA5ZZAPVA81TF"
+          "etag": "W/\"cd-EXBAZBlR+dE8g8Q4d4T/9bq791w\"",
+          "x-request-id": "req_01M7YJCB3DYYJY5C2N240RNBX5"
         },
         "body": {
           "error": {
@@ -214,7 +214,7 @@
               ]
             }
           },
-          "request_id": "req_01M7YFMJJZPEXDA5ZZAPVA81TF"
+          "request_id": "req_01M7YJCB3DYYJY5C2N240RNBX5"
         }
       }
     },
@@ -234,7 +234,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"1f-Yz3JbSPaDvxamfQn56Ie7eUuOxg\"",
-          "x-request-id": "req_01M7YFMJK4SB0VPKK3708Q44JX"
+          "x-request-id": "req_01M7YJCB3GTNWP987YJ9GP1299"
         },
         "body": {
           "items": [],
@@ -256,8 +256,8 @@
         "status": 401,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"7a-oeVOU/SQVxJpR9XjOGErFLJ9KpI\"",
-          "x-request-id": "req_01M7YFMJKBFET52W8JJ135C783"
+          "etag": "W/\"7a-F0xR3kEkhYgUY8OcQQOZtZcO6Lg\"",
+          "x-request-id": "req_01M7YJCB3PM0ZHPD3XGT1XE7TS"
         },
         "body": {
           "error": {
@@ -265,7 +265,7 @@
             "message": "No valid token",
             "details": {}
           },
-          "request_id": "req_01M7YFMJKBFET52W8JJ135C783"
+          "request_id": "req_01M7YJCB3PM0ZHPD3XGT1XE7TS"
         }
       }
     },
@@ -281,7 +281,7 @@
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "72183820-cddd-4fef-a62e-f613f316af75",
+          "op_id": "ff9f0d42-760b-4f5a-8f0c-83eeb22383f9",
           "display_name": "مينا عادل",
           "stage": "primary",
           "role": "guardian",
@@ -293,11 +293,11 @@
         "status": 201,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"c0-FauGtqVoMNRgQbhl8zQi/6k4lcM\"",
-          "x-request-id": "req_01M7YFMJKDBCKKDEJYETF10KPQ"
+          "etag": "W/\"c0-yCTKn1OQGl45lWf4C8IkOSDyjtM\"",
+          "x-request-id": "req_01M7YJCB3SXH7WCEZXS3X8QN33"
         },
         "body": {
-          "id": "72183820-cddd-4fef-a62e-f613f316af75",
+          "id": "ff9f0d42-760b-4f5a-8f0c-83eeb22383f9",
           "display_name": "مينا عادل",
           "stage": "primary",
           "role": "guardian",
@@ -320,7 +320,7 @@
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "72183820-cddd-4fef-a62e-f613f316af75",
+          "op_id": "ff9f0d42-760b-4f5a-8f0c-83eeb22383f9",
           "display_name": "مينا عادل",
           "stage": "primary",
           "role": "guardian",
@@ -332,11 +332,11 @@
         "status": 201,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"c0-FauGtqVoMNRgQbhl8zQi/6k4lcM\"",
-          "x-request-id": "req_01M7YFMJM2FHRFQB2NQPA4WM4F"
+          "etag": "W/\"c0-yCTKn1OQGl45lWf4C8IkOSDyjtM\"",
+          "x-request-id": "req_01M7YJCB4BM00Z4471FXYNZQQX"
         },
         "body": {
-          "id": "72183820-cddd-4fef-a62e-f613f316af75",
+          "id": "ff9f0d42-760b-4f5a-8f0c-83eeb22383f9",
           "display_name": "مينا عادل",
           "stage": "primary",
           "role": "guardian",
@@ -359,7 +359,7 @@
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "638f50a0-e392-4ea3-9ac1-e78b81232b53",
+          "op_id": "3cdc7fc9-86eb-4ea7-8a30-d643378ac958",
           "display_name": "مريم عادل",
           "stage": "prep",
           "role": "guardian"
@@ -369,11 +369,11 @@
         "status": 201,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"bd-0wWjJoxdcmPdIbkxwF2OFpL+Ue4\"",
-          "x-request-id": "req_01M7YFMJMCKPNE4AC5KK2248T4"
+          "etag": "W/\"bd-/dp0b6fGlC8P1JcPWX/ibk3DHxI\"",
+          "x-request-id": "req_01M7YJCB4MANCQ9VE20GEWC3RB"
         },
         "body": {
-          "id": "638f50a0-e392-4ea3-9ac1-e78b81232b53",
+          "id": "3cdc7fc9-86eb-4ea7-8a30-d643378ac958",
           "display_name": "مريم عادل",
           "stage": "prep",
           "role": "guardian",
@@ -406,8 +406,8 @@
         "status": 422,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"19c-ouDL7xCDDTaqjmKaCCWzlzOa1dQ\"",
-          "x-request-id": "req_01M7YFMJMYKX17Q5K747J0V5JW"
+          "etag": "W/\"19c-irjtnFdmIwPNu+hI6dSU6wauI3w\"",
+          "x-request-id": "req_01M7YJCB517CS6RP4XMJAXMR6H"
         },
         "body": {
           "error": {
@@ -436,7 +436,7 @@
               ]
             }
           },
-          "request_id": "req_01M7YFMJMYKX17Q5K747J0V5JW"
+          "request_id": "req_01M7YJCB517CS6RP4XMJAXMR6H"
         }
       }
     },
@@ -455,13 +455,13 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"19d-mTA/SGFla0iFEuG/lie/1Ym4DeQ\"",
-          "x-request-id": "req_01M7YFMJN1MCJE1YDGXGZVEEGB"
+          "etag": "W/\"19d-jjs+OSBCWn/518aInI4n08KCJi0\"",
+          "x-request-id": "req_01M7YJCB56NRAJTD78MRMDNEQM"
         },
         "body": {
           "items": [
             {
-              "id": "72183820-cddd-4fef-a62e-f613f316af75",
+              "id": "ff9f0d42-760b-4f5a-8f0c-83eeb22383f9",
               "display_name": "مينا عادل",
               "stage": "primary",
               "role": "guardian",
@@ -471,7 +471,7 @@
               ]
             },
             {
-              "id": "638f50a0-e392-4ea3-9ac1-e78b81232b53",
+              "id": "3cdc7fc9-86eb-4ea7-8a30-d643378ac958",
               "display_name": "مريم عادل",
               "stage": "prep",
               "role": "guardian",
@@ -500,16 +500,16 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "\"pv-01a1fce8-b9d4-7cbf-b6dc-162db687145e\"",
-          "x-request-id": "req_01M7YFMJN7TM53H8FCNREZGAEV",
+          "etag": "\"pv-01a1fd0d-90bd-762f-a29c-f692c157d759\"",
+          "x-request-id": "req_01M7YJCB5C8H8G0T3MT6DKFJAP",
           "cache-control": "private, no-cache"
         },
         "body": {
           "id": "01937000-0000-7000-8000-000000001001",
           "stage": "primary",
           "skin": "skin_primary",
-          "version": 1,
-          "version_id": "01a1fce8-b9d4-7cbf-b6dc-162db687145e",
+          "version": 2,
+          "version_id": "01a1fd0d-90bd-762f-a29c-f692c157d759",
           "items": [
             {
               "key": "prayer_prime",
@@ -594,6 +594,9 @@
             "parts_per_level": 3
           },
           "tree": {
+            "branch_every_complete_days": 30,
+            "thirsty_after_missed_days": 1,
+            "dies_after_missed_days": 7,
             "stages": [
               {
                 "name": "seed",
@@ -654,15 +657,15 @@
         "path": "/v1/programs/01937000-0000-7000-8000-000000001001",
         "headers": {
           "Accept": "application/json",
-          "If-None-Match": "\"pv-01a1fce8-b9d4-7cbf-b6dc-162db687145e\"",
+          "If-None-Match": "\"pv-01a1fd0d-90bd-762f-a29c-f692c157d759\"",
           "Authorization": "Bearer {{access_token}}"
         }
       },
       "response": {
         "status": 304,
         "headers": {
-          "etag": "\"pv-01a1fce8-b9d4-7cbf-b6dc-162db687145e\"",
-          "x-request-id": "req_01M7YFMJNCSY5R4NWMQWW2HNBF",
+          "etag": "\"pv-01a1fd0d-90bd-762f-a29c-f692c157d759\"",
+          "x-request-id": "req_01M7YJCB5H2FEJF9BSPN7SRZ4Z",
           "cache-control": "private, no-cache"
         },
         "body": null
@@ -673,7 +676,7 @@
       "example": "404 unknown program",
       "request": {
         "method": "GET",
-        "path": "/v1/programs/26de5aa2-17fb-490a-81c2-319fa42ce3bb",
+        "path": "/v1/programs/d959fc11-ccd1-4f22-abe2-95b1ae292471",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -683,8 +686,8 @@
         "status": 404,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"75-GqhvJZHi2QEYgGu2d605d8Xw54M\"",
-          "x-request-id": "req_01M7YFMJNHA7016JY5ZKE0J22G"
+          "etag": "W/\"75-y6FY11nd0q67+nsSYcwJBGoQbdI\"",
+          "x-request-id": "req_01M7YJCB5MN9KTFZSHWMAJ1HBK"
         },
         "body": {
           "error": {
@@ -692,7 +695,7 @@
             "message": "Unknown program",
             "details": {}
           },
-          "request_id": "req_01M7YFMJNHA7016JY5ZKE0J22G"
+          "request_id": "req_01M7YJCB5MN9KTFZSHWMAJ1HBK"
         }
       }
     },
@@ -701,7 +704,7 @@
       "example": "Empty day",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/72183820-cddd-4fef-a62e-f613f316af75/days/2026-11-21",
+        "path": "/v1/profiles/ff9f0d42-760b-4f5a-8f0c-83eeb22383f9/days/2026-11-21",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -711,8 +714,8 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"3c6-qj0DVcbiBiPeUaOJr1b3MeXvIx0\"",
-          "x-request-id": "req_01M7YFMJNNWVNC54A1S4H9M8Y4"
+          "etag": "W/\"420-xsUlPDEkJSbjdb2UN6YU2C2Ob3Y\"",
+          "x-request-id": "req_01M7YJCB5Q9YFJVCJWP18XWMX3"
         },
         "body": {
           "day": "2026-11-21",
@@ -804,7 +807,15 @@
             "part": 1,
             "complete_days": 0,
             "days_needed": 120,
-            "streak_milestone": null
+            "streak_milestone": null,
+            "tree": {
+              "stage": 0,
+              "thirsty": false,
+              "fruits": 0,
+              "branches": 0,
+              "dead": false,
+              "planted_on": null
+            }
           }
         }
       }
@@ -814,14 +825,14 @@
       "example": "Marked: streak starts at 1",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/72183820-cddd-4fef-a62e-f613f316af75/days/2026-11-21/marks",
+        "path": "/v1/profiles/ff9f0d42-760b-4f5a-8f0c-83eeb22383f9/days/2026-11-21/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "71fa1306-d81d-4b51-87d7-1419350875f2",
+          "op_id": "e8c5d55e-8d4d-4afa-b593-a9f1e92a70f6",
           "item": "prayer_prime",
           "value": 1
         }
@@ -830,8 +841,8 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"3c6-TbzRh5OWJp+p8JCOfS957dSdE20\"",
-          "x-request-id": "req_01M7YFMJP2APG8FXKQ39CHMF94"
+          "etag": "W/\"420-Vi6um3/m+NLAeN8rZ1G5idu5sV0\"",
+          "x-request-id": "req_01M7YJCB62EFJQJX8E29QK7EJC"
         },
         "body": {
           "day": "2026-11-21",
@@ -923,7 +934,15 @@
             "part": 1,
             "complete_days": 0,
             "days_needed": 120,
-            "streak_milestone": null
+            "streak_milestone": null,
+            "tree": {
+              "stage": 0,
+              "thirsty": false,
+              "fruits": 0,
+              "branches": 0,
+              "dead": false,
+              "planted_on": null
+            }
           }
         }
       }
@@ -933,14 +952,14 @@
       "example": "Marked",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/72183820-cddd-4fef-a62e-f613f316af75/days/2026-11-21/marks",
+        "path": "/v1/profiles/ff9f0d42-760b-4f5a-8f0c-83eeb22383f9/days/2026-11-21/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "3ef3be4d-1a1a-475b-b616-6495eeca82a5",
+          "op_id": "ae16e414-b7e3-481b-8d28-15a08ef3c3bd",
           "item": "prayer_compline",
           "value": 1
         }
@@ -949,8 +968,8 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"3c6-x66d6qWdv4dFFVdPByAE2N0Ymxs\"",
-          "x-request-id": "req_01M7YFMJQM4YMH54DJ5M6JXKG5"
+          "etag": "W/\"420-Kq2BPzg/OyNul09Ge/Brae5A7H4\"",
+          "x-request-id": "req_01M7YJCB6MTZGD66MYQPSYK03J"
         },
         "body": {
           "day": "2026-11-21",
@@ -1042,7 +1061,15 @@
             "part": 1,
             "complete_days": 0,
             "days_needed": 120,
-            "streak_milestone": null
+            "streak_milestone": null,
+            "tree": {
+              "stage": 0,
+              "thirsty": false,
+              "fruits": 0,
+              "branches": 0,
+              "dead": false,
+              "planted_on": null
+            }
           }
         }
       }
@@ -1052,14 +1079,14 @@
       "example": "Marked: the day is complete",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/72183820-cddd-4fef-a62e-f613f316af75/days/2026-11-21/marks",
+        "path": "/v1/profiles/ff9f0d42-760b-4f5a-8f0c-83eeb22383f9/days/2026-11-21/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "71e483eb-206f-4b9c-b2c7-6ac516f39d9e",
+          "op_id": "e6a37438-1f4d-40d6-a168-e37351fc73fe",
           "item": "bible",
           "value": 2
         }
@@ -1068,8 +1095,8 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"3c5-6Z/hbnL54BiPpSDgJuQNR7BVLfM\"",
-          "x-request-id": "req_01M7YFMJR14DAA1V8F82CY0ZWP"
+          "etag": "W/\"427-iiMJs/jqWNVDDQ+piQnQJIqkbnw\"",
+          "x-request-id": "req_01M7YJCB72JT502HAZEB001XH4"
         },
         "body": {
           "day": "2026-11-21",
@@ -1161,7 +1188,15 @@
             "part": 1,
             "complete_days": 1,
             "days_needed": 120,
-            "streak_milestone": null
+            "streak_milestone": null,
+            "tree": {
+              "stage": 1,
+              "thirsty": false,
+              "fruits": 0,
+              "branches": 0,
+              "dead": false,
+              "planted_on": "2026-11-21"
+            }
           }
         }
       }
@@ -1171,7 +1206,7 @@
       "example": "Day after marks",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/72183820-cddd-4fef-a62e-f613f316af75/days/2026-11-21",
+        "path": "/v1/profiles/ff9f0d42-760b-4f5a-8f0c-83eeb22383f9/days/2026-11-21",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -1181,8 +1216,8 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"3c5-6Z/hbnL54BiPpSDgJuQNR7BVLfM\"",
-          "x-request-id": "req_01M7YFMJRD89KAV9QR8439GGD8"
+          "etag": "W/\"427-iiMJs/jqWNVDDQ+piQnQJIqkbnw\"",
+          "x-request-id": "req_01M7YJCB7ES42E7JHN4RA8D2T5"
         },
         "body": {
           "day": "2026-11-21",
@@ -1274,7 +1309,15 @@
             "part": 1,
             "complete_days": 1,
             "days_needed": 120,
-            "streak_milestone": null
+            "streak_milestone": null,
+            "tree": {
+              "stage": 1,
+              "thirsty": false,
+              "fruits": 0,
+              "branches": 0,
+              "dead": false,
+              "planted_on": "2026-11-21"
+            }
           }
         }
       }
@@ -1284,14 +1327,14 @@
       "example": "Marked",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/72183820-cddd-4fef-a62e-f613f316af75/days/2026-11-21/marks",
+        "path": "/v1/profiles/ff9f0d42-760b-4f5a-8f0c-83eeb22383f9/days/2026-11-21/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "62a5454e-0842-4b24-bf2c-15391fad29ba",
+          "op_id": "55a796f6-a4a7-462c-bdac-9890b0cecdd6",
           "item": "metanoia",
           "value": 5
         }
@@ -1300,8 +1343,8 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"3c5-iwC7qQmXOXrowDi7FmTcx8xZk6E\"",
-          "x-request-id": "req_01M7YFMJRRCB3W6P2FM3DMYG41"
+          "etag": "W/\"427-dnBfmN+dpymF+aH5kZIDhj+DMsE\"",
+          "x-request-id": "req_01M7YJCB7PNT9SEKVKSXDZYGDX"
         },
         "body": {
           "day": "2026-11-21",
@@ -1393,7 +1436,15 @@
             "part": 1,
             "complete_days": 1,
             "days_needed": 120,
-            "streak_milestone": null
+            "streak_milestone": null,
+            "tree": {
+              "stage": 1,
+              "thirsty": false,
+              "fruits": 0,
+              "branches": 0,
+              "dead": false,
+              "planted_on": "2026-11-21"
+            }
           }
         }
       }
@@ -1403,14 +1454,14 @@
       "example": "Same op_id again (offline retry): first answer, no change",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/72183820-cddd-4fef-a62e-f613f316af75/days/2026-11-21/marks",
+        "path": "/v1/profiles/ff9f0d42-760b-4f5a-8f0c-83eeb22383f9/days/2026-11-21/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "62a5454e-0842-4b24-bf2c-15391fad29ba",
+          "op_id": "55a796f6-a4a7-462c-bdac-9890b0cecdd6",
           "item": "metanoia",
           "value": 5
         }
@@ -1419,8 +1470,8 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"3c5-iwC7qQmXOXrowDi7FmTcx8xZk6E\"",
-          "x-request-id": "req_01M7YFMJS569PDJDTGWZ6HP378"
+          "etag": "W/\"427-dnBfmN+dpymF+aH5kZIDhj+DMsE\"",
+          "x-request-id": "req_01M7YJCB84R7AWGNESQRTEBHY4"
         },
         "body": {
           "day": "2026-11-21",
@@ -1512,7 +1563,15 @@
             "part": 1,
             "complete_days": 1,
             "days_needed": 120,
-            "streak_milestone": null
+            "streak_milestone": null,
+            "tree": {
+              "stage": 1,
+              "thirsty": false,
+              "fruits": 0,
+              "branches": 0,
+              "dead": false,
+              "planted_on": "2026-11-21"
+            }
           }
         }
       }
@@ -1522,14 +1581,14 @@
       "example": "Value above the target is capped",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/72183820-cddd-4fef-a62e-f613f316af75/days/2026-11-21/marks",
+        "path": "/v1/profiles/ff9f0d42-760b-4f5a-8f0c-83eeb22383f9/days/2026-11-21/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "6b1eb774-27a8-4cc5-bf44-e9124700922e",
+          "op_id": "91d24d2f-51a4-4591-9d9c-0b10044ca419",
           "item": "jesus_prayer",
           "value": 500
         }
@@ -1538,8 +1597,8 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"3c6-YHyCCcPRFhzrpXrO546vAX+y9xM\"",
-          "x-request-id": "req_01M7YFMJSCFBPKA9JZ56WT8QB8"
+          "etag": "W/\"428-VuoWCwlZjHgkrKOXWRTXz9Oow+s\"",
+          "x-request-id": "req_01M7YJCB8ABDY546G557M8T6ND"
         },
         "body": {
           "day": "2026-11-21",
@@ -1631,7 +1690,15 @@
             "part": 1,
             "complete_days": 1,
             "days_needed": 120,
-            "streak_milestone": null
+            "streak_milestone": null,
+            "tree": {
+              "stage": 1,
+              "thirsty": false,
+              "fruits": 0,
+              "branches": 0,
+              "dead": false,
+              "planted_on": "2026-11-21"
+            }
           }
         }
       }
@@ -1641,14 +1708,14 @@
       "example": "422 item not in that day",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/72183820-cddd-4fef-a62e-f613f316af75/days/2026-11-21/marks",
+        "path": "/v1/profiles/ff9f0d42-760b-4f5a-8f0c-83eeb22383f9/days/2026-11-21/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "4b8e7f83-519e-4573-bce7-552778c92b24",
+          "op_id": "8169c77c-0225-4e3d-9066-4ac1586322e0",
           "item": "psalm",
           "value": 1
         }
@@ -1657,8 +1724,8 @@
         "status": 422,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"e3-qm4TFoK/wyzKCemXvd7M2ZqIoaY\"",
-          "x-request-id": "req_01M7YFMJSTP8NVMDQKQAP3RE6M"
+          "etag": "W/\"e3-RF0ceUyY4P0U/96413XSLFVYK8Y\"",
+          "x-request-id": "req_01M7YJCB8QF8Q78M4VAB2J4JJ8"
         },
         "body": {
           "error": {
@@ -1675,7 +1742,7 @@
               ]
             }
           },
-          "request_id": "req_01M7YFMJSTP8NVMDQKQAP3RE6M"
+          "request_id": "req_01M7YJCB8QF8Q78M4VAB2J4JJ8"
         }
       }
     },
@@ -1684,14 +1751,14 @@
       "example": "422 negative value",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/72183820-cddd-4fef-a62e-f613f316af75/days/2026-11-21/marks",
+        "path": "/v1/profiles/ff9f0d42-760b-4f5a-8f0c-83eeb22383f9/days/2026-11-21/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "9f7f3ac9-c39b-4667-b35e-150b961af9a1",
+          "op_id": "cdde2947-7b91-4a22-81b3-b8105bde4172",
           "item": "bible",
           "value": -1
         }
@@ -1700,8 +1767,8 @@
         "status": 422,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"c9-nzBlhKA7whoCJAARireIZEQ4UKA\"",
-          "x-request-id": "req_01M7YFMJT20RVV7G2XY36J66YV"
+          "etag": "W/\"c9-vfNBIWLIQCsomFbmji4gGVqrwWA\"",
+          "x-request-id": "req_01M7YJCB90G54ZV0FS4EVK5KNT"
         },
         "body": {
           "error": {
@@ -1718,23 +1785,23 @@
               ]
             }
           },
-          "request_id": "req_01M7YFMJT20RVV7G2XY36J66YV"
+          "request_id": "req_01M7YJCB90G54ZV0FS4EVK5KNT"
         }
       }
     },
     {
       "key": "mark",
-      "example": "409 day not editable",
+      "example": "409 day not editable (past the late-mark window)",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/72183820-cddd-4fef-a62e-f613f316af75/days/2026-11-20/marks",
+        "path": "/v1/profiles/ff9f0d42-760b-4f5a-8f0c-83eeb22383f9/days/2026-11-19/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "26c8acb3-305c-4b4c-8534-fac5a6e54eca",
+          "op_id": "7b7e188c-00c5-4593-99a8-cbac7762e459",
           "item": "bible",
           "value": 1
         }
@@ -1743,8 +1810,8 @@
         "status": 409,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"85-7ThgtnYh7c57Dok0I4/jTxYiXbc\"",
-          "x-request-id": "req_01M7YFMJT83QRK2V2XM92777T8"
+          "etag": "W/\"85-TI2eEKq6wzC6usCaXbp3pkF/w4Q\"",
+          "x-request-id": "req_01M7YJCB94FNN66QKH3P1197E3"
         },
         "body": {
           "error": {
@@ -1752,7 +1819,7 @@
             "message": "This day can no longer be marked",
             "details": {}
           },
-          "request_id": "req_01M7YFMJT83QRK2V2XM92777T8"
+          "request_id": "req_01M7YJCB94FNN66QKH3P1197E3"
         }
       }
     },
@@ -1761,7 +1828,7 @@
       "example": "422 future day",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/72183820-cddd-4fef-a62e-f613f316af75/days/2026-11-22",
+        "path": "/v1/profiles/ff9f0d42-760b-4f5a-8f0c-83eeb22383f9/days/2026-11-22",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -1771,8 +1838,8 @@
         "status": 422,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"dd-A6HZOu2coDAvXCKjSTmXzUV55yw\"",
-          "x-request-id": "req_01M7YFMJTEBARV2RK7QBZZF9C1"
+          "etag": "W/\"dd-gpNcQPVoy2TYVOv8DdazCRcq9Rs\"",
+          "x-request-id": "req_01M7YJCB98BJRCDR5BC5ZD9FV5"
         },
         "body": {
           "error": {
@@ -1789,7 +1856,7 @@
               ]
             }
           },
-          "request_id": "req_01M7YFMJTEBARV2RK7QBZZF9C1"
+          "request_id": "req_01M7YJCB98BJRCDR5BC5ZD9FV5"
         }
       }
     },
@@ -1798,7 +1865,7 @@
       "example": "Another child's day: untouched",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/638f50a0-e392-4ea3-9ac1-e78b81232b53/days/2026-11-21",
+        "path": "/v1/profiles/3cdc7fc9-86eb-4ea7-8a30-d643378ac958/days/2026-11-21",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -1808,8 +1875,8 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"3c6-qj0DVcbiBiPeUaOJr1b3MeXvIx0\"",
-          "x-request-id": "req_01M7YFMJTJ1Y8WHAJCGJ8NTXP1"
+          "etag": "W/\"420-xsUlPDEkJSbjdb2UN6YU2C2Ob3Y\"",
+          "x-request-id": "req_01M7YJCB9BJD3G8HBJ5YJCZ8S6"
         },
         "body": {
           "day": "2026-11-21",
@@ -1901,7 +1968,15 @@
             "part": 1,
             "complete_days": 0,
             "days_needed": 120,
-            "streak_milestone": null
+            "streak_milestone": null,
+            "tree": {
+              "stage": 0,
+              "thirsty": false,
+              "fruits": 0,
+              "branches": 0,
+              "dead": false,
+              "planted_on": null
+            }
           }
         }
       }
@@ -1911,7 +1986,7 @@
       "example": "403 another account's profile",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/6400e2cd-32d4-42e8-a61f-4b158b6476c7/days/2026-11-21",
+        "path": "/v1/profiles/c8de6070-b3e6-43f2-acff-0e61c22aa17c/days/2026-11-21",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -1921,8 +1996,8 @@
         "status": 403,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"8c-5xucHvl9RPs/+S8xDSHtSyM1y1g\"",
-          "x-request-id": "req_01M7YFMJTZG3C39QY0MB440ESG"
+          "etag": "W/\"8c-w52HJgU/dGaZSZPfupgf6phrxwk\"",
+          "x-request-id": "req_01M7YJCB9PBS0E76AC3EX310QV"
         },
         "body": {
           "error": {
@@ -1930,7 +2005,7 @@
             "message": "This account may not open this profile",
             "details": {}
           },
-          "request_id": "req_01M7YFMJTZG3C39QY0MB440ESG"
+          "request_id": "req_01M7YJCB9PBS0E76AC3EX310QV"
         }
       }
     },
@@ -1946,7 +2021,7 @@
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "c5f80fba-8e12-4c0c-9346-8e0242df76ad",
+          "op_id": "110a88a4-4109-43f2-ad54-13983e658a89",
           "display_name": "كيرلس نبيل",
           "stage": "primary",
           "role": "guardian"
@@ -1956,11 +2031,11 @@
         "status": 201,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"c2-JiWq5TUsH7avSMxDSDrngNtMuSs\"",
-          "x-request-id": "req_01M7YFMK1KZHM6DJJ63AZ8AH0H"
+          "etag": "W/\"c2-OICZ6qVYlLHfAGy/jO8pjzKzIcw\"",
+          "x-request-id": "req_01M7YJCBG6WX3262W03NGSC499"
         },
         "body": {
-          "id": "c5f80fba-8e12-4c0c-9346-8e0242df76ad",
+          "id": "110a88a4-4109-43f2-ad54-13983e658a89",
           "display_name": "كيرلس نبيل",
           "stage": "primary",
           "role": "guardian",
@@ -1976,14 +2051,14 @@
       "example": "Marked: a streak milestone is reached (celebrate)",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/c5f80fba-8e12-4c0c-9346-8e0242df76ad/days/2026-11-21/marks",
+        "path": "/v1/profiles/110a88a4-4109-43f2-ad54-13983e658a89/days/2026-11-21/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "d3106251-6a6f-49a6-b3a7-43035ce7c5b8",
+          "op_id": "da833e37-ae08-4817-91ef-44f5fab777f3",
           "item": "bible",
           "value": 1
         }
@@ -1992,8 +2067,8 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"3c3-I66+mgKsyBRPp+gn5QzvqGEjZGA\"",
-          "x-request-id": "req_01M7YFMK2XKZHC9SADDJ8S1ZHT"
+          "etag": "W/\"41d-2TEJGcbI+7hSprYnCa0L4vVvHk4\"",
+          "x-request-id": "req_01M7YJCBGXQZHJQCQBPDZE9TFD"
         },
         "body": {
           "day": "2026-11-21",
@@ -2085,8 +2160,1647 @@
             "part": 1,
             "complete_days": 0,
             "days_needed": 120,
-            "streak_milestone": 5
+            "streak_milestone": 5,
+            "tree": {
+              "stage": 0,
+              "thirsty": false,
+              "fruits": 0,
+              "branches": 0,
+              "dead": false,
+              "planted_on": null
+            }
           }
+        }
+      }
+    },
+    {
+      "key": "readRule",
+      "example": "The stage's default rule",
+      "request": {
+        "method": "GET",
+        "path": "/v1/profiles/ff9f0d42-760b-4f5a-8f0c-83eeb22383f9/rule",
+        "headers": {
+          "Accept": "application/json",
+          "Authorization": "Bearer {{access_token}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "etag": "W/\"1366-py9QCyaumdKeYvCtPoXRMv0EPQE\"",
+          "x-request-id": "req_01M7YJCBHA3850X5CVPSS5V4E2"
+        },
+        "body": {
+          "source": "program",
+          "set_by": {
+            "kind": "program",
+            "account_id": null
+          },
+          "effective_date": null,
+          "weekdays": [
+            {
+              "weekday": 0,
+              "items": [
+                {
+                  "key": "prayer_prime",
+                  "type": "check",
+                  "target": 1,
+                  "core": true
+                },
+                {
+                  "key": "prayer_terce",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_sext",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_none",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_vespers",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_compline",
+                  "type": "check",
+                  "target": 1,
+                  "core": true
+                },
+                {
+                  "key": "prayer_midnight",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "bible",
+                  "type": "count",
+                  "target": 2,
+                  "core": true
+                },
+                {
+                  "key": "jesus_prayer",
+                  "type": "count",
+                  "target": 50,
+                  "core": false
+                },
+                {
+                  "key": "metanoia",
+                  "type": "count",
+                  "target": 12,
+                  "core": false
+                },
+                {
+                  "key": "fasting",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                }
+              ]
+            },
+            {
+              "weekday": 1,
+              "items": [
+                {
+                  "key": "prayer_prime",
+                  "type": "check",
+                  "target": 1,
+                  "core": true
+                },
+                {
+                  "key": "prayer_terce",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_sext",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_none",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_vespers",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_compline",
+                  "type": "check",
+                  "target": 1,
+                  "core": true
+                },
+                {
+                  "key": "prayer_midnight",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "bible",
+                  "type": "count",
+                  "target": 2,
+                  "core": true
+                },
+                {
+                  "key": "jesus_prayer",
+                  "type": "count",
+                  "target": 50,
+                  "core": false
+                },
+                {
+                  "key": "metanoia",
+                  "type": "count",
+                  "target": 12,
+                  "core": false
+                },
+                {
+                  "key": "fasting",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                }
+              ]
+            },
+            {
+              "weekday": 2,
+              "items": [
+                {
+                  "key": "prayer_prime",
+                  "type": "check",
+                  "target": 1,
+                  "core": true
+                },
+                {
+                  "key": "prayer_terce",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_sext",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_none",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_vespers",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_compline",
+                  "type": "check",
+                  "target": 1,
+                  "core": true
+                },
+                {
+                  "key": "prayer_midnight",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "bible",
+                  "type": "count",
+                  "target": 2,
+                  "core": true
+                },
+                {
+                  "key": "jesus_prayer",
+                  "type": "count",
+                  "target": 50,
+                  "core": false
+                },
+                {
+                  "key": "metanoia",
+                  "type": "count",
+                  "target": 12,
+                  "core": false
+                },
+                {
+                  "key": "fasting",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                }
+              ]
+            },
+            {
+              "weekday": 3,
+              "items": [
+                {
+                  "key": "prayer_prime",
+                  "type": "check",
+                  "target": 1,
+                  "core": true
+                },
+                {
+                  "key": "prayer_terce",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_sext",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_none",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_vespers",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_compline",
+                  "type": "check",
+                  "target": 1,
+                  "core": true
+                },
+                {
+                  "key": "prayer_midnight",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "bible",
+                  "type": "count",
+                  "target": 2,
+                  "core": true
+                },
+                {
+                  "key": "jesus_prayer",
+                  "type": "count",
+                  "target": 50,
+                  "core": false
+                },
+                {
+                  "key": "metanoia",
+                  "type": "count",
+                  "target": 12,
+                  "core": false
+                },
+                {
+                  "key": "fasting",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                }
+              ]
+            },
+            {
+              "weekday": 4,
+              "items": [
+                {
+                  "key": "prayer_prime",
+                  "type": "check",
+                  "target": 1,
+                  "core": true
+                },
+                {
+                  "key": "prayer_terce",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_sext",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_none",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_vespers",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_compline",
+                  "type": "check",
+                  "target": 1,
+                  "core": true
+                },
+                {
+                  "key": "prayer_midnight",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "bible",
+                  "type": "count",
+                  "target": 2,
+                  "core": true
+                },
+                {
+                  "key": "jesus_prayer",
+                  "type": "count",
+                  "target": 50,
+                  "core": false
+                },
+                {
+                  "key": "metanoia",
+                  "type": "count",
+                  "target": 12,
+                  "core": false
+                },
+                {
+                  "key": "fasting",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                }
+              ]
+            },
+            {
+              "weekday": 5,
+              "items": [
+                {
+                  "key": "prayer_prime",
+                  "type": "check",
+                  "target": 1,
+                  "core": true
+                },
+                {
+                  "key": "prayer_terce",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_sext",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_none",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_vespers",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_compline",
+                  "type": "check",
+                  "target": 1,
+                  "core": true
+                },
+                {
+                  "key": "prayer_midnight",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "bible",
+                  "type": "count",
+                  "target": 2,
+                  "core": true
+                },
+                {
+                  "key": "jesus_prayer",
+                  "type": "count",
+                  "target": 50,
+                  "core": false
+                },
+                {
+                  "key": "metanoia",
+                  "type": "count",
+                  "target": 12,
+                  "core": false
+                },
+                {
+                  "key": "fasting",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                }
+              ]
+            },
+            {
+              "weekday": 6,
+              "items": [
+                {
+                  "key": "prayer_prime",
+                  "type": "check",
+                  "target": 1,
+                  "core": true
+                },
+                {
+                  "key": "prayer_terce",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_sext",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_none",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_vespers",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "prayer_compline",
+                  "type": "check",
+                  "target": 1,
+                  "core": true
+                },
+                {
+                  "key": "prayer_midnight",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                },
+                {
+                  "key": "bible",
+                  "type": "count",
+                  "target": 2,
+                  "core": true
+                },
+                {
+                  "key": "jesus_prayer",
+                  "type": "count",
+                  "target": 50,
+                  "core": false
+                },
+                {
+                  "key": "metanoia",
+                  "type": "count",
+                  "target": 12,
+                  "core": false
+                },
+                {
+                  "key": "fasting",
+                  "type": "check",
+                  "target": 1,
+                  "core": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "recordSacrament",
+      "example": "Communion recorded (any day in the last 90 days)",
+      "request": {
+        "method": "POST",
+        "path": "/v1/profiles/ff9f0d42-760b-4f5a-8f0c-83eeb22383f9/sacraments",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{access_token}}"
+        },
+        "body": {
+          "op_id": "5d25425d-6562-4783-a715-b3355ba21b99",
+          "kind": "communion",
+          "date": "2026-11-15"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "etag": "W/\"6d-xQoOuszR89AHdLqvlHKGg8uggvI\"",
+          "x-request-id": "req_01M7YJCBHJRH905BTNBPDV4DV4"
+        },
+        "body": {
+          "kind": "communion",
+          "date": "2026-11-15",
+          "source": "self",
+          "last_confession": null,
+          "last_communion": "2026-11-15"
+        }
+      }
+    },
+    {
+      "key": "recordSacrament",
+      "example": "Confession recorded (today only)",
+      "request": {
+        "method": "POST",
+        "path": "/v1/profiles/ff9f0d42-760b-4f5a-8f0c-83eeb22383f9/sacraments",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{access_token}}"
+        },
+        "body": {
+          "op_id": "34f619b3-82df-4cbd-95d3-d92dbd3263e2",
+          "kind": "confession",
+          "date": "2026-11-21"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "etag": "W/\"76-ZANvFaBeBaf9IkXW/y/yMZsc8cQ\"",
+          "x-request-id": "req_01M7YJCBHTJG5R7FJ54QWW89VE"
+        },
+        "body": {
+          "kind": "confession",
+          "date": "2026-11-21",
+          "source": "self",
+          "last_confession": "2026-11-21",
+          "last_communion": "2026-11-15"
+        }
+      }
+    },
+    {
+      "key": "recordSacrament",
+      "example": "422 a confession is recorded on its day",
+      "request": {
+        "method": "POST",
+        "path": "/v1/profiles/ff9f0d42-760b-4f5a-8f0c-83eeb22383f9/sacraments",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{access_token}}"
+        },
+        "body": {
+          "op_id": "5508501d-3872-4335-af4f-579c32ca5955",
+          "kind": "confession",
+          "date": "2026-11-20"
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "etag": "W/\"df-yGHsaTEgswakXY3IL5pVLfmRsFI\"",
+          "x-request-id": "req_01M7YJCBJ0FXA3Y8TRBKTJDDMJ"
+        },
+        "body": {
+          "error": {
+            "code": "validation_failed",
+            "message": "a confession is recorded on its day",
+            "details": {
+              "fields": [
+                {
+                  "field": "date",
+                  "problems": [
+                    "a confession is recorded on its day"
+                  ]
+                }
+              ]
+            }
+          },
+          "request_id": "req_01M7YJCBJ0FXA3Y8TRBKTJDDMJ"
+        }
+      }
+    },
+    {
+      "key": "mark",
+      "example": "Late mark on yesterday (within 24 hours of its end)",
+      "request": {
+        "method": "POST",
+        "path": "/v1/profiles/ff9f0d42-760b-4f5a-8f0c-83eeb22383f9/days/2026-11-20/marks",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{access_token}}"
+        },
+        "body": {
+          "op_id": "9e4807c7-c7c6-4ed9-ac67-331d738f3e16",
+          "item": "bible",
+          "value": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "etag": "W/\"428-wZwr1jgVqJLFSmDsF2F031T0SyI\"",
+          "x-request-id": "req_01M7YJCBJ5DHGW328QG058HJR1"
+        },
+        "body": {
+          "day": "2026-11-20",
+          "editable": true,
+          "items": [
+            {
+              "key": "prayer_prime",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": true
+            },
+            {
+              "key": "prayer_terce",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "prayer_sext",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "prayer_none",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "prayer_vespers",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "prayer_compline",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": true
+            },
+            {
+              "key": "prayer_midnight",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "bible",
+              "type": "count",
+              "target": 2,
+              "value": 1,
+              "core": true
+            },
+            {
+              "key": "jesus_prayer",
+              "type": "count",
+              "target": 50,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "metanoia",
+              "type": "count",
+              "target": 12,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "fasting",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            }
+          ],
+          "complete": false,
+          "progress": {
+            "streak": 2,
+            "longest_streak": 2,
+            "level": 1,
+            "part": 1,
+            "complete_days": 1,
+            "days_needed": 120,
+            "streak_milestone": null,
+            "tree": {
+              "stage": 1,
+              "thirsty": false,
+              "fruits": 0,
+              "branches": 0,
+              "dead": false,
+              "planted_on": "2026-11-21"
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "readProgress",
+      "example": "Progress for the home screen",
+      "request": {
+        "method": "GET",
+        "path": "/v1/profiles/ff9f0d42-760b-4f5a-8f0c-83eeb22383f9/progress",
+        "headers": {
+          "Accept": "application/json",
+          "Authorization": "Bearer {{access_token}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "etag": "W/\"d0-DMV0rpIjxGml4ntE9ODKWgnneTw\"",
+          "x-request-id": "req_01M7YJCBJK7BZK978KVWS57049"
+        },
+        "body": {
+          "streak": 2,
+          "longest_streak": 2,
+          "level": 1,
+          "part": 1,
+          "complete_days": 1,
+          "days_needed": 120,
+          "streak_milestone": null,
+          "tree": {
+            "stage": 1,
+            "thirsty": false,
+            "fruits": 0,
+            "branches": 0,
+            "dead": false,
+            "planted_on": "2026-11-21"
+          }
+        }
+      }
+    },
+    {
+      "key": "readDay",
+      "example": "Day after marks",
+      "request": {
+        "method": "GET",
+        "path": "/v1/profiles/ff9f0d42-760b-4f5a-8f0c-83eeb22383f9/days/2026-11-21",
+        "headers": {
+          "Accept": "application/json",
+          "Authorization": "Bearer {{access_token}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "etag": "W/\"428-/hywcM0usU8o+V50bK+1hmaTBis\"",
+          "x-request-id": "req_01M7YJCBJR6HB0C3TV18XQRME9"
+        },
+        "body": {
+          "day": "2026-11-21",
+          "editable": true,
+          "items": [
+            {
+              "key": "prayer_prime",
+              "type": "check",
+              "target": 1,
+              "value": 1,
+              "core": true
+            },
+            {
+              "key": "prayer_terce",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "prayer_sext",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "prayer_none",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "prayer_vespers",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "prayer_compline",
+              "type": "check",
+              "target": 1,
+              "value": 1,
+              "core": true
+            },
+            {
+              "key": "prayer_midnight",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "bible",
+              "type": "count",
+              "target": 2,
+              "value": 2,
+              "core": true
+            },
+            {
+              "key": "jesus_prayer",
+              "type": "count",
+              "target": 50,
+              "value": 50,
+              "core": false
+            },
+            {
+              "key": "metanoia",
+              "type": "count",
+              "target": 12,
+              "value": 5,
+              "core": false
+            },
+            {
+              "key": "fasting",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            }
+          ],
+          "complete": true,
+          "progress": {
+            "streak": 2,
+            "longest_streak": 2,
+            "level": 1,
+            "part": 1,
+            "complete_days": 1,
+            "days_needed": 120,
+            "streak_milestone": null,
+            "tree": {
+              "stage": 1,
+              "thirsty": false,
+              "fruits": 0,
+              "branches": 0,
+              "dead": false,
+              "planted_on": "2026-11-21"
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "createDevProfile",
+      "example": "Created",
+      "request": {
+        "method": "POST",
+        "path": "/v1/dev/profiles",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{access_token}}"
+        },
+        "body": {
+          "op_id": "16a4cac4-5a05-4dc1-882c-536358d01dcc",
+          "display_name": "أبانوب سمير",
+          "stage": "primary",
+          "role": "guardian"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "etag": "W/\"c4-jXJzKh6SQDwQSksyuMb7Ac9wHLM\"",
+          "x-request-id": "req_01M7YJCBK1YK9NF296BG8EFX1V"
+        },
+        "body": {
+          "id": "16a4cac4-5a05-4dc1-882c-536358d01dcc",
+          "display_name": "أبانوب سمير",
+          "stage": "primary",
+          "role": "guardian",
+          "program_id": "01937000-0000-7000-8000-000000001001",
+          "features": [
+            "notebook"
+          ]
+        }
+      }
+    },
+    {
+      "key": "mark",
+      "example": "Marked",
+      "request": {
+        "method": "POST",
+        "path": "/v1/profiles/16a4cac4-5a05-4dc1-882c-536358d01dcc/days/2026-11-21/marks",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{access_token}}"
+        },
+        "body": {
+          "op_id": "ef6b6a98-81ed-4268-981f-22418b7ae52a",
+          "item": "prayer_prime",
+          "value": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "etag": "W/\"428-4qS1uHF7l5sj7c+pE9AZMIveLiU\"",
+          "x-request-id": "req_01M7YJCBKRK9WXXC85S9ZKFAWW"
+        },
+        "body": {
+          "day": "2026-11-21",
+          "editable": true,
+          "items": [
+            {
+              "key": "prayer_prime",
+              "type": "check",
+              "target": 1,
+              "value": 1,
+              "core": true
+            },
+            {
+              "key": "prayer_terce",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "prayer_sext",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "prayer_none",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "prayer_vespers",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "prayer_compline",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": true
+            },
+            {
+              "key": "prayer_midnight",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "bible",
+              "type": "count",
+              "target": 2,
+              "value": 0,
+              "core": true
+            },
+            {
+              "key": "jesus_prayer",
+              "type": "count",
+              "target": 50,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "metanoia",
+              "type": "count",
+              "target": 12,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "fasting",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            }
+          ],
+          "complete": false,
+          "progress": {
+            "streak": 7,
+            "longest_streak": 7,
+            "level": 1,
+            "part": 1,
+            "complete_days": 0,
+            "days_needed": 120,
+            "streak_milestone": null,
+            "tree": {
+              "stage": 1,
+              "thirsty": false,
+              "fruits": 0,
+              "branches": 0,
+              "dead": false,
+              "planted_on": "2026-11-15"
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "mark",
+      "example": "Marked",
+      "request": {
+        "method": "POST",
+        "path": "/v1/profiles/16a4cac4-5a05-4dc1-882c-536358d01dcc/days/2026-11-21/marks",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{access_token}}"
+        },
+        "body": {
+          "op_id": "c34d6f84-6cb1-492d-a103-3c7298564fc5",
+          "item": "prayer_compline",
+          "value": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "etag": "W/\"428-0jHRNTO/e2o1wHCmo3ujwhyn9QQ\"",
+          "x-request-id": "req_01M7YJCBM698DAGTWA74TTW04E"
+        },
+        "body": {
+          "day": "2026-11-21",
+          "editable": true,
+          "items": [
+            {
+              "key": "prayer_prime",
+              "type": "check",
+              "target": 1,
+              "value": 1,
+              "core": true
+            },
+            {
+              "key": "prayer_terce",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "prayer_sext",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "prayer_none",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "prayer_vespers",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "prayer_compline",
+              "type": "check",
+              "target": 1,
+              "value": 1,
+              "core": true
+            },
+            {
+              "key": "prayer_midnight",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "bible",
+              "type": "count",
+              "target": 2,
+              "value": 0,
+              "core": true
+            },
+            {
+              "key": "jesus_prayer",
+              "type": "count",
+              "target": 50,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "metanoia",
+              "type": "count",
+              "target": 12,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "fasting",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            }
+          ],
+          "complete": false,
+          "progress": {
+            "streak": 7,
+            "longest_streak": 7,
+            "level": 1,
+            "part": 1,
+            "complete_days": 0,
+            "days_needed": 120,
+            "streak_milestone": null,
+            "tree": {
+              "stage": 1,
+              "thirsty": false,
+              "fruits": 0,
+              "branches": 0,
+              "dead": false,
+              "planted_on": "2026-11-15"
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "mark",
+      "example": "Marked",
+      "request": {
+        "method": "POST",
+        "path": "/v1/profiles/16a4cac4-5a05-4dc1-882c-536358d01dcc/days/2026-11-21/marks",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{access_token}}"
+        },
+        "body": {
+          "op_id": "8024c3b3-0322-4d04-b44b-80475cd7c567",
+          "item": "bible",
+          "value": 2
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "etag": "W/\"427-3LKq3V0HxlEIgFCWwKQAoinM7oc\"",
+          "x-request-id": "req_01M7YJCBMJD2P918D0VF8XPXM2"
+        },
+        "body": {
+          "day": "2026-11-21",
+          "editable": true,
+          "items": [
+            {
+              "key": "prayer_prime",
+              "type": "check",
+              "target": 1,
+              "value": 1,
+              "core": true
+            },
+            {
+              "key": "prayer_terce",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "prayer_sext",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "prayer_none",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "prayer_vespers",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "prayer_compline",
+              "type": "check",
+              "target": 1,
+              "value": 1,
+              "core": true
+            },
+            {
+              "key": "prayer_midnight",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "bible",
+              "type": "count",
+              "target": 2,
+              "value": 2,
+              "core": true
+            },
+            {
+              "key": "jesus_prayer",
+              "type": "count",
+              "target": 50,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "metanoia",
+              "type": "count",
+              "target": 12,
+              "value": 0,
+              "core": false
+            },
+            {
+              "key": "fasting",
+              "type": "check",
+              "target": 1,
+              "value": 0,
+              "core": false
+            }
+          ],
+          "complete": true,
+          "progress": {
+            "streak": 7,
+            "longest_streak": 7,
+            "level": 1,
+            "part": 1,
+            "complete_days": 1,
+            "days_needed": 120,
+            "streak_milestone": null,
+            "tree": {
+              "stage": 1,
+              "thirsty": false,
+              "fruits": 1,
+              "branches": 0,
+              "dead": false,
+              "planted_on": "2026-11-15"
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "listMedals",
+      "example": "Medals while the outbox catches up",
+      "request": {
+        "method": "GET",
+        "path": "/v1/profiles/16a4cac4-5a05-4dc1-882c-536358d01dcc/medals",
+        "headers": {
+          "Accept": "application/json",
+          "Authorization": "Bearer {{access_token}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "etag": "W/\"5cd-gARZ6Xhb6s/JAHfqTDVHClNIDak\"",
+          "x-request-id": "req_01M7YJCBWTBS0RF2XGH5TANZHZ"
+        },
+        "body": {
+          "earned": [
+            {
+              "key": "streak_7",
+              "category": "streak",
+              "grade": "bronze",
+              "awarded_on": "2026-11-21"
+            },
+            {
+              "key": "fruit_1",
+              "category": "fruits",
+              "grade": "bronze",
+              "awarded_on": "2026-11-21"
+            }
+          ],
+          "locked": [
+            {
+              "key": "streak_30",
+              "category": "streak",
+              "grade": "silver",
+              "condition": {
+                "type": "longest_streak",
+                "at_least": 30
+              }
+            },
+            {
+              "key": "streak_100",
+              "category": "streak",
+              "grade": "gold",
+              "condition": {
+                "type": "longest_streak",
+                "at_least": 100
+              }
+            },
+            {
+              "key": "streak_365",
+              "category": "streak",
+              "grade": "diamond",
+              "condition": {
+                "type": "longest_streak",
+                "at_least": 365
+              }
+            },
+            {
+              "key": "complete_10",
+              "category": "complete_days",
+              "grade": "bronze",
+              "condition": {
+                "type": "complete_days",
+                "at_least": 10
+              }
+            },
+            {
+              "key": "complete_50",
+              "category": "complete_days",
+              "grade": "silver",
+              "condition": {
+                "type": "complete_days",
+                "at_least": 50
+              }
+            },
+            {
+              "key": "complete_200",
+              "category": "complete_days",
+              "grade": "gold",
+              "condition": {
+                "type": "complete_days",
+                "at_least": 200
+              }
+            },
+            {
+              "key": "complete_500",
+              "category": "complete_days",
+              "grade": "diamond",
+              "condition": {
+                "type": "complete_days",
+                "at_least": 500
+              }
+            },
+            {
+              "key": "tree_seedling",
+              "category": "tree",
+              "grade": "silver",
+              "condition": {
+                "type": "tree_stage",
+                "at_least": 3
+              }
+            },
+            {
+              "key": "tree_big",
+              "category": "tree",
+              "grade": "gold",
+              "condition": {
+                "type": "tree_stage",
+                "at_least": 6
+              }
+            },
+            {
+              "key": "fruit_10",
+              "category": "fruits",
+              "grade": "silver",
+              "condition": {
+                "type": "fruits",
+                "at_least": 10
+              }
+            },
+            {
+              "key": "level_2",
+              "category": "level",
+              "grade": "silver",
+              "condition": {
+                "type": "level",
+                "at_least": 2
+              }
+            },
+            {
+              "key": "level_8",
+              "category": "level",
+              "grade": "diamond",
+              "condition": {
+                "type": "level",
+                "at_least": 8
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "listMedals",
+      "example": "Earned and locked medals",
+      "request": {
+        "method": "GET",
+        "path": "/v1/profiles/16a4cac4-5a05-4dc1-882c-536358d01dcc/medals",
+        "headers": {
+          "Accept": "application/json",
+          "Authorization": "Bearer {{access_token}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "etag": "W/\"5cd-gARZ6Xhb6s/JAHfqTDVHClNIDak\"",
+          "x-request-id": "req_01M7YJCBX3HPZX78Q2P34TA6WX"
+        },
+        "body": {
+          "earned": [
+            {
+              "key": "streak_7",
+              "category": "streak",
+              "grade": "bronze",
+              "awarded_on": "2026-11-21"
+            },
+            {
+              "key": "fruit_1",
+              "category": "fruits",
+              "grade": "bronze",
+              "awarded_on": "2026-11-21"
+            }
+          ],
+          "locked": [
+            {
+              "key": "streak_30",
+              "category": "streak",
+              "grade": "silver",
+              "condition": {
+                "type": "longest_streak",
+                "at_least": 30
+              }
+            },
+            {
+              "key": "streak_100",
+              "category": "streak",
+              "grade": "gold",
+              "condition": {
+                "type": "longest_streak",
+                "at_least": 100
+              }
+            },
+            {
+              "key": "streak_365",
+              "category": "streak",
+              "grade": "diamond",
+              "condition": {
+                "type": "longest_streak",
+                "at_least": 365
+              }
+            },
+            {
+              "key": "complete_10",
+              "category": "complete_days",
+              "grade": "bronze",
+              "condition": {
+                "type": "complete_days",
+                "at_least": 10
+              }
+            },
+            {
+              "key": "complete_50",
+              "category": "complete_days",
+              "grade": "silver",
+              "condition": {
+                "type": "complete_days",
+                "at_least": 50
+              }
+            },
+            {
+              "key": "complete_200",
+              "category": "complete_days",
+              "grade": "gold",
+              "condition": {
+                "type": "complete_days",
+                "at_least": 200
+              }
+            },
+            {
+              "key": "complete_500",
+              "category": "complete_days",
+              "grade": "diamond",
+              "condition": {
+                "type": "complete_days",
+                "at_least": 500
+              }
+            },
+            {
+              "key": "tree_seedling",
+              "category": "tree",
+              "grade": "silver",
+              "condition": {
+                "type": "tree_stage",
+                "at_least": 3
+              }
+            },
+            {
+              "key": "tree_big",
+              "category": "tree",
+              "grade": "gold",
+              "condition": {
+                "type": "tree_stage",
+                "at_least": 6
+              }
+            },
+            {
+              "key": "fruit_10",
+              "category": "fruits",
+              "grade": "silver",
+              "condition": {
+                "type": "fruits",
+                "at_least": 10
+              }
+            },
+            {
+              "key": "level_2",
+              "category": "level",
+              "grade": "silver",
+              "condition": {
+                "type": "level",
+                "at_least": 2
+              }
+            },
+            {
+              "key": "level_8",
+              "category": "level",
+              "grade": "diamond",
+              "condition": {
+                "type": "level",
+                "at_least": 8
+              }
+            }
+          ]
         }
       }
     },
@@ -2101,19 +3815,19 @@
           "Content-Type": "application/json"
         },
         "body": {
-          "refresh_token": "zb3tneYPkTyy…(example)"
+          "refresh_token": "Lp7w6dto1L4P…(example)"
         }
       },
       "response": {
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"1e5-kFdpqLracmCqJOXeOydn7KQuxgs\"",
-          "x-request-id": "req_01M7YFMK3H4QK7Q50BYBSS9X0Z"
+          "etag": "W/\"1e5-XosNjS3HUBmK/oLHSPINxwIaOVk\"",
+          "x-request-id": "req_01M7YJCBXAJT46ZBGBNH3PP1TY"
         },
         "body": {
           "access_token": "eyJhbGciOiJI…(example)",
-          "refresh_token": "yEYTz-k_ERB4…(example)",
+          "refresh_token": "Gqm_pahcbtoH…(example)",
           "token_type": "Bearer",
           "expires_in": 900
         }
@@ -2130,15 +3844,15 @@
           "Content-Type": "application/json"
         },
         "body": {
-          "refresh_token": "zb3tneYPkTyy…(example)"
+          "refresh_token": "Lp7w6dto1L4P…(example)"
         }
       },
       "response": {
         "status": 401,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"8a-+B0Oo7sBVVBq/JvRbt5Heh3X3lg\"",
-          "x-request-id": "req_01M7YFMK3RY0VN9PGNN7BSZH21"
+          "etag": "W/\"8a-oZDZJiF4S4vA7KZY55SnGznvOZo\"",
+          "x-request-id": "req_01M7YJCBXMQ3QC81QK1X1PCK79"
         },
         "body": {
           "error": {
@@ -2146,7 +3860,7 @@
             "message": "The refresh token is not valid",
             "details": {}
           },
-          "request_id": "req_01M7YFMK3RY0VN9PGNN7BSZH21"
+          "request_id": "req_01M7YJCBXMQ3QC81QK1X1PCK79"
         }
       }
     },
@@ -2161,15 +3875,15 @@
           "Content-Type": "application/json"
         },
         "body": {
-          "refresh_token": "yEYTz-k_ERB4…(example)"
+          "refresh_token": "Gqm_pahcbtoH…(example)"
         }
       },
       "response": {
         "status": 401,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"8a-SuYn8AdOOVMesG0BbEyDFrPZ/hE\"",
-          "x-request-id": "req_01M7YFMK3V0CSGB7D96EKQXH82"
+          "etag": "W/\"8a-urkB1j5jys9ZALLLZjO+70J24Tw\"",
+          "x-request-id": "req_01M7YJCBXSS3CXP0FKDBJVBVRB"
         },
         "body": {
           "error": {
@@ -2177,7 +3891,7 @@
             "message": "The refresh token is not valid",
             "details": {}
           },
-          "request_id": "req_01M7YFMK3V0CSGB7D96EKQXH82"
+          "request_id": "req_01M7YJCBXSS3CXP0FKDBJVBVRB"
         }
       }
     }
