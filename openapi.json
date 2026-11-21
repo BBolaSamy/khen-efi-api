@@ -308,6 +308,71 @@
           "programs"
         ]
       }
+    },
+    "/v1/profiles/{profileId}/days/{day}": {
+      "get": {
+        "operationId": "Days_read",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "day",
+            "required": true,
+            "in": "path",
+            "description": "YYYY-MM-DD in Africa/Cairo",
+            "schema": {
+              "example": "2026-11-21",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "notebook"
+        ]
+      }
     }
   },
   "info": {
@@ -753,6 +818,118 @@
           "levels",
           "tree",
           "streak"
+        ]
+      },
+      "DayItemDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "bible"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "check",
+              "count"
+            ],
+            "example": "count"
+          },
+          "target": {
+            "type": "number",
+            "example": 2
+          },
+          "value": {
+            "type": "number",
+            "example": 1,
+            "description": "What is marked for this day; 0 when unmarked"
+          },
+          "core": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "key",
+          "type",
+          "target",
+          "value",
+          "core"
+        ]
+      },
+      "DayProgressDto": {
+        "type": "object",
+        "properties": {
+          "streak": {
+            "type": "number",
+            "example": 12,
+            "description": "Days in a row, alive if today or yesterday counted"
+          },
+          "longest_streak": {
+            "type": "number",
+            "example": 21
+          },
+          "level": {
+            "type": "number",
+            "example": 2
+          },
+          "part": {
+            "type": "number",
+            "example": 1
+          },
+          "complete_days": {
+            "type": "number",
+            "example": 47,
+            "description": "Complete days counted toward the current part"
+          },
+          "days_needed": {
+            "type": "number",
+            "example": 120,
+            "description": "Complete days the part needs"
+          }
+        },
+        "required": [
+          "streak",
+          "longest_streak",
+          "level",
+          "part",
+          "complete_days",
+          "days_needed"
+        ]
+      },
+      "DayDto": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "example": "2026-11-21",
+            "description": "Calendar date in Africa/Cairo"
+          },
+          "editable": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether marks are accepted for this day"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayItemDto"
+            }
+          },
+          "complete": {
+            "type": "boolean",
+            "example": false
+          },
+          "progress": {
+            "$ref": "#/components/schemas/DayProgressDto"
+          }
+        },
+        "required": [
+          "day",
+          "editable",
+          "items",
+          "complete",
+          "progress"
         ]
       },
       "ErrorCode": {

@@ -23,6 +23,7 @@ when green; they are listed here so a person reads them afterwards.
 | --- | --- | --- |
 | local (S-001) | S-001 | Adds src/platform (config, database client, health) |
 | local (S-003) | S-003 | First RLS policies, runtime role check, system mode setting |
+| local (S-014) | S-014 | RLS policy on day_log (spiritual data, one profile only) |
 | local (S-013) | S-013 | RLS policies on enrollment (isolation and account read) |
 | local (S-012) | S-012 | RLS policy: an account reads its linked profiles; profile check in the global guard |
 | local (S-011) | S-011 | Authentication: Firebase token exchange and rate limits |
@@ -47,7 +48,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-011 | done | local | Tested against the real Auth Emulator; real projects need the Firebase project ids in client_app |
 | S-012 | done | local | Stage and program appear once S-013 registers its facet |
 | S-013 | done | local | Seeded program values are assumed (assumptions 24-29), not E3traf's |
-| S-014 | todo | | |
+| S-014 | done | local | Progress streak and complete days come with S-016 |
 | S-015 | todo | | |
 | S-016 | todo | | |
 | S-017 | todo | | |

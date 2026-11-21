@@ -34,3 +34,5 @@ confirms or changes each line. Add to it; never remove a line without the owner.
 | 27 | **Not E3traf's rules.** The streak counts the core items; level names are "المستوى الأول" to "الثامن" | S-013 | Section 8 makes both configurable without values | no |
 | 28 | Every stage gets its own program row with the same first version, so any profile can be enrolled now | S-013 | The story asks for one stage program; the design has one per stage, and the differences are not known yet | no |
 | 29 | A profile's current enrollment is its most recently started one; history is kept | S-013 | Section 8: a stage change opens a new enrollment and keeps everything | no |
+| 30 | Only today (Cairo) is editable until S-025 adds late marks; a past day is readable | S-014 | The story says `editable` is true for today; the grace period is S-025's | no |
+| 31 | A day already written is drawn with the program version stored on it; an unwritten day uses the profile's current version | S-014 | Section 8: each day keeps the rule version that applied then | no |

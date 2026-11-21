@@ -24,6 +24,7 @@ model Tenant {
   accountProfiles AccountProfile[]
   outbox          Outbox[]
   enrollments     Enrollment[]
+  dayLogs         DayLog[]
 
   @@map("tenant")
 }
@@ -107,6 +108,7 @@ model Profile {
   tenant      Tenant           @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   accounts    AccountProfile[]
   enrollments Enrollment[]
+  dayLogs     DayLog[]
 
   @@unique([tenantId, personRef])
   @@unique([id, tenantId])
@@ -188,6 +190,7 @@ model ProgramVersion {
 
   program     Program      @relation(fields: [programId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   enrollments Enrollment[]
+  dayLogs     DayLog[]
 
   @@unique([programId, version])
   @@map("program_version")
@@ -210,4 +213,25 @@ model Enrollment {
 
   @@unique([profileId, startedAt])
   @@map("enrollment")
+}
+
+// ---------------------------------------------------------------- notebook
+
+/// A profile's day: marks keyed by item, whether it is complete, the version in force.
+model DayLog {
+  tenantId         String   @map("tenant_id") @db.Uuid
+  profileId        String   @map("profile_id") @db.Uuid
+  day              DateTime @db.Date
+  programVersionId String   @map("program_version_id") @db.Uuid
+  marks            Json     @default("{}")
+  complete         Boolean  @default(false)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant         Tenant         @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  profile        Profile        @relation(fields: [profileId, tenantId], references: [id, tenantId], onDelete: Cascade, onUpdate: NoAction)
+  programVersion ProgramVersion @relation(fields: [programVersionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([profileId, day])
+  @@map("day_log")
 }

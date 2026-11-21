@@ -77,18 +77,19 @@ describe('S-012 profiles and the active profile', () => {
       .set('Authorization', f.mother.bearer)
       .expect(200);
     expect(res.body.next_cursor).toBeNull();
+    // Both links share a creation time, so the order falls back to the name.
     expect(res.body.items).toEqual([
       {
-        id: f.child1,
-        display_name: 'مينا عادل',
+        id: f.child2,
+        display_name: 'مريم عادل',
         stage: null,
         role: 'guardian',
         program_id: null,
         features: ['notebook'],
       },
       {
-        id: f.child2,
-        display_name: 'مريم عادل',
+        id: f.child1,
+        display_name: 'مينا عادل',
         stage: null,
         role: 'guardian',
         program_id: null,

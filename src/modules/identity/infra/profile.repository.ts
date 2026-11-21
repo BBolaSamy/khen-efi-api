@@ -14,12 +14,12 @@ export interface LinkedProfile {
 export class ProfileRepository {
   constructor(private readonly db: Db) {}
 
-  /** The account's profiles, oldest link first. Visible through the account policy. */
+  /** The account's profiles: oldest link first, then by name. Visible through the account policy. */
   async listForAccount(accountId: string): Promise<LinkedProfile[]> {
     const rows = await this.db.client.accountProfile.findMany({
       where: { accountId },
       include: { profile: { select: { displayName: true, state: true } } },
-      orderBy: { createdAt: 'asc' },
+      orderBy: [{ createdAt: 'asc' }, { profile: { displayName: 'asc' } }, { profileId: 'asc' }],
     });
     return rows
       .filter((r) => r.profile.state === 'active')
