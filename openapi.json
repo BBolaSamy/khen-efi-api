@@ -2632,6 +2632,124 @@
         ]
       }
     },
+    "/v1/admin/settings/{key}": {
+      "get": {
+        "operationId": "AdminSettings_get",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      },
+      "put": {
+        "operationId": "AdminSettings_set",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSettingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/integration/people/{ref}": {
       "put": {
         "operationId": "Integration_putPerson",
@@ -3386,6 +3504,15 @@
           "invite": {
             "type": "string",
             "description": "The token of a class invite link or QR code"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "guardian",
+              "self"
+            ],
+            "example": "guardian",
+            "description": "self: the child's own account (his own phone). Only from the church's minimum study year (min_independent_study_year); below it, 422 and a guardian links him."
           }
         },
         "required": [
@@ -5711,6 +5838,42 @@
           "ref",
           "feature_key",
           "enabled"
+        ]
+      },
+      "SettingDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "min_independent_study_year"
+          },
+          "value": {
+            "type": "object",
+            "example": 6,
+            "description": "Typed per key"
+          }
+        },
+        "required": [
+          "key",
+          "value"
+        ]
+      },
+      "SetSettingDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "description": "Client-made UUID"
+          },
+          "value": {
+            "type": "object",
+            "example": 6,
+            "description": "min_independent_study_year: an integer from 1 to 18"
+          }
+        },
+        "required": [
+          "op_id",
+          "value"
         ]
       },
       "PhonesDto": {

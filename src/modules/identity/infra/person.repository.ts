@@ -200,6 +200,7 @@ export class PersonRepository {
         displayName: true,
         birthDate: true,
         familyRef: true,
+        studyYear: true,
         phones: { select: { phoneHash: true } },
         _count: { select: { accounts: true } },
       },
@@ -212,6 +213,7 @@ export class PersonRepository {
       name: r.displayName,
       birthDate: r.birthDate,
       familyRef: r.familyRef,
+      studyYear: r.studyYear,
       phoneHashes: r.phones.map((p) => p.phoneHash),
       linked: r._count.accounts > 0,
     }));
@@ -224,6 +226,7 @@ export interface CandidateRow {
   name: string;
   birthDate: Date | null;
   familyRef: string | null;
+  studyYear: number | null;
   phoneHashes: string[];
   linked: boolean;
 }

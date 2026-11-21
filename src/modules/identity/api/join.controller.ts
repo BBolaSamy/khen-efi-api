@@ -33,6 +33,7 @@ export class JoinController {
       phone: body.phone,
       choice: body.choice,
       invite: body.invite,
+      role: body.role,
     });
     return toJoinResultDto(result);
   }

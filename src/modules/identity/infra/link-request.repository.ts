@@ -16,6 +16,7 @@ export interface LinkRequestRow {
   state: LinkState;
   twin: boolean;
   source: LinkSource;
+  role: 'self' | 'guardian';
   typedName: string;
   typedBirthDate: Date;
   phoneHash: string;
@@ -79,6 +80,7 @@ export class LinkRequestRepository {
     state: LinkState;
     twin: boolean;
     source?: LinkSource;
+    role?: 'self' | 'guardian';
     typedName: string;
     typedBirthDate: Date;
     phoneHash: string;
@@ -98,6 +100,7 @@ function toRow(r: {
   state: string;
   twin: boolean;
   source: string;
+  role: string;
   typedName: string;
   typedBirthDate: Date;
   phoneHash: string;
@@ -114,6 +117,7 @@ function toRow(r: {
     state: r.state as LinkState,
     twin: r.twin,
     source: r.source as LinkSource,
+    role: r.role as 'self' | 'guardian',
     typedName: r.typedName,
     typedBirthDate: r.typedBirthDate,
     phoneHash: r.phoneHash,

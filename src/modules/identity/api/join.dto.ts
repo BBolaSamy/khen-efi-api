@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsDateString, IsOptional, IsString, IsUUID, Length } from 'class-validator';
+import { IsDateString, IsIn, IsOptional, IsString, IsUUID, Length } from 'class-validator';
 import { IsArabicName } from './arabic-name.validator';
 
 export class JoinDto {
@@ -38,6 +38,17 @@ export class JoinDto {
   @IsString()
   @Length(10, 2000)
   invite?: string;
+
+  @ApiPropertyOptional({
+    enum: ['guardian', 'self'],
+    example: 'guardian',
+    description:
+      "self: the child's own account (his own phone). Only from the church's minimum study " +
+      'year (min_independent_study_year); below it, 422 and a guardian links him.',
+  })
+  @IsOptional()
+  @IsIn(['guardian', 'self'])
+  role?: 'guardian' | 'self';
 }
 
 export class JoinResultDto {

@@ -120,11 +120,8 @@ export class AdminFeaturesService {
     });
   }
 
-  private async asAdmin<T>(
-    accountId: string,
-    reason: string,
-    fn: (tenantId: string) => Promise<T>,
-  ) {
+  /** Runs as system work for the admin's church; 403 without the admin permission. */
+  async asAdmin<T>(accountId: string, reason: string, fn: (tenantId: string) => Promise<T>) {
     this.access ??= this.moduleRef.get<AdminAccess>(ADMIN_ACCESS, { strict: false });
     const tenantId = await this.uow.run({ accountId }, () => this.access!.adminChurch(accountId));
     if (!tenantId)

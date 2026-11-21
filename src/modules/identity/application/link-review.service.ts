@@ -90,7 +90,7 @@ export class LinkReviewService {
         fields: [{ field: 'person_ref', problems: ['person_ref must be one of the candidates'] }],
       });
     }
-    await this.accounts.addLink(row.accountId, row.tenantId, profileId, 'guardian');
+    await this.accounts.addLink(row.accountId, row.tenantId, profileId, row.role);
     await this.requests.decide(id, {
       state: 'approved',
       decidedBy: deciderId,

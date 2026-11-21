@@ -5,6 +5,7 @@ import { SystemWork } from '../../../platform/database/system-work';
 import { CoreError } from '../../../platform/errors/core-error';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { RateLimiter } from '../../../platform/rate-limit/rate-limiter';
+import { ChurchSettings } from '../../../platform/settings/church-settings';
 import { type Day, dateToDay, dayToDate } from '../../../shared/day';
 import { LinkRequested, ProfileLinked } from '../events';
 import { decideJoin, JOIN_ATTEMPTS_PER_DAY, JOIN_ATTEMPTS_PER_IP_PER_DAY } from '../domain/join';
@@ -27,6 +28,8 @@ export interface JoinEntry {
   choice?: string;
   /** A class invite token (S-035): the search stays inside that class. */
   invite?: string;
+  /** "self": the child's own account (S-073), only from the church's minimum study year. */
+  role?: 'self' | 'guardian';
 }
 
 /** The purpose a class invite token is signed for. */
@@ -59,6 +62,7 @@ export class JoinService {
     private readonly profiles: ProfilesService,
     private readonly outbox: Outbox,
     private readonly tokens: SignedTokens,
+    private readonly settings: ChurchSettings,
   ) {}
 
   async join(
@@ -107,6 +111,23 @@ export class JoinService {
         invite ? evaluateInCohort : evaluate,
       );
       const byRef = new Map(rows.map((r) => [r.personRef, r]));
+      const role = entry.role ?? 'guardian';
+      if (role === 'self') {
+        const min = await this.settings.get(tenantId, 'min_independent_study_year');
+        const young = result.candidates.some((c) => {
+          const year = byRef.get(c.personRef)?.studyYear;
+          return year !== null && year !== undefined && year < min;
+        });
+        if (young) {
+          throw new CoreError(
+            'validation_failed',
+            'Below this study year a guardian links the child',
+            {
+              fields: [{ field: 'role', problems: [`role self needs study year ${min} or above`] }],
+            },
+          );
+        }
+      }
       const target = result.candidate ? byRef.get(result.candidate.personRef)! : null;
       const state = result.question
         ? ('question' as const)
@@ -128,6 +149,7 @@ export class JoinService {
         tier: result.tier,
         state,
         twin: result.twin,
+        role,
         typedName: entry.name.trim(),
         typedBirthDate: dayToDate(entry.birthDate),
         phoneHash,
@@ -140,7 +162,7 @@ export class JoinService {
         });
       }
       if (linked && target) {
-        await this.accounts.addLink(accountId, tenantId, target.profileId, 'guardian');
+        await this.accounts.addLink(accountId, tenantId, target.profileId, role);
         await this.outbox.publish(ProfileLinked, {
           profile_id: target.profileId,
           person_ref: target.personRef,

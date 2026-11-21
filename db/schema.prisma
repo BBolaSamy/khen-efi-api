@@ -43,6 +43,7 @@ model Tenant {
   webhookAttempts   WebhookAttempt[]
   featureSettings   FeatureSetting[]
   featureChanges    FeatureChangeLog[]
+  churchSettings    ChurchSetting[]
   cohorts           Cohort[]
   cohortMembers     CohortMember[]
   supervisions      Supervision[]
@@ -106,6 +107,7 @@ model Account {
   claimsMade   ClaimCode[]   @relation("claim_creator")
   claimsUsed   ClaimCode[]   @relation("claim_user")
   featureChanges FeatureChangeLog[]
+  settingsChanged ChurchSetting[]
 
   @@map("account")
 }
@@ -608,6 +610,8 @@ model LinkRequest {
   twin           Boolean   @default(false)
   /// join: typed by the guardian; sibling: an accepted sibling suggestion.
   source         String    @default("join")
+  /// The link asked for: the guardian's, or the child's own account (S-073).
+  role           String    @default("guardian")
   typedName      String    @map("typed_name")
   typedBirthDate DateTime  @map("typed_birth_date") @db.Date
   phoneHash      String    @map("phone_hash")
@@ -815,4 +819,19 @@ model FeatureChangeLog {
 
   @@unique([tenantId, opId])
   @@map("feature_change_log")
+}
+
+/// A church's general setting (S-073); the keys and their types live in platform/settings.
+model ChurchSetting {
+  tenantId  String   @map("tenant_id") @db.Uuid
+  key       String
+  value     Json
+  updatedBy String?  @map("updated_by") @db.Uuid
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  tenant  Tenant   @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  account Account? @relation(fields: [updatedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenantId, key])
+  @@map("church_setting")
 }
