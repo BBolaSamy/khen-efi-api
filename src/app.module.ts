@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ExampleModule } from './modules/example';
 import { IdentityModule } from './modules/identity';
+import { ProgramsModule } from './modules/programs';
 import { PlatformModule } from './platform/platform.module';
 
 @Module({
-  imports: [PlatformModule, IdentityModule, ExampleModule],
+  imports: [PlatformModule, IdentityModule, ProgramsModule, ExampleModule],
 })
 export class AppModule {}

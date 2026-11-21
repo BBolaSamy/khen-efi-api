@@ -1,0 +1,128 @@
+import { INestApplication } from '@nestjs/common';
+import { PrismaClient } from '@prisma/client';
+import { randomUUID } from 'node:crypto';
+import { createApp } from '../../src/bootstrap';
+import { DEV_TENANT_ID } from '../../src/modules/identity';
+import { parseDefinition } from '../../src/modules/programs/domain/definition';
+import { signedInAccount } from './auth';
+import { asSystem, ownerClient, resetDatabase } from './db';
+import { http } from './http';
+
+describe('S-013 program of a stage', () => {
+  let app: INestApplication;
+  let owner: PrismaClient;
+
+  beforeAll(async () => {
+    owner = ownerClient();
+    app = await createApp();
+    await app.init();
+  });
+
+  beforeEach(() => resetDatabase(owner));
+
+  afterAll(async () => {
+    await app.close();
+    await owner.$disconnect();
+  });
+
+  const programOf = (stage: string) => owner.program.findUniqueOrThrow({ where: { stage } });
+
+  it('seeds one program per stage, each with a valid first version', async () => {
+    const programs = await owner.program.findMany({ include: { versions: true } });
+    expect(programs.map((p) => p.stage).sort()).toEqual([
+      'prep',
+      'primary',
+      'secondary',
+      'servant',
+      'university',
+    ]);
+    for (const program of programs) {
+      expect(program.versions).toHaveLength(1);
+      const definition = parseDefinition(program.versions[0]?.definition);
+      expect(definition.items.map((i) => i.key)).toEqual(
+        expect.arrayContaining(['prayer_prime', 'prayer_compline', 'bible', 'metanoia']),
+      );
+      expect(definition.levels).toMatchObject({ count: 8, parts_per_level: 3, days_per_part: 120 });
+    }
+  });
+
+  it('refuses to change or delete a published version', async () => {
+    const version = await owner.programVersion.findFirstOrThrow();
+    await expect(
+      owner.programVersion.update({ where: { id: version.id }, data: { version: 99 } }),
+    ).rejects.toThrow(/immutable/);
+    await expect(owner.programVersion.delete({ where: { id: version.id } })).rejects.toThrow(
+      /immutable/,
+    );
+  });
+
+  it('GET /v1/programs/{id} returns the current version with an ETag, and 304 when cached', async () => {
+    const me = await signedInAccount(app, owner);
+    const program = await programOf('primary');
+    const res = await http(app)
+      .get(`/v1/programs/${program.id}`)
+      .set('Authorization', me.bearer)
+      .expect(200);
+    expect(res.body).toMatchObject({
+      id: program.id,
+      stage: 'primary',
+      skin: 'skin_primary',
+      version: 1,
+    });
+    expect(res.body.items[0]).toEqual({
+      key: 'prayer_prime',
+      type: 'check',
+      target: 1,
+      core: true,
+    });
+    expect(res.body.streak.milestones).toEqual({ first: [5, 15, 25], every: 10 });
+    const etag = res.headers.etag as string;
+    expect(etag).toBe(`"pv-${res.body.version_id}"`);
+
+    const cached = await http(app)
+      .get(`/v1/programs/${program.id}`)
+      .set('Authorization', me.bearer)
+      .set('If-None-Match', etag)
+      .expect(304);
+    expect(cached.text).toBe('');
+  });
+
+  it('answers 404 for an unknown program and 401 without a session', async () => {
+    const me = await signedInAccount(app, owner);
+    await http(app).get(`/v1/programs/${randomUUID()}`).set('Authorization', me.bearer).expect(404);
+    await http(app).get('/v1/programs/not-a-uuid').set('Authorization', me.bearer).expect(404);
+    await http(app)
+      .get(`/v1/programs/${(await programOf('prep')).id}`)
+      .expect(401);
+  });
+
+  it("enrolls a new profile in its stage's current version, and the picker shows it", async () => {
+    const me = await signedInAccount(app, owner);
+    const profileId = randomUUID();
+    const created = await http(app)
+      .post('/v1/dev/profiles')
+      .set('Authorization', me.bearer)
+      .send({ op_id: profileId, display_name: 'يوحنا جرجس', stage: 'prep', role: 'self' })
+      .expect(201);
+    const prep = await programOf('prep');
+    expect(created.body).toMatchObject({ stage: 'prep', program_id: prep.id });
+
+    const list = await http(app).get('/v1/profiles').set('Authorization', me.bearer).expect(200);
+    expect(list.body.items[0]).toMatchObject({ id: profileId, stage: 'prep', program_id: prep.id });
+
+    const enrollments = await asSystem(owner, DEV_TENANT_ID, (tx) =>
+      tx.enrollment.findMany({ include: { programVersion: true } }),
+    );
+    expect(enrollments).toHaveLength(1);
+    expect(enrollments[0]).toMatchObject({ profileId, level: 1, part: 1 });
+    expect(enrollments[0]?.programVersion.programId).toBe(prep.id);
+
+    // The same op_id again enrolls nothing new.
+    await http(app)
+      .post('/v1/dev/profiles')
+      .set('Authorization', me.bearer)
+      .send({ op_id: profileId, display_name: 'يوحنا جرجس', stage: 'prep', role: 'self' })
+      .expect(201);
+    await expect(asSystem(owner, DEV_TENANT_ID, (tx) => tx.enrollment.count())).resolves.toBe(1);
+  });
+});

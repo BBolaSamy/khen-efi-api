@@ -23,6 +23,7 @@ model Tenant {
   profiles        Profile[]
   accountProfiles AccountProfile[]
   outbox          Outbox[]
+  enrollments     Enrollment[]
 
   @@map("tenant")
 }
@@ -103,8 +104,9 @@ model Profile {
   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  tenant   Tenant           @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  accounts AccountProfile[]
+  tenant      Tenant           @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts    AccountProfile[]
+  enrollments Enrollment[]
 
   @@unique([tenantId, personRef])
   @@unique([id, tenantId])
@@ -159,4 +161,53 @@ model RefreshToken {
 
   @@index([sessionId])
   @@map("refresh_token")
+}
+
+// ---------------------------------------------------------------- programs
+
+/// One program per stage; its rules live in immutable versions.
+model Program {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  stage     String   @unique
+  name      String
+  skin      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  versions ProgramVersion[]
+
+  @@map("program")
+}
+
+/// Items, levels, tree thresholds and streak milestones, as data. Never updated.
+model ProgramVersion {
+  id          String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  programId   String   @map("program_id") @db.Uuid
+  version     Int
+  definition  Json
+  publishedAt DateTime @default(now()) @map("published_at") @db.Timestamptz(6)
+
+  program     Program      @relation(fields: [programId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  enrollments Enrollment[]
+
+  @@unique([programId, version])
+  @@map("program_version")
+}
+
+/// A profile in a program version, with its level. The latest started one is current.
+model Enrollment {
+  id               String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId         String   @map("tenant_id") @db.Uuid
+  profileId        String   @map("profile_id") @db.Uuid
+  programVersionId String   @map("program_version_id") @db.Uuid
+  level            Int      @default(1)
+  part             Int      @default(1)
+  levelSince       DateTime @map("level_since") @db.Date
+  startedAt        DateTime @default(now()) @map("started_at") @db.Timestamptz(6)
+
+  tenant         Tenant         @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  profile        Profile        @relation(fields: [profileId, tenantId], references: [id, tenantId], onDelete: Cascade, onUpdate: NoAction)
+  programVersion ProgramVersion @relation(fields: [programVersionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([profileId, startedAt])
+  @@map("enrollment")
 }

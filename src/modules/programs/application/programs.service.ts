@@ -1,0 +1,98 @@
+import { Injectable, OnModuleInit } from '@nestjs/common';
+import { CoreError } from '../../../platform/errors/core-error';
+import { Outbox } from '../../../platform/outbox/outbox';
+import { cairoToday, dayToDate } from '../../../shared/day';
+import { ProfileFacet, ProfileRef, ProfilesService, Stage } from '../../identity';
+import { parseDefinition, ProgramDefinition } from '../domain/definition';
+import { EnrollmentRecord, EnrollmentRepository } from '../infra/enrollment.repository';
+import { ProgramRepository, ProgramVersionRecord } from '../infra/program.repository';
+import { EnrollmentChanged } from '../events';
+
+export interface ProgramVersion {
+  id: string;
+  programId: string;
+  stage: string;
+  skin: string;
+  version: number;
+  definition: ProgramDefinition;
+}
+
+export interface CurrentEnrollment {
+  level: number;
+  part: number;
+  levelSince: Date;
+  version: ProgramVersion;
+}
+
+function toVersion(record: ProgramVersionRecord): ProgramVersion {
+  return { ...record, definition: parseDefinition(record.definition) };
+}
+
+/** Programs of each stage, their immutable versions, and which version each profile follows. */
+@Injectable()
+export class ProgramsService implements OnModuleInit {
+  constructor(
+    private readonly programs: ProgramRepository,
+    private readonly enrollments: EnrollmentRepository,
+    private readonly profiles: ProfilesService,
+    private readonly outbox: Outbox,
+  ) {}
+
+  onModuleInit(): void {
+    this.profiles.registerFacet('programs', (refs) => this.facets(refs));
+    this.profiles.onProfileCreated('programs.enroll', (p) => this.enroll(p, p.stage));
+  }
+
+  /** The current version of a program. */
+  async latestVersion(programId: string): Promise<ProgramVersion> {
+    const record = await this.programs.latestVersionOfProgram(programId);
+    if (!record) throw new CoreError('not_found', 'Unknown program');
+    return toVersion(record);
+  }
+
+  async versionById(id: string): Promise<ProgramVersion> {
+    const record = await this.programs.versionById(id);
+    if (!record) throw new CoreError('not_found', 'Unknown program version');
+    return toVersion(record);
+  }
+
+  /** Enrolls a profile in its stage's current version, unless it already follows that program. */
+  async enroll(ref: ProfileRef, stage: Stage, now = new Date()): Promise<void> {
+    const version = await this.programs.latestVersionForStage(stage);
+    if (!version) throw new CoreError('not_found', `No program for stage ${stage}`);
+    const current = (await this.enrollments.currentFor([ref.profileId])).get(ref.profileId);
+    if (current?.programId === version.programId) return;
+    await this.enrollments.create({
+      tenantId: ref.tenantId,
+      profileId: ref.profileId,
+      programVersionId: version.id,
+      levelSince: dayToDate(cairoToday(now)),
+    });
+    await this.outbox.publish(EnrollmentChanged, {
+      profile_id: ref.profileId,
+      program_version_id: version.id,
+      stage,
+    });
+  }
+
+  /** What the profile follows today: its version (with the rules) and its level. */
+  async currentEnrollment(profileId: string): Promise<CurrentEnrollment> {
+    const current = (await this.enrollments.currentFor([profileId])).get(profileId);
+    if (!current) throw new CoreError('conflict', 'This profile is not enrolled in a program yet');
+    return {
+      level: current.level,
+      part: current.part,
+      levelSince: current.levelSince,
+      version: await this.versionById(current.programVersionId),
+    };
+  }
+
+  private async facets(refs: ProfileRef[]): Promise<Map<string, Partial<ProfileFacet>>> {
+    const current = await this.enrollments.currentFor(refs.map((r) => r.profileId));
+    const facet = (e: EnrollmentRecord): Partial<ProfileFacet> => ({
+      stage: e.stage as Stage,
+      programId: e.programId,
+    });
+    return new Map([...current].map(([id, e]) => [id, facet(e)]));
+  }
+}

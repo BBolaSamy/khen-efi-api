@@ -1,0 +1,54 @@
+import { Injectable } from '@nestjs/common';
+import { Db } from '../../../platform/database/db';
+
+export interface EnrollmentRecord {
+  profileId: string;
+  programVersionId: string;
+  programId: string;
+  stage: string;
+  level: number;
+  part: number;
+  levelSince: Date;
+}
+
+/** enrollment: personal data under row-level security. */
+@Injectable()
+export class EnrollmentRepository {
+  constructor(private readonly db: Db) {}
+
+  /** The latest enrollment of each profile that the current scope may read. */
+  async currentFor(profileIds: string[]): Promise<Map<string, EnrollmentRecord>> {
+    if (profileIds.length === 0) return new Map();
+    const rows = await this.db.client.enrollment.findMany({
+      where: { profileId: { in: profileIds } },
+      orderBy: { startedAt: 'desc' },
+      distinct: ['profileId'],
+      include: {
+        programVersion: { select: { programId: true, program: { select: { stage: true } } } },
+      },
+    });
+    return new Map(
+      rows.map((r) => [
+        r.profileId,
+        {
+          profileId: r.profileId,
+          programVersionId: r.programVersionId,
+          programId: r.programVersion.programId,
+          stage: r.programVersion.program.stage,
+          level: r.level,
+          part: r.part,
+          levelSince: r.levelSince,
+        },
+      ]),
+    );
+  }
+
+  async create(input: {
+    tenantId: string;
+    profileId: string;
+    programVersionId: string;
+    levelSince: Date;
+  }): Promise<void> {
+    await this.db.client.enrollment.create({ data: input });
+  }
+}

@@ -74,6 +74,24 @@ export async function seed(): Promise<void> {
       });
     }
 
+    // Each profile follows its stage's current program version.
+    const stages: Record<string, string> = {
+      [SEED.profiles.child1]: 'primary',
+      [SEED.profiles.child2]: 'prep',
+      [SEED.profiles.servant]: 'servant',
+    };
+    for (const [profileId, stage] of Object.entries(stages)) {
+      const enrolled = await tx.enrollment.count({ where: { profileId } });
+      if (enrolled > 0) continue;
+      const version = await tx.programVersion.findFirstOrThrow({
+        where: { program: { stage } },
+        orderBy: { version: 'desc' },
+      });
+      await tx.enrollment.create({
+        data: { tenantId: t, profileId, programVersionId: version.id, levelSince: new Date() },
+      });
+    }
+
     const links = [
       { accountId: SEED.accounts.mother, profileId: SEED.profiles.child1, role: 'guardian' },
       { accountId: SEED.accounts.mother, profileId: SEED.profiles.child2, role: 'guardian' },

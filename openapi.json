@@ -237,6 +237,77 @@
           "dev"
         ]
       }
+    },
+    "/v1/programs/{programId}": {
+      "get": {
+        "operationId": "Programs_get",
+        "parameters": [
+          {
+            "name": "programId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "headers": {
+              "ETag": {
+                "description": "Version tag"
+              }
+            },
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramDto"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The cached version is still current"
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "programs"
+        ]
+      }
     }
   },
   "info": {
@@ -473,6 +544,215 @@
           "display_name",
           "stage",
           "role"
+        ]
+      },
+      "ProgramItemDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "bible"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "check",
+              "count"
+            ],
+            "example": "count"
+          },
+          "target": {
+            "type": "number",
+            "example": 2,
+            "description": "Value that fills the item for a day"
+          },
+          "core": {
+            "type": "boolean",
+            "example": true,
+            "description": "Core items decide whether a day is complete"
+          }
+        },
+        "required": [
+          "key",
+          "type",
+          "target",
+          "core"
+        ]
+      },
+      "ProgramLevelsDto": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number",
+            "example": 8
+          },
+          "parts_per_level": {
+            "type": "number",
+            "example": 3
+          },
+          "days_per_part": {
+            "type": "number",
+            "example": 120,
+            "description": "Complete days needed to finish one part"
+          },
+          "names": {
+            "example": [
+              "المستوى الأول",
+              "المستوى الثاني"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "count",
+          "parts_per_level",
+          "days_per_part",
+          "names"
+        ]
+      },
+      "TreeStageDto": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "number",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "seed"
+          },
+          "from_complete_days": {
+            "type": "number",
+            "example": 0
+          }
+        },
+        "required": [
+          "stage",
+          "name",
+          "from_complete_days"
+        ]
+      },
+      "ProgramTreeDto": {
+        "type": "object",
+        "properties": {
+          "stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TreeStageDto"
+            }
+          },
+          "fruit_after_streak": {
+            "type": "number",
+            "example": 7,
+            "description": "Streak length that gives a fruit"
+          }
+        },
+        "required": [
+          "stages",
+          "fruit_after_streak"
+        ]
+      },
+      "StreakMilestonesDto": {
+        "type": "object",
+        "properties": {
+          "first": {
+            "example": [
+              5,
+              15,
+              25
+            ],
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "every": {
+            "type": "number",
+            "example": 10,
+            "description": "After the last \"first\" milestone, one every N days"
+          }
+        },
+        "required": [
+          "first",
+          "every"
+        ]
+      },
+      "ProgramStreakDto": {
+        "type": "object",
+        "properties": {
+          "counted_items": {
+            "example": [
+              "prayer_prime",
+              "prayer_compline",
+              "bible"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "milestones": {
+            "$ref": "#/components/schemas/StreakMilestonesDto"
+          }
+        },
+        "required": [
+          "counted_items",
+          "milestones"
+        ]
+      },
+      "ProgramDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "01937000-0000-7000-8000-000000001001"
+          },
+          "stage": {
+            "type": "string",
+            "example": "primary"
+          },
+          "skin": {
+            "type": "string",
+            "example": "skin_primary",
+            "description": "Which skin package draws this stage"
+          },
+          "version": {
+            "type": "number",
+            "example": 1
+          },
+          "version_id": {
+            "type": "string",
+            "description": "Id of this immutable version"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgramItemDto"
+            }
+          },
+          "levels": {
+            "$ref": "#/components/schemas/ProgramLevelsDto"
+          },
+          "tree": {
+            "$ref": "#/components/schemas/ProgramTreeDto"
+          },
+          "streak": {
+            "$ref": "#/components/schemas/ProgramStreakDto"
+          }
+        },
+        "required": [
+          "id",
+          "stage",
+          "skin",
+          "version",
+          "version_id",
+          "items",
+          "levels",
+          "tree",
+          "streak"
         ]
       },
       "ErrorCode": {

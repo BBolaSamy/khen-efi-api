@@ -14,7 +14,7 @@ export function appClient(url = process.env.DATABASE_URL): PrismaClient {
  * Reference data that migrations insert (client apps, programs). Tests keep it, exactly as
  * every server has it.
  */
-export const REFERENCE_TABLES = ['_prisma_migrations', 'client_app'];
+export const REFERENCE_TABLES = ['_prisma_migrations', 'client_app', 'program', 'program_version'];
 
 /**
  * Empties every table of the test database except reference data.

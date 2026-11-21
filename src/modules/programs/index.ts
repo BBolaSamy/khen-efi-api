@@ -1,0 +1,6 @@
+// The only file other modules may import.
+export { ProgramsModule } from './programs.module';
+export { ProgramsService } from './application/programs.service';
+export type { CurrentEnrollment, ProgramVersion } from './application/programs.service';
+export type { ProgramDefinition, ProgramItem } from './domain/definition';
+export { EnrollmentChanged } from './events';

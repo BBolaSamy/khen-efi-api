@@ -1,0 +1,46 @@
+/**
+ * A "day" is a calendar date in Africa/Cairo, written YYYY-MM-DD (CLAUDE.md rule 8).
+ * Pure functions with no I/O, safe for domain code.
+ */
+export type Day = string;
+
+const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+const cairoDate = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Africa/Cairo',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+/** Today's date in Cairo at the given instant. */
+export function cairoToday(now: Date = new Date()): Day {
+  return cairoDate.format(now);
+}
+
+/** A real calendar date in YYYY-MM-DD form (rejects 2026-02-30). */
+export function isDay(value: string): boolean {
+  const m = DAY.exec(value);
+  if (!m) return false;
+  const date = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return date.toISOString().slice(0, 10) === value;
+}
+
+export function addDays(day: Day, n: number): Day {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + n);
+  return date.toISOString().slice(0, 10);
+}
+
+/** Whole days from a to b (b - a). */
+export function daysBetween(a: Day, b: Day): number {
+  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+}
+
+/** The Day as a Date at UTC midnight, for @db.Date columns. */
+export function dayToDate(day: Day): Date {
+  return new Date(`${day}T00:00:00Z`);
+}
+
+export function dateToDay(date: Date): Day {
+  return date.toISOString().slice(0, 10);
+}
