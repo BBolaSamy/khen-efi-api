@@ -3,6 +3,7 @@ import { Outbox } from '../../../platform/outbox/outbox';
 import { CoreError } from '../../../platform/errors/core-error';
 import { cairoToday, Day, isDay } from '../../../shared/day';
 import { CurrentEnrollment, ProgramsService, ProgramVersion } from '../../programs';
+import { HistoryDay, ProgressService, ProgressSnapshot, StreakState } from '../../progress';
 import { applyMark, DayItem, dayItems, dayKind, isEditable, Marks } from '../domain/day';
 import { DayMarked } from '../events';
 import { DayLogRepository } from '../infra/day-log.repository';
@@ -15,6 +16,8 @@ export interface ProgressBlock {
   part: number;
   completeDays: number;
   daysNeeded: number;
+  /** The streak milestone this mark reached; null otherwise and on reads. */
+  streakMilestone: number | null;
 }
 
 /** Everything the notebook screen needs for one day (design section 11). */
@@ -39,6 +42,7 @@ export class NotebookService {
     private readonly days: DayLogRepository,
     private readonly marks: MarkEventRepository,
     private readonly programs: ProgramsService,
+    private readonly progress: ProgressService,
     private readonly outbox: Outbox,
   ) {}
 
@@ -51,7 +55,16 @@ export class NotebookService {
     const version = log
       ? await this.programs.versionById(log.programVersionId)
       : enrollment.version;
-    return this.view(day, today, version, log?.marks ?? {}, log?.complete ?? false, enrollment);
+    const progress = await this.progress.read(profileId, today);
+    return this.view(
+      day,
+      today,
+      version,
+      log?.marks ?? {},
+      log?.complete ?? false,
+      enrollment,
+      progress,
+    );
   }
 
   /**
@@ -93,7 +106,30 @@ export class NotebookService {
     }
     await this.days.save(profileId, day, applied.marks, applied.complete);
 
-    const view = this.view(day, today, version, applied.marks, applied.complete, enrollment);
+    // Streak in the same transaction as the mark (design section 8, step 4).
+    const progress = await this.progress.applyMark(
+      {
+        tenantId,
+        profileId,
+        day,
+        today,
+        countedItems: version.definition.streak.counted_items,
+        milestones: version.definition.streak.milestones,
+        before: { marks: log.marks, complete: log.complete },
+        after: { marks: applied.marks, complete: applied.complete },
+      },
+      () => this.history(profileId),
+    );
+
+    const view = this.view(
+      day,
+      today,
+      version,
+      applied.marks,
+      applied.complete,
+      enrollment,
+      progress,
+    );
     await this.marks.record({
       tenantId,
       profileId,
@@ -120,6 +156,7 @@ export class NotebookService {
     marks: Marks,
     complete: boolean,
     enrollment: CurrentEnrollment,
+    progress: ProgressSnapshot,
   ): DayView {
     return {
       day,
@@ -127,15 +164,41 @@ export class NotebookService {
       items: dayItems(version.definition.items, marks),
       complete,
       progress: {
-        // Streak and complete days are filled by the progress module (S-016).
-        streak: 0,
-        longestStreak: 0,
+        streak: progress.streak,
+        longestStreak: progress.longestStreak,
         level: enrollment.level,
         part: enrollment.part,
-        completeDays: 0,
+        // Every complete day counts toward part 1 until levels move (S-020).
+        completeDays: progress.completeDays,
         daysNeeded: enrollment.version.definition.levels.days_per_part,
+        streakMilestone: progress.milestone,
       },
     };
+  }
+
+  /** Recalculates the profile's progress from day_log. Used by `npm run progress:rebuild`. */
+  async rebuildProgress(tenantId: string, profileId: string): Promise<StreakState> {
+    return this.progress.rebuild(tenantId, profileId, await this.history(profileId));
+  }
+
+  /** Profiles that have days, in the current scope. */
+  profilesWithDays(): Promise<string[]> {
+    return this.days.profilesWithDays();
+  }
+
+  /** Every day with the counted items of the version it was written under. */
+  private async history(profileId: string): Promise<HistoryDay[]> {
+    const days = await this.days.allDays(profileId);
+    const counted = new Map<string, string[]>();
+    for (const id of new Set(days.map((d) => d.programVersionId))) {
+      counted.set(id, (await this.programs.versionById(id)).definition.streak.counted_items);
+    }
+    return days.map((d) => ({
+      day: d.day,
+      marks: d.marks,
+      complete: d.complete,
+      countedItems: counted.get(d.programVersionId) ?? [],
+    }));
   }
 
   private assertReadable(day: string, today: Day): void {

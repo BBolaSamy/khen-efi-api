@@ -23,6 +23,7 @@ when green; they are listed here so a person reads them afterwards.
 | --- | --- | --- |
 | local (S-001) | S-001 | Adds src/platform (config, database client, health) |
 | local (S-003) | S-003 | First RLS policies, runtime role check, system mode setting |
+| local (S-016) | S-016 | RLS policy on progress; row lock on progress during a mark |
 | local (S-015) | S-015 | RLS policy on mark_event; row lock on day_log during a mark |
 | local (S-014) | S-014 | RLS policy on day_log (spiritual data, one profile only) |
 | local (S-013) | S-013 | RLS policies on enrollment (isolation and account read) |
@@ -51,7 +52,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-013 | done | local | Seeded program values are assumed (assumptions 24-29), not E3traf's |
 | S-014 | done | local | Progress streak and complete days come with S-016 |
 | S-015 | done | local | Concurrent duplicate op_id and full rollback covered by tests |
-| S-016 | todo | | |
+| S-016 | done | local | Streak rules assumed from section 8 (assumptions 34-37); swap for E3traf's when the source arrives |
 | S-017 | todo | | |
 | S-018 | todo | | |
 | S-019 | todo | | |

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Db } from '../../../platform/database/db';
-import { Day, dayToDate } from '../../../shared/day';
+import { dateToDay, Day, dayToDate } from '../../../shared/day';
 import type { Marks } from '../domain/day';
 
 export interface DayLogRecord {
@@ -63,5 +63,28 @@ export class DayLogRepository {
       where: { profileId_day: { profileId, day: dayToDate(day) } },
       data: { marks: marks, complete },
     });
+  }
+
+  /** Every day of the profile, oldest first: the history progress rebuilds from. */
+  async allDays(profileId: string): Promise<DayLogRecord[]> {
+    const rows = await this.db.client.dayLog.findMany({
+      where: { profileId },
+      orderBy: { day: 'asc' },
+    });
+    return rows.map((r) => ({
+      day: dateToDay(r.day),
+      programVersionId: r.programVersionId,
+      marks: r.marks as Marks,
+      complete: r.complete,
+    }));
+  }
+
+  /** Profiles with at least one day, in the current scope (system mode for a whole church). */
+  async profilesWithDays(): Promise<string[]> {
+    const rows = await this.db.client.dayLog.findMany({
+      distinct: ['profileId'],
+      select: { profileId: true },
+    });
+    return rows.map((r) => r.profileId);
   }
 }

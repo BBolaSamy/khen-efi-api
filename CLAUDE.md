@@ -103,6 +103,7 @@ npm test                          # unit tests
 npm run test:int                  # integration tests against real PostgreSQL
 npm run db:migrate                # apply migrations as core_owner
 npm run db:seed                   # fake data for local work
+npm run progress:rebuild          # recalculate every profile's progress from day_log
 npm run openapi                   # write openapi.json
 npm run openapi:check             # fail if openapi.json is out of date
 npm run openapi:breaking          # fail on a breaking change under /v1 against staging

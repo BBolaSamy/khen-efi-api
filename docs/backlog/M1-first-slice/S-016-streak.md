@@ -10,11 +10,11 @@
 **As a makhdoum, I see my streak grow when I mark days in a row.**
 
 ## Backend
-- [ ] Table `progress` with current streak, longest streak and number of complete days.
-- [ ] The streak rule is a pure function ported from E3traf, with unit tests on its cases (first day, consecutive days, a missed day, marking yesterday within the allowed window).
-- [ ] `notebook` calls `progress` inside the mark transaction; the day response carries the new streak.
-- [ ] `progress` can be rebuilt from `day_log` by a command, and the rebuilt result equals the stored one in a test.
-- [ ] Streak milestones come from the program version, not from code.
+- [x] Table `progress` with current streak, longest streak and number of complete days.
+- [x] The streak rule is a pure function ported from E3traf, with unit tests on its cases (first day, consecutive days, a missed day, marking yesterday within the allowed window).
+- [x] `notebook` calls `progress` inside the mark transaction; the day response carries the new streak.
+- [x] `progress` can be rebuilt from `day_log` by a command, and the rebuilt result equals the stored one in a test.
+- [x] Streak milestones come from the program version, not from code.
 ## App
 - [ ] The home screen shows the streak from the day response and celebrates a milestone when the response says one was reached.
 ## Notes

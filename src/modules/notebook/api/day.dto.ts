@@ -21,6 +21,13 @@ export class DayProgressDto {
   complete_days!: number;
   @ApiProperty({ example: 120, description: 'Complete days the part needs' })
   days_needed!: number;
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    example: 15,
+    description: 'Set when this mark made the streak reach a milestone: celebrate it',
+  })
+  streak_milestone!: number | null;
 }
 
 /** One day of the notebook: everything the screen draws. The app calculates nothing. */
@@ -53,6 +60,7 @@ export function toDayDto(view: DayView): DayDto {
       part: view.progress.part,
       complete_days: view.progress.completeDays,
       days_needed: view.progress.daysNeeded,
+      streak_milestone: view.progress.streakMilestone,
     },
   };
 }

@@ -963,6 +963,12 @@
             "type": "number",
             "example": 120,
             "description": "Complete days the part needs"
+          },
+          "streak_milestone": {
+            "type": "number",
+            "nullable": true,
+            "example": 15,
+            "description": "Set when this mark made the streak reach a milestone: celebrate it"
           }
         },
         "required": [
@@ -971,7 +977,8 @@
           "level",
           "part",
           "complete_days",
-          "days_needed"
+          "days_needed",
+          "streak_milestone"
         ]
       },
       "DayDto": {

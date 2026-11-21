@@ -27,7 +27,8 @@
     "openapi:check": "ts-node --transpile-only scripts/openapi.ts --check",
     "openapi:breaking": "ts-node --transpile-only scripts/openapi-breaking.ts",
     "check:all": "npm run lint && npm run typecheck && npm test && npm run check:boundaries && npm run openapi:check && npm run openapi:breaking && npm run db:check-schema && npm run test:int",
-    "emulator:auth": "npx --yes firebase-tools@15.30.2 emulators:start --only auth --project demo-makhdoum"
+    "emulator:auth": "npx --yes firebase-tools@15.30.2 emulators:start --only auth --project demo-makhdoum",
+    "progress:rebuild": "ts-node --transpile-only scripts/rebuild-progress.ts"
   },
   "prisma": {
     "schema": "db/schema.prisma"

@@ -61,6 +61,7 @@ describe('S-014 read a day', () => {
       part: 1,
       complete_days: 0,
       days_needed: 120,
+      streak_milestone: null,
     });
   });
 

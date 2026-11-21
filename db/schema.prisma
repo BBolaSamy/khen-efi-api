@@ -26,6 +26,7 @@ model Tenant {
   enrollments     Enrollment[]
   dayLogs         DayLog[]
   markEvents      MarkEvent[]
+  progress        Progress[]
 
   @@map("tenant")
 }
@@ -111,6 +112,7 @@ model Profile {
   enrollments Enrollment[]
   dayLogs     DayLog[]
   markEvents  MarkEvent[]
+  progress    Progress[]
 
   @@unique([tenantId, personRef])
   @@unique([id, tenantId])
@@ -256,4 +258,22 @@ model MarkEvent {
   @@unique([profileId, opId])
   @@index([profileId, day])
   @@map("mark_event")
+}
+
+// ---------------------------------------------------------------- progress
+
+/// Streak and complete days of a profile: calculated from day_log, rebuildable.
+model Progress {
+  tenantId       String    @map("tenant_id") @db.Uuid
+  profileId      String    @id @map("profile_id") @db.Uuid
+  currentStreak  Int       @default(0) @map("current_streak")
+  longestStreak  Int       @default(0) @map("longest_streak")
+  lastCountedDay DateTime? @map("last_counted_day") @db.Date
+  completeDays   Int       @default(0) @map("complete_days")
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  profile Profile @relation(fields: [profileId, tenantId], references: [id, tenantId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("progress")
 }
