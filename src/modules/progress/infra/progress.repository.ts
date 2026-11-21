@@ -18,6 +18,7 @@ interface ProgressRow {
   tree_missed_in_row: number;
   tree_dead: boolean;
   trees_planted: number;
+  part_complete_days: number;
 }
 
 const day = (d: Date | null): Day | null => (d ? dateToDay(d) : null);
@@ -62,6 +63,7 @@ export class ProgressRepository {
       treeMissedInRow: tree.missedInRow,
       treeDead: tree.dead,
       treesPlanted: tree.treesPlanted,
+      partCompleteDays: state.partCompleteDays,
     };
     await this.db.client.progress.upsert({
       where: { profileId },
@@ -90,6 +92,7 @@ export class ProgressRepository {
         dead: row.tree_dead,
         treesPlanted: row.trees_planted,
       },
+      partCompleteDays: row.part_complete_days,
       closedThrough: null,
     };
   }

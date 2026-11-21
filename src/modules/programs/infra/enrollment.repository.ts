@@ -51,4 +51,23 @@ export class EnrollmentRepository {
   }): Promise<void> {
     await this.db.client.enrollment.create({ data: input });
   }
+
+  /** Moves the profile's current enrollment to a new level and part. */
+  async updateCurrentLevel(
+    profileId: string,
+    level: number,
+    part: number,
+    levelSince: Date,
+  ): Promise<void> {
+    const current = await this.db.client.enrollment.findFirst({
+      where: { profileId },
+      orderBy: { startedAt: 'desc' },
+      select: { id: true },
+    });
+    if (!current) throw new Error('No enrollment to update');
+    await this.db.client.enrollment.update({
+      where: { id: current.id },
+      data: { level, part, levelSince },
+    });
+  }
 }

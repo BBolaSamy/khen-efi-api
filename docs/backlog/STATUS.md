@@ -57,7 +57,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-017 | done | local | Writing a rule over HTTP comes with S-062 (permissions) |
 | S-018 | done | local | Cases assumed from section 8 (assumption 41); compare with E3traf in S-026 |
 | S-019 | done | local | Tree rules assumed (assumptions 42-44); end-of-day thirst and death apply from S-021 |
-| S-020 | todo | | |
+| S-020 | done | local | Promotion runs from the nightly close (S-021); assumptions 45-46 |
 | S-021 | todo | | |
 | S-022 | todo | | |
 | S-023 | todo | | |

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { CoreError } from '../../../platform/errors/core-error';
-import { cairoToday, Day, isDay } from '../../../shared/day';
+import { cairoToday, dateToDay, Day, isDay } from '../../../shared/day';
 import { CurrentEnrollment, ProgramsService } from '../../programs';
 import {
   HistoryDay,
@@ -144,6 +144,7 @@ export class NotebookService {
         profileId,
         day,
         today,
+        levelSince: dateToDay(enrollment.levelSince),
         countedItems: version.definition.streak.counted_items,
         rules: this.rulesOf(enrollment),
         before: { marks: log.marks, complete: log.complete },
@@ -199,8 +200,7 @@ export class NotebookService {
         longestStreak: progress.longestStreak,
         level: enrollment.level,
         part: enrollment.part,
-        // Every complete day counts toward part 1 until levels move (S-020).
-        completeDays: progress.completeDays,
+        completeDays: progress.partCompleteDays,
         daysNeeded: enrollment.version.definition.levels.days_per_part,
         streakMilestone: progress.milestone,
         tree: progress.tree,
@@ -302,6 +302,7 @@ export class NotebookService {
       profileId,
       await this.history(profileId),
       this.rulesOf(enrollment),
+      dateToDay(enrollment.levelSince),
     );
   }
 

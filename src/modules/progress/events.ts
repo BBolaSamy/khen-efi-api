@@ -1,5 +1,7 @@
-/**
- * Events this module will emit: day.closed, level.up, medal.awarded (stories S-020 to
- * S-022). None yet: the streak is part of the mark's answer, not an event.
- */
-export {};
+import { defineEvent } from '../../platform/outbox/event';
+
+/** A profile reached a new part or level (at the nightly close). Ids and numbers only. */
+export const LevelUp = defineEvent<
+  'level.up',
+  { profile_id: string; level: number; part: number; from_level: number; from_part: number }
+>('level.up');

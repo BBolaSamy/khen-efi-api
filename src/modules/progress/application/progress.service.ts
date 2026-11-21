@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { Day } from '../../../shared/day';
+import { Outbox } from '../../../platform/outbox/outbox';
+import { addDays, Day, dayToDate } from '../../../shared/day';
+import { ProgramsService } from '../../programs';
+import { LevelConfig, LevelPosition, promotion } from '../domain/levels';
+import { LevelUp } from '../events';
 import { ProgressState } from '../domain/progress-state';
 import {
   applyDayChange,
@@ -33,6 +37,8 @@ export interface MarkedDay {
   profileId: string;
   day: Day;
   today: Day;
+  /** Start of the current part: complete days from here count toward it. */
+  levelSince: Day;
   countedItems: string[];
   rules: ProgressRules;
   before: { marks: Marks; complete: boolean };
@@ -51,7 +57,10 @@ export interface TreeView {
 export interface ProgressSnapshot {
   streak: number;
   longestStreak: number;
+  /** Every complete day. */
   completeDays: number;
+  /** Complete days counted toward the current part. */
+  partCompleteDays: number;
   /** The streak milestone this mark reached, if any. */
   milestone: number | null;
   tree: TreeView;
@@ -63,7 +72,11 @@ export interface ProgressSnapshot {
  */
 @Injectable()
 export class ProgressService {
-  constructor(private readonly progress: ProgressRepository) {}
+  constructor(
+    private readonly progress: ProgressRepository,
+    private readonly programs: ProgramsService,
+    private readonly outbox: Outbox,
+  ) {}
 
   async read(profileId: string, today: Day, rules: ProgressRules): Promise<ProgressSnapshot> {
     const state = await this.progress.find(profileId);
@@ -95,10 +108,12 @@ export class ProgressService {
       },
       input.rules.tree,
     );
+    const completeDelta = Number(input.after.complete) - Number(input.before.complete);
+    const inPart = input.day >= input.levelSince ? completeDelta : 0;
     const after: ProgressState =
       streak === 'rebuild' || tree === 'rebuild'
-        ? this.fromHistory(await history(), before.closedThrough, input.rules)
-        : { ...before, streak, tree };
+        ? this.fromHistory(await history(), before.closedThrough, input.rules, input.levelSince)
+        : { ...before, streak, tree, partCompleteDays: before.partCompleteDays + inPart };
     await this.progress.save(input.tenantId, input.profileId, after);
     const shownBefore = displayedStreak(before.streak, input.today);
     const shownAfter = displayedStreak(after.streak, input.today);
@@ -116,9 +131,10 @@ export class ProgressService {
     profileId: string,
     days: HistoryDay[],
     rules: ProgressRules,
+    levelSince: Day,
   ): Promise<ProgressState> {
     const current = await this.progress.lock(tenantId, profileId);
-    const state = this.fromHistory(days, current.closedThrough, rules);
+    const state = this.fromHistory(days, current.closedThrough, rules, levelSince);
     await this.progress.save(tenantId, profileId, state);
     return state;
   }
@@ -127,12 +143,43 @@ export class ProgressService {
     return this.progress.find(profileId);
   }
 
+  /**
+   * Promotes the profile when its current part is full: moves the enrollment to the next
+   * part or level from the day after `closedDay`, restarts the part count, emits level.up.
+   * Called by the nightly close (S-021). Returns the new position, or null.
+   */
+  async promoteIfDue(input: {
+    tenantId: string;
+    profileId: string;
+    closedDay: Day;
+    levels: LevelConfig;
+  }): Promise<LevelPosition | null> {
+    const state = await this.progress.lock(input.tenantId, input.profileId);
+    const enrollment = await this.programs.currentEnrollment(input.profileId);
+    const from = { level: enrollment.level, part: enrollment.part };
+    const next = promotion(from, state.partCompleteDays, input.levels);
+    if (!next) return null;
+    const since = addDays(input.closedDay, 1);
+    await this.programs.setLevel(input.profileId, next.level, next.part, dayToDate(since));
+    await this.progress.save(input.tenantId, input.profileId, { ...state, partCompleteDays: 0 });
+    await this.outbox.publish(LevelUp, {
+      profile_id: input.profileId,
+      level: next.level,
+      part: next.part,
+      from_level: from.level,
+      from_part: from.part,
+    });
+    return next;
+  }
+
   private fromHistory(
     days: HistoryDay[],
     closedThrough: Day | null,
     rules: ProgressRules,
+    levelSince: Day,
   ): ProgressState {
     return {
+      partCompleteDays: days.filter((d) => d.complete && d.day >= levelSince).length,
       streak: rebuildStreak(
         days.map((d) => ({
           day: d.day,
@@ -156,6 +203,7 @@ export class ProgressService {
       streak: displayedStreak(state.streak, today),
       longestStreak: state.streak.longest,
       completeDays: state.streak.completeDays,
+      partCompleteDays: state.partCompleteDays,
       milestone,
       tree: {
         stage: tree.stage,

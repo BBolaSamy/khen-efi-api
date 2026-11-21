@@ -10,3 +10,5 @@ export type {
 } from './application/progress.service';
 export type { ProgressState } from './domain/progress-state';
 export type { StreakState } from './domain/streak';
+export type { LevelConfig, LevelPosition } from './domain/levels';
+export { LevelUp } from './events';

@@ -6,6 +6,8 @@ import { NO_TREE, TreeState } from './tree';
 export interface ProgressState {
   streak: StreakState;
   tree: TreeState;
+  /** Complete days on or after the start of the current part (enrollment.level_since). */
+  partCompleteDays: number;
   /** The last day the nightly close handled (S-021); null before the first close. */
   closedThrough: Day | null;
 }
@@ -13,5 +15,6 @@ export interface ProgressState {
 export const EMPTY_PROGRESS: ProgressState = {
   streak: { ...EMPTY_STREAK },
   tree: { ...NO_TREE },
+  partCompleteDays: 0,
   closedThrough: null,
 };

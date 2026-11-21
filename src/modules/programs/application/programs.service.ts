@@ -87,6 +87,11 @@ export class ProgramsService implements OnModuleInit {
     };
   }
 
+  /** Sets the level and part of the current enrollment; the part starts on `since`. */
+  async setLevel(profileId: string, level: number, part: number, since: Date): Promise<void> {
+    await this.enrollments.updateCurrentLevel(profileId, level, part, since);
+  }
+
   private async facets(refs: ProfileRef[]): Promise<Map<string, Partial<ProfileFacet>>> {
     const current = await this.enrollments.currentFor(refs.map((r) => r.profileId));
     const facet = (e: EnrollmentRecord): Partial<ProfileFacet> => ({

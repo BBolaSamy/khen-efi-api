@@ -285,6 +285,7 @@ model Progress {
   treeMissedInRow     Int       @default(0) @map("tree_missed_in_row")
   treeDead            Boolean   @default(false) @map("tree_dead")
   treesPlanted        Int       @default(0) @map("trees_planted")
+  partCompleteDays    Int       @default(0) @map("part_complete_days")
   updatedAt           DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
