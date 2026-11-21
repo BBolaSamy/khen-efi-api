@@ -4,4 +4,4 @@ export { NotebookService } from './application/notebook.service';
 export { NightlyClose, NIGHTLY_CLOSE } from './application/nightly-close';
 export type { CloseReport } from './application/nightly-close';
 export type { DayView } from './application/notebook.service';
-export { DayMarked } from './events';
+export { DayMarked, SacramentRecorded } from './events';

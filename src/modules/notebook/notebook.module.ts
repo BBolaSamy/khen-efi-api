@@ -4,18 +4,23 @@ import { ProgressModule } from '../progress';
 import { DaysController } from './api/days.controller';
 import { ProgressController } from './api/progress.controller';
 import { RuleController } from './api/rule.controller';
+import { SacramentsController } from './api/sacraments.controller';
 import { NightlyClose } from './application/nightly-close';
 import { NotebookService } from './application/notebook.service';
+import { SacramentsService } from './application/sacraments.service';
 import { DayLogRepository } from './infra/day-log.repository';
 import { MarkEventRepository } from './infra/mark-event.repository';
 import { RuleVersionRepository } from './infra/rule-version.repository';
+import { SacramentRepository } from './infra/sacrament.repository';
 
 @Module({
   imports: [ProgramsModule, ProgressModule],
-  controllers: [DaysController, RuleController, ProgressController],
+  controllers: [DaysController, RuleController, ProgressController, SacramentsController],
   providers: [
     NotebookService,
     NightlyClose,
+    SacramentsService,
+    SacramentRepository,
     DayLogRepository,
     MarkEventRepository,
     RuleVersionRepository,

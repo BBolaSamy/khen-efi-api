@@ -29,6 +29,7 @@ model Tenant {
   progress        Progress[]
   ruleVersions    RuleVersion[]
   medalAwards     MedalAward[]
+  sacraments      SacramentEvent[]
 
   @@map("tenant")
 }
@@ -118,6 +119,7 @@ model Profile {
   progress     Progress[]
   ruleVersions RuleVersion[]
   medalAwards  MedalAward[]
+  sacraments   SacramentEvent[]
 
   @@unique([tenantId, personRef])
   @@unique([id, tenantId])
@@ -345,4 +347,23 @@ model MedalAward {
 
   @@unique([profileId, medalKey])
   @@map("medal_award")
+}
+
+/// A confession or communion date. Dates only, never content.
+model SacramentEvent {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  profileId String   @map("profile_id") @db.Uuid
+  kind      String
+  date      DateTime @db.Date
+  source    String
+  opId      String?  @map("op_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  profile Profile @relation(fields: [profileId, tenantId], references: [id, tenantId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([profileId, kind, date])
+  @@unique([profileId, opId])
+  @@map("sacrament_event")
 }

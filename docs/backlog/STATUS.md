@@ -23,6 +23,7 @@ when green; they are listed here so a person reads them afterwards.
 | --- | --- | --- |
 | local (S-001) | S-001 | Adds src/platform (config, database client, health) |
 | local (S-003) | S-003 | First RLS policies, runtime role check, system mode setting |
+| local (S-024) | S-024 | RLS policy on sacrament_event |
 | local (S-022) | S-022 | RLS policy on medal_award; outbox handlers run in system mode |
 | local (S-021) | S-021 | Nightly close runs in system mode across every profile of each church |
 | local (S-017) | S-017 | RLS policy on rule_version |
@@ -63,7 +64,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-021 | done | local | Set HEARTBEAT_URL_NIGHTLY_CLOSE on servers (core-infra I-08) |
 | S-022 | done | local | Medal list assumed (assumptions 50-52); replace the data when badges.ts arrives |
 | S-023 | done | local | Same builder as the day's progress block |
-| S-024 | todo | | |
+| S-024 | done | local | Church Admin side of the exchange comes with S-060 |
 | S-025 | todo | | |
 | S-026 | todo | | |
 | S-030 | todo | | |

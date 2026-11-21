@@ -57,3 +57,5 @@ confirms or changes each line. Add to it; never remove a line without the owner.
 | 50 | **Not E3traf's list.** 14 medals instead of about 140: longest streak 7/30/100/365, complete days 10/50/200/500, tree stage 3 and 6, fruits 1 and 10, level 2 and 8, in four grades. Conditions are data in `medal_def` | S-022 | badges.ts is missing; the list is replaced, not the engine, when it arrives | no |
 | 51 | A medal's date is the day of the event that earned it (the marked or closed day), not the moment the handler ran | S-022 | A late handler should not move the date | no |
 | 52 | Medal names and art live in the app by key, like item labels | S-022 | Section 8 makes names and artwork per stage; the API stays language-free | no |
+| 53 | "The last 90 days" for communion includes today and the day exactly 90 days ago | S-024 | The design gives the window without saying whether its ends count | no |
+| 54 | Recording a sacrament answers 200 with the recorded date and the last date of each kind, also when the date or op_id was already recorded | S-024 | A write returns the updated resource; each side only adds dates | no |
