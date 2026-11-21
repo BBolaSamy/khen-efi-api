@@ -3,7 +3,7 @@ import { SystemWork } from '../../../platform/database/system-work';
 import { UnitOfWork } from '../../../platform/database/unit-of-work';
 import { CoreError } from '../../../platform/errors/core-error';
 import { Outbox } from '../../../platform/outbox/outbox';
-import { ProfileLinked } from '../events';
+import { LinkRequested, ProfileLinked } from '../events';
 import { decideJoin } from '../domain/join';
 import { AccountRepository } from '../infra/account.repository';
 import { LinkRequestRepository } from '../infra/link-request.repository';
@@ -92,6 +92,12 @@ export class SiblingsService {
             phoneHash: '',
             linkedAt: state === 'provisional' ? now : null,
           });
+          if (state === 'pending') {
+            await this.outbox.publish(LinkRequested, {
+              request_id: request.id,
+              profile_ids: [siblingId],
+            });
+          }
           if (state === 'provisional') {
             await this.accounts.addLink(accountId, tenantId, siblingId, 'guardian');
             await this.outbox.publish(ProfileLinked, {

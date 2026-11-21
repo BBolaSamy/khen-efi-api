@@ -56,4 +56,14 @@ export class WebhookRepository {
       },
     });
   }
+
+  /** Whether a push with this code was recorded for this cohort since `since`. */
+  async recentPush(code: string, cohortId: string, since: Date): Promise<boolean> {
+    const rows = await this.db.client.$queryRaw<{ n: bigint }[]>`
+      SELECT count(*) AS n FROM webhook_delivery
+       WHERE type = 'push.send' AND created_at >= ${since}
+         AND envelope -> 'data' ->> 'code' = ${code}
+         AND envelope -> 'data' -> 'params' ->> 'cohort_id' = ${cohortId}`;
+    return Number(rows[0]?.n ?? 0) > 0;
+  }
 }

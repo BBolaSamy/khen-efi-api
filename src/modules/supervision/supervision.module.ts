@@ -29,7 +29,7 @@ import { SupervisionRepository } from './infra/supervision.repository';
     SupervisionRepository,
     DailySummaryRepository,
   ],
-  exports: [SupervisionService],
+  exports: [SupervisionService, FollowUpService],
 })
 export class SupervisionModule implements OnModuleInit {
   constructor(

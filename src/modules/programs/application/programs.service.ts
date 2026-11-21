@@ -86,7 +86,12 @@ export class ProgramsService implements OnModuleInit {
     return new Map(
       [...rows].map(([id, e]) => [
         id,
-        { programVersionId: e.programVersionId, stage: e.stage as Stage, level: e.level, part: e.part },
+        {
+          programVersionId: e.programVersionId,
+          stage: e.stage as Stage,
+          level: e.level,
+          part: e.part,
+        },
       ]),
     );
   }

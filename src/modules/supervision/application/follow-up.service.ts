@@ -105,6 +105,58 @@ export class FollowUpService implements OnModuleInit {
     });
   }
 
+  /** The cohorts these profiles are members of (system mode). */
+  async cohortsOfProfiles(profileIds: string[]): Promise<string[]> {
+    return this.repo.cohortsOf(profileIds);
+  }
+
+  /** Servants assigned (with view) to a cohort or a service above it; not the priest. */
+  async servantsOf(cohortId: string): Promise<string[]> {
+    const out = new Set<string>();
+    for (const row of await this.repo.allGrants()) {
+      if (row.scope !== 'cohort' || !row.cohortId || !row.permissions.includes('view')) continue;
+      if ((await this.repo.subtree(row.cohortId)).includes(cohortId)) out.add(row.profileId);
+    }
+    return [...out];
+  }
+
+  /**
+   * The Sunday digest (S-061): for each servant with a class, how many of the members he
+   * follows need encouragement. System mode, one church.
+   */
+  async encouragementCounts(now = new Date()): Promise<Map<string, number>> {
+    const today = cairoToday(now);
+    const servants = new Set(
+      (await this.repo.allGrants())
+        .filter((r) => r.scope === 'cohort' && r.permissions.includes('view'))
+        .map((r) => r.profileId),
+    );
+    const counts = new Map<string, number>();
+    for (const profileId of servants) {
+      const grants = (await this.access.grants(profileId)).filter((g) => g.scope === 'cohort');
+      const cohorts = [...new Set(grants.flatMap((g) => [...g.cohortIds]))];
+      const facts = (await this.people.memberFacts(await this.repo.membersOf(cohorts))).filter(
+        (f) => f.active && f.personRef !== null && f.profileId !== profileId,
+      );
+      const memberships = await this.repo.membershipsOf(facts.map((f) => f.profileId));
+      const visible = facts.filter((f) =>
+        mayFollow(
+          grants,
+          {
+            gender: f.gender,
+            studyYear: f.studyYear,
+            memberOf: memberships.get(f.profileId) ?? [],
+            servesIn: [],
+          },
+          'view',
+        ),
+      );
+      const summaries = await this.summarize(visible, today);
+      counts.set(profileId, summaries.filter((m) => m.needsEncouragement).length);
+    }
+    return counts;
+  }
+
   private async summarize(
     members: { profileId: string; personRef: string | null; linked: boolean }[],
     today: Day,

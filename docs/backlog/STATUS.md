@@ -95,7 +95,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-058 | done | local | Append-only by trigger (#118); reads logged in the same transaction |
 | S-059 | done | local | Signed envelope, retries recorded per attempt (#120); ping on the server key until S-072 |
 | S-060 | done | local | Dates in with source church_admin; self dates out as sacrament.recorded; never echoed |
-| S-061 | todo | | |
+| S-061 | done | local | Digest Sunday 12:00 (#123), link-request push throttled per cohort (#124) |
 | S-062 | todo | | |
 | S-063 | todo | | |
 | S-064 | todo | | |

@@ -42,6 +42,11 @@ export class ProvisioningService {
     logger.info({ account_id: found.id, sessions: revoked }, 'church admin user disabled');
   }
 
+  /** Church Admin Firebase uids of the users behind these profiles (system mode). */
+  async churchAdminUids(profileIds: string[]): Promise<Map<string, string>> {
+    return this.accounts.selfSubjects(profileIds, await this.provider());
+  }
+
   private async provider(): Promise<string> {
     const app = await this.clientApps.find(CHURCH_ADMIN_APP);
     if (!app) throw new CoreError('internal_error', 'Church Admin is not registered');

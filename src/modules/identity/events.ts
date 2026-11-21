@@ -14,3 +14,9 @@ export const LinkRejected = defineEvent<
   'link.rejected',
   { profile_id: string; account_id: string; since: string }
 >('link.rejected');
+
+/** A link request now waits for a servant (S-061 tells the cohort's servants). Ids only. */
+export const LinkRequested = defineEvent<
+  'link.requested',
+  { request_id: string; profile_ids: string[] }
+>('link.requested');

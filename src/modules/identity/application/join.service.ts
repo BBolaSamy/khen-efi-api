@@ -6,7 +6,7 @@ import { CoreError } from '../../../platform/errors/core-error';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { RateLimiter } from '../../../platform/rate-limit/rate-limiter';
 import { type Day, dateToDay, dayToDate } from '../../../shared/day';
-import { ProfileLinked } from '../events';
+import { LinkRequested, ProfileLinked } from '../events';
 import { decideJoin, JOIN_ATTEMPTS_PER_DAY, JOIN_ATTEMPTS_PER_IP_PER_DAY } from '../domain/join';
 import { evaluate, evaluateInCohort } from '../domain/matching';
 import { matchWithTwins } from '../domain/twins';
@@ -133,6 +133,12 @@ export class JoinService {
         phoneHash,
         linkedAt: linked ? now : null,
       });
+      if (state === 'pending') {
+        await this.outbox.publish(LinkRequested, {
+          request_id: request.id,
+          profile_ids: request.profileId ? [request.profileId] : request.candidateIds,
+        });
+      }
       if (linked && target) {
         await this.accounts.addLink(accountId, tenantId, target.profileId, 'guardian');
         await this.outbox.publish(ProfileLinked, {

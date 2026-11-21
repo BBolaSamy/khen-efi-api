@@ -77,4 +77,22 @@ export class AccountRepository {
   async linkCount(profileId: string): Promise<number> {
     return this.db.client.accountProfile.count({ where: { profileId } });
   }
+
+  /** For each profile, the uid of the account that opens it as "self" through this provider. */
+  async selfSubjects(profileIds: string[], provider: string): Promise<Map<string, string>> {
+    if (profileIds.length === 0) return new Map();
+    const rows = await this.db.client.accountProfile.findMany({
+      where: { profileId: { in: profileIds }, role: 'self', account: { state: 'active' } },
+      select: {
+        profileId: true,
+        account: { select: { identities: { where: { provider }, select: { subject: true } } } },
+      },
+    });
+    const out = new Map<string, string>();
+    for (const r of rows) {
+      const subject = r.account.identities[0]?.subject;
+      if (subject) out.set(r.profileId, subject);
+    }
+    return out;
+  }
 }

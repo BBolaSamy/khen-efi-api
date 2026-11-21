@@ -127,6 +127,12 @@ export class NotificationsService implements OnModuleInit {
     return prefs.find((p) => p.kind === kind)?.time ?? null;
   }
 
+  /** One inbox item, for relaying its push elsewhere (system mode). */
+  async item(id: string): Promise<{ kind: string; title: string; body: string } | null> {
+    const r = await this.inbox.find(id);
+    return r && { kind: r.kind, title: r.title, body: r.body };
+  }
+
   async page(
     profileId: string,
     limit: number,
