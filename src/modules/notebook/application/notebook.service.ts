@@ -7,6 +7,7 @@ import {
   HistoryDay,
   ProgressRules,
   ProgressService,
+  ClosedDays,
   ProgressSnapshot,
   ProgressState,
   TreeView,
@@ -303,6 +304,28 @@ export class NotebookService {
       await this.history(profileId),
       this.rulesOf(enrollment),
       dateToDay(enrollment.levelSince),
+    );
+  }
+
+  /**
+   * Closes every day of the profile after its last closed one, up to `through`. Runs in
+   * system mode for the profile's church (the nightly close).
+   */
+  async closeProfile(tenantId: string, profileId: string, through: Day): Promise<ClosedDays> {
+    const enrollment = await this.programs.currentEnrollment(profileId);
+    const enrolledOn = await this.programs.firstEnrollmentDay(profileId);
+    const firstLog = await this.days.firstDay(profileId);
+    const firstDay = firstLog && firstLog < enrolledOn ? firstLog : enrolledOn;
+    return this.progress.closeDays(
+      {
+        tenantId,
+        profileId,
+        through,
+        firstDay,
+        rules: this.rulesOf(enrollment),
+        levels: enrollment.version.definition.levels,
+      },
+      () => this.days.allDays(profileId),
     );
   }
 

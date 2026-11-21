@@ -92,6 +92,19 @@ export class ProgramsService implements OnModuleInit {
     await this.enrollments.updateCurrentLevel(profileId, level, part, since);
   }
 
+  /** Enrolled profiles of the current church, a batch at a time (system mode). */
+  enrolledProfileIds(after: string | null, limit: number): Promise<string[]> {
+    return this.enrollments.profileIdsAfter(after, limit);
+  }
+
+  /** The Cairo day the profile's first enrollment started. */
+  async firstEnrollmentDay(profileId: string): Promise<string> {
+    const startedAt = await this.enrollments.firstStartedAt(profileId);
+    if (!startedAt)
+      throw new CoreError('conflict', 'This profile is not enrolled in a program yet');
+    return cairoToday(startedAt);
+  }
+
   private async facets(refs: ProfileRef[]): Promise<Map<string, Partial<ProfileFacet>>> {
     const current = await this.enrollments.currentFor(refs.map((r) => r.profileId));
     const facet = (e: EnrollmentRecord): Partial<ProfileFacet> => ({

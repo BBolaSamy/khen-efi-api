@@ -70,4 +70,26 @@ export class EnrollmentRepository {
       data: { level, part, levelSince },
     });
   }
+
+  /** Profile ids with an enrollment, in id order after `after` (system mode: one church). */
+  async profileIdsAfter(after: string | null, limit: number): Promise<string[]> {
+    const rows = await this.db.client.enrollment.findMany({
+      where: after ? { profileId: { gt: after } } : {},
+      distinct: ['profileId'],
+      orderBy: { profileId: 'asc' },
+      select: { profileId: true },
+      take: limit,
+    });
+    return rows.map((r) => r.profileId);
+  }
+
+  /** When the profile's first enrollment started. */
+  async firstStartedAt(profileId: string): Promise<Date | null> {
+    const row = await this.db.client.enrollment.findFirst({
+      where: { profileId },
+      orderBy: { startedAt: 'asc' },
+      select: { startedAt: true },
+    });
+    return row?.startedAt ?? null;
+  }
 }

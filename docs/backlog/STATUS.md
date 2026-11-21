@@ -23,6 +23,7 @@ when green; they are listed here so a person reads them afterwards.
 | --- | --- | --- |
 | local (S-001) | S-001 | Adds src/platform (config, database client, health) |
 | local (S-003) | S-003 | First RLS policies, runtime role check, system mode setting |
+| local (S-021) | S-021 | Nightly close runs in system mode across every profile of each church |
 | local (S-017) | S-017 | RLS policy on rule_version |
 | local (S-016) | S-016 | RLS policy on progress; row lock on progress during a mark |
 | local (S-015) | S-015 | RLS policy on mark_event; row lock on day_log during a mark |
@@ -58,7 +59,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-018 | done | local | Cases assumed from section 8 (assumption 41); compare with E3traf in S-026 |
 | S-019 | done | local | Tree rules assumed (assumptions 42-44); end-of-day thirst and death apply from S-021 |
 | S-020 | done | local | Promotion runs from the nightly close (S-021); assumptions 45-46 |
-| S-021 | todo | | |
+| S-021 | done | local | Set HEARTBEAT_URL_NIGHTLY_CLOSE on servers (core-infra I-08) |
 | S-022 | todo | | |
 | S-023 | todo | | |
 | S-024 | todo | | |

@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { Outbox } from '../../../platform/outbox/outbox';
-import { addDays, Day, dayToDate } from '../../../shared/day';
+import { addDays, dateToDay, Day, dayToDate } from '../../../shared/day';
 import { ProgramsService } from '../../programs';
 import { LevelConfig, LevelPosition, promotion } from '../domain/levels';
-import { LevelUp } from '../events';
+import { DayClosed, LevelUp } from '../events';
 import { ProgressState } from '../domain/progress-state';
 import {
   applyDayChange,
@@ -13,7 +13,7 @@ import {
   reachedMilestone,
   rebuildStreak,
 } from '../domain/streak';
-import { applyTreeChange, isThirsty, rebuildTree, TreeConfig } from '../domain/tree';
+import { applyTreeChange, isThirsty, onDayClosed, rebuildTree, TreeConfig } from '../domain/tree';
 import { ProgressRepository } from '../infra/progress.repository';
 
 type Marks = Record<string, number>;
@@ -43,6 +43,11 @@ export interface MarkedDay {
   rules: ProgressRules;
   before: { marks: Marks; complete: boolean };
   after: { marks: Marks; complete: boolean };
+}
+
+export interface ClosedDays {
+  closed: Day[];
+  promoted: LevelPosition[];
 }
 
 export interface TreeView {
@@ -144,9 +149,67 @@ export class ProgressService {
   }
 
   /**
-   * Promotes the profile when its current part is full: moves the enrollment to the next
-   * part or level from the day after `closedDay`, restarts the part count, emits level.up.
-   * Called by the nightly close (S-021). Returns the new position, or null.
+   * The nightly close of one profile: every day after the last closed one, up to `through`,
+   * in order. Each day applies the end-of-day tree rules, emits day.closed and promotes the
+   * level when the part is full. A day closes once: running it again changes nothing.
+   * `factsFrom(from)` gives whether each day from `from` on is complete (notebook's data).
+   */
+  async closeDays(
+    input: {
+      tenantId: string;
+      profileId: string;
+      through: Day;
+      /** Where a profile that was never closed starts. */
+      firstDay: Day;
+      rules: ProgressRules;
+      levels: LevelConfig;
+    },
+    history: () => Promise<{ day: Day; complete: boolean }[]>,
+  ): Promise<ClosedDays> {
+    let state = await this.progress.lock(input.tenantId, input.profileId);
+    const from = state.closedThrough ? addDays(state.closedThrough, 1) : input.firstDay;
+    if (from > input.through) return { closed: [], promoted: [] };
+
+    const facts = await history();
+    const complete = new Map(facts.map((f) => [f.day, f.complete]));
+    const range: Day[] = [];
+    for (let d = from; d <= input.through; d = addDays(d, 1)) range.push(d);
+
+    // The tree already saw every complete day, including any after these days. Closing a
+    // missed day that comes before one of them must be replayed in day order.
+    const last = state.tree.lastCompleteDay;
+    const outOfOrder = last !== null && range.some((d) => !complete.get(d) && d < last);
+    let tree = state.tree;
+    if (outOfOrder) {
+      tree = rebuildTree(facts, input.through, input.rules.tree);
+    } else {
+      for (const d of range)
+        tree = onDayClosed(tree, d, complete.get(d) ?? false, input.rules.tree);
+    }
+    state = { ...state, tree, closedThrough: input.through };
+
+    const result: ClosedDays = { closed: [], promoted: [] };
+    for (const d of range) {
+      await this.outbox.publish(DayClosed, {
+        profile_id: input.profileId,
+        day: d,
+        complete: complete.get(d) ?? false,
+      });
+      result.closed.push(d);
+      const promoted = await this.promoteAt(input.profileId, state, d, facts, input.levels);
+      if (promoted) {
+        state = { ...state, partCompleteDays: promoted.partCompleteDays };
+        result.promoted.push(promoted.position);
+      }
+    }
+    await this.progress.save(input.tenantId, input.profileId, state);
+    return result;
+  }
+
+  /**
+   * Promotes the profile when its current part is full at the end of `closedDay`: moves the
+   * enrollment to the next part or level from the next day, restarts the part count,
+   * emits level.up. Returns the new position, or null.
    */
   async promoteIfDue(input: {
     tenantId: string;
@@ -155,21 +218,51 @@ export class ProgressService {
     levels: LevelConfig;
   }): Promise<LevelPosition | null> {
     const state = await this.progress.lock(input.tenantId, input.profileId);
-    const enrollment = await this.programs.currentEnrollment(input.profileId);
+    const promoted = await this.promoteAt(
+      input.profileId,
+      state,
+      input.closedDay,
+      [],
+      input.levels,
+    );
+    if (!promoted) return null;
+    await this.progress.save(input.tenantId, input.profileId, {
+      ...state,
+      partCompleteDays: promoted.partCompleteDays,
+    });
+    return promoted.position;
+  }
+
+  /**
+   * `later` lists the known days after `closedDay`: complete ones were already counted into
+   * the part by their marks, so they are taken out to judge the part at the end of
+   * `closedDay`, and carried into the new part after a promotion.
+   */
+  private async promoteAt(
+    profileId: string,
+    state: ProgressState,
+    closedDay: Day,
+    later: { day: Day; complete: boolean }[],
+    levels: LevelConfig,
+  ): Promise<{ position: LevelPosition; partCompleteDays: number } | null> {
+    const enrollment = await this.programs.currentEnrollment(profileId);
+    const levelSince = dateToDay(enrollment.levelSince);
+    const completeAfter = later.filter(
+      (f) => f.complete && f.day > closedDay && f.day >= levelSince,
+    ).length;
     const from = { level: enrollment.level, part: enrollment.part };
-    const next = promotion(from, state.partCompleteDays, input.levels);
+    const next = promotion(from, state.partCompleteDays - completeAfter, levels);
     if (!next) return null;
-    const since = addDays(input.closedDay, 1);
-    await this.programs.setLevel(input.profileId, next.level, next.part, dayToDate(since));
-    await this.progress.save(input.tenantId, input.profileId, { ...state, partCompleteDays: 0 });
+    const since = addDays(closedDay, 1);
+    await this.programs.setLevel(profileId, next.level, next.part, dayToDate(since));
     await this.outbox.publish(LevelUp, {
-      profile_id: input.profileId,
+      profile_id: profileId,
       level: next.level,
       part: next.part,
       from_level: from.level,
       from_part: from.part,
     });
-    return next;
+    return { position: next, partCompleteDays: completeAfter };
   }
 
   private fromHistory(

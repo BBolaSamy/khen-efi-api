@@ -99,4 +99,13 @@ export class DayLogRepository {
     });
     return rows.map((r) => r.profileId);
   }
+
+  async firstDay(profileId: string): Promise<Day | null> {
+    const row = await this.db.client.dayLog.findFirst({
+      where: { profileId },
+      orderBy: { day: 'asc' },
+      select: { day: true },
+    });
+    return row ? dateToDay(row.day) : null;
+  }
 }

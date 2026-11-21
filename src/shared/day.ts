@@ -44,3 +44,8 @@ export function dayToDate(day: Day): Date {
 export function dateToDay(date: Date): Day {
   return date.toISOString().slice(0, 10);
 }
+
+/** The day the nightly close handles at this instant: yesterday in Cairo. */
+export function dayToClose(now: Date = new Date()): Day {
+  return addDays(cairoToday(now), -1);
+}

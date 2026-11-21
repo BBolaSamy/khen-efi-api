@@ -19,6 +19,7 @@ interface ProgressRow {
   tree_dead: boolean;
   trees_planted: number;
   part_complete_days: number;
+  closed_through: Date | null;
 }
 
 const day = (d: Date | null): Day | null => (d ? dateToDay(d) : null);
@@ -64,6 +65,7 @@ export class ProgressRepository {
       treeDead: tree.dead,
       treesPlanted: tree.treesPlanted,
       partCompleteDays: state.partCompleteDays,
+      closedThrough: date(state.closedThrough),
     };
     await this.db.client.progress.upsert({
       where: { profileId },
@@ -93,7 +95,7 @@ export class ProgressRepository {
         treesPlanted: row.trees_planted,
       },
       partCompleteDays: row.part_complete_days,
-      closedThrough: null,
+      closedThrough: day(row.closed_through),
     };
   }
 }

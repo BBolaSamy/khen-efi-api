@@ -11,4 +11,5 @@ export type {
 export type { ProgressState } from './domain/progress-state';
 export type { StreakState } from './domain/streak';
 export type { LevelConfig, LevelPosition } from './domain/levels';
-export { LevelUp } from './events';
+export { DayClosed, LevelUp } from './events';
+export type { ClosedDays } from './application/progress.service';
