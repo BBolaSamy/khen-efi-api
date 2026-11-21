@@ -1,6 +1,7 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { CoreError } from '../../../platform/errors/core-error';
 import { Outbox } from '../../../platform/outbox/outbox';
+import { NotificationRequested } from '../../../shared/notification-requested';
 import { effectivePrefs, isKind, Kind, KINDS, Preference } from '../domain/kinds';
 import { pushFor } from '../domain/push';
 import { PushRequested } from '../events';
@@ -36,6 +37,23 @@ export class NotificationsService implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
+    this.outbox.on(NotificationRequested, 'notifications.deliver', async (event) => {
+      const p = event.payload;
+      if (!event.tenantId || !isKind(p.kind)) return;
+      if (p.dedupe_key && p.group_body) {
+        const grouped = await this.group(p.profile_id, p.dedupe_key, p.group_body, p.data);
+        if (grouped) return;
+      }
+      await this.notify({
+        tenantId: event.tenantId,
+        profileId: p.profile_id,
+        kind: p.kind,
+        title: p.title,
+        body: p.body,
+        data: p.data,
+        dedupeKey: p.dedupe_key ?? undefined,
+      });
+    });
     this.outbox.on(PushRequested, 'notifications.push', async (event) => {
       const item = await this.inbox.find(event.payload.inbox_item_id);
       if (!item) return;
@@ -67,6 +85,28 @@ export class NotificationsService implements OnModuleInit {
       inbox_item_id: item.id,
     });
     return item;
+  }
+
+  /**
+   * Several notifications of one group (the medals of a day) stay one inbox item: the text
+   * becomes the group's, list values in data are joined. No second push. False when the
+   * group has no item yet.
+   */
+  private async group(
+    profileId: string,
+    dedupeKey: string,
+    groupBody: string,
+    data: Record<string, string>,
+  ): Promise<boolean> {
+    const existing = await this.inbox.findByDedupeKey(profileId, dedupeKey);
+    if (!existing) return false;
+    const merged = { ...existing.data };
+    for (const [key, value] of Object.entries(data)) {
+      const values = new Set([...(merged[key]?.split(',') ?? []), ...value.split(',')]);
+      merged[key] = [...values].filter(Boolean).join(',');
+    }
+    await this.inbox.update(existing.id, groupBody, merged);
+    return true;
   }
 
   async isEnabled(profileId: string, kind: Kind): Promise<boolean> {

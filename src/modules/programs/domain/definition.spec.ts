@@ -19,6 +19,8 @@ function sampleDefinition(): ProgramDefinition {
       dies_after_missed_days: 7,
     },
     streak: { counted_items: ['prayer_prime', 'bible'], milestones: { first: [5, 15], every: 10 } },
+    notifications: { medal: 'مبروك!' },
+    reminders: { communion_days: 7, confession_days: 30 },
   };
 }
 
@@ -42,7 +44,15 @@ describe('parseDefinition', () => {
   });
 
   it('accepts a complete definition', () => {
-    expect(parseDefinition(sampleDefinition())).toEqual(sampleDefinition());
+    const parsed = parseDefinition(sampleDefinition());
+    expect(parsed.notifications).toEqual({ medal: 'مبروك!' });
+    expect(parsed.reminders).toEqual({ communion_days: 7, confession_days: 30 });
+  });
+
+  it('refuses an empty template', () => {
+    const d = sampleDefinition();
+    d.notifications = { medal: '  ' };
+    expect(() => parseDefinition(d)).toThrow(/empty template/);
   });
 
   it.each<[string, (d: ProgramDefinition) => void, RegExp]>([

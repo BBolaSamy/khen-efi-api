@@ -4,3 +4,4 @@ export { ProgramsService } from './application/programs.service';
 export type { CurrentEnrollment, ProgramVersion } from './application/programs.service';
 export type { ProgramDefinition, ProgramItem } from './domain/definition';
 export { EnrollmentChanged } from './events';
+export type { TemplateKind } from './domain/templates';

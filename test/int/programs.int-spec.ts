@@ -27,7 +27,7 @@ describe('S-013 program of a stage', () => {
 
   const programOf = (stage: string) => owner.program.findUniqueOrThrow({ where: { stage } });
 
-  it('seeds one program per stage, each with valid versions 1 and 2', async () => {
+  it('seeds one program per stage, each with valid versions 1, 2 and 3', async () => {
     const programs = await owner.program.findMany({ include: { versions: true } });
     expect(programs.map((p) => p.stage).sort()).toEqual([
       'prep',
@@ -37,7 +37,7 @@ describe('S-013 program of a stage', () => {
       'university',
     ]);
     for (const program of programs) {
-      expect(program.versions.map((v) => v.version).sort()).toEqual([1, 2]);
+      expect(program.versions.map((v) => v.version).sort()).toEqual([1, 2, 3]);
       program.versions.forEach((v) => parseDefinition(v.definition));
       const definition = parseDefinition(program.versions.find((v) => v.version === 2)?.definition);
       expect(definition.tree).toMatchObject({
@@ -73,7 +73,7 @@ describe('S-013 program of a stage', () => {
       id: program.id,
       stage: 'primary',
       skin: 'skin_primary',
-      version: 2,
+      version: 3,
     });
     expect(res.body.items[0]).toEqual({
       key: 'prayer_prime',

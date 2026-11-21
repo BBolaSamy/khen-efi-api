@@ -3,7 +3,10 @@ import { CoreError } from '../../../platform/errors/core-error';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { cairoToday, dayToDate } from '../../../shared/day';
 import { ProfileFacet, ProfileRef, ProfilesService, Stage } from '../../identity';
+import { logger } from '../../../platform/logging/logger';
+import { NotificationRequested } from '../../../shared/notification-requested';
 import { parseDefinition, ProgramDefinition } from '../domain/definition';
+import { DEFAULT_TEMPLATES, render, TemplateKind } from '../domain/templates';
 import { EnrollmentRecord, EnrollmentRepository } from '../infra/enrollment.repository';
 import { ProgramRepository, ProgramVersionRecord } from '../infra/program.repository';
 import { EnrollmentChanged } from '../events';
@@ -85,6 +88,54 @@ export class ProgramsService implements OnModuleInit {
       levelSince: current.levelSince,
       version: await this.versionById(current.programVersionId),
     };
+  }
+
+  /**
+   * Writes a notification text from the profile's stage template, the owner's first name
+   * first. A template the version lacks falls back to the default, with a warning.
+   */
+  async compose(
+    profileId: string,
+    template: TemplateKind,
+    params: Record<string, string | number> = {},
+  ): Promise<{ title: string; body: string }> {
+    const { version } = await this.currentEnrollment(profileId);
+    let text = version.definition.notifications?.[template];
+    if (!text) {
+      logger.warn(
+        { profile_id: profileId, template, program_version: version.id },
+        'notification template missing: using the default',
+      );
+      text = DEFAULT_TEMPLATES[template];
+    }
+    const firstName = await this.profiles.firstName(profileId);
+    return { title: firstName, body: render(firstName, text, params) };
+  }
+
+  /** Composes a notification and asks notifications to deliver it (after the commit). */
+  async requestNotification(input: {
+    profileId: string;
+    kind: string;
+    template: TemplateKind;
+    params?: Record<string, string | number>;
+    data?: Record<string, string>;
+    dedupeKey?: string;
+    groupTemplate?: TemplateKind;
+    groupParams?: Record<string, string | number>;
+  }): Promise<void> {
+    const { title, body } = await this.compose(input.profileId, input.template, input.params);
+    const group = input.groupTemplate
+      ? await this.compose(input.profileId, input.groupTemplate, input.groupParams)
+      : null;
+    await this.outbox.publish(NotificationRequested, {
+      profile_id: input.profileId,
+      kind: input.kind,
+      title,
+      body,
+      data: input.data ?? {},
+      dedupe_key: input.dedupeKey ?? null,
+      group_body: group?.body ?? null,
+    });
   }
 
   /** Sets the level and part of the current enrollment; the part starts on `since`. */

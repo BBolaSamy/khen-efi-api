@@ -30,10 +30,4 @@ export class DevicesService {
   removeTokens(tokens: string[]): Promise<number> {
     return this.devices.removeTokens(tokens);
   }
-
-  /** The profile owner's first name, for the start of a notification. */
-  async firstName(profileId: string): Promise<string | null> {
-    const name = await this.profiles.displayName(profileId);
-    return name ? (name.trim().split(/\s+/)[0] ?? null) : null;
-  }
 }

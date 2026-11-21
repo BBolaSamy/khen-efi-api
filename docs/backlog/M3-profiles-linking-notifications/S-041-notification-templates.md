@@ -10,9 +10,9 @@
 **As a makhdoum, the words I receive fit my age and never blame me.**
 
 ## Backend
-- [ ] Templates are data in the program version, keyed by notification kind, in Arabic.
-- [ ] The rendered text starts with the profile owner's first name.
-- [ ] A missing template falls back to a default and logs a warning.
-- [ ] A test fails if a template contains a word from a short deny list (blame and loss wording kept in the repository).
+- [x] Templates are data in the program version, keyed by notification kind, in Arabic.
+- [x] The rendered text starts with the profile owner's first name.
+- [x] A missing template falls back to a default and logs a warning.
+- [x] A test fails if a template contains a word from a short deny list (blame and loss wording kept in the repository).
 ## App
 - None.

@@ -43,6 +43,12 @@ export class ProfilesService implements ProfileAccess {
     private readonly unlocks: UnlockRepository,
   ) {}
 
+  /** The first name of the profile's owner, for the start of a notification. */
+  async firstName(profileId: string): Promise<string> {
+    const name = await this.profiles.displayName(profileId);
+    return name?.trim().split(/\s+/)[0] ?? '';
+  }
+
   registerFacet(name: string, provider: FacetProvider): void {
     this.facets.set(name, provider);
   }

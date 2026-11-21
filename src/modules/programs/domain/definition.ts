@@ -23,6 +23,10 @@ export interface ProgramDefinition {
     dies_after_missed_days: number;
   };
   streak: { counted_items: string[]; milestones: { first: number[]; every: number } };
+  /** Arabic notification texts by kind (version 3); the first name is put before each. */
+  notifications?: Record<string, string>;
+  /** Days without a sacrament after which the Sunday reminder goes out (version 3). */
+  reminders: { communion_days: number; confession_days: number };
 }
 
 const KEY = /^[a-z][a-z0-9_]{0,40}$/;
@@ -32,6 +36,9 @@ function fail(message: string): never {
 }
 
 const positiveInt = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0;
+
+/** Sunday reminder periods (version 3); E3traf's 7 and 30 days per section 8. */
+const REMINDER_DEFAULTS = { communion_days: 7, confession_days: 30 };
 
 /**
  * Tree thresholds added in version 2. Version 1 was published without them and reads them
@@ -60,6 +67,9 @@ export function parseDefinition(raw: unknown): ProgramDefinition {
   if (!d.items.some((i) => i.core)) fail('at least one item must be core');
 
   if (d.tree) d.tree = { ...TREE_V2_DEFAULTS, ...d.tree };
+  // Versions before 3 have no reminders: they read version 3's values. Missing templates are
+  // left missing: the composer falls back to a default and logs it.
+  d.reminders = { ...REMINDER_DEFAULTS, ...(d.reminders ?? {}) };
   const { levels, tree, streak } = d;
   if (!levels || !positiveInt(levels.count) || !positiveInt(levels.parts_per_level)) {
     fail('levels need count and parts_per_level');
@@ -86,6 +96,12 @@ export function parseDefinition(raw: unknown): ProgramDefinition {
     fail('streak needs counted_items');
   }
   for (const key of streak.counted_items) if (!keys.has(key)) fail(`streak counts unknown ${key}`);
+  for (const [kind, text] of Object.entries(d.notifications ?? {})) {
+    if (typeof text !== 'string' || text.trim() === '') fail(`empty template for ${kind}`);
+  }
+  if (!positiveInt(d.reminders.communion_days) || !positiveInt(d.reminders.confession_days)) {
+    fail('reminders need communion_days and confession_days');
+  }
   const { first, every } = streak.milestones ?? {};
   if (!Array.isArray(first) || !first.every(positiveInt) || !positiveInt(every)) {
     fail('streak milestones need first and every');
