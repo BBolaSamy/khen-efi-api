@@ -1,10 +1,26 @@
 import { INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { APP_CONFIG, AppConfig } from './platform/config/config';
+import { ErrorFilter } from './platform/errors/error.filter';
+import { createValidationPipe } from './platform/errors/validation';
+import { logger } from './platform/logging/logger';
+import { NestJsonLogger } from './platform/logging/nest-logger';
+import { initSentry } from './platform/logging/sentry';
 
-/** Builds the application with every global setting, without listening. Shared by main, tests and the OpenAPI script. */
+/** Global settings every instance of the app gets: main, tests and the OpenAPI script. */
+export function configureApp(app: INestApplication): void {
+  const config = app.get<AppConfig>(APP_CONFIG);
+  initSentry(config.sentryDsn, config.environment, config.version);
+  app.useLogger(new NestJsonLogger(logger));
+  app.useGlobalPipes(createValidationPipe());
+  app.useGlobalFilters(new ErrorFilter());
+  app.enableShutdownHooks();
+}
+
+/** Builds the application without listening. */
 export async function createApp(): Promise<INestApplication> {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
-  app.enableShutdownHooks();
+  configureApp(app);
   return app;
 }
