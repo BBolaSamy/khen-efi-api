@@ -21,12 +21,16 @@ describe('S-006 OpenAPI contract', () => {
   }
 
   it('serves Swagger UI at /docs outside production', async () => {
-    const res = await http(await start('staging')).get('/docs/').expect(200);
+    const res = await http(await start('staging'))
+      .get('/docs/')
+      .expect(200);
     expect(res.text).toContain('swagger-ui');
   });
 
   it('does not serve /docs in production', async () => {
-    await http(await start('production')).get('/docs/').expect(404);
+    await http(await start('production'))
+      .get('/docs/')
+      .expect(404);
   });
 
   it('commits a contract that carries the error shape and every shared error code', () => {

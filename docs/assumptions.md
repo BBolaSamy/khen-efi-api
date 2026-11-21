@@ -16,3 +16,6 @@ confirms or changes each line. Add to it; never remove a line without the owner.
 | 9 | Prisma 6.19 and NestJS 11 rather than the newest majors (Prisma 7, NestJS 12) | S-001 | Stable, well-known versions for the foundation; an upgrade is its own change | no |
 | 10 | Unexpected failures return `500 internal_error` (a new code), with no detail | S-005 | The conventions table has no 5xx code; adding one is allowed, renaming is not | no |
 | 11 | The service always makes its own request id and ignores an incoming `X-Request-Id` | S-005 | A client-chosen id could collide or be used to confuse logs | no |
+| 12 | `outbox` has `tenant_id` but no profile RLS; payloads carry ids only | S-007 | Design section 5 makes it a platform table read by a worker that spans profiles | no |
+| 13 | A failing handler retries the whole event (all its handlers): 8 attempts, 5 s doubling to 1 h, then `failed` | S-007 | The design asks for retries with backoff and gives no numbers; handlers are idempotent | no |
+| 14 | Delivered events stay in `outbox` as `done`; no clean-up job yet | S-007 | Nothing in the design says how long to keep them; a later story can add pruning | no |

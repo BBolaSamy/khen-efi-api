@@ -23,6 +23,7 @@ when green; they are listed here so a person reads them afterwards.
 | --- | --- | --- |
 | local (S-001) | S-001 | Adds src/platform (config, database client, health) |
 | local (S-003) | S-003 | First RLS policies, runtime role check, system mode setting |
+| local (S-007) | S-007 | Outbox worker runs handlers in system mode (app.system) per tenant |
 | local (S-004) | S-004 | Per-request transaction, SET LOCAL scope, SystemWork: the isolation the design rests on |
 
 ## Stories
@@ -35,7 +36,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-004 | done | local | RLS proven on one pooled connection; read by a human before relying on it |
 | S-005 | done | local | Redaction covered by unit test; Sentry wired, inactive without SENTRY_DSN |
 | S-006 | done | local | Workflow written; first real CI run happens once the repo is on GitHub |
-| S-007 | todo | | |
+| S-007 | done | local | SKIP LOCKED proven with two concurrent drains; retry and final failure covered |
 | S-008 | todo | | |
 | S-009 | todo | | |
 | S-010 | todo | | |

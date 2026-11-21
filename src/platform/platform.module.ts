@@ -3,10 +3,11 @@ import { ConfigModule } from './config/config.module';
 import { RequestContextMiddleware } from './context/request-context.middleware';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
+import { OutboxModule } from './outbox/outbox.module';
 
 /** Cross-cutting infrastructure. Depends on no module under src/modules. */
 @Module({
-  imports: [ConfigModule, DatabaseModule, HealthModule],
+  imports: [ConfigModule, DatabaseModule, OutboxModule, HealthModule],
 })
 export class PlatformModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {

@@ -6,4 +6,6 @@ process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? process.env.DATABASE
 process.env.MIGRATION_DATABASE_URL =
   process.env.TEST_MIGRATION_DATABASE_URL ?? process.env.MIGRATION_DATABASE_URL;
 process.env.ENVIRONMENT ??= 'test';
-process.env.LOG_LEVEL ??= 'silent';
+process.env.LOG_LEVEL = process.env.TEST_LOG_LEVEL ?? 'silent';
+// Tests drive the outbox worker by hand.
+process.env.OUTBOX_WORKER = 'off';

@@ -19,7 +19,14 @@ Add one only when the design (section 5) names it; a new module needs the owner'
 4. **Register it** in `src/app.module.ts`, importing from `./modules/<name>`.
 5. **Use another module** by importing its service from `../../<other>` (its `index.ts`) and
    injecting it. Never read its tables.
-6. **Check.** `npm run check:boundaries && npm run lint && npm test`.
+6. **Emit an event** when the effect can wait a few seconds (medals, summaries, push):
+   declare it in `events.ts` with `defineEvent<'day.marked', { profile_id: string }>('day.marked')`
+   and call `outbox.publish(DayMarked, payload)` inside the service's unit of work. It is
+   stored only if the transaction commits. Payloads carry ids, never names or writings.
+7. **Listen to an event** in your module's `onModuleInit`: `outbox.on(DayMarked, 'progress.medals', handler)`.
+   The handler runs in system mode for the event's tenant, in its own transaction, and is
+   retried with backoff on failure, so it must be idempotent.
+8. **Check.** `npm run check:boundaries && npm run lint && npm test`.
 
 The boundary check fails on: a deep import into another module, a dependency not in the
 allowed list, `platform` importing a module, `domain/` importing NestJS, Prisma, `infra/` or

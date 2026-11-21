@@ -22,8 +22,28 @@ model Tenant {
 
   profiles        Profile[]
   accountProfiles AccountProfile[]
+  outbox          Outbox[]
 
   @@map("tenant")
+}
+
+/// Events delivered after commit by the worker in platform/outbox. Ids only in payloads.
+model Outbox {
+  id            BigInt    @id @default(autoincrement())
+  tenantId      String?   @map("tenant_id") @db.Uuid
+  type          String
+  payload       Json
+  status        String    @default("pending")
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime  @default(now()) @map("next_attempt_at") @db.Timestamptz(6)
+  lastError     String?   @map("last_error")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  processedAt   DateTime? @map("processed_at") @db.Timestamptz(6)
+
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([status, nextAttemptAt, id], map: "outbox_pending_idx")
+  @@map("outbox")
 }
 
 // ---------------------------------------------------------------- identity
