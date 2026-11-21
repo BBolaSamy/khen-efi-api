@@ -10,10 +10,10 @@
 **As the service, I run jobs at fixed Cairo times, once, even if two instances are running.**
 
 ## Backend
-- [ ] A job helper built on `@nestjs/schedule` with the time zone `Africa/Cairo`.
-- [ ] Each run takes a PostgreSQL advisory lock; a second instance skips the run. Covered by a test.
-- [ ] After a successful run the job calls `HEARTBEAT_URL_<JOB>` if it is set.
-- [ ] A failure is logged with the job name and sent to Sentry.
-- [ ] One sample job proves the wiring; real jobs come with their stories.
+- [x] A job helper built on `@nestjs/schedule` with the time zone `Africa/Cairo`.
+- [x] Each run takes a PostgreSQL advisory lock; a second instance skips the run. Covered by a test.
+- [x] After a successful run the job calls `HEARTBEAT_URL_<JOB>` if it is set.
+- [x] A failure is logged with the job name and sent to Sentry.
+- [x] One sample job proves the wiring; real jobs come with their stories.
 ## App
 - None.

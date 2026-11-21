@@ -37,7 +37,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-005 | done | local | Redaction covered by unit test; Sentry wired, inactive without SENTRY_DSN |
 | S-006 | done | local | Workflow written; first real CI run happens once the repo is on GitHub |
 | S-007 | done | local | SKIP LOCKED proven with two concurrent drains; retry and final failure covered |
-| S-008 | todo | | |
+| S-008 | done | local | Advisory lock proven with two instances; sample job daily-check at 03:00 Cairo |
 | S-009 | todo | | |
 | S-010 | todo | | |
 | S-011 | todo | | |
