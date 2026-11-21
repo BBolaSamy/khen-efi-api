@@ -94,7 +94,8 @@ The owner wants the whole backlog built without being asked at each step. `/buil
 These are created by story S-001. Keep the list current.
 
 ```
-docker compose up -d postgres     # local database
+docker compose up -d postgres     # local database (Docker)
+npm run db:local                  # local database without Docker (embedded PostgreSQL 18)
 npm run start:dev                 # service with watch
 npm run lint && npm run typecheck
 npm test                          # unit tests

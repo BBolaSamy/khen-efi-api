@@ -1,0 +1,9 @@
+// Integration tests run against the test database, never the development one.
+import { existsSync } from 'node:fs';
+
+if (existsSync('.env')) process.loadEnvFile('.env');
+process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? process.env.DATABASE_URL;
+process.env.MIGRATION_DATABASE_URL =
+  process.env.TEST_MIGRATION_DATABASE_URL ?? process.env.MIGRATION_DATABASE_URL;
+process.env.ENVIRONMENT ??= 'test';
+process.env.LOG_LEVEL ??= 'silent';

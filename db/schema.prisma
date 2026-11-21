@@ -1,0 +1,13 @@
+// Prisma schema of the Core. Tables are snake_case; RLS policies live in the SQL migrations.
+// The service connects with DATABASE_URL (core_app). Migrations run with
+// MIGRATION_DATABASE_URL (core_owner) through `npm run db:migrate`.
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "linux-musl-arm64-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}

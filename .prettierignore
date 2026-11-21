@@ -1,0 +1,9 @@
+dist
+coverage
+node_modules
+openapi.json
+docs
+db/migrations
+.claude
+CLAUDE.md
+*.md

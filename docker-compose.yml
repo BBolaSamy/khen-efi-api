@@ -1,0 +1,27 @@
+# Local development only. Staging and production use core-infra/compose.
+name: core-api-local
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_local
+      POSTGRES_DB: core
+      OWNER_DB_PASSWORD: core_owner_local
+      APP_DB_PASSWORD: core_app_local
+      TZ: Africa/Cairo
+    ports:
+      # Bound to localhost only. Never publish the database port on a server.
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d core']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  pgdata:
