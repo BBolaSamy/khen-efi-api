@@ -95,3 +95,18 @@ A notification for servants or the priest in the Church Admin app.
 - Codes sent today: `coreFollowUp` (Sunday digest), `coreLinkRequest` (a new link request in
   a cohort), `coreLevelUp`, `coreMedal`, `coreRuleChanged` (the servant's own notebook).
 - Names of makhdoumeen never appear in the push text; the app shows them inside the screen.
+
+## External projects (S-079)
+
+Any other project registered as a `client_app` may receive events the same way: the same
+envelope, headers, signature and retries, signed with its own `webhook_secret` and posted to
+its own `webhook_url`, for the types listed in its `webhook_events`. Registering one is a row
+in `client_app` (no code change). Types offered today, with all their data:
+
+| Type | `data` |
+| --- | --- |
+| `level.up` | `{ "person_ref": "5512", "level": 2, "part": 1 }` |
+| `medal.awarded` | `{ "person_ref": "5512", "medal_key": "streak_7", "awarded_on": "2026-11-21" }` |
+
+Nothing else personal is sent: no name, no marks. Only people synced from Church Admin
+(with a `person_ref`) produce these events.

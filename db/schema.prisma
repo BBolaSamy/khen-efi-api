@@ -79,6 +79,10 @@ model ClientApp {
   firebaseProjectId String   @map("firebase_project_id")
   scopes            String[] @default([])
   accountCreation   String   @map("account_creation")
+  /// S-079: where an external project receives events, signed with its own secret.
+  webhookUrl        String?  @map("webhook_url")
+  webhookSecret     String?  @map("webhook_secret")
+  webhookEvents     String[] @default([]) @map("webhook_events")
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   sessions Session[]
@@ -729,6 +733,8 @@ model WebhookDelivery {
   id          String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
   tenantId    String    @map("tenant_id") @db.Uuid
   type        String
+  /// 'church_admin', or the key of the client app the message is for (S-079).
+  target      String    @default("church_admin")
   envelope    Json
   status      String    @default("pending")
   attempts    Int       @default(0)

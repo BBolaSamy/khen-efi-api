@@ -1,5 +1,6 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { ClientApps } from '../../../platform/auth/client-apps';
 import { APP_CONFIG, AppConfig } from '../../../platform/config/config';
 import { logger } from '../../../platform/logging/logger';
 import { captureError } from '../../../platform/logging/sentry';
@@ -33,6 +34,7 @@ export class CoreEventsService implements OnModuleInit {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly outbox: Outbox,
     private readonly deliveries: WebhookRepository,
+    private readonly clientApps: ClientApps,
   ) {}
 
   onModuleInit(): void {
@@ -46,10 +48,16 @@ export class CoreEventsService implements OnModuleInit {
    * Records a message and queues it, in the caller's unit of work (tenant scope or system).
    * Without a configured URL it is recorded as skipped and nothing else happens.
    */
-  async send(tenantId: string, type: string, data: Record<string, unknown>, now = new Date()) {
+  async send(
+    tenantId: string,
+    type: string,
+    data: Record<string, unknown>,
+    now = new Date(),
+    target = 'church_admin',
+  ) {
     const id = randomUUID();
-    const status: DeliveryStatus = this.config.churchAdminEventsUrl ? 'pending' : 'skipped';
-    await this.deliveries.create(tenantId, id, envelope(id, type, data, now), status);
+    const status: DeliveryStatus = (await this.endpoint(target)) ? 'pending' : 'skipped';
+    await this.deliveries.create(tenantId, id, envelope(id, type, data, now), status, target);
     if (status === 'pending') await this.outbox.publish(DeliverToChurchAdmin, { delivery_id: id });
     return { id, status };
   }
@@ -88,18 +96,30 @@ export class CoreEventsService implements OnModuleInit {
     }
   }
 
+  /** Where a target receives its messages, and the secret that signs them; null: nowhere. */
+  private async endpoint(target: string): Promise<{ url: string; secret: string } | null> {
+    if (target === 'church_admin') {
+      const { churchAdminEventsUrl: url, churchAdminEventsSecret: secret } = this.config;
+      return url && secret ? { url, secret } : null;
+    }
+    const app = await this.clientApps.webhookOf(target);
+    return app && { url: app.url, secret: app.secret };
+  }
+
   private async post(delivery: DeliveryRow, now: Date): Promise<AttemptResult> {
     const body = JSON.stringify(delivery.envelope);
     const timestamp = Math.floor(now.getTime() / 1000);
     const started = Date.now();
+    const endpoint = await this.endpoint(delivery.target);
+    if (!endpoint) return { httpStatus: null, error: 'no URL configured', durationMs: 0 };
     try {
-      const res = await fetch(this.config.churchAdminEventsUrl!, {
+      const res = await fetch(endpoint.url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'X-Core-Event-Id': delivery.envelope.id,
           'X-Core-Timestamp': String(timestamp),
-          'X-Core-Signature': sign(body, timestamp, this.config.churchAdminEventsSecret!),
+          'X-Core-Signature': sign(body, timestamp, endpoint.secret),
         },
         body,
         signal: AbortSignal.timeout(TIMEOUT_MS),

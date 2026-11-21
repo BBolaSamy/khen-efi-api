@@ -10,8 +10,8 @@
 **As another project, I react to a new level or medal without reading the Core's database.**
 
 ## Backend
-- [ ] A registered `client_app` may hold a webhook URL, a secret and the event types it wants.
-- [ ] `level.up` and `medal.awarded` are sent with the same envelope, signature and retry as S-059.
-- [ ] The payload carries `person_ref` and the event, nothing else personal.
+- [x] A registered `client_app` may hold a webhook URL, a secret and the event types it wants.
+- [x] `level.up` and `medal.awarded` are sent with the same envelope, signature and retry as S-059.
+- [x] The payload carries `person_ref` and the event, nothing else personal.
 ## App
 - None.

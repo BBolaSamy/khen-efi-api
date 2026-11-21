@@ -8,6 +8,8 @@ export type DeliveryStatus = 'pending' | 'delivered' | 'failed' | 'skipped';
 export interface DeliveryRow {
   id: string;
   tenantId: string;
+  /** 'church_admin', or a client app's key (S-079). */
+  target: string;
   type: string;
   envelope: Envelope;
   status: DeliveryStatus;
@@ -19,11 +21,18 @@ export interface DeliveryRow {
 export class WebhookRepository {
   constructor(private readonly db: Db) {}
 
-  async create(tenantId: string, id: string, env: Envelope, status: DeliveryStatus): Promise<void> {
+  async create(
+    tenantId: string,
+    id: string,
+    env: Envelope,
+    status: DeliveryStatus,
+    target = 'church_admin',
+  ): Promise<void> {
     await this.db.client.webhookDelivery.create({
       data: {
         id,
         tenantId,
+        target,
         type: env.type,
         envelope: env as unknown as Prisma.InputJsonValue,
         status,

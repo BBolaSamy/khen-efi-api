@@ -3,11 +3,13 @@ import { IdentityModule } from '../identity';
 import { NotebookModule } from '../notebook';
 import { NotificationsModule } from '../notifications';
 import { ProgramsModule } from '../programs';
+import { ProgressModule } from '../progress';
 import { SupervisionModule } from '../supervision';
 import { AdminIntegrationController } from './api/admin-integration.controller';
 import { IntegrationController } from './api/integration.controller';
 import { CoreEventsService } from './application/core-events.service';
 import { WebhookRepository } from './infra/webhook.repository';
+import { ExternalEvents } from './application/external-events';
 import { IntegrationService } from './application/integration.service';
 import { ReconcileService } from './application/reconcile.service';
 import { SacramentExchange } from './application/sacrament-exchange';
@@ -17,13 +19,21 @@ import { PendingRepository } from './infra/pending.repository';
 import { SyncStateRepository } from './infra/sync-state.repository';
 
 @Module({
-  imports: [IdentityModule, ProgramsModule, SupervisionModule, NotebookModule, NotificationsModule],
+  imports: [
+    IdentityModule,
+    ProgramsModule,
+    SupervisionModule,
+    NotebookModule,
+    NotificationsModule,
+    ProgressModule,
+  ],
   controllers: [IntegrationController, AdminIntegrationController],
   providers: [
     IntegrationService,
     ReconcileService,
     CoreEventsService,
     SacramentExchange,
+    ExternalEvents,
     ServantPushes,
     WebhookRepository,
     SyncStateRepository,
