@@ -29,4 +29,20 @@ export class AccountRepository {
     });
     return { id: account.id, active: true };
   }
+
+  async setState(accountId: string, state: 'active' | 'disabled'): Promise<void> {
+    await this.db.client.account.update({ where: { id: accountId }, data: { state } });
+  }
+
+  /** The account becomes "self" on this profile only, among the profiles of this church. */
+  async linkSelfOnly(accountId: string, tenantId: string, profileId: string): Promise<void> {
+    await this.db.client.accountProfile.deleteMany({
+      where: { accountId, tenantId, role: 'self', profileId: { not: profileId } },
+    });
+    await this.db.client.accountProfile.upsert({
+      where: { accountId_profileId: { accountId, profileId } },
+      update: { role: 'self' },
+      create: { accountId, profileId, tenantId, role: 'self' },
+    });
+  }
 }

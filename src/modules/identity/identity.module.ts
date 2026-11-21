@@ -10,6 +10,7 @@ import { ExchangeService } from './application/exchange.service';
 import { PeopleService } from './application/people.service';
 import { PhoneHasher } from './application/phone-hasher';
 import { PinService } from './application/pin.service';
+import { ProvisioningService } from './application/provisioning.service';
 import { ProfilesService } from './application/profiles.service';
 import { SessionService } from './application/session.service';
 import { AccountRepository } from './infra/account.repository';
@@ -35,6 +36,7 @@ function controllers(): Type[] {
     PhoneHasher,
     PeopleService,
     PersonRepository,
+    ProvisioningService,
     PinService,
     DevicesService,
     DeviceRepository,
@@ -49,6 +51,7 @@ function controllers(): Type[] {
     SessionService,
     ProfilesService,
     PeopleService,
+    ProvisioningService,
     PhoneHasher,
     DevicesService,
     PROFILE_ACCESS,

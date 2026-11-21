@@ -1252,6 +1252,85 @@
           "integration"
         ]
       }
+    },
+    "/v1/integration/users/{uid}": {
+      "put": {
+        "operationId": "Integration_putUser",
+        "parameters": [
+          {
+            "name": "X-Integration-Key",
+            "in": "header",
+            "description": "The server key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "uid",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSyncDto"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Kept until the person arrives",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSyncDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "integration"
+        ]
+      }
     }
   },
   "info": {
@@ -2578,6 +2657,70 @@
         },
         "required": [
           "person_ref",
+          "applied",
+          "state"
+        ]
+      },
+      "UserDto": {
+        "type": "object",
+        "properties": {
+          "person_ref": {
+            "type": "string",
+            "example": "5512",
+            "description": "The person this user is linked to"
+          },
+          "email": {
+            "type": "object",
+            "description": "Accepted and dropped: the Core keeps no email"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "pending",
+              "disabled"
+            ],
+            "example": "approved",
+            "description": "Only an approved user can sign in to the Core"
+          },
+          "updated_at": {
+            "type": "string",
+            "example": "2026-11-21T09:30:00Z",
+            "description": "Last change in Church Admin"
+          }
+        },
+        "required": [
+          "person_ref",
+          "state",
+          "updated_at"
+        ]
+      },
+      "UserSyncDto": {
+        "type": "object",
+        "properties": {
+          "uid": {
+            "type": "string",
+            "example": "k2Jd9sQx0aT1"
+          },
+          "applied": {
+            "type": "boolean",
+            "example": true,
+            "description": "False when this record was not newer"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "provisioned",
+              "waiting_for_person",
+              "disabled"
+            ],
+            "nullable": true,
+            "example": "provisioned",
+            "description": "waiting_for_person comes with 202: it completes when the person arrives"
+          }
+        },
+        "required": [
+          "uid",
           "applied",
           "state"
         ]

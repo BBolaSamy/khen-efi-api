@@ -34,6 +34,7 @@ model Tenant {
   notificationPrefs NotificationPref[]
   personPhones      PersonPhone[]
   syncStates        SyncState[]
+  pendingRecords    PendingRecord[]
 
   @@map("tenant")
 }
@@ -480,4 +481,22 @@ model SyncState {
 
   @@id([tenantId, kind, ref])
   @@map("sync_state")
+}
+
+/// A Church Admin record waiting for the person or cohort it points to (S-051, S-053).
+model PendingRecord {
+  tenantId   String   @map("tenant_id") @db.Uuid
+  kind       String
+  ref        String
+  waitsKind  String   @map("waits_kind")
+  waitsRef   String   @map("waits_ref")
+  body       Json
+  updatedAt  DateTime @map("updated_at") @db.Timestamptz(6)
+  receivedAt DateTime @default(now()) @map("received_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenantId, kind, ref])
+  @@index([tenantId, waitsKind, waitsRef], map: "pending_record_waits_idx")
+  @@map("pending_record")
 }

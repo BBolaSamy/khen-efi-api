@@ -11,6 +11,7 @@ import {
   IsOptional,
   IsString,
   Length,
+  Matches,
   Max,
   Min,
   ValidateNested,
@@ -97,4 +98,41 @@ export class PersonSyncDto {
   applied!: boolean;
   @ApiProperty({ enum: ['active', 'archived'], nullable: true, example: 'active' })
   state!: 'active' | 'archived' | null;
+}
+
+/** A Church Admin user: his Firebase uid is in the path. */
+export class UserDto {
+  @ApiProperty({ example: '5512', description: 'The person this user is linked to' })
+  @IsString()
+  @Matches(/^[A-Za-z0-9_.:-]{1,128}$/)
+  person_ref!: string;
+
+  @ApiPropertyOptional({ description: 'Accepted and dropped: the Core keeps no email' })
+  @Allow()
+  email?: unknown;
+
+  @ApiProperty({
+    enum: ['approved', 'pending', 'disabled'],
+    example: 'approved',
+    description: 'Only an approved user can sign in to the Core',
+  })
+  @IsIn(['approved', 'pending', 'disabled'])
+  state!: 'approved' | 'pending' | 'disabled';
+
+  @ApiProperty({ example: '2026-11-21T09:30:00Z', description: 'Last change in Church Admin' })
+  @IsISO8601({ strict: true })
+  updated_at!: string;
+}
+
+export class UserSyncDto {
+  @ApiProperty({ example: 'k2Jd9sQx0aT1' }) uid!: string;
+  @ApiProperty({ example: true, description: 'False when this record was not newer' })
+  applied!: boolean;
+  @ApiProperty({
+    enum: ['provisioned', 'waiting_for_person', 'disabled'],
+    nullable: true,
+    example: 'provisioned',
+    description: 'waiting_for_person comes with 202: it completes when the person arrives',
+  })
+  state!: 'provisioned' | 'waiting_for_person' | 'disabled' | null;
 }

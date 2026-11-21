@@ -70,4 +70,13 @@ export class SessionRepository {
       data: { revokedAt: now, revokedReason: reason },
     });
   }
+
+  /** Every open session of the account ends: its refresh tokens stop working. */
+  async revokeAllOf(accountId: string, reason: string, now: Date): Promise<number> {
+    const { count } = await this.db.client.session.updateMany({
+      where: { accountId, revokedAt: null },
+      data: { revokedAt: now, revokedReason: reason },
+    });
+    return count;
+  }
 }
