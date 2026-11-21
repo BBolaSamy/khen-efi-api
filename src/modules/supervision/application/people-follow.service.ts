@@ -11,6 +11,7 @@ import {
 import { addDays, cairoToday } from '../../../shared/day';
 import { completeDaysIn, needsEncouragement, SummaryDay } from '../domain/encouragement';
 import { Action, mayFollow } from '../domain/follow';
+import { AccessLogRepository } from '../infra/access-log.repository';
 import { DailySummaryRepository } from '../infra/daily-summary.repository';
 import { SupervisionRepository } from '../infra/supervision.repository';
 import { Servant, ServantAccess } from './servant-access';
@@ -48,11 +49,13 @@ export class PeopleFollowService {
     private readonly people: PeopleService,
     private readonly progress: ProgressService,
     private readonly moduleRef: ModuleRef,
+    private readonly log: AccessLogRepository,
   ) {}
 
   async summary(accountId: string, personRef: string, now = new Date()): Promise<PersonSummary> {
     return this.access.run(accountId, 'people.summary', async (servant) => {
       const { profileId, linked } = await this.target(servant, personRef, 'view');
+      await this.logRead(servant, profileId, 'summary');
       if (!linked) return unlinked(personRef);
       const today = cairoToday(now);
       const [days, progress, sacraments] = await Promise.all([
@@ -93,7 +96,9 @@ export class PeopleFollowService {
   ): Promise<FollowerDay> {
     return this.access.run(accountId, 'people.day', async (servant) => {
       const { profileId } = await this.target(servant, personRef, 'view');
-      return this.notebook().dayForFollower(profileId, day, now);
+      const result = await this.notebook().dayForFollower(profileId, day, now);
+      await this.logRead(servant, profileId, 'day', day);
+      return result;
     });
   }
 
@@ -116,6 +121,20 @@ export class PeopleFollowService {
       throw new CoreError('forbidden', 'This person is outside your assignments');
     }
     return { profileId, linked: facts.linked };
+  }
+
+  /** Every read of another person's data, in the same transaction (design section 9). */
+  logRead(servant: Servant, profileId: string, what: string, detail?: string): Promise<void> {
+    return this.log.record([
+      {
+        tenantId: servant.tenantId,
+        profileId,
+        readerProfileId: servant.profileId,
+        readerAccountId: servant.accountId,
+        what,
+        detail,
+      },
+    ]);
   }
 
   private notebook(): NotebookReader {

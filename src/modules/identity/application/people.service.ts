@@ -29,6 +29,12 @@ export class PeopleService {
     return (await this.people.findByRef(tenantId, personRef))?.profileId ?? null;
   }
 
+  /** Display names (as Church Admin writes them), for "who follows me". */
+  async names(profileIds: string[]): Promise<Map<string, string>> {
+    const rows = profileIds.length === 0 ? [] : await this.people.held(profileIds);
+    return new Map(rows.map((r) => [r.id, r.displayName]));
+  }
+
   async memberFacts(profileIds: string[]): Promise<MemberFacts[]> {
     return profileIds.length === 0 ? [] : this.people.memberFacts(profileIds);
   }

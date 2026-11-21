@@ -2062,6 +2062,61 @@
         ]
       }
     },
+    "/v1/profiles/{profileId}/followers": {
+      "get": {
+        "operationId": "Followers_list",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowerListDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profiles"
+        ]
+      }
+    },
     "/v1/integration/people/{ref}": {
       "put": {
         "operationId": "Integration_putPerson",
@@ -4486,6 +4541,70 @@
           "items",
           "complete",
           "progress"
+        ]
+      },
+      "FollowerDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "بيشوي سمير حنا"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "priest",
+              "service_leader",
+              "servant"
+            ],
+            "example": "servant"
+          },
+          "permissions": {
+            "type": "array",
+            "example": [
+              "view",
+              "set_rule"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "view",
+                "set_rule"
+              ]
+            }
+          },
+          "last_viewed_at": {
+            "type": "object",
+            "nullable": true,
+            "example": "2026-11-21T09:00:00.000Z",
+            "description": "null: never looked"
+          }
+        },
+        "required": [
+          "name",
+          "role",
+          "permissions",
+          "last_viewed_at"
+        ]
+      },
+      "FollowerListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowerDto"
+            }
+          },
+          "next_cursor": {
+            "type": "object",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
         ]
       },
       "PhonesDto": {

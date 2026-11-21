@@ -38,6 +38,7 @@ model Tenant {
   reconcileRuns     ReconcileRun[]
   reconcileSeen     ReconcileSeen[]
   dailySummaries    DailySummary[]
+  accessLogs        AccessLog[]
   cohorts           Cohort[]
   cohortMembers     CohortMember[]
   supervisions      Supervision[]
@@ -154,6 +155,7 @@ model Profile {
   linkRequests      LinkRequest[]
   claimCodes        ClaimCode[]
   dailySummaries    DailySummary[]
+  accessLogs        AccessLog[]
 
   @@unique([tenantId, personRef])
   @@unique([id, tenantId])
@@ -684,4 +686,22 @@ model DailySummary {
 
   @@id([profileId, day])
   @@map("daily_summary")
+}
+
+/// Every read of another person's data (S-058). Append-only (trigger).
+model AccessLog {
+  id              BigInt   @id @default(autoincrement())
+  tenantId        String   @map("tenant_id") @db.Uuid
+  profileId       String   @map("profile_id") @db.Uuid
+  readerProfileId String   @map("reader_profile_id") @db.Uuid
+  readerAccountId String   @map("reader_account_id") @db.Uuid
+  what            String
+  detail          String?
+  at              DateTime @default(now()) @db.Timestamptz(6)
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  profile Profile @relation(fields: [profileId, tenantId], references: [id, tenantId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([profileId, readerProfileId, at], map: "access_log_profile_id_reader_idx")
+  @@map("access_log")
 }

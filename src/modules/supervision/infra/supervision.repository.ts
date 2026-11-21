@@ -191,4 +191,18 @@ export class SupervisionRepository {
       studyYear: c.studyYear,
     }));
   }
+
+  /** Every supervision row of the church (system mode). */
+  async allGrants(): Promise<SupervisionRow[]> {
+    const rows = await this.db.client.supervision.findMany({ orderBy: { assignmentRef: 'asc' } });
+    return rows.map((r) => ({
+      assignmentRef: r.assignmentRef,
+      profileId: r.profileId,
+      scope: r.scope as SupervisionRow['scope'],
+      cohortId: r.cohortId,
+      gender: r.gender as SupervisionRow['gender'],
+      studyYear: r.studyYear,
+      permissions: r.permissions as Permission[],
+    }));
+  }
 }

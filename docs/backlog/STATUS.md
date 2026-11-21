@@ -92,7 +92,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-055 | done | local | Guide docs/church-admin-sync.md; import script tested on an invented export |
 | S-056 | done | local | needs_encouragement assumed, E3traf followup.ts missing (#111); fixed query count tested |
 | S-057 | done | local | NOTEBOOK_READER port (#114); allowed-field test on both responses |
-| S-058 | todo | | |
+| S-058 | done | local | Append-only by trigger (#118); reads logged in the same transaction |
 | S-059 | todo | | |
 | S-060 | todo | | |
 | S-061 | todo | | |

@@ -2,7 +2,10 @@ import { Module, OnModuleInit } from '@nestjs/common';
 import { IdentityModule, ProfilesService } from '../identity';
 import { ProgressModule } from '../progress';
 import { CohortsController } from './api/cohorts.controller';
+import { FollowersController } from './api/followers.controller';
 import { PeopleController } from './api/people.controller';
+import { FollowersService } from './application/followers.service';
+import { AccessLogRepository } from './infra/access-log.repository';
 import { PeopleFollowService } from './application/people-follow.service';
 import { FollowUpService } from './application/follow-up.service';
 import { ServantAccess } from './application/servant-access';
@@ -14,13 +17,15 @@ import { SupervisionRepository } from './infra/supervision.repository';
 
 @Module({
   imports: [IdentityModule, ProgressModule],
-  controllers: [LinkRequestsController, CohortsController, PeopleController],
+  controllers: [LinkRequestsController, CohortsController, PeopleController, FollowersController],
   providers: [
     SupervisionService,
     ServantAccess,
     LinkRequestsService,
     FollowUpService,
     PeopleFollowService,
+    FollowersService,
+    AccessLogRepository,
     SupervisionRepository,
     DailySummaryRepository,
   ],

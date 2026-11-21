@@ -6,6 +6,7 @@ import { Outbox } from '../../../platform/outbox/outbox';
 import { addDays, cairoToday, Day } from '../../../shared/day';
 import { completeDaysIn, needsEncouragement } from '../domain/encouragement';
 import { mayFollow } from '../domain/follow';
+import { AccessLogRepository } from '../infra/access-log.repository';
 import { DailySummaryRepository } from '../infra/daily-summary.repository';
 import type { CohortRow } from '../domain/cohort';
 import { SupervisionRepository } from '../infra/supervision.repository';
@@ -45,6 +46,7 @@ export class FollowUpService implements OnModuleInit {
     private readonly people: PeopleService,
     private readonly progress: ProgressService,
     private readonly outbox: Outbox,
+    private readonly log: AccessLogRepository,
   ) {}
 
   onModuleInit(): void {
@@ -88,7 +90,18 @@ export class FollowUpService implements OnModuleInit {
           'view',
         ),
       );
-      return this.summarize(visible, cairoToday(now));
+      const result = await this.summarize(visible, cairoToday(now));
+      await this.log.record(
+        visible.map((m) => ({
+          tenantId: servant.tenantId,
+          profileId: m.profileId,
+          readerProfileId: servant.profileId,
+          readerAccountId: servant.accountId,
+          what: 'cohort_summary',
+          detail: cohortId,
+        })),
+      );
+      return result;
     });
   }
 
