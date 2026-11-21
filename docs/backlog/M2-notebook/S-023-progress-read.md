@@ -10,7 +10,7 @@
 **As a makhdoum, I see streak, tree and level in one call.**
 
 ## Backend
-- [ ] `GET /v1/profiles/{id}/progress` returns streak, longest streak, level, part, complete days, days needed and the tree state.
-- [ ] The values equal the `progress` block of the day response.
+- [x] `GET /v1/profiles/{id}/progress` returns streak, longest streak, level, part, complete days, days needed and the tree state.
+- [x] The values equal the `progress` block of the day response.
 ## App
 - [ ] Home screen summary.

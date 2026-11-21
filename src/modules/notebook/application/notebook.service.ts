@@ -196,17 +196,29 @@ export class NotebookService {
       editable: isEditable(day, today),
       items: dayItems(items, marks),
       complete,
-      progress: {
-        streak: progress.streak,
-        longestStreak: progress.longestStreak,
-        level: enrollment.level,
-        part: enrollment.part,
-        completeDays: progress.partCompleteDays,
-        daysNeeded: enrollment.version.definition.levels.days_per_part,
-        streakMilestone: progress.milestone,
-        tree: progress.tree,
-      },
+      progress: this.progressBlock(enrollment, progress),
     };
+  }
+
+  /** The progress block: the same for the day response and GET .../progress. */
+  private progressBlock(enrollment: CurrentEnrollment, progress: ProgressSnapshot): ProgressBlock {
+    return {
+      streak: progress.streak,
+      longestStreak: progress.longestStreak,
+      level: enrollment.level,
+      part: enrollment.part,
+      completeDays: progress.partCompleteDays,
+      daysNeeded: enrollment.version.definition.levels.days_per_part,
+      streakMilestone: progress.milestone,
+      tree: progress.tree,
+    };
+  }
+
+  /** The profile's progress today: equal to the progress block of today's day response. */
+  async readProgress(profileId: string, now = new Date()): Promise<ProgressBlock> {
+    const enrollment = await this.programs.currentEnrollment(profileId);
+    const progress = await this.progress.read(profileId, cairoToday(now), this.rulesOf(enrollment));
+    return this.progressBlock(enrollment, progress);
   }
 
   /** The rule in force today, who set it and since when. */

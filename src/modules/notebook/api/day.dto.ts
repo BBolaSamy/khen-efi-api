@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsInt, IsString, IsUUID, Matches, Max, Min } from 'class-validator';
-import type { DayView } from '../application/notebook.service';
+import type { DayView, ProgressBlock } from '../application/notebook.service';
 
 export class DayItemDto {
   @ApiProperty({ example: 'bible' }) key!: string;
@@ -57,6 +57,26 @@ export class DayDto {
   @ApiProperty({ type: DayProgressDto }) progress!: DayProgressDto;
 }
 
+export function toProgressDto(progress: ProgressBlock): DayProgressDto {
+  return {
+    streak: progress.streak,
+    longest_streak: progress.longestStreak,
+    level: progress.level,
+    part: progress.part,
+    complete_days: progress.completeDays,
+    days_needed: progress.daysNeeded,
+    streak_milestone: progress.streakMilestone,
+    tree: {
+      stage: progress.tree.stage,
+      thirsty: progress.tree.thirsty,
+      fruits: progress.tree.fruits,
+      branches: progress.tree.branches,
+      dead: progress.tree.dead,
+      planted_on: progress.tree.plantedOn,
+    },
+  };
+}
+
 export function toDayDto(view: DayView): DayDto {
   return {
     day: view.day,
@@ -69,23 +89,7 @@ export function toDayDto(view: DayView): DayDto {
       core: i.core,
     })),
     complete: view.complete,
-    progress: {
-      streak: view.progress.streak,
-      longest_streak: view.progress.longestStreak,
-      level: view.progress.level,
-      part: view.progress.part,
-      complete_days: view.progress.completeDays,
-      days_needed: view.progress.daysNeeded,
-      streak_milestone: view.progress.streakMilestone,
-      tree: {
-        stage: view.progress.tree.stage,
-        thirsty: view.progress.tree.thirsty,
-        fruits: view.progress.tree.fruits,
-        branches: view.progress.tree.branches,
-        dead: view.progress.tree.dead,
-        planted_on: view.progress.tree.plantedOn,
-      },
-    },
+    progress: toProgressDto(view.progress),
   };
 }
 

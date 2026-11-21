@@ -62,7 +62,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-020 | done | local | Promotion runs from the nightly close (S-021); assumptions 45-46 |
 | S-021 | done | local | Set HEARTBEAT_URL_NIGHTLY_CLOSE on servers (core-infra I-08) |
 | S-022 | done | local | Medal list assumed (assumptions 50-52); replace the data when badges.ts arrives |
-| S-023 | todo | | |
+| S-023 | done | local | Same builder as the day's progress block |
 | S-024 | todo | | |
 | S-025 | todo | | |
 | S-026 | todo | | |
