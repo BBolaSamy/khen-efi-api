@@ -55,7 +55,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-015 | done | local | Concurrent duplicate op_id and full rollback covered by tests |
 | S-016 | done | local | Streak rules assumed from section 8 (assumptions 34-37); swap for E3traf's when the source arrives |
 | S-017 | done | local | Writing a rule over HTTP comes with S-062 (permissions) |
-| S-018 | todo | | |
+| S-018 | done | local | Cases assumed from section 8 (assumption 41); compare with E3traf in S-026 |
 | S-019 | todo | | |
 | S-020 | todo | | |
 | S-021 | todo | | |

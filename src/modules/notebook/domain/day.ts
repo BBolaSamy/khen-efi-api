@@ -19,9 +19,17 @@ export function dayItems(rule: ItemRule[], marks: Marks): DayItem[] {
   return rule.map((item) => ({ ...item, value: marks[item.key] ?? 0 }));
 }
 
-/** The one definition of a complete day: every core item has reached its target. */
+/**
+ * The one definition of a complete day, from that day's rule (its weekday's items):
+ * every core item has reached its target. A day whose rule has no core item is complete
+ * when every item has; a day with no item at all is never complete.
+ * Nothing else in the code decides completeness (a unit test checks).
+ */
 export function isDayComplete(rule: ItemRule[], marks: Marks): boolean {
-  return rule.filter((i) => i.core).every((i) => (marks[i.key] ?? 0) >= i.target);
+  if (rule.length === 0) return false;
+  const core = rule.filter((i) => i.core);
+  const decisive = core.length > 0 ? core : rule;
+  return decisive.every((i) => (marks[i.key] ?? 0) >= i.target);
 }
 
 export type DayKind = 'future' | 'today' | 'past';

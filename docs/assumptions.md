@@ -45,3 +45,4 @@ confirms or changes each line. Add to it; never remove a line without the owner.
 | 38 | A personal rule lists, per weekday (0 = Sunday), which of the program's items apply and their target; an item's type and whether it is core come from the program | S-017 | Section 9: "which of the stage's items apply, and the target for each weekday" | no |
 | 39 | Two rule versions starting the same day: the most recently created wins | S-017 | Section 9: "the latest version is the one in force" | no |
 | 40 | A new rule starts today or later, never in the past | S-017 | Section 9: "a new rule_version starting today or on a later date" | no |
+| 41 | **Not E3traf's rules.** A weekday whose rule has no core item is complete when every item reaches its target; a day with no item is never complete | S-018 | Otherwise a rule without core items would make every day complete with nothing marked | no |
