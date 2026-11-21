@@ -2186,6 +2186,75 @@
         ]
       }
     },
+    "/v1/integration/people/{ref}/sacraments": {
+      "put": {
+        "operationId": "Integration_putSacraments",
+        "parameters": [
+          {
+            "name": "X-Integration-Key",
+            "in": "header",
+            "description": "The server key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ref",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SacramentsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SacramentsResultDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "integration"
+        ]
+      }
+    },
     "/v1/integration/users/{uid}": {
       "put": {
         "operationId": "Integration_putUser",
@@ -4773,6 +4842,60 @@
           "person_ref",
           "applied",
           "state"
+        ]
+      },
+      "SacramentDateDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "confession",
+              "communion"
+            ],
+            "example": "confession"
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-11-20"
+          }
+        },
+        "required": [
+          "kind",
+          "date"
+        ]
+      },
+      "SacramentsDto": {
+        "type": "object",
+        "properties": {
+          "sacraments": {
+            "description": "Dates already held are ignored",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SacramentDateDto"
+            }
+          }
+        },
+        "required": [
+          "sacraments"
+        ]
+      },
+      "SacramentsResultDto": {
+        "type": "object",
+        "properties": {
+          "person_ref": {
+            "type": "string",
+            "example": "5512"
+          },
+          "added": {
+            "type": "number",
+            "example": 1,
+            "description": "How many dates were new"
+          }
+        },
+        "required": [
+          "person_ref",
+          "added"
         ]
       },
       "UserDto": {

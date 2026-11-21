@@ -33,7 +33,7 @@ import { SacramentRepository } from './infra/sacrament.repository';
     MarkEventRepository,
     RuleVersionRepository,
   ],
-  exports: [NotebookService, NOTEBOOK_READER],
+  exports: [NotebookService, SacramentsService, NOTEBOOK_READER],
 })
 export class NotebookModule implements OnModuleInit {
   constructor(

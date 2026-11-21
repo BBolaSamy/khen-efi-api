@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { IdentityModule } from '../identity';
+import { NotebookModule } from '../notebook';
 import { ProgramsModule } from '../programs';
 import { SupervisionModule } from '../supervision';
 import { AdminIntegrationController } from './api/admin-integration.controller';
@@ -8,17 +9,19 @@ import { CoreEventsService } from './application/core-events.service';
 import { WebhookRepository } from './infra/webhook.repository';
 import { IntegrationService } from './application/integration.service';
 import { ReconcileService } from './application/reconcile.service';
+import { SacramentExchange } from './application/sacrament-exchange';
 import { ReconcileRepository } from './infra/reconcile.repository';
 import { PendingRepository } from './infra/pending.repository';
 import { SyncStateRepository } from './infra/sync-state.repository';
 
 @Module({
-  imports: [IdentityModule, ProgramsModule, SupervisionModule],
+  imports: [IdentityModule, ProgramsModule, SupervisionModule, NotebookModule],
   controllers: [IntegrationController, AdminIntegrationController],
   providers: [
     IntegrationService,
     ReconcileService,
     CoreEventsService,
+    SacramentExchange,
     WebhookRepository,
     SyncStateRepository,
     PendingRepository,

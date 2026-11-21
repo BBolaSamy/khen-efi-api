@@ -321,3 +321,28 @@ export class CountsDto {
   @ApiProperty({ example: 9 }) cohorts!: number;
   @ApiProperty({ example: 140 }) assignments!: number;
 }
+
+export class SacramentDateDto {
+  @ApiProperty({ enum: ['confession', 'communion'], example: 'confession' })
+  @IsIn(['confession', 'communion'])
+  kind!: 'confession' | 'communion';
+
+  @ApiProperty({ example: '2026-11-20' })
+  @IsDateString({ strict: true })
+  @Length(10, 10)
+  date!: string;
+}
+
+/** Confession and communion dates recorded in Church Admin. */
+export class SacramentsDto {
+  @ApiProperty({ type: [SacramentDateDto], description: 'Dates already held are ignored' })
+  @ValidateNested({ each: true })
+  @Type(() => SacramentDateDto)
+  @ArrayMaxSize(500)
+  sacraments!: SacramentDateDto[];
+}
+
+export class SacramentsResultDto {
+  @ApiProperty({ example: '5512' }) person_ref!: string;
+  @ApiProperty({ example: 1, description: 'How many dates were new' }) added!: number;
+}

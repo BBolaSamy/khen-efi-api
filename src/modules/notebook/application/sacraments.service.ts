@@ -64,4 +64,35 @@ export class SacramentsService {
       lastCommunion: lastDate(dates, 'communion'),
     };
   }
+
+  /**
+   * Dates recorded in Church Admin (S-060): kept with the source `church_admin`, a date
+   * already held for that kind is ignored. Never sent back to Church Admin. System mode.
+   */
+  async recordFromChurchAdmin(
+    tenantId: string,
+    profileId: string,
+    dates: { kind: SacramentKind; date: string }[],
+  ): Promise<number> {
+    let added = 0;
+    for (const d of dates) {
+      const isNew = await this.sacraments.add({
+        tenantId,
+        profileId,
+        kind: d.kind,
+        date: d.date,
+        source: 'church_admin',
+        opId: null,
+      });
+      if (!isNew) continue;
+      added += 1;
+      await this.outbox.publish(SacramentRecorded, {
+        profile_id: profileId,
+        kind: d.kind,
+        date: d.date,
+        source: 'church_admin',
+      });
+    }
+    return added;
+  }
 }

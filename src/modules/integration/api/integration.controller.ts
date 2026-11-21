@@ -6,6 +6,7 @@ import { IntegrationRoute } from '../../../platform/auth/decorators';
 import { CoreError } from '../../../platform/errors/core-error';
 import { IntegrationService } from '../application/integration.service';
 import { ReconcileService } from '../application/reconcile.service';
+import { SacramentExchange } from '../application/sacrament-exchange';
 import {
   AssignmentDto,
   AssignmentSyncDto,
@@ -16,6 +17,8 @@ import {
   PersonSyncDto,
   ReconcileDto,
   ReconcileResultDto,
+  SacramentsDto,
+  SacramentsResultDto,
   UserDto,
   UserSyncDto,
 } from './integration.dto';
@@ -37,6 +40,7 @@ export class IntegrationController {
   constructor(
     private readonly integration: IntegrationService,
     private readonly reconcile: ReconcileService,
+    private readonly sacraments: SacramentExchange,
   ) {}
 
   /** Creates or updates the profile of this person. An older updated_at changes nothing. */
@@ -68,6 +72,24 @@ export class IntegrationController {
       new Date(body.updated_at),
     );
     return { person_ref: personRef, ...result };
+  }
+
+  /** Confession and communion dates from Church Admin. Repeating them changes nothing. */
+  @Put('people/:ref/sacraments')
+  @HttpCode(200)
+  @ApiOkResponse({ type: SacramentsResultDto })
+  async putSacraments(
+    @Req() req: AuthRequest,
+    @Param('ref') ref: string,
+    @Body() body: SacramentsDto,
+  ): Promise<SacramentsResultDto> {
+    const personRef = refParam(ref);
+    const added = await this.sacraments.fromChurchAdmin(
+      req.coreScope!.tenantId!,
+      personRef,
+      body.sacraments,
+    );
+    return { person_ref: personRef, added };
   }
 
   /**

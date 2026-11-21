@@ -1,43 +1,16 @@
 import { INestApplication } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
-import { createServer, IncomingHttpHeaders, Server } from 'node:http';
-import { AddressInfo } from 'node:net';
 import { createApp } from '../../src/bootstrap';
 import { CoreEventsService } from '../../src/modules/integration';
 import { verify } from '../../src/modules/integration/domain/core-events';
 import { SystemWork } from '../../src/platform/database/system-work';
 import { OutboxWorker } from '../../src/platform/outbox/outbox.worker';
 import { asSystem, ownerClient, resetDatabase } from './db';
+import { FakeChurchAdmin } from './fake-church-admin';
 import { http } from './http';
 import { CHURCH_ID, INTEGRATION_KEY, integrationPut, personBody } from './integration';
 
 const SECRET = 'core-events-int-secret-0123456789abcdef';
-
-/** Church Admin's coreEvents function, played by a local server. */
-class FakeChurchAdmin {
-  readonly received: { headers: IncomingHttpHeaders; body: string }[] = [];
-  statuses: number[] = [];
-  private server!: Server;
-  url = '';
-
-  async start() {
-    this.server = createServer((req, res) => {
-      let body = '';
-      req.on('data', (c: Buffer) => (body += c.toString()));
-      req.on('end', () => {
-        this.received.push({ headers: req.headers, body });
-        res.statusCode = this.statuses.shift() ?? 200;
-        res.end('{}');
-      });
-    });
-    await new Promise<void>((r) => this.server.listen(0, '127.0.0.1', r));
-    this.url = `http://127.0.0.1:${(this.server.address() as AddressInfo).port}/coreEvents`;
-  }
-
-  stop() {
-    return new Promise<void>((r) => this.server.close(() => r()));
-  }
-}
 
 describe('S-059 events to Church Admin', () => {
   const church = new FakeChurchAdmin();
