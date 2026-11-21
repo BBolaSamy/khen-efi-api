@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2260" height="1282" viewBox="0 0 2260 1282"><defs><marker id="ec6F6C66" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6F6C66"/></marker><marker id="sc6F6C66" viewBox="0 0 10 10" refX="1.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto"><path d="M10 0 L0 5 L10 10 z" fill="#6F6C66"/></marker></defs><rect width="100%" height="100%" fill="#FAF9F5"/><text x="60.0" y="78.0" font-family="Inter" font-size="40" font-weight="600" fill="#1F1E1D" text-anchor="start">Spiritual Core: the four main flows</text>
+<text x="60.0" y="116.0" font-family="Inter" font-size="19" font-weight="400" fill="#55534E" text-anchor="start">Each box is one step. The colour shows who does it.</text>
+<rect x="1500" y="58" width="26" height="26" rx="6" fill="#EAF1FB" stroke="#4F82CC" stroke-width="2.4"/>
+<text x="1536.0" y="78.0" font-family="Inter" font-size="17" font-weight="600" fill="#1F1E1D" text-anchor="start">App</text>
+<rect x="1605.9453125" y="58" width="26" height="26" rx="6" fill="#FDF2DE" stroke="#C98A1E" stroke-width="2.4"/>
+<text x="1641.9" y="78.0" font-family="Inter" font-size="17" font-weight="600" fill="#1F1E1D" text-anchor="start">Firebase</text>
+<rect x="1751.7146875" y="58" width="26" height="26" rx="6" fill="#E7F3EC" stroke="#3A8C62" stroke-width="2.4"/>
+<text x="1787.7" y="78.0" font-family="Inter" font-size="17" font-weight="600" fill="#1F1E1D" text-anchor="start">Core API</text>
+<rect x="1898.3534375000002" y="58" width="26" height="26" rx="6" fill="#F1ECFA" stroke="#7C61C2" stroke-width="2.4"/>
+<text x="1934.4" y="78.0" font-family="Inter" font-size="17" font-weight="600" fill="#1F1E1D" text-anchor="start">Church Admin</text>
+<rect x="60" y="150" width="2140" height="250.06" rx="18" fill="#FFFFFF" stroke="#8E8A80" stroke-width="2"/>
+<text x="82.0" y="184.0" font-family="Inter" font-size="19" font-weight="600" fill="#1F1E1D" text-anchor="start">1. Sign-in and session</text>
+<rect x="85" y="208" width="328" height="130.06" rx="12" fill="#EAF1FB" stroke="#4F82CC" stroke-width="1.8"/>
+<circle cx="115" cy="238.96" r="14" fill="#4F82CC"/>
+<text x="115.0" y="244.5" font-family="Inter" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="137.0" y="244.9" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">Sign in</text>
+<text x="103.0" y="275.6" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">With Firebase: Google or Apple in</text>
+<text x="103.0" y="298.3" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">the makhdoum app, email and</text>
+<text x="103.0" y="321.1" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">password in Church Admin</text>
+<rect x="439" y="208" width="328" height="130.06" rx="12" fill="#FDF2DE" stroke="#C98A1E" stroke-width="1.8"/>
+<circle cx="469" cy="238.96" r="14" fill="#C98A1E"/>
+<text x="469.0" y="244.5" font-family="Inter" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="491.0" y="244.9" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">ID token</text>
+<text x="457.0" y="275.6" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">Firebase returns an ID token for that</text>
+<text x="457.0" y="298.3" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">project</text>
+<rect x="793" y="208" width="328" height="130.06" rx="12" fill="#EAF1FB" stroke="#4F82CC" stroke-width="1.8"/>
+<circle cx="823" cy="238.96" r="14" fill="#4F82CC"/>
+<text x="823.0" y="244.5" font-family="Inter" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="845.0" y="244.9" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">Exchange</text>
+<text x="811.0" y="275.6" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">POST /v1/auth/exchange with the ID</text>
+<text x="811.0" y="298.3" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">token</text>
+<rect x="1147" y="208" width="328" height="130.06" rx="12" fill="#E7F3EC" stroke="#3A8C62" stroke-width="1.8"/>
+<circle cx="1177" cy="238.96" r="14" fill="#3A8C62"/>
+<text x="1177.0" y="244.5" font-family="Inter" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="1199.0" y="244.9" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">Verify</text>
+<text x="1165.0" y="275.6" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">Core checks the token against the</text>
+<text x="1165.0" y="298.3" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">right Firebase project and finds the</text>
+<text x="1165.0" y="321.1" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">account by (project, uid)</text>
+<rect x="1501" y="208" width="328" height="130.06" rx="12" fill="#E7F3EC" stroke="#3A8C62" stroke-width="1.8"/>
+<circle cx="1531" cy="238.96" r="14" fill="#3A8C62"/>
+<text x="1531.0" y="244.5" font-family="Inter" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="1553.0" y="244.9" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">Core session</text>
+<text x="1519.0" y="275.6" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">Access token for 15 minutes plus a</text>
+<text x="1519.0" y="298.3" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">refresh token. From here on</text>
+<text x="1519.0" y="321.1" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">Firebase is not involved</text>
+<rect x="1855" y="208" width="328" height="130.06" rx="12" fill="#EAF1FB" stroke="#4F82CC" stroke-width="1.8"/>
+<circle cx="1885" cy="238.96" r="14" fill="#4F82CC"/>
+<text x="1885.0" y="244.5" font-family="Inter" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">6</text>
+<text x="1907.0" y="244.9" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">Profiles</text>
+<text x="1873.0" y="275.6" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">GET /v1/profiles returns the profiles</text>
+<text x="1873.0" y="298.3" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">and the enabled features. The user</text>
+<text x="1873.0" y="321.1" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">picks a profile</text>
+<text x="85.0" y="376.1" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">Church Admin users are created in Core beforehand by sync. An unknown uid gets 403 user_not_provisioned. Permissions come from the synced roles, not from the token.</text>
+<rect x="60" y="428.06" width="2140" height="250.06" rx="18" fill="#FFFFFF" stroke="#8E8A80" stroke-width="2"/>
+<text x="82.0" y="462.1" font-family="Inter" font-size="19" font-weight="600" fill="#1F1E1D" text-anchor="start">2. A day in the notebook</text>
+<rect x="85" y="486.06" width="328" height="130.06" rx="12" fill="#EAF1FB" stroke="#4F82CC" stroke-width="1.8"/>
+<circle cx="115" cy="517.02" r="14" fill="#4F82CC"/>
+<text x="115.0" y="522.5" font-family="Inter" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="137.0" y="523.0" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">Open today</text>
+<text x="103.0" y="553.7" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">The app shows today's items for</text>
+<text x="103.0" y="576.4" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">the profile's stage. Marks made</text>
+<text x="103.0" y="599.1" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">offline wait in a queue</text>
+<rect x="439" y="486.06" width="328" height="130.06" rx="12" fill="#EAF1FB" stroke="#4F82CC" stroke-width="1.8"/>
+<circle cx="469" cy="517.02" r="14" fill="#4F82CC"/>
+<text x="469.0" y="522.5" font-family="Inter" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="491.0" y="523.0" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">Mark an item</text>
+<text x="457.0" y="553.7" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">A prayer, a reading, or the date of a</text>
+<text x="457.0" y="576.4" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">confession or communion</text>
+<rect x="793" y="486.06" width="328" height="130.06" rx="12" fill="#E7F3EC" stroke="#3A8C62" stroke-width="1.8"/>
+<circle cx="823" cy="517.02" r="14" fill="#3A8C62"/>
+<text x="823.0" y="522.5" font-family="Inter" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="845.0" y="523.0" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">notebook saves</text>
+<text x="811.0" y="553.7" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">The entry is stored under that</text>
+<text x="811.0" y="576.4" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">profile only, enforced by row-level</text>
+<text x="811.0" y="599.1" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">security</text>
+<rect x="1147" y="486.06" width="328" height="130.06" rx="12" fill="#E7F3EC" stroke="#3A8C62" stroke-width="1.8"/>
+<circle cx="1177" cy="517.02" r="14" fill="#3A8C62"/>
+<text x="1177.0" y="522.5" font-family="Inter" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="1199.0" y="523.0" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">progress recalculates</text>
+<text x="1165.0" y="553.7" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">In the same transaction: complete</text>
+<text x="1165.0" y="576.4" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">day, streak, tree, level, medals</text>
+<rect x="1501" y="486.06" width="328" height="130.06" rx="12" fill="#E7F3EC" stroke="#3A8C62" stroke-width="1.8"/>
+<circle cx="1531" cy="517.02" r="14" fill="#3A8C62"/>
+<text x="1531.0" y="522.5" font-family="Inter" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="1553.0" y="523.0" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">Answer and event</text>
+<text x="1519.0" y="553.7" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">The response carries the new</text>
+<text x="1519.0" y="576.4" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">progress. An event goes to the</text>
+<text x="1519.0" y="599.1" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">outbox for push and sync</text>
+<rect x="1855" y="486.06" width="328" height="130.06" rx="12" fill="#F1ECFA" stroke="#7C61C2" stroke-width="1.8"/>
+<circle cx="1885" cy="517.02" r="14" fill="#7C61C2"/>
+<text x="1885.0" y="522.5" font-family="Inter" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">6</text>
+<text x="1907.0" y="523.0" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">Follow-up</text>
+<text x="1873.0" y="553.7" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">Servant, service leader and priest</text>
+<text x="1873.0" y="576.4" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">see the progress in Church Admin</text>
+<text x="85.0" y="654.1" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">Followers see marks, level, streak, tree, medals and the last confession and communion dates. They never see personal writings. Confession and communion do not count toward the streak.</text>
+<rect x="60" y="706.12" width="2140" height="250.06" rx="18" fill="#FFFFFF" stroke="#8E8A80" stroke-width="2"/>
+<text x="82.0" y="740.1" font-family="Inter" font-size="19" font-weight="600" fill="#1F1E1D" text-anchor="start">3. Linking a child to his record in Church Admin</text>
+<rect x="85" y="764.12" width="328" height="130.06" rx="12" fill="#EAF1FB" stroke="#4F82CC" stroke-width="1.8"/>
+<circle cx="115" cy="795.08" r="14" fill="#4F82CC"/>
+<text x="115.0" y="800.6" font-family="Inter" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="137.0" y="801.0" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">Guardian enters data</text>
+<text x="103.0" y="831.7" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">The child's full name, birth date,</text>
+<text x="103.0" y="854.5" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">and one phone: the child's, the</text>
+<text x="103.0" y="877.2" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">father's or the mother's</text>
+<rect x="439" y="764.12" width="328" height="130.06" rx="12" fill="#E7F3EC" stroke="#3A8C62" stroke-width="1.8"/>
+<circle cx="469" cy="795.08" r="14" fill="#3A8C62"/>
+<text x="469.0" y="800.6" font-family="Inter" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="491.0" y="801.0" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">Normalize</text>
+<text x="457.0" y="831.7" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">Arabic spelling variants and phone</text>
+<text x="457.0" y="854.5" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">formats are unified. Phones are</text>
+<text x="457.0" y="877.2" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">kept as HMAC only</text>
+<rect x="793" y="764.12" width="328" height="130.06" rx="12" fill="#E7F3EC" stroke="#3A8C62" stroke-width="1.8"/>
+<circle cx="823" cy="795.08" r="14" fill="#3A8C62"/>
+<text x="823.0" y="800.6" font-family="Inter" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="845.0" y="801.0" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">Score</text>
+<text x="811.0" y="831.7" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">Compared with the people synced</text>
+<text x="811.0" y="854.5" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">from Church Admin. One small</text>
+<text x="811.0" y="877.2" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">spelling mistake is tolerated</text>
+<rect x="1147" y="764.12" width="328" height="130.06" rx="12" fill="#E7F3EC" stroke="#3A8C62" stroke-width="1.8"/>
+<circle cx="1177" cy="795.08" r="14" fill="#3A8C62"/>
+<text x="1177.0" y="800.6" font-family="Inter" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="1199.0" y="801.0" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">Decide</text>
+<text x="1165.0" y="831.7" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">High: linked at once, provisional.</text>
+<text x="1165.0" y="854.5" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">Medium: a pending request. Weak:</text>
+<text x="1165.0" y="877.2" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">the servant links by hand</text>
+<rect x="1501" y="764.12" width="328" height="130.06" rx="12" fill="#F1ECFA" stroke="#7C61C2" stroke-width="1.8"/>
+<circle cx="1531" cy="795.08" r="14" fill="#7C61C2"/>
+<text x="1531.0" y="800.6" font-family="Inter" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="1553.0" y="801.0" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">Servant reviews</text>
+<text x="1519.0" y="831.7" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">In Church Admin: approve one by</text>
+<text x="1519.0" y="854.5" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">one, or approve all</text>
+<rect x="1855" y="764.12" width="328" height="130.06" rx="12" fill="#E7F3EC" stroke="#3A8C62" stroke-width="1.8"/>
+<circle cx="1885" cy="795.08" r="14" fill="#3A8C62"/>
+<text x="1885.0" y="800.6" font-family="Inter" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">6</text>
+<text x="1907.0" y="801.0" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">Linked</text>
+<text x="1873.0" y="831.7" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">The profile now points to</text>
+<text x="1873.0" y="854.5" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">person_ref, the person's id in</text>
+<text x="1873.0" y="877.2" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">Church Admin</text>
+<text x="85.0" y="932.2" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">No invite code per child. Twins are told apart by first name; if the name is close to both, the guardian is asked. A class link or QR code can narrow the search.</text>
+<rect x="60" y="984.1800000000001" width="2140" height="250.06" rx="18" fill="#FFFFFF" stroke="#8E8A80" stroke-width="2"/>
+<text x="82.0" y="1018.2" font-family="Inter" font-size="19" font-weight="600" fill="#1F1E1D" text-anchor="start">4. Keeping Church Admin and Core in step</text>
+<rect x="85" y="1042.18" width="328" height="130.06" rx="12" fill="#F1ECFA" stroke="#7C61C2" stroke-width="1.8"/>
+<circle cx="115" cy="1073.14" r="14" fill="#7C61C2"/>
+<text x="115.0" y="1078.6" font-family="Inter" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="137.0" y="1079.1" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">A change</text>
+<text x="103.0" y="1109.8" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">A person, class, servant or role</text>
+<text x="103.0" y="1132.5" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">changes in Church Admin</text>
+<rect x="439" y="1042.18" width="328" height="130.06" rx="12" fill="#F1ECFA" stroke="#7C61C2" stroke-width="1.8"/>
+<circle cx="469" cy="1073.14" r="14" fill="#7C61C2"/>
+<text x="469.0" y="1078.6" font-family="Inter" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="491.0" y="1079.1" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">Event</text>
+<text x="457.0" y="1109.8" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">A Hasura event trigger fires the</text>
+<text x="457.0" y="1132.5" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">sync function</text>
+<rect x="793" y="1042.18" width="328" height="130.06" rx="12" fill="#E7F3EC" stroke="#3A8C62" stroke-width="1.8"/>
+<circle cx="823" cy="1073.14" r="14" fill="#3A8C62"/>
+<text x="823.0" y="1078.6" font-family="Inter" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="845.0" y="1079.1" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">Upsert</text>
+<text x="811.0" y="1109.8" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">PUT to the Integration API, keyed</text>
+<text x="811.0" y="1132.5" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">by person_ref. Sending it twice</text>
+<text x="811.0" y="1155.2" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">changes nothing</text>
+<rect x="1147" y="1042.18" width="328" height="130.06" rx="12" fill="#E7F3EC" stroke="#3A8C62" stroke-width="1.8"/>
+<circle cx="1177" cy="1073.14" r="14" fill="#3A8C62"/>
+<text x="1177.0" y="1078.6" font-family="Inter" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="1199.0" y="1079.1" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">Nightly reconcile</text>
+<text x="1165.0" y="1109.8" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">POST /v1/integration/reconcile</text>
+<text x="1165.0" y="1132.5" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">catches anything that was missed</text>
+<rect x="1501" y="1042.18" width="328" height="130.06" rx="12" fill="#E7F3EC" stroke="#3A8C62" stroke-width="1.8"/>
+<circle cx="1531" cy="1073.14" r="14" fill="#3A8C62"/>
+<text x="1531.0" y="1078.6" font-family="Inter" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="1553.0" y="1079.1" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">Sacrament dates out</text>
+<text x="1519.0" y="1109.8" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">A makhdoum records confession or</text>
+<text x="1519.0" y="1132.5" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">communion: Core calls Church</text>
+<text x="1519.0" y="1155.2" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">Admin's webhook</text>
+<rect x="1855" y="1042.18" width="328" height="130.06" rx="12" fill="#F1ECFA" stroke="#7C61C2" stroke-width="1.8"/>
+<circle cx="1885" cy="1073.14" r="14" fill="#7C61C2"/>
+<text x="1885.0" y="1078.6" font-family="Inter" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">6</text>
+<text x="1907.0" y="1079.1" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">Sacrament dates in</text>
+<text x="1873.0" y="1109.8" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">A servant records them in Church</text>
+<text x="1873.0" y="1132.5" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">Admin: it sends them to Core the</text>
+<text x="1873.0" y="1155.2" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">same way</text>
+<text x="85.0" y="1210.2" font-family="Inter" font-size="16" font-weight="400" fill="#55534E" text-anchor="start">Church Admin stores no Core id. Core stores person_ref. Asking about a person who is not synced yet returns 404 person_not_synced.</text><path d="M 415.0 273.0 L 437.0 273.0" fill="none" stroke="#6F6C66" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ec6F6C66)"/>
+<path d="M 769.0 273.0 L 791.0 273.0" fill="none" stroke="#6F6C66" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ec6F6C66)"/>
+<path d="M 1123.0 273.0 L 1145.0 273.0" fill="none" stroke="#6F6C66" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ec6F6C66)"/>
+<path d="M 1477.0 273.0 L 1499.0 273.0" fill="none" stroke="#6F6C66" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ec6F6C66)"/>
+<path d="M 1831.0 273.0 L 1853.0 273.0" fill="none" stroke="#6F6C66" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ec6F6C66)"/>
+<path d="M 415.0 551.1 L 437.0 551.1" fill="none" stroke="#6F6C66" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ec6F6C66)"/>
+<path d="M 769.0 551.1 L 791.0 551.1" fill="none" stroke="#6F6C66" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ec6F6C66)"/>
+<path d="M 1123.0 551.1 L 1145.0 551.1" fill="none" stroke="#6F6C66" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ec6F6C66)"/>
+<path d="M 1477.0 551.1 L 1499.0 551.1" fill="none" stroke="#6F6C66" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ec6F6C66)"/>
+<path d="M 1831.0 551.1 L 1853.0 551.1" fill="none" stroke="#6F6C66" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ec6F6C66)"/>
+<path d="M 415.0 829.1 L 437.0 829.1" fill="none" stroke="#6F6C66" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ec6F6C66)"/>
+<path d="M 769.0 829.1 L 791.0 829.1" fill="none" stroke="#6F6C66" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ec6F6C66)"/>
+<path d="M 1123.0 829.1 L 1145.0 829.1" fill="none" stroke="#6F6C66" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ec6F6C66)"/>
+<path d="M 1477.0 829.1 L 1499.0 829.1" fill="none" stroke="#6F6C66" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ec6F6C66)"/>
+<path d="M 1831.0 829.1 L 1853.0 829.1" fill="none" stroke="#6F6C66" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ec6F6C66)"/>
+<path d="M 415.0 1107.2 L 437.0 1107.2" fill="none" stroke="#6F6C66" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ec6F6C66)"/>
+<path d="M 769.0 1107.2 L 791.0 1107.2" fill="none" stroke="#6F6C66" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ec6F6C66)"/>
+<path d="M 1123.0 1107.2 L 1145.0 1107.2" fill="none" stroke="#6F6C66" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ec6F6C66)"/>
+<path d="M 1477.0 1107.2 L 1499.0 1107.2" fill="none" stroke="#6F6C66" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ec6F6C66)"/>
+<path d="M 1831.0 1107.2 L 1853.0 1107.2" fill="none" stroke="#6F6C66" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ec6F6C66)"/></svg>

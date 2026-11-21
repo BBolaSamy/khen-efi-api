@@ -1,0 +1,95 @@
+# Status
+
+The memory of the build. `/build` reads this first and updates it after every story.
+States: `todo`, `done`, `blocked`. A blocked story says what it waits for.
+
+## Waiting for the owner
+
+Nothing here stops the build; these stories are skipped until the item arrives.
+
+| Item | Needed by | State |
+| --- | --- | --- |
+| E3traf source in `docs/reference/e3traf/` | Exact rules for S-016, S-019, S-020, S-022, S-056; S-026 cannot run without it | missing |
+| Staging server and deploy key (`core-infra` I-01 to I-06) | The deploy half of S-009; running S-077 | missing |
+| Firebase project for the makhdoum app | Real sign-in and push outside the emulator (S-011, S-039) | missing |
+| `coreEvents` function agreed with Church Admin | Real delivery in S-059 to S-061 | missing |
+
+## Needs a human read
+
+Pull requests that touched `src/platform`, authentication or an RLS policy. They are merged
+when green; they are listed here so a person reads them afterwards.
+
+| PR | Story | Why |
+| --- | --- | --- |
+
+## Stories
+
+| Story | State | PR | Note |
+| --- | --- | --- | --- |
+| S-001 | todo | | |
+| S-002 | todo | | |
+| S-003 | todo | | |
+| S-004 | todo | | |
+| S-005 | todo | | |
+| S-006 | todo | | |
+| S-007 | todo | | |
+| S-008 | todo | | |
+| S-009 | todo | | |
+| S-010 | todo | | |
+| S-011 | todo | | |
+| S-012 | todo | | |
+| S-013 | todo | | |
+| S-014 | todo | | |
+| S-015 | todo | | |
+| S-016 | todo | | |
+| S-017 | todo | | |
+| S-018 | todo | | |
+| S-019 | todo | | |
+| S-020 | todo | | |
+| S-021 | todo | | |
+| S-022 | todo | | |
+| S-023 | todo | | |
+| S-024 | todo | | |
+| S-025 | todo | | |
+| S-026 | todo | | |
+| S-030 | todo | | |
+| S-031 | todo | | |
+| S-032 | todo | | |
+| S-033 | todo | | |
+| S-034 | todo | | |
+| S-035 | todo | | |
+| S-036 | todo | | |
+| S-037 | todo | | |
+| S-038 | todo | | |
+| S-039 | todo | | |
+| S-040 | todo | | |
+| S-041 | todo | | |
+| S-042 | todo | | |
+| S-043 | todo | | |
+| S-044 | todo | | |
+| S-050 | todo | | |
+| S-051 | todo | | |
+| S-052 | todo | | |
+| S-053 | todo | | |
+| S-054 | todo | | |
+| S-055 | todo | | |
+| S-056 | todo | | |
+| S-057 | todo | | |
+| S-058 | todo | | |
+| S-059 | todo | | |
+| S-060 | todo | | |
+| S-061 | todo | | |
+| S-062 | todo | | |
+| S-063 | todo | | |
+| S-064 | todo | | |
+| S-065 | todo | | |
+| S-070 | todo | | |
+| S-071 | todo | | |
+| S-072 | todo | | |
+| S-073 | todo | | |
+| S-074 | todo | | |
+| S-075 | todo | | |
+| S-076 | todo | | |
+| S-077 | todo | | |
+| S-078 | todo | | |
+| S-079 | todo | | |
