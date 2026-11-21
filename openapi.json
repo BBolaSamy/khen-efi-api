@@ -450,6 +450,61 @@
           "notebook"
         ]
       }
+    },
+    "/v1/profiles/{profileId}/rule": {
+      "get": {
+        "operationId": "Rule_read",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "notebook"
+        ]
+      }
     }
   },
   "info": {
@@ -1039,6 +1094,114 @@
           "op_id",
           "item",
           "value"
+        ]
+      },
+      "RuleSetByDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "program",
+              "account"
+            ],
+            "example": "account"
+          },
+          "account_id": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "kind",
+          "account_id"
+        ]
+      },
+      "RuleItemDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "bible"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "check",
+              "count"
+            ],
+            "example": "count"
+          },
+          "target": {
+            "type": "number",
+            "example": 2
+          },
+          "core": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "key",
+          "type",
+          "target",
+          "core"
+        ]
+      },
+      "RuleWeekdayDto": {
+        "type": "object",
+        "properties": {
+          "weekday": {
+            "type": "number",
+            "example": 0,
+            "description": "0 = Sunday ... 6 = Saturday"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleItemDto"
+            }
+          }
+        },
+        "required": [
+          "weekday",
+          "items"
+        ]
+      },
+      "RuleDto": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "program",
+              "personal"
+            ],
+            "example": "program",
+            "description": "program: the stage's default rule; personal: set for this profile"
+          },
+          "set_by": {
+            "$ref": "#/components/schemas/RuleSetByDto"
+          },
+          "effective_date": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "YYYY-MM-DD"
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleWeekdayDto"
+            }
+          }
+        },
+        "required": [
+          "source",
+          "set_by",
+          "effective_date",
+          "weekdays"
         ]
       },
       "ErrorCode": {

@@ -6,6 +6,8 @@ import type { Marks } from '../domain/day';
 export interface DayLogRecord {
   day: Day;
   programVersionId: string;
+  /** The personal rule the day was judged by; null for the program's default. */
+  ruleVersionId: string | null;
   marks: Marks;
   complete: boolean;
 }
@@ -23,6 +25,7 @@ export class DayLogRepository {
     return {
       day,
       programVersionId: row.programVersionId,
+      ruleVersionId: row.ruleVersionId,
       marks: row.marks as Marks,
       complete: row.complete,
     };
@@ -37,22 +40,30 @@ export class DayLogRepository {
     profileId: string;
     day: Day;
     programVersionId: string;
+    ruleVersionId: string | null;
   }): Promise<DayLogRecord> {
     const day = dayToDate(input.day);
     await this.db.client.$executeRaw`
-      INSERT INTO day_log (tenant_id, profile_id, day, program_version_id)
-      VALUES (${input.tenantId}::uuid, ${input.profileId}::uuid, ${day}::date, ${input.programVersionId}::uuid)
+      INSERT INTO day_log (tenant_id, profile_id, day, program_version_id, rule_version_id)
+      VALUES (${input.tenantId}::uuid, ${input.profileId}::uuid, ${day}::date,
+              ${input.programVersionId}::uuid, ${input.ruleVersionId}::uuid)
       ON CONFLICT (profile_id, day) DO NOTHING`;
     const [row] = await this.db.client.$queryRaw<
-      { program_version_id: string; marks: Marks; complete: boolean }[]
+      {
+        program_version_id: string;
+        rule_version_id: string | null;
+        marks: Marks;
+        complete: boolean;
+      }[]
     >`
-      SELECT program_version_id, marks, complete FROM day_log
+      SELECT program_version_id, rule_version_id, marks, complete FROM day_log
        WHERE profile_id = ${input.profileId}::uuid AND day = ${day}::date
          FOR UPDATE`;
     if (!row) throw new Error('day_log row vanished under its lock');
     return {
       day: input.day,
       programVersionId: row.program_version_id,
+      ruleVersionId: row.rule_version_id,
       marks: row.marks,
       complete: row.complete,
     };
@@ -74,6 +85,7 @@ export class DayLogRepository {
     return rows.map((r) => ({
       day: dateToDay(r.day),
       programVersionId: r.programVersionId,
+      ruleVersionId: r.ruleVersionId,
       marks: r.marks as Marks,
       complete: r.complete,
     }));

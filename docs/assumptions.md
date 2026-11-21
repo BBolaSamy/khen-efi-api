@@ -42,3 +42,6 @@ confirms or changes each line. Add to it; never remove a line without the owner.
 | 35 | **Not E3traf's rules.** The streak stays shown while yesterday or today counted; after a missed day it shows 0 until the next mark | S-016 | The makhdoum should not lose a streak in the morning before marking today | no |
 | 36 | **Not E3traf's rules.** Milestones are the program's `first` values, then every `every` days after the last one (5, 15, 25, 35, 45 ...); a response reports one only when the streak grows onto it | S-016 | Section 8: "day 5, 15, 25, then every 10 days" | no |
 | 37 | `complete_days` in the day response counts every complete day until levels move parts (S-020) | S-016 | Nothing promotes yet, so all complete days belong to level 1, part 1 | no |
+| 38 | A personal rule lists, per weekday (0 = Sunday), which of the program's items apply and their target; an item's type and whether it is core come from the program | S-017 | Section 9: "which of the stage's items apply, and the target for each weekday" | no |
+| 39 | Two rule versions starting the same day: the most recently created wins | S-017 | Section 9: "the latest version is the one in force" | no |
+| 40 | A new rule starts today or later, never in the past | S-017 | Section 9: "a new rule_version starting today or on a later date" | no |

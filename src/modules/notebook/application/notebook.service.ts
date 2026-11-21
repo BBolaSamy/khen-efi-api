@@ -2,12 +2,21 @@ import { Injectable } from '@nestjs/common';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { CoreError } from '../../../platform/errors/core-error';
 import { cairoToday, Day, isDay } from '../../../shared/day';
-import { CurrentEnrollment, ProgramsService, ProgramVersion } from '../../programs';
+import { CurrentEnrollment, ProgramsService } from '../../programs';
 import { HistoryDay, ProgressService, ProgressSnapshot, StreakState } from '../../progress';
-import { applyMark, DayItem, dayItems, dayKind, isEditable, Marks } from '../domain/day';
+import { applyMark, DayItem, dayItems, dayKind, isEditable, ItemRule, Marks } from '../domain/day';
+import {
+  defaultWeekdays,
+  itemsForDay,
+  ruleProblems,
+  ruleVersionFor,
+  weekdayOf,
+  Weekdays,
+} from '../domain/rule';
 import { DayMarked } from '../events';
 import { DayLogRepository } from '../infra/day-log.repository';
 import { MarkEventRepository } from '../infra/mark-event.repository';
+import { RuleVersionRepository } from '../infra/rule-version.repository';
 
 export interface ProgressBlock {
   streak: number;
@@ -29,6 +38,15 @@ export interface DayView {
   progress: ProgressBlock;
 }
 
+/** The rule in force, as its owner sees it (design section 9). */
+export interface RuleView {
+  source: 'program' | 'personal';
+  setBy: { kind: 'program' | 'account'; accountId: string | null };
+  /** Null for the program's default rule. */
+  effectiveDate: Day | null;
+  weekdays: { weekday: number; items: ItemRule[] }[];
+}
+
 export interface MarkInput {
   opId: string;
   item: string;
@@ -41,6 +59,7 @@ export class NotebookService {
   constructor(
     private readonly days: DayLogRepository,
     private readonly marks: MarkEventRepository,
+    private readonly rules: RuleVersionRepository,
     private readonly programs: ProgramsService,
     private readonly progress: ProgressService,
     private readonly outbox: Outbox,
@@ -51,15 +70,17 @@ export class NotebookService {
     this.assertReadable(day, today);
     const enrollment = await this.programs.currentEnrollment(profileId);
     const log = await this.days.find(profileId, day);
-    // A day already written keeps the version that was in force then.
+    // A day already written keeps the program and rule versions that were in force then.
     const version = log
       ? await this.programs.versionById(log.programVersionId)
       : enrollment.version;
+    const ruleId = log ? log.ruleVersionId : await this.ruleIdFor(profileId, day);
+    const items = await this.itemsOf(day, version.definition.items, ruleId);
     const progress = await this.progress.read(profileId, today);
     return this.view(
       day,
       today,
-      version,
+      items,
       log?.marks ?? {},
       log?.complete ?? false,
       enrollment,
@@ -92,13 +113,15 @@ export class NotebookService {
       profileId,
       day,
       programVersionId: enrollment.version.id,
+      ruleVersionId: await this.ruleIdFor(profileId, day),
     });
     // A concurrent request with the same op_id may have committed while we waited for the lock.
     const raced = await this.marks.responseFor(profileId, input.opId);
     if (raced) return raced as DayView;
 
     const version = await this.programs.versionById(log.programVersionId);
-    const applied = applyMark(version.definition.items, log.marks, input.item, input.value);
+    const items = await this.itemsOf(day, version.definition.items, log.ruleVersionId);
+    const applied = applyMark(items, log.marks, input.item, input.value);
     if (!applied) {
       throw new CoreError('validation_failed', 'This item is not in the rule of that day', {
         fields: [{ field: 'item', problems: [`${input.item} is not an item of ${day}`] }],
@@ -124,7 +147,7 @@ export class NotebookService {
     const view = this.view(
       day,
       today,
-      version,
+      items,
       applied.marks,
       applied.complete,
       enrollment,
@@ -152,7 +175,7 @@ export class NotebookService {
   private view(
     day: Day,
     today: Day,
-    version: ProgramVersion,
+    items: ItemRule[],
     marks: Marks,
     complete: boolean,
     enrollment: CurrentEnrollment,
@@ -161,7 +184,7 @@ export class NotebookService {
     return {
       day,
       editable: isEditable(day, today),
-      items: dayItems(version.definition.items, marks),
+      items: dayItems(items, marks),
       complete,
       progress: {
         streak: progress.streak,
@@ -174,6 +197,92 @@ export class NotebookService {
         streakMilestone: progress.milestone,
       },
     };
+  }
+
+  /** The rule in force today, who set it and since when. */
+  async readRule(profileId: string, now = new Date()): Promise<RuleView> {
+    const today = cairoToday(now);
+    const enrollment = await this.programs.currentEnrollment(profileId);
+    const programItems = enrollment.version.definition.items;
+    const version = ruleVersionFor(today, await this.rules.list(profileId));
+    const weekdays = version?.weekdays ?? defaultWeekdays(programItems);
+    return {
+      source: version ? 'personal' : 'program',
+      setBy: version?.setByAccountId
+        ? { kind: 'account', accountId: version.setByAccountId }
+        : { kind: 'program', accountId: null },
+      effectiveDate: version?.effectiveDate ?? null,
+      weekdays: weekdays.map((_, weekday) => ({
+        weekday,
+        // Any date with this weekday gives that weekday's items.
+        items: itemsForDay(this.dayWithWeekday(weekday), programItems, weekdays),
+      })),
+    };
+  }
+
+  /**
+   * Sets a new personal rule from a date on (today or later): only items of the profile's
+   * program. Past days keep the rule of their time. Who may call this comes with S-062.
+   */
+  async setRule(input: {
+    tenantId: string;
+    profileId: string;
+    effectiveDate: Day;
+    weekdays: Weekdays;
+    setByAccountId: string | null;
+    now?: Date;
+  }): Promise<RuleView> {
+    const today = cairoToday(input.now);
+    if (!isDay(input.effectiveDate) || input.effectiveDate < today) {
+      throw new CoreError('validation_failed', 'A rule starts today or later', {
+        fields: [{ field: 'effective_date', problems: [`effective_date is before ${today}`] }],
+      });
+    }
+    const enrollment = await this.programs.currentEnrollment(input.profileId);
+    const problems = ruleProblems(input.weekdays, enrollment.version.definition.items);
+    if (problems.length > 0) {
+      throw new CoreError(
+        'validation_failed',
+        'The rule has items or targets the program does not allow',
+        {
+          fields: [{ field: 'weekdays', problems }],
+        },
+      );
+    }
+    await this.rules.create({
+      tenantId: input.tenantId,
+      profileId: input.profileId,
+      effectiveDate: input.effectiveDate,
+      weekdays: input.weekdays,
+      setByAccountId: input.setByAccountId,
+    });
+    return this.readRule(input.profileId, input.now);
+  }
+
+  /** The personal rule version for a day, or null for the program's default. */
+  private async ruleIdFor(profileId: string, day: Day): Promise<string | null> {
+    return ruleVersionFor(day, await this.rules.list(profileId))?.id ?? null;
+  }
+
+  /** The items of a day under the given rule version (null: the program's items). */
+  private async itemsOf(
+    day: Day,
+    programItems: ItemRule[],
+    ruleId: string | null,
+  ): Promise<ItemRule[]> {
+    if (!ruleId) return programItems;
+    const rule = await this.rules.byId(ruleId);
+    return itemsForDay(day, programItems, rule?.weekdays ?? null);
+  }
+
+  /** A fixed date that falls on the given weekday (2026-11-22 is a Sunday). */
+  private dayWithWeekday(weekday: number): Day {
+    const sunday = '2026-11-22';
+    const d = new Date(`${sunday}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + weekday);
+    const day = d.toISOString().slice(0, 10);
+    if (weekdayOf(day) !== weekday) throw new Error('weekday arithmetic failed');
+    return day;
   }
 
   /** Recalculates the profile's progress from day_log. Used by `npm run progress:rebuild`. */
