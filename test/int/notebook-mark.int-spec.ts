@@ -152,7 +152,7 @@ describe('S-015 mark an item', () => {
 
   it('answers 409 for a day that is not editable and 422 for a future day', async () => {
     const c = await child();
-    const past = await mark(c, { item: 'bible', value: 1 }, addDays(today(), -1)).expect(409);
+    const past = await mark(c, { item: 'bible', value: 1 }, addDays(today(), -2)).expect(409);
     expect(past.body.error.code).toBe('conflict');
     await mark(c, { item: 'bible', value: 1 }, addDays(today(), 1)).expect(422);
   });

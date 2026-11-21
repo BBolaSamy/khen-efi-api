@@ -65,7 +65,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-022 | done | local | Medal list assumed (assumptions 50-52); replace the data when badges.ts arrives |
 | S-023 | done | local | Same builder as the day's progress block |
 | S-024 | done | local | Church Admin side of the exchange comes with S-060 |
-| S-025 | todo | | |
+| S-025 | done | local | Grace window 24h until the owner confirms (assumptions 1, 55) |
 | S-026 | todo | | |
 | S-030 | todo | | |
 | S-031 | todo | | |

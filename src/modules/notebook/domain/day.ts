@@ -1,4 +1,4 @@
-import { Day } from '../../../shared/day';
+import { cairoToday, Day } from '../../../shared/day';
 
 /** An item of the rule in force for a day (structurally a program item). */
 export interface ItemRule {
@@ -39,9 +39,17 @@ export function dayKind(day: Day, today: Day): DayKind {
   return day === today ? 'today' : 'past';
 }
 
-/** Only today can be marked for now; late marks within a grace period come with S-025. */
-export function isEditable(day: Day, today: Day): boolean {
-  return dayKind(day, today) === 'today';
+/** A day can be marked from `earliest` (the end of the grace window) through today. */
+export function isEditable(day: Day, today: Day, earliest: Day = today): boolean {
+  return day <= today && day >= earliest;
+}
+
+/**
+ * The first day still open at `now`: a day stays open for `graceHours` after it ends
+ * (midnight in Cairo). With 24 hours, yesterday is open all of today.
+ */
+export function earliestEditable(now: Date, graceHours: number): Day {
+  return cairoToday(new Date(now.getTime() - graceHours * 3_600_000));
 }
 
 /** A mark above the item's target counts as the target. Negative values never get here. */

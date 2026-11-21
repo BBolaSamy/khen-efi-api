@@ -66,9 +66,9 @@ describe('S-014 read a day', () => {
     });
   });
 
-  it('shows stored marks, and a past day is not editable', async () => {
+  it('shows stored marks, and a day past the late-mark window is not editable', async () => {
     const c = await child();
-    const yesterday = addDays(today(), -1);
+    const past = addDays(today(), -2);
     const version = await owner.programVersion.findFirstOrThrow({
       where: { program: { stage: 'primary' } },
     });
@@ -77,15 +77,15 @@ describe('S-014 read a day', () => {
         data: {
           tenantId: DEV_TENANT_ID,
           profileId: c.profileId,
-          day: dayToDate(yesterday),
+          day: dayToDate(past),
           programVersionId: version.id,
           marks: { prayer_prime: 1, bible: 2, prayer_compline: 1, metanoia: 5 },
           complete: true,
         },
       }),
     );
-    const res = await readDay(c.bearer, c.profileId, yesterday).expect(200);
-    expect(res.body).toMatchObject({ day: yesterday, editable: false, complete: true });
+    const res = await readDay(c.bearer, c.profileId, past).expect(200);
+    expect(res.body).toMatchObject({ day: past, editable: false, complete: true });
     const values = Object.fromEntries(
       res.body.items.map((i: { key: string; value: number }) => [i.key, i.value]),
     );

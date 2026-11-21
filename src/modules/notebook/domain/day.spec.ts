@@ -1,4 +1,13 @@
-import { applyMark, capValue, dayItems, dayKind, isDayComplete, isEditable, ItemRule } from './day';
+import {
+  applyMark,
+  capValue,
+  dayItems,
+  dayKind,
+  earliestEditable,
+  isDayComplete,
+  isEditable,
+  ItemRule,
+} from './day';
 
 const rule: ItemRule[] = [
   { key: 'prayer_prime', type: 'check', target: 1, core: true },
@@ -33,6 +42,21 @@ describe('the day', () => {
     expect(dayKind('2026-11-20', '2026-11-21')).toBe('past');
     expect(isEditable('2026-11-21', '2026-11-21')).toBe(true);
     expect(isEditable('2026-11-20', '2026-11-21')).toBe(false);
+  });
+
+  it('keeps a past day open for the grace window after it ends', () => {
+    // 21 Nov 2026 at 10:00 Cairo (08:00 UTC), 24 hours of grace: yesterday is still open.
+    const now = new Date('2026-11-21T08:00:00Z');
+    const earliest = earliestEditable(now, 24);
+    expect(earliest).toBe('2026-11-20');
+    expect(isEditable('2026-11-20', '2026-11-21', earliest)).toBe(true);
+    expect(isEditable('2026-11-19', '2026-11-21', earliest)).toBe(false);
+    expect(isEditable('2026-11-22', '2026-11-21', earliest)).toBe(false);
+    // No grace: only today. Six hours of grace at 10:00: yesterday has closed.
+    expect(earliestEditable(now, 0)).toBe('2026-11-21');
+    expect(earliestEditable(now, 6)).toBe('2026-11-21');
+    // At 03:00 with six hours of grace, yesterday is still open.
+    expect(earliestEditable(new Date('2026-11-21T01:00:00Z'), 6)).toBe('2026-11-20');
   });
 });
 

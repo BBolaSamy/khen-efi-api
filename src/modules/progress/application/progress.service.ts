@@ -115,8 +115,11 @@ export class ProgressService {
     );
     const completeDelta = Number(input.after.complete) - Number(input.before.complete);
     const inPart = input.day >= input.levelSince ? completeDelta : 0;
+    // A mark on a past day (a late mark) may change history the stored state summarises,
+    // including days the nightly close already closed: recalculate from every day.
+    const late = input.day < input.today;
     const after: ProgressState =
-      streak === 'rebuild' || tree === 'rebuild'
+      late || streak === 'rebuild' || tree === 'rebuild'
         ? this.fromHistory(await history(), before.closedThrough, input.rules, input.levelSince)
         : { ...before, streak, tree, partCompleteDays: before.partCompleteDays + inPart };
     await this.progress.save(input.tenantId, input.profileId, after);

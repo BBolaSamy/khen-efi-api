@@ -298,9 +298,9 @@ describe('M1 end to end', () => {
       });
       expect(negative.status).toBe(422);
       const past = await mark(
-        '409 day not editable',
+        '409 day not editable (past the late-mark window)',
         { op_id: randomUUID(), item: 'bible', value: 1 },
-        addDays(today, -1),
+        addDays(today, -2),
       );
       expect(past.status).toBe(409);
       const future = await day('422 future day', mina.id, addDays(today, 1));

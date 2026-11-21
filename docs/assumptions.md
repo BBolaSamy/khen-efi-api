@@ -59,3 +59,5 @@ confirms or changes each line. Add to it; never remove a line without the owner.
 | 52 | Medal names and art live in the app by key, like item labels | S-022 | Section 8 makes names and artwork per stage; the API stays language-free | no |
 | 53 | "The last 90 days" for communion includes today and the day exactly 90 days ago | S-024 | The design gives the window without saying whether its ends count | no |
 | 54 | Recording a sacrament answers 200 with the recorded date and the last date of each kind, also when the date or op_id was already recorded | S-024 | A write returns the updated resource; each side only adds dates | no |
+| 55 | The grace window of assumption 1 is the setting `LATE_MARK_GRACE_HOURS` (default 24): a day stays open that many hours after its midnight in Cairo, so with 24 yesterday is open all of today | S-025 | The story asks for a setting with 24 hours until the owner confirms | no |
+| 56 | Any mark on a past day recalculates progress from every day (a full rebuild) rather than patching it | S-025 | The story requires the result to equal a full rebuild, including days already closed | no |

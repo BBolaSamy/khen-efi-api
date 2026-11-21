@@ -8,6 +8,8 @@ export interface AppConfig {
   sentryDsn?: string;
   /** HMAC key for access tokens. At least 32 characters. */
   authTokenSecret: string;
+  /** Hours a day stays open for late marks after it ends (default 24). */
+  lateMarkGraceHours: number;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -30,6 +32,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     logLevel: env.LOG_LEVEL ?? 'info',
     sentryDsn: env.SENTRY_DSN || undefined,
     authTokenSecret,
+    lateMarkGraceHours: Number(env.LATE_MARK_GRACE_HOURS ?? 24),
   };
 }
 

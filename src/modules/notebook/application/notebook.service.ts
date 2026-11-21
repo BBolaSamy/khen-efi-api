@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { APP_CONFIG, AppConfig } from '../../../platform/config/config';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { CoreError } from '../../../platform/errors/core-error';
 import { cairoToday, dateToDay, Day, isDay } from '../../../shared/day';
@@ -12,7 +13,16 @@ import {
   ProgressState,
   TreeView,
 } from '../../progress';
-import { applyMark, DayItem, dayItems, dayKind, isEditable, ItemRule, Marks } from '../domain/day';
+import {
+  applyMark,
+  DayItem,
+  dayItems,
+  dayKind,
+  earliestEditable,
+  isEditable,
+  ItemRule,
+  Marks,
+} from '../domain/day';
 import {
   defaultWeekdays,
   itemsForDay,
@@ -72,6 +82,7 @@ export class NotebookService {
     private readonly programs: ProgramsService,
     private readonly progress: ProgressService,
     private readonly outbox: Outbox,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
   async readDay(profileId: string, day: string, now = new Date()): Promise<DayView> {
@@ -88,7 +99,7 @@ export class NotebookService {
     const progress = await this.progress.read(profileId, today, this.rulesOf(enrollment));
     return this.view(
       day,
-      today,
+      this.isOpen(day, now),
       items,
       log?.marks ?? {},
       log?.complete ?? false,
@@ -113,8 +124,9 @@ export class NotebookService {
 
     const today = cairoToday(now);
     this.assertReadable(day, today);
-    if (!isEditable(day, today))
+    if (!this.isOpen(day, now)) {
       throw new CoreError('conflict', 'This day can no longer be marked');
+    }
 
     const enrollment = await this.programs.currentEnrollment(profileId);
     const log = await this.days.lockOrCreate({
@@ -156,7 +168,7 @@ export class NotebookService {
 
     const view = this.view(
       day,
-      today,
+      this.isOpen(day, now),
       items,
       applied.marks,
       applied.complete,
@@ -182,9 +194,14 @@ export class NotebookService {
     return view;
   }
 
+  /** Open for marks: today, or a past day still inside the late-mark grace window. */
+  private isOpen(day: Day, now: Date): boolean {
+    return isEditable(day, cairoToday(now), earliestEditable(now, this.config.lateMarkGraceHours));
+  }
+
   private view(
     day: Day,
-    today: Day,
+    editable: boolean,
     items: ItemRule[],
     marks: Marks,
     complete: boolean,
@@ -193,7 +210,7 @@ export class NotebookService {
   ): DayView {
     return {
       day,
-      editable: isEditable(day, today),
+      editable,
       items: dayItems(items, marks),
       complete,
       progress: this.progressBlock(enrollment, progress),
