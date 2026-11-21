@@ -10,6 +10,7 @@ async function main(): Promise<void> {
   process.env.DATABASE_URL ??= 'postgresql://unused@localhost/unused';
   process.env.LOG_LEVEL = 'silent';
   process.env.AUTH_TOKEN_SECRET ??= 'openapi-generation-only-0123456789abcdef';
+  process.env.PHONE_HMAC_KEY ??= 'openapi-generation-only-0123456789abcdef';
   const app = await createApp();
   const text = `${JSON.stringify(buildOpenApiDocument(app), null, 2)}\n`;
   await app.close();

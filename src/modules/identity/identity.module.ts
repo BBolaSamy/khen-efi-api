@@ -4,6 +4,7 @@ import { AuthController } from './api/auth.controller';
 import { DevProfilesController } from './api/dev-profiles.controller';
 import { ProfilesController } from './api/profiles.controller';
 import { ExchangeService } from './application/exchange.service';
+import { PhoneHasher } from './application/phone-hasher';
 import { ProfilesService } from './application/profiles.service';
 import { SessionService } from './application/session.service';
 import { AccountRepository } from './infra/account.repository';
@@ -23,12 +24,13 @@ function controllers(): Type[] {
     SessionService,
     ExchangeService,
     ProfilesService,
+    PhoneHasher,
     { provide: PROFILE_ACCESS, useExisting: ProfilesService },
     SessionRepository,
     AccountRepository,
     ProfileRepository,
     FirebaseVerifier,
   ],
-  exports: [SessionService, ProfilesService, PROFILE_ACCESS],
+  exports: [SessionService, ProfilesService, PhoneHasher, PROFILE_ACCESS],
 })
 export class IdentityModule {}

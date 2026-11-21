@@ -10,6 +10,8 @@ export interface AppConfig {
   authTokenSecret: string;
   /** Hours a day stays open for late marks after it ends (default 24). */
   lateMarkGraceHours: number;
+  /** HMAC key for phone numbers: only their HMAC is stored. At least 32 characters. */
+  phoneHmacKey: string;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -18,6 +20,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const authTokenSecret = env.AUTH_TOKEN_SECRET ?? '';
   if (authTokenSecret.length < 32) {
     throw new Error('AUTH_TOKEN_SECRET must be set to at least 32 characters');
+  }
+  const phoneHmacKey = env.PHONE_HMAC_KEY ?? '';
+  if (phoneHmacKey.length < 32) {
+    throw new Error('PHONE_HMAC_KEY must be set to at least 32 characters');
   }
   const environment = env.ENVIRONMENT ?? 'local';
   // The Auth Emulator mode skips token signatures: never allowed in production.
@@ -33,6 +39,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     sentryDsn: env.SENTRY_DSN || undefined,
     authTokenSecret,
     lateMarkGraceHours: Number(env.LATE_MARK_GRACE_HOURS ?? 24),
+    phoneHmacKey,
   };
 }
 

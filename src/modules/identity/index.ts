@@ -10,5 +10,8 @@ export type {
   ProfileSummary,
 } from './application/profiles.service';
 export { STAGES } from './domain/profile';
+export { PhoneHasher } from './application/phone-hasher';
+export { isArabicName, nameWords, normalizeName, normalizePhone } from './domain/normalize';
+export { IsArabicName } from './api/arabic-name.validator';
 export type { ProfileFacet, Stage } from './domain/profile';
 export { ProfileLinked } from './events';

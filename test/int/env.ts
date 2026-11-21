@@ -7,6 +7,7 @@ process.env.MIGRATION_DATABASE_URL =
   process.env.TEST_MIGRATION_DATABASE_URL ?? process.env.MIGRATION_DATABASE_URL;
 process.env.ENVIRONMENT ??= 'test';
 process.env.AUTH_TOKEN_SECRET ??= 'integration-test-secret-0123456789abcdef';
+process.env.PHONE_HMAC_KEY ??= 'integration-test-phone-key-0123456789abcdef';
 process.env.LOG_LEVEL = process.env.TEST_LOG_LEVEL ?? 'silent';
 // Tests drive the outbox worker by hand.
 process.env.OUTBOX_WORKER = 'off';
