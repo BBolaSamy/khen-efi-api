@@ -1,0 +1,14 @@
+{
+  "$comment": "Allowed dependencies between modules. Mirrors the 'Depends on' column of section 5 of docs/system-design.md. platform depends on no module.",
+  "modules": {
+    "identity": [],
+    "programs": ["identity"],
+    "notebook": ["identity", "programs", "progress"],
+    "progress": ["programs"],
+    "supervision": ["identity", "progress"],
+    "notifications": ["identity"],
+    "features": ["programs", "supervision"],
+    "integration": ["identity", "programs", "notebook", "progress", "supervision", "notifications", "features"],
+    "example": []
+  }
+}

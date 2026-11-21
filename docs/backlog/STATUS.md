@@ -27,7 +27,7 @@ when green; they are listed here so a person reads them afterwards.
 | Story | State | PR | Note |
 | --- | --- | --- | --- |
 | S-001 | done | local | Dockerfile written but not built here (no Docker on this machine); first CI run in S-009 builds it |
-| S-002 | todo | | |
+| S-002 | done | local | boundaries.config.json mirrors section 5; checker unit-tested (12 cases) |
 | S-003 | todo | | |
 | S-004 | todo | | |
 | S-005 | todo | | |
