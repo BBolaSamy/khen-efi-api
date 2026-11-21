@@ -23,6 +23,20 @@ const DayMarkedNotice = defineEvent<
   { profile_id: string; day: string; complete: boolean }
 >('day.marked');
 
+/** The id of the cohort of a service's servants: this prefix and the service's id. */
+export const SERVANTS_PREFIX = 'servants-';
+
+function servantsCohort(c: CohortRow): CohortRow {
+  return {
+    id: `${SERVANTS_PREFIX}${c.id}`,
+    ref: `${c.ref}:servants`,
+    name: `خدام ${c.name}`,
+    kind: 'servants',
+    parentRef: c.ref,
+    studyYear: null,
+  };
+}
+
 /** Encouragements a servant may send per day (assumption 130). */
 export const ENCOURAGEMENTS_PER_DAY = 5;
 const DAY_MS = 24 * 60 * 60_000;
@@ -70,11 +84,22 @@ export class FollowUpService implements OnModuleInit {
     });
   }
 
-  /** The cohorts the caller may follow (all of them for the priest). */
+  /**
+   * The cohorts the caller may follow (all of them for the priest). A holder of
+   * follow_servants, and the priest, also get the servants of each service (S-065).
+   */
   async cohorts(accountId: string): Promise<CohortRow[]> {
     return this.access.run(accountId, 'cohorts.list', async (servant) => {
       const reach = this.access.reach(servant);
-      return this.repo.cohorts(reach.all ? 'all' : [...reach.cohortIds]);
+      const real = await this.repo.cohorts(reach.all ? 'all' : [...reach.cohortIds]);
+      const priest = servant.grants.some((g) => g.scope === 'tenant');
+      const leaderOf = (await this.repo.grantsOf(servant.profileId))
+        .filter((g) => g.scope === 'cohort' && g.permissions.includes('follow_servants'))
+        .flatMap((g) => (g.cohortId ? [g.cohortId] : []));
+      const bases = priest
+        ? (await this.repo.cohorts('all')).filter((c) => c.kind === 'service')
+        : await this.repo.cohorts(leaderOf);
+      return [...real, ...bases.map(servantsCohort)];
     });
   }
 
@@ -84,6 +109,9 @@ export class FollowUpService implements OnModuleInit {
     cohortId: string,
     now = new Date(),
   ): Promise<MemberSummary[]> {
+    if (cohortId.startsWith(SERVANTS_PREFIX)) {
+      return this.servantsSummary(accountId, cohortId.slice(SERVANTS_PREFIX.length), now);
+    }
     return this.access.run(accountId, 'cohorts.summary', async (servant) => {
       const subtree = await this.access.cohortSubtree(servant, cohortId);
       const facts = (await this.people.memberFacts(await this.repo.membersOf(subtree))).filter(
@@ -111,6 +139,45 @@ export class FollowUpService implements OnModuleInit {
           readerAccountId: servant.accountId,
           what: 'cohort_summary',
           detail: cohortId,
+        })),
+      );
+      return result;
+    });
+  }
+
+  /**
+   * Servants follow-up (S-065): the servants of a service (and the classes under it), for a
+   * holder of follow_servants on it or the priest. Progress only, like any member.
+   */
+  private async servantsSummary(accountId: string, serviceId: string, now: Date) {
+    return this.access.run(accountId, 'cohorts.servants-summary', async (servant) => {
+      const subtree = await this.access.cohortSubtree(servant, serviceId, 'follow_servants');
+      const ids = (await this.repo.servantsIn(subtree)).filter((id) => id !== servant.profileId);
+      const facts = (await this.people.memberFacts(ids)).filter(
+        (f) => f.active && f.personRef !== null,
+      );
+      const serves = await this.repo.servesInMany(facts.map((f) => f.profileId));
+      const visible = facts.filter((f) =>
+        mayFollow(
+          servant.grants,
+          {
+            gender: f.gender,
+            studyYear: f.studyYear,
+            memberOf: [],
+            servesIn: serves.get(f.profileId) ?? [],
+          },
+          'view',
+        ),
+      );
+      const result = await this.summarize(visible, cairoToday(now));
+      await this.log.record(
+        visible.map((m) => ({
+          tenantId: servant.tenantId,
+          profileId: m.profileId,
+          readerProfileId: servant.profileId,
+          readerAccountId: servant.accountId,
+          what: 'cohort_summary',
+          detail: `${SERVANTS_PREFIX}${serviceId}`,
         })),
       );
       return result;

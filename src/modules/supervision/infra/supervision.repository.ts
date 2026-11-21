@@ -205,4 +205,27 @@ export class SupervisionRepository {
       permissions: r.permissions as Permission[],
     }));
   }
+
+  /** Profiles that serve (hold a cohort assignment) in any of these cohorts. */
+  async servantsIn(cohortIds: string[]): Promise<string[]> {
+    if (cohortIds.length === 0) return [];
+    const rows = await this.db.client.supervision.findMany({
+      where: { scope: 'cohort', cohortId: { in: cohortIds } },
+      select: { profileId: true },
+      distinct: ['profileId'],
+    });
+    return rows.map((r) => r.profileId);
+  }
+
+  /** For each profile, the cohorts it serves in (one query). */
+  async servesInMany(profileIds: string[]): Promise<Map<string, string[]>> {
+    const out = new Map<string, string[]>(profileIds.map((id) => [id, []]));
+    if (profileIds.length === 0) return out;
+    const rows = await this.db.client.supervision.findMany({
+      where: { profileId: { in: profileIds }, scope: 'cohort' },
+      select: { profileId: true, cohortId: true },
+    });
+    for (const r of rows) if (r.cohortId) out.get(r.profileId)?.push(r.cohortId);
+    return out;
+  }
 }

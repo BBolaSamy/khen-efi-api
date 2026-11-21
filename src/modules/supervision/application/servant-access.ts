@@ -71,7 +71,11 @@ export class ServantAccess {
     if (!UUID.test(cohortId) || !(await this.repo.cohortExists(cohortId))) {
       throw new CoreError('not_found', 'Unknown cohort');
     }
-    const reach = this.reach(servant, permission);
+    // The priest reaches every cohort, for any permission he holds through his role.
+    const reach =
+      permission === 'follow_servants' && servant.grants.some((g) => g.scope === 'tenant')
+        ? ({ all: true } as const)
+        : this.reach(servant, permission);
     if (!reach.all && !reach.cohortIds.has(cohortId)) {
       throw new CoreError('forbidden', 'You are not assigned to this cohort');
     }

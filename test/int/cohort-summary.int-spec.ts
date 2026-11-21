@@ -126,6 +126,7 @@ describe('S-056 cohorts and class summary', () => {
       'class-4a',
       'class-5b',
       'svc-primary',
+      'svc-primary:servants', // the service's servants, for the priest (S-065)
     ]);
   });
 

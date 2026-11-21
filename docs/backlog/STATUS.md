@@ -99,7 +99,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-062 | done | local | NOTEBOOK_RULES port; GET needs view, PUT set_rule (#126); owner notified (rule_changed) |
 | S-063 | done | local | New part from tomorrow (#129); op_id on enrollment; logged and notified |
 | S-064 | done | local | 200 chars, 5 sends/day (#130); text written by programs from an event |
-| S-065 | todo | | |
+| S-065 | done | local | Servants cohort id servants-<service> (#131); same routes and privacy |
 | S-070 | todo | | |
 | S-071 | todo | | |
 | S-072 | todo | | |

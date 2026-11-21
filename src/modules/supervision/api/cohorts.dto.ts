@@ -18,7 +18,12 @@ export class CohortDto {
   id!: string;
   @ApiProperty({ example: 'class-4a', description: "Church Admin's own id" }) ref!: string;
   @ApiProperty({ example: 'فصل رابعة ابتدائي' }) name!: string;
-  @ApiProperty({ enum: ['service', 'class', 'group'], example: 'class' }) kind!: string;
+  @ApiProperty({
+    enum: ['service', 'class', 'group', 'servants'],
+    example: 'class',
+    description: 'servants: the servants of a service, for its leader and the priest',
+  })
+  kind!: string;
   @ApiProperty({ nullable: true, example: 'svc-primary' }) parent_ref!: string | null;
   @ApiProperty({ nullable: true, example: 4 }) study_year!: number | null;
 }
