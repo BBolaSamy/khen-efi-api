@@ -478,6 +478,71 @@
         ]
       }
     },
+    "/v1/profiles/{profileId}/data": {
+      "delete": {
+        "operationId": "DataDeletion_delete",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteDataDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemovedDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profiles"
+        ]
+      }
+    },
     "/v1/profiles/{profileId}/links/{accountId}": {
       "delete": {
         "operationId": "Links_remove",
@@ -3684,6 +3749,48 @@
         "required": [
           "profile_id",
           "role"
+        ]
+      },
+      "DeleteDataDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "description": "Client-made UUID"
+          },
+          "confirm": {
+            "type": "string",
+            "example": "مينا",
+            "description": "The profile's first name, typed by the user"
+          }
+        },
+        "required": [
+          "op_id",
+          "confirm"
+        ]
+      },
+      "RemovedDto": {
+        "type": "object",
+        "properties": {
+          "removed": {
+            "type": "object",
+            "example": {
+              "days": 40,
+              "marks": 112,
+              "rule_versions": 1,
+              "progress": 1,
+              "medals": 3,
+              "sacraments": 2,
+              "inbox": 9,
+              "notification_prefs": 1,
+              "daily_summaries": 40,
+              "links": 2
+            },
+            "description": "How many rows of each kind were deleted"
+          }
+        },
+        "required": [
+          "removed"
         ]
       },
       "SetPinDto": {

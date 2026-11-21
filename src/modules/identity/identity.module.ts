@@ -3,6 +3,7 @@ import { ADMIN_ACCESS } from '../../platform/auth/admin-access';
 import { PROFILE_ACCESS } from '../../platform/auth/profile-access';
 import { AuthController } from './api/auth.controller';
 import { ClaimController } from './api/claim.controller';
+import { DataDeletionController } from './api/data-deletion.controller';
 import { DevProfilesController } from './api/dev-profiles.controller';
 import { DevicesController } from './api/devices.controller';
 import { JoinController } from './api/join.controller';
@@ -10,6 +11,7 @@ import { LinksController } from './api/links.controller';
 import { PinController } from './api/pin.controller';
 import { ProfilesController } from './api/profiles.controller';
 import { ClaimService } from './application/claim.service';
+import { DataDeletionService } from './application/data-deletion.service';
 import { DevicesService } from './application/devices.service';
 import { ExchangeService } from './application/exchange.service';
 import { JoinService } from './application/join.service';
@@ -39,6 +41,7 @@ function controllers(): Type[] {
     ProfilesController,
     JoinController,
     ClaimController,
+    DataDeletionController,
     LinksController,
     PinController,
     DevicesController,
@@ -60,6 +63,7 @@ function controllers(): Type[] {
     SiblingsService,
     ClaimService,
     ClaimCodeRepository,
+    DataDeletionService,
     LinksService,
     LinkReviewService,
     LinkRequestRepository,

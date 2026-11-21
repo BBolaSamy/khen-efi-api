@@ -78,4 +78,8 @@ export class InboxRepository {
     const row = await this.db.client.inboxItem.findFirst({ where: { id, profileId } });
     return row ? toRecord(row) : null;
   }
+
+  async eraseAll(profileId: string): Promise<number> {
+    return (await this.db.client.inboxItem.deleteMany({ where: { profileId } })).count;
+  }
 }

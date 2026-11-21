@@ -5,6 +5,7 @@ export type { SessionTokens } from './application/session.service';
 export { ProfilesService, DEV_TENANT_ID } from './application/profiles.service';
 export type {
   CohortMembers,
+  Eraser,
   DataProbe,
   FacetProvider,
   ProfileCreatedHook,

@@ -21,4 +21,8 @@ export class PrefRepository {
       });
     }
   }
+
+  async eraseAll(profileId: string): Promise<number> {
+    return (await this.db.client.notificationPref.deleteMany({ where: { profileId } })).count;
+  }
 }

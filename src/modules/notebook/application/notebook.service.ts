@@ -134,6 +134,15 @@ export class NotebookService {
     return this.rules.opIdUsed(profileId, opId);
   }
 
+  /** S-075: the notebook's data of the profile, and its progress and medals. */
+  async erase(profileId: string): Promise<Record<string, number>> {
+    const notebook = await this.days.eraseAll(profileId);
+    const sacraments = await this.sacraments.eraseAll(profileId);
+    const rules = await this.rules.eraseAll(profileId);
+    const progress = await this.progress.erase(profileId);
+    return { ...notebook, sacraments, rule_versions: rules, ...progress };
+  }
+
   /** Any mark or sacrament date: the profile is no longer empty. */
   async hasData(profileId: string): Promise<boolean> {
     return (await this.days.hasAny(profileId)) || (await this.sacraments.hasAny(profileId));

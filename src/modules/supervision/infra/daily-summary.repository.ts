@@ -43,4 +43,8 @@ export class DailySummaryRepository {
     }
     return out;
   }
+
+  async eraseAll(profileId: string): Promise<number> {
+    return (await this.db.client.dailySummary.deleteMany({ where: { profileId } })).count;
+  }
 }

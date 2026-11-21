@@ -44,6 +44,18 @@ export class ProgressRepository {
     return new Map(rows.map((r) => [r.profile_id, this.toState(r)]));
   }
 
+  /**
+   * Deletes the profile's progress and medals. A medal award is never taken back, except
+   * when a whole profile's data is erased: the trigger allows it under app.erasing_profile.
+   */
+  async erase(profileId: string): Promise<{ progress: number; medals: number }> {
+    await this.db.client.$queryRaw`SELECT set_config('app.erasing_profile', 'on', true)`;
+    const medals = await this.db.client.medalAward.deleteMany({ where: { profileId } });
+    await this.db.client.$queryRaw`SELECT set_config('app.erasing_profile', '', true)`;
+    const progress = await this.db.client.progress.deleteMany({ where: { profileId } });
+    return { progress: progress.count, medals: medals.count };
+  }
+
   /** The row locked until the transaction ends (created first if missing). */
   async lock(tenantId: string, profileId: string): Promise<ProgressState> {
     await this.db.client.$executeRaw`

@@ -48,6 +48,7 @@ export class NotebookModule implements OnModuleInit {
   /** Linking at once is only allowed on a profile with no marks or sacrament dates. */
   onModuleInit(): void {
     this.profiles.registerDataProbe('notebook', (id) => this.notebook.hasData(id));
+    this.profiles.registerEraser('notebook', (id) => this.notebook.erase(id));
     this.outbox.on(EnrollmentChanged, 'notebook.rule-fits-stage', async (event) => {
       await this.notebook.endRuleForeignToProgram(event.tenantId!, event.payload.profile_id);
     });

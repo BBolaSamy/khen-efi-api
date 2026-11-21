@@ -30,6 +30,9 @@ export type ProfileCreatedHook = (profile: ProfileRef & { stage: Stage }) => Pro
 /** Another module says whether a profile already holds its data (notebook: marks). */
 export type DataProbe = (profileId: string) => Promise<boolean>;
 
+/** A module deletes its data of one profile and says how many rows of each kind (S-075). */
+export type Eraser = (profileId: string) => Promise<Record<string, number>>;
+
 /** supervision says who the members of a cohort (and the cohorts under it) are. */
 export type CohortMembers = (cohortId: string) => Promise<string[]>;
 
@@ -46,6 +49,7 @@ export class ProfilesService implements ProfileAccess {
   private readonly createdHooks = new Map<string, ProfileCreatedHook>();
   private readonly dataProbes = new Map<string, DataProbe>();
   private cohortMembersOf?: CohortMembers;
+  private readonly erasers = new Map<string, Eraser>();
 
   constructor(
     private readonly uow: UnitOfWork,
@@ -84,6 +88,17 @@ export class ProfilesService implements ProfileAccess {
 
   registerDataProbe(name: string, probe: DataProbe): void {
     this.dataProbes.set(name, probe);
+  }
+
+  registerEraser(name: string, eraser: Eraser): void {
+    this.erasers.set(name, eraser);
+  }
+
+  /** Every module's data of the profile, deleted in the current unit of work. */
+  async eraseModulesData(profileId: string): Promise<Record<string, number>> {
+    const removed: Record<string, number> = {};
+    for (const erase of this.erasers.values()) Object.assign(removed, await erase(profileId));
+    return removed;
   }
 
   registerCohortMembers(provider: CohortMembers): void {

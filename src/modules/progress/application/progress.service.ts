@@ -267,6 +267,11 @@ export class ProgressService {
     return answer(input.level, input.part, since, 0);
   }
 
+  /** S-075: the profile's progress and medals, deleted with its whole data. */
+  async erase(profileId: string): Promise<{ progress: number; medals: number }> {
+    return this.progress.erase(profileId);
+  }
+
   async stored(profileId: string): Promise<ProgressState> {
     return this.progress.find(profileId);
   }

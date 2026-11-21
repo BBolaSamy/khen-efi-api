@@ -1,5 +1,5 @@
-import { Module } from '@nestjs/common';
-import { IdentityModule } from '../identity';
+import { Module, OnModuleInit } from '@nestjs/common';
+import { IdentityModule, ProfilesService } from '../identity';
 import { InboxController } from './api/inbox.controller';
 import { NotificationsService } from './application/notifications.service';
 import { PushSender } from './application/push-sender';
@@ -24,4 +24,18 @@ import { PUSH_TRANSPORT, PushTransportFactory } from './infra/push-transport';
   ],
   exports: [PushSender, NotificationsService],
 })
-export class NotificationsModule {}
+export class NotificationsModule implements OnModuleInit {
+  constructor(
+    private readonly profiles: ProfilesService,
+    private readonly inbox: InboxRepository,
+    private readonly prefs: PrefRepository,
+  ) {}
+
+  /** S-075: a profile's inbox and preferences go with its data. */
+  onModuleInit(): void {
+    this.profiles.registerEraser('notifications', async (profileId) => ({
+      inbox: await this.inbox.eraseAll(profileId),
+      notification_prefs: await this.prefs.eraseAll(profileId),
+    }));
+  }
+}

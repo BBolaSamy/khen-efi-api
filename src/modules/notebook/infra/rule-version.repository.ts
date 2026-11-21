@@ -64,4 +64,9 @@ export class RuleVersionRepository {
   async opIdUsed(profileId: string, opId: string): Promise<boolean> {
     return (await this.db.client.ruleVersion.count({ where: { profileId, opId } })) > 0;
   }
+
+  /** Day logs point to their rule version: the days go first (S-075). */
+  async eraseAll(profileId: string): Promise<number> {
+    return (await this.db.client.ruleVersion.deleteMany({ where: { profileId } })).count;
+  }
 }

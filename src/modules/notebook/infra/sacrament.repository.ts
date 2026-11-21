@@ -24,6 +24,10 @@ export class SacramentRepository {
     return count;
   }
 
+  async eraseAll(profileId: string): Promise<number> {
+    return (await this.db.client.sacramentEvent.deleteMany({ where: { profileId } })).count;
+  }
+
   async hasAny(profileId: string): Promise<boolean> {
     return (await this.db.client.sacramentEvent.count({ where: { profileId }, take: 1 })) > 0;
   }

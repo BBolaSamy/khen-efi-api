@@ -85,6 +85,12 @@ export class DayLogRepository {
     return count;
   }
 
+  async eraseAll(profileId: string): Promise<{ days: number; marks: number }> {
+    const marks = await this.db.client.markEvent.deleteMany({ where: { profileId } });
+    const days = await this.db.client.dayLog.deleteMany({ where: { profileId } });
+    return { days: days.count, marks: marks.count };
+  }
+
   async hasAny(profileId: string): Promise<boolean> {
     return (await this.db.client.dayLog.count({ where: { profileId }, take: 1 })) > 0;
   }
