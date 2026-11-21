@@ -10,3 +10,5 @@ process.env.AUTH_TOKEN_SECRET ??= 'integration-test-secret-0123456789abcdef';
 process.env.LOG_LEVEL = process.env.TEST_LOG_LEVEL ?? 'silent';
 // Tests drive the outbox worker by hand.
 process.env.OUTBOX_WORKER = 'off';
+// Firebase Auth Emulator mode: emulator-format tokens, verified by firebase-admin itself.
+process.env.FIREBASE_AUTH_EMULATOR_HOST ??= '127.0.0.1:9099';

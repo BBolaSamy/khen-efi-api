@@ -32,6 +32,57 @@
         ]
       }
     },
+    "/v1/auth/exchange": {
+      "post": {
+        "operationId": "Auth_exchange",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExchangeRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionTokensDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/v1/auth/refresh": {
       "post": {
         "operationId": "Auth_refresh",
@@ -131,17 +182,22 @@
           "database"
         ]
       },
-      "RefreshRequestDto": {
+      "ExchangeRequestDto": {
         "type": "object",
         "properties": {
-          "refresh_token": {
+          "id_token": {
             "type": "string",
-            "example": "Zr3k8m1v...base64url",
-            "description": "The refresh token of the session"
+            "description": "Firebase ID token from the client app's own Firebase project"
+          },
+          "client_app": {
+            "type": "string",
+            "example": "makhdoum-app",
+            "description": "Key of the registered client app"
           }
         },
         "required": [
-          "refresh_token"
+          "id_token",
+          "client_app"
         ]
       },
       "SessionTokensDto": {
@@ -174,6 +230,19 @@
           "refresh_token",
           "token_type",
           "expires_in"
+        ]
+      },
+      "RefreshRequestDto": {
+        "type": "object",
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "example": "Zr3k8m1v...base64url",
+            "description": "The refresh token of the session"
+          }
+        },
+        "required": [
+          "refresh_token"
         ]
       },
       "ErrorCode": {

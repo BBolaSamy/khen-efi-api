@@ -1,5 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { Express } from 'express';
 import { SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { APP_CONFIG, AppConfig } from './platform/config/config';
@@ -15,6 +16,8 @@ export function configureApp(app: INestApplication): void {
   const config = app.get<AppConfig>(APP_CONFIG);
   initSentry(config.sentryDsn, config.environment, config.version);
   app.useLogger(new NestJsonLogger(logger));
+  // Caddy sits in front on the private Docker network: trust its X-Forwarded-For only.
+  (app.getHttpAdapter().getInstance() as Express).set('trust proxy', 'loopback, uniquelocal');
   app.useGlobalPipes(createValidationPipe());
   app.useGlobalFilters(new ErrorFilter());
   app.enableShutdownHooks();

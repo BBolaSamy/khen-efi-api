@@ -17,8 +17,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   if (authTokenSecret.length < 32) {
     throw new Error('AUTH_TOKEN_SECRET must be set to at least 32 characters');
   }
+  const environment = env.ENVIRONMENT ?? 'local';
+  // The Auth Emulator mode skips token signatures: never allowed in production.
+  if (environment === 'production' && env.FIREBASE_AUTH_EMULATOR_HOST) {
+    throw new Error('FIREBASE_AUTH_EMULATOR_HOST must not be set in production');
+  }
   return {
-    environment: env.ENVIRONMENT ?? 'local',
+    environment,
     port: Number(env.PORT ?? 3000),
     databaseUrl,
     version: env.APP_VERSION ?? env.npm_package_version ?? 'dev',

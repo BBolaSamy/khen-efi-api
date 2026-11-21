@@ -6,10 +6,19 @@ import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
 import { JobsModule } from './jobs/jobs.module';
 import { OutboxModule } from './outbox/outbox.module';
+import { RateLimitModule } from './rate-limit/rate-limit.module';
 
 /** Cross-cutting infrastructure. Depends on no module under src/modules. */
 @Module({
-  imports: [ConfigModule, DatabaseModule, AuthModule, OutboxModule, JobsModule, HealthModule],
+  imports: [
+    ConfigModule,
+    DatabaseModule,
+    AuthModule,
+    RateLimitModule,
+    OutboxModule,
+    JobsModule,
+    HealthModule,
+  ],
 })
 export class PlatformModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {

@@ -15,10 +15,12 @@ Start with `CLAUDE.md` (rules and commands) and `docs/system-design.md` (the des
 
    Both run the same init scripts (`docker/postgres/init`): the roles `core_owner` and
    `core_app`, the database `core` and the test database `core_test`.
-5. **Migrate and seed.** `npm run db:migrate && npm run db:seed`
-6. **Run.** `npm run start:dev`, then `curl localhost:3000/health`.
+5. **Firebase Auth Emulator** (Java 21 needed): `npm run emulator:auth` in another terminal.
+   `.env` points the service at it; sign-in tokens are then checked against the emulator.
+6. **Migrate and seed.** `npm run db:migrate && npm run db:seed`
+7. **Run.** `npm run start:dev`, then `curl localhost:3000/health`.
    Swagger UI is at `http://localhost:3000/docs`.
-7. **Check everything.**
+8. **Check everything.**
 
    ```
    npm run lint && npm run typecheck

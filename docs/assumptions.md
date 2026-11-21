@@ -22,3 +22,6 @@ confirms or changes each line. Add to it; never remove a line without the owner.
 | 15 | Refresh tokens live 30 days from issue and have no absolute session cap; access tokens are HS256 JWTs signed with `AUTH_TOKEN_SECRET` | S-010 | The design gives 15 minutes for access tokens and nothing for refresh | no |
 | 16 | `/v1/auth/*` takes no `op_id`: a refresh token is single-use, and replaying one revokes the session, including when two refreshes race | S-010 | `op_id` replay would conflict with reuse detection; the conservative reading favours revocation | no |
 | 17 | `client_app` rows ship in a migration with the emulator's `demo-` Firebase project ids; each server sets its real ids by hand | S-010 | Project ids differ per environment and are not secrets | no |
+| 18 | Sign-in is limited to 30 exchanges a minute per IP address and 10 per Firebase identity, counted in memory | S-011 | The design asks for rate limits on sign-in without numbers; one API instance runs today | no |
+| 19 | The service refuses to start in production when `FIREBASE_AUTH_EMULATOR_HOST` is set | S-011 | Emulator mode skips token signatures | no |
+| 20 | An account's identity is keyed by `firebase:<project id>` and the uid | S-011 | Design section 7 looks accounts up by `(project, uid)` | no |

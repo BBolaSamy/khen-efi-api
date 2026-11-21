@@ -5,16 +5,20 @@ import { http } from './http';
 
 describe('S-006 OpenAPI contract', () => {
   const originalEnvironment = process.env.ENVIRONMENT;
+  const originalEmulator = process.env.FIREBASE_AUTH_EMULATOR_HOST;
   let app: INestApplication | undefined;
 
   afterEach(async () => {
     process.env.ENVIRONMENT = originalEnvironment;
+    process.env.FIREBASE_AUTH_EMULATOR_HOST = originalEmulator;
     await app?.close();
     app = undefined;
   });
 
   async function start(environment: string): Promise<INestApplication> {
     process.env.ENVIRONMENT = environment;
+    // Production refuses the Auth Emulator, as on a real server.
+    if (environment === 'production') delete process.env.FIREBASE_AUTH_EMULATOR_HOST;
     app = await createApp();
     await app.init();
     return app;
