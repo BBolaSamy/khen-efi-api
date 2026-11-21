@@ -1,0 +1,97 @@
+# Core → Church Admin: the `coreEvents` function
+
+For whoever writes the one Cloud Function in Church Admin's Firebase project that receives
+messages from the Core (design section 12). The Core holds no Church Admin credentials and
+no device tokens: it only posts here. The other direction is in `docs/church-admin-sync.md`.
+
+## The request
+
+`POST <CHURCH_ADMIN_EVENTS_URL>` with a JSON body and three headers:
+
+| Header | Value |
+| --- | --- |
+| `X-Core-Event-Id` | The message id, the same as `id` in the body |
+| `X-Core-Timestamp` | Unix seconds when this attempt was sent |
+| `X-Core-Signature` | `sha256=` + hex HMAC-SHA256 of `"<timestamp>.<raw body>"` with `CHURCH_ADMIN_EVENTS_SECRET` |
+
+The body is always the same envelope:
+
+```json
+{
+  "id": "evt_0193b1c2-5f7a-7c3e-9a10-6d2e8f4b1a20",
+  "type": "push.send",
+  "occurred_at": "2026-11-21T10:00:00.000Z",
+  "data": { }
+}
+```
+
+## What the function must do
+
+1. **Verify the signature** on the raw body before parsing it, in constant time, and refuse a
+   timestamp more than 5 minutes away from now (a replay). Answer `401` if either fails.
+2. **Apply each `id` once.** The Core retries until it gets a 2xx, so the same message can
+   arrive more than once (always with the same `id`). Keep the ids you applied (a small
+   collection with a TTL of a few days is enough) and answer `200` to a repeat.
+3. **Answer 2xx** when the message is applied (or ignored). Anything else, or no answer within
+   10 seconds, is retried: after 5 s, 10 s, 20 s ... up to 8 attempts, then the Core gives up
+   and raises an alert on its side.
+4. **An unknown `type` is answered with `200` and ignored**, so the Core can add types
+   without breaking anything.
+
+```js
+// Node, inside the HTTPS function. rawBody is the request body as received.
+const crypto = require('crypto');
+function verified(req, secret) {
+  const ts = Number(req.get('X-Core-Timestamp'));
+  if (!Number.isFinite(ts) || Math.abs(Date.now() / 1000 - ts) > 300) return false;
+  const expected = 'sha256=' + crypto.createHmac('sha256', secret)
+    .update(`${ts}.${req.rawBody.toString('utf8')}`).digest('hex');
+  const given = String(req.get('X-Core-Signature') || '');
+  return expected.length === given.length &&
+    crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(given));
+}
+```
+
+## Types
+
+### `ping`
+
+`data` is `{}`. Sent by `POST /v1/admin/integration/ping` to test the channel. Answer `200`.
+
+### `sacrament.recorded`
+
+A makhdoum or servant recorded a confession or communion in the app (dates that came from
+Church Admin are never sent back).
+
+```json
+{ "person_ref": "5512", "kind": "confession", "date": "2026-11-20" }
+```
+
+Record it in the person's confession or communion history, as if a servant had entered it.
+The existing weekly confession reminder then covers it.
+
+### `push.send`
+
+A notification for servants or the priest in the Church Admin app.
+
+```json
+{
+  "recipients": { "uids": ["k2Jd9sQx0aT1"] },
+  "title": "متابعة الفصل",
+  "body": "5 في فصلك محتاجين تشجيع",
+  "code": "coreFollowUp",
+  "params": { "cohort_id": "0193b1c2-5f7a-7c3e-9a10-6d2e8f4b1a20" }
+}
+```
+
+- `recipients` has `uids` (Firebase uids) or `permission` (a permission name such as
+  `follow_servants`, meaning every user who holds it); send to their tokens in
+  `users_fcm_tokens`.
+- **Add `senderUID`** to the push data yourself (the fixed id that stands for the system):
+  the app reads it as required.
+- **Do not set a new value in the push's `type`**: the app converts `type` to an enum. The
+  kind of alert travels in `code`. The app opens a screen by `code`; an unknown `code` opens
+  the notifications list.
+- Codes sent today: `coreFollowUp` (Sunday digest), `coreLinkRequest` (a new link request in
+  a cohort), `coreLevelUp`, `coreMedal`, `coreRuleChanged` (the servant's own notebook).
+- Names of makhdoumeen never appear in the push text; the app shows them inside the screen.

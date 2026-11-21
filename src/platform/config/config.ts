@@ -20,6 +20,12 @@ export interface AppConfig {
    */
   integrationApiKey?: string;
   integrationTenantId?: string;
+  /**
+   * Church Admin's `coreEvents` function, and the shared secret that signs every message
+   * (at least 32 characters). Without a URL, events are recorded as skipped.
+   */
+  churchAdminEventsUrl?: string;
+  churchAdminEventsSecret?: string;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -43,6 +49,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   if (integrationTenantId !== undefined && !UUID.test(integrationTenantId)) {
     throw new Error('INTEGRATION_TENANT_ID must be a UUID');
   }
+  const churchAdminEventsUrl = env.CHURCH_ADMIN_EVENTS_URL || undefined;
+  const churchAdminEventsSecret = env.CHURCH_ADMIN_EVENTS_SECRET || undefined;
+  if (churchAdminEventsUrl && (churchAdminEventsSecret ?? '').length < 32) {
+    throw new Error('CHURCH_ADMIN_EVENTS_SECRET must be set to at least 32 characters');
+  }
   const environment = env.ENVIRONMENT ?? 'local';
   // The Auth Emulator mode skips token signatures: never allowed in production.
   if (environment === 'production' && env.FIREBASE_AUTH_EMULATOR_HOST) {
@@ -61,6 +72,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     fcmServiceAccountJson: env.FCM_SERVICE_ACCOUNT_JSON || undefined,
     integrationApiKey,
     integrationTenantId,
+    churchAdminEventsUrl,
+    churchAdminEventsSecret,
   };
 }
 

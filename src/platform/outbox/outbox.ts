@@ -19,9 +19,14 @@ export class Outbox {
 
   constructor(private readonly db: Db) {}
 
+  /**
+   * `notBefore` delays delivery (a handler that schedules its own retry, S-059); by default
+   * the event is due at once.
+   */
   async publish<TType extends string, TPayload>(
     event: EventType<TType, TPayload>,
     payload: TPayload,
+    options: { notBefore?: Date } = {},
   ): Promise<void> {
     const tx = this.db.client; // throws outside a unit of work
     await tx.outbox.create({
@@ -29,6 +34,7 @@ export class Outbox {
         type: event.type,
         payload: payload as Prisma.InputJsonValue,
         tenantId: RequestContext.current()?.scope?.tenantId ?? null,
+        ...(options.notBefore && { nextAttemptAt: options.notBefore }),
       },
     });
   }

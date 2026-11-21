@@ -2524,6 +2524,56 @@
           "integration"
         ]
       }
+    },
+    "/v1/admin/integration/ping": {
+      "post": {
+        "operationId": "AdminIntegration_ping",
+        "parameters": [
+          {
+            "name": "X-Integration-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PingResultDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "integration"
+        ]
+      }
     }
   },
   "info": {
@@ -5054,6 +5104,35 @@
           "users",
           "cohorts",
           "assignments"
+        ]
+      },
+      "PingResultDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "delivered",
+              "failed",
+              "skipped"
+            ],
+            "example": "delivered"
+          },
+          "http_status": {
+            "type": "object",
+            "nullable": true,
+            "example": 200
+          },
+          "error": {
+            "type": "object",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "status",
+          "http_status",
+          "error"
         ]
       },
       "ErrorCode": {

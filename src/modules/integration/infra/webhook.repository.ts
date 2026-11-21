@@ -1,0 +1,59 @@
+import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import { Db } from '../../../platform/database/db';
+import type { Envelope } from '../domain/core-events';
+
+export type DeliveryStatus = 'pending' | 'delivered' | 'failed' | 'skipped';
+
+export interface DeliveryRow {
+  id: string;
+  tenantId: string;
+  type: string;
+  envelope: Envelope;
+  status: DeliveryStatus;
+  attempts: number;
+}
+
+/** webhook_delivery and webhook_attempt (system mode). */
+@Injectable()
+export class WebhookRepository {
+  constructor(private readonly db: Db) {}
+
+  async create(tenantId: string, id: string, env: Envelope, status: DeliveryStatus): Promise<void> {
+    await this.db.client.webhookDelivery.create({
+      data: {
+        id,
+        tenantId,
+        type: env.type,
+        envelope: env as unknown as Prisma.InputJsonValue,
+        status,
+      },
+    });
+  }
+
+  async find(id: string): Promise<DeliveryRow | null> {
+    const r = await this.db.client.webhookDelivery.findUnique({ where: { id } });
+    return (
+      r && { ...r, envelope: r.envelope as unknown as Envelope, status: r.status as DeliveryStatus }
+    );
+  }
+
+  async attempt(
+    delivery: DeliveryRow,
+    result: { httpStatus: number | null; error: string | null; durationMs: number },
+    status: DeliveryStatus,
+    now: Date,
+  ): Promise<void> {
+    await this.db.client.webhookAttempt.create({
+      data: { deliveryId: delivery.id, tenantId: delivery.tenantId, ...result },
+    });
+    await this.db.client.webhookDelivery.update({
+      where: { id: delivery.id },
+      data: {
+        attempts: { increment: 1 },
+        status,
+        ...(status === 'delivered' && { deliveredAt: now }),
+      },
+    });
+  }
+}

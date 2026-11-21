@@ -39,6 +39,8 @@ model Tenant {
   reconcileSeen     ReconcileSeen[]
   dailySummaries    DailySummary[]
   accessLogs        AccessLog[]
+  webhookDeliveries WebhookDelivery[]
+  webhookAttempts   WebhookAttempt[]
   cohorts           Cohort[]
   cohortMembers     CohortMember[]
   supervisions      Supervision[]
@@ -704,4 +706,39 @@ model AccessLog {
 
   @@index([profileId, readerProfileId, at], map: "access_log_profile_id_reader_idx")
   @@map("access_log")
+}
+
+/// A message to Church Admin's coreEvents function (S-059).
+model WebhookDelivery {
+  id          String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  type        String
+  envelope    Json
+  status      String    @default("pending")
+  attempts    Int       @default(0)
+  deliveredAt DateTime? @map("delivered_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant       Tenant           @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  attemptsLog  WebhookAttempt[]
+
+  @@index([tenantId, status])
+  @@map("webhook_delivery")
+}
+
+/// One attempt to deliver a message to Church Admin (S-059).
+model WebhookAttempt {
+  id         BigInt   @id @default(autoincrement())
+  deliveryId String   @map("delivery_id") @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  at         DateTime @default(now()) @db.Timestamptz(6)
+  httpStatus Int?     @map("http_status")
+  error      String?
+  durationMs Int      @map("duration_ms")
+
+  delivery WebhookDelivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tenant   Tenant          @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([deliveryId])
+  @@map("webhook_attempt")
 }
