@@ -68,4 +68,55 @@ export class PersonRepository {
       select: { id: true, gender: true, studyYear: true },
     });
   }
+
+  /**
+   * Active people of the church who share the birth date or one of the phones, minus those
+   * this account already opens. With their phone HMACs and whether anyone opens them.
+   */
+  async candidates(
+    tenantId: string,
+    birthDate: Date,
+    phoneHash: string,
+    exceptAccountId: string,
+  ): Promise<CandidateRow[]> {
+    const rows = await this.db.client.profile.findMany({
+      where: {
+        tenantId,
+        state: 'active',
+        personRef: { not: null },
+        OR: [{ birthDate }, { phones: { some: { phoneHash } } }],
+        accounts: { none: { accountId: exceptAccountId } },
+      },
+      select: {
+        id: true,
+        personRef: true,
+        displayName: true,
+        birthDate: true,
+        familyRef: true,
+        phones: { select: { phoneHash: true } },
+        _count: { select: { accounts: true } },
+      },
+      orderBy: { id: 'asc' },
+      take: 50,
+    });
+    return rows.map((r) => ({
+      profileId: r.id,
+      personRef: r.personRef!,
+      name: r.displayName,
+      birthDate: r.birthDate,
+      familyRef: r.familyRef,
+      phoneHashes: r.phones.map((p) => p.phoneHash),
+      linked: r._count.accounts > 0,
+    }));
+  }
+}
+
+export interface CandidateRow {
+  profileId: string;
+  personRef: string;
+  name: string;
+  birthDate: Date | null;
+  familyRef: string | null;
+  phoneHashes: string[];
+  linked: boolean;
 }

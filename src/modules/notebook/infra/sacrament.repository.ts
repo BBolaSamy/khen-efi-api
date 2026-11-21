@@ -16,6 +16,10 @@ export class SacramentRepository {
     return rows.map((r) => ({ kind: r.kind as SacramentKind, date: dateToDay(r.date) }));
   }
 
+  async hasAny(profileId: string): Promise<boolean> {
+    return (await this.db.client.sacramentEvent.count({ where: { profileId }, take: 1 })) > 0;
+  }
+
   async opIdUsed(profileId: string, opId: string): Promise<boolean> {
     return (await this.db.client.sacramentEvent.count({ where: { profileId, opId } })) > 0;
   }

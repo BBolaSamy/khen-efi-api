@@ -71,7 +71,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-026 | blocked |  | Waits for E3traf's source in docs/reference/e3traf (tree.ts, law.ts, badges.ts, followup.ts) and recorded histories with E3traf's results |
 | S-030 | done | local | Needs PHONE_HMAC_KEY on each server (stable: changing it breaks matching) |
 | S-031 | done | local | Pure function; used by linking (S-032) once people are synced (S-050) |
-| S-032 | todo | | |
+| S-032 | done | local | Join church = INTEGRATION_TENANT_ID (#90); 5 tries/account/day (#89); linked profiles only by review (#91) |
 | S-033 | todo | | |
 | S-034 | todo | | |
 | S-035 | todo | | |

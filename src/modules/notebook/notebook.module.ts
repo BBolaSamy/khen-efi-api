@@ -1,4 +1,5 @@
-import { Module } from '@nestjs/common';
+import { Module, OnModuleInit } from '@nestjs/common';
+import { IdentityModule, ProfilesService } from '../identity';
 import { ProgramsModule } from '../programs';
 import { ProgressModule } from '../progress';
 import { DaysController } from './api/days.controller';
@@ -15,7 +16,7 @@ import { RuleVersionRepository } from './infra/rule-version.repository';
 import { SacramentRepository } from './infra/sacrament.repository';
 
 @Module({
-  imports: [ProgramsModule, ProgressModule],
+  imports: [IdentityModule, ProgramsModule, ProgressModule],
   controllers: [DaysController, RuleController, ProgressController, SacramentsController],
   providers: [
     NotebookService,
@@ -29,4 +30,14 @@ import { SacramentRepository } from './infra/sacrament.repository';
   ],
   exports: [NotebookService],
 })
-export class NotebookModule {}
+export class NotebookModule implements OnModuleInit {
+  constructor(
+    private readonly profiles: ProfilesService,
+    private readonly notebook: NotebookService,
+  ) {}
+
+  /** Linking at once is only allowed on a profile with no marks or sacrament dates. */
+  onModuleInit(): void {
+    this.profiles.registerDataProbe('notebook', (id) => this.notebook.hasData(id));
+  }
+}

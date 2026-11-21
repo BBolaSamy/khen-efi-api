@@ -76,6 +76,10 @@ export class DayLogRepository {
     });
   }
 
+  async hasAny(profileId: string): Promise<boolean> {
+    return (await this.db.client.dayLog.count({ where: { profileId }, take: 1 })) > 0;
+  }
+
   /** Every day of the profile, oldest first: the history progress rebuilds from. */
   async allDays(profileId: string): Promise<DayLogRecord[]> {
     const rows = await this.db.client.dayLog.findMany({

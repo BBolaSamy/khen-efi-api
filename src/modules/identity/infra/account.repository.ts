@@ -45,4 +45,17 @@ export class AccountRepository {
       create: { accountId, profileId, tenantId, role: 'self' },
     });
   }
+
+  async addLink(
+    accountId: string,
+    tenantId: string,
+    profileId: string,
+    role: 'self' | 'guardian',
+  ): Promise<void> {
+    await this.db.client.accountProfile.upsert({
+      where: { accountId_profileId: { accountId, profileId } },
+      update: {},
+      create: { accountId, profileId, tenantId, role },
+    });
+  }
 }

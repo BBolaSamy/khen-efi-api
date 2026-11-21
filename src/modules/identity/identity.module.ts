@@ -3,10 +3,12 @@ import { PROFILE_ACCESS } from '../../platform/auth/profile-access';
 import { AuthController } from './api/auth.controller';
 import { DevProfilesController } from './api/dev-profiles.controller';
 import { DevicesController } from './api/devices.controller';
+import { JoinController } from './api/join.controller';
 import { PinController } from './api/pin.controller';
 import { ProfilesController } from './api/profiles.controller';
 import { DevicesService } from './application/devices.service';
 import { ExchangeService } from './application/exchange.service';
+import { JoinService } from './application/join.service';
 import { PeopleService } from './application/people.service';
 import { PhoneHasher } from './application/phone-hasher';
 import { PinService } from './application/pin.service';
@@ -16,6 +18,7 @@ import { SessionService } from './application/session.service';
 import { AccountRepository } from './infra/account.repository';
 import { DeviceRepository } from './infra/device.repository';
 import { FirebaseVerifier } from './infra/firebase-verifier';
+import { LinkRequestRepository } from './infra/link-request.repository';
 import { PersonRepository } from './infra/person.repository';
 import { ProfileRepository } from './infra/profile.repository';
 import { SessionRepository } from './infra/session.repository';
@@ -23,7 +26,13 @@ import { UnlockRepository } from './infra/unlock.repository';
 
 /** Development routes exist only outside production: decided when the module loads. */
 function controllers(): Type[] {
-  const base: Type[] = [AuthController, ProfilesController, PinController, DevicesController];
+  const base: Type[] = [
+    AuthController,
+    ProfilesController,
+    JoinController,
+    PinController,
+    DevicesController,
+  ];
   return process.env.ENVIRONMENT === 'production' ? base : [...base, DevProfilesController];
 }
 
@@ -37,6 +46,8 @@ function controllers(): Type[] {
     PeopleService,
     PersonRepository,
     ProvisioningService,
+    JoinService,
+    LinkRequestRepository,
     PinService,
     DevicesService,
     DeviceRepository,

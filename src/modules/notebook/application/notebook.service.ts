@@ -35,6 +35,7 @@ import { DayMarked } from '../events';
 import { DayLogRepository } from '../infra/day-log.repository';
 import { MarkEventRepository } from '../infra/mark-event.repository';
 import { RuleVersionRepository } from '../infra/rule-version.repository';
+import { SacramentRepository } from '../infra/sacrament.repository';
 
 export interface ProgressBlock {
   streak: number;
@@ -79,11 +80,17 @@ export class NotebookService {
     private readonly days: DayLogRepository,
     private readonly marks: MarkEventRepository,
     private readonly rules: RuleVersionRepository,
+    private readonly sacraments: SacramentRepository,
     private readonly programs: ProgramsService,
     private readonly progress: ProgressService,
     private readonly outbox: Outbox,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
+
+  /** Any mark or sacrament date: the profile is no longer empty. */
+  async hasData(profileId: string): Promise<boolean> {
+    return (await this.days.hasAny(profileId)) || (await this.sacraments.hasAny(profileId));
+  }
 
   async readDay(profileId: string, day: string, now = new Date()): Promise<DayView> {
     const today = cairoToday(now);

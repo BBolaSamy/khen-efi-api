@@ -38,6 +38,7 @@ model Tenant {
   cohorts           Cohort[]
   cohortMembers     CohortMember[]
   supervisions      Supervision[]
+  linkRequests      LinkRequest[]
 
   @@map("tenant")
 }
@@ -89,6 +90,8 @@ model Account {
   sessions     Session[]
   ruleVersions RuleVersion[]
   devices      Device[]
+  linkRequests LinkRequest[] @relation("requester")
+  decisions    LinkRequest[] @relation("decider")
 
   @@map("account")
 }
@@ -142,6 +145,7 @@ model Profile {
   phones            PersonPhone[]
   memberships       CohortMember[]
   supervisions      Supervision[]
+  linkRequests      LinkRequest[]
 
   @@unique([tenantId, personRef])
   @@unique([id, tenantId])
@@ -567,4 +571,35 @@ model Supervision {
   @@index([profileId])
   @@index([cohortId])
   @@map("supervision")
+}
+
+/// A guardian's attempt to link a child by matching, and its review (S-032, S-033).
+model LinkRequest {
+  id             String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid
+  accountId      String    @map("account_id") @db.Uuid
+  opId           String    @map("op_id") @db.Uuid
+  profileId      String?   @map("profile_id") @db.Uuid
+  candidateIds   String[]  @default([]) @map("candidate_ids") @db.Uuid
+  tier           String
+  state          String
+  twin           Boolean   @default(false)
+  typedName      String    @map("typed_name")
+  typedBirthDate DateTime  @map("typed_birth_date") @db.Date
+  phoneHash      String    @map("phone_hash")
+  linkedAt       DateTime? @map("linked_at") @db.Timestamptz(6)
+  decidedAt      DateTime? @map("decided_at") @db.Timestamptz(6)
+  decidedBy      String?   @map("decided_by") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant  Tenant   @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  account Account  @relation("requester", fields: [accountId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  decider Account? @relation("decider", fields: [decidedBy], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  profile Profile? @relation(fields: [profileId, tenantId], references: [id, tenantId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([accountId, opId])
+  @@index([tenantId, state])
+  @@index([profileId])
+  @@index([accountId, createdAt])
+  @@map("link_request")
 }

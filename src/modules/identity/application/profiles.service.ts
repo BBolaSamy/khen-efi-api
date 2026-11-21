@@ -25,6 +25,9 @@ export type FacetProvider = (profiles: ProfileRef[]) => Promise<Map<string, Part
 /** Runs in the transaction that creates a profile (programs enrolls it in its stage). */
 export type ProfileCreatedHook = (profile: ProfileRef & { stage: Stage }) => Promise<void>;
 
+/** Another module says whether a profile already holds its data (notebook: marks). */
+export type DataProbe = (profileId: string) => Promise<boolean>;
+
 /** A fixed church for profiles made with the development endpoint. Never in production. */
 export const DEV_TENANT_ID = '01937000-0000-7000-8000-0000000000de';
 
@@ -36,6 +39,7 @@ export const DEV_TENANT_ID = '01937000-0000-7000-8000-0000000000de';
 export class ProfilesService implements ProfileAccess {
   private readonly facets = new Map<string, FacetProvider>();
   private readonly createdHooks = new Map<string, ProfileCreatedHook>();
+  private readonly dataProbes = new Map<string, DataProbe>();
 
   constructor(
     private readonly uow: UnitOfWork,
@@ -55,6 +59,16 @@ export class ProfilesService implements ProfileAccess {
 
   onProfileCreated(name: string, hook: ProfileCreatedHook): void {
     this.createdHooks.set(name, hook);
+  }
+
+  registerDataProbe(name: string, probe: DataProbe): void {
+    this.dataProbes.set(name, probe);
+  }
+
+  /** True when any module holds spiritual data of this profile. */
+  async hasSpiritualData(profileId: string): Promise<boolean> {
+    for (const probe of this.dataProbes.values()) if (await probe(profileId)) return true;
+    return false;
   }
 
   /** ProfileAccess, used by the global guard on every /v1/profiles/{id}/... request. */
