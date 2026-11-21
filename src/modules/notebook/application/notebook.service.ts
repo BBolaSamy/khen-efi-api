@@ -100,6 +100,31 @@ export class NotebookService {
     await this.rebuildProgress(tenantId, profileId);
   }
 
+  /**
+   * After a move to another stage (S-074): a personal rule holding items the new program
+   * lacks ends today, and the new stage's own rule applies. Past days keep theirs.
+   */
+  async endRuleForeignToProgram(
+    tenantId: string,
+    profileId: string,
+    now = new Date(),
+  ): Promise<boolean> {
+    const today = cairoToday(now);
+    const version = ruleVersionFor(today, await this.rules.list(profileId));
+    if (!version || !version.setByAccountId) return false;
+    const items = (await this.programs.currentEnrollment(profileId)).version.definition.items;
+    if (ruleProblems(version.weekdays, items).length === 0) return false;
+    await this.rules.create({
+      tenantId,
+      profileId,
+      effectiveDate: today,
+      weekdays: defaultWeekdays(items),
+      setByAccountId: null,
+    });
+    logger.info({ profile_id: profileId }, 'stage change: the personal rule ended');
+    return true;
+  }
+
   /** The program's items for the profile's stage: what a rule may contain. */
   async offeredItems(profileId: string): Promise<ItemRule[]> {
     return (await this.programs.currentEnrollment(profileId)).version.definition.items;
@@ -275,7 +300,8 @@ export class NotebookService {
     const version = ruleVersionFor(today, await this.rules.list(profileId));
     const weekdays = version?.weekdays ?? defaultWeekdays(programItems);
     return {
-      source: version ? 'personal' : 'program',
+      // A version without a setter is the stage's own rule again (S-074).
+      source: version?.setByAccountId ? 'personal' : 'program',
       setBy: version?.setByAccountId
         ? { kind: 'account', accountId: version.setByAccountId }
         : { kind: 'program', accountId: null },

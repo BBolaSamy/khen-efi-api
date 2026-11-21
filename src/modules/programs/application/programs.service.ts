@@ -65,11 +65,16 @@ export class ProgramsService implements OnModuleInit {
     if (!version) throw new CoreError('not_found', `No program for stage ${stage}`);
     const current = (await this.enrollments.currentFor([ref.profileId])).get(ref.profileId);
     if (current?.programId === version.programId) return;
+    // A move to another stage (S-074): the old enrollment closes and the new one keeps the
+    // level, the part and its start, so nothing of the profile's progress changes.
+    if (current) await this.enrollments.closeOpen(ref.profileId, now);
     await this.enrollments.create({
       tenantId: ref.tenantId,
       profileId: ref.profileId,
       programVersionId: version.id,
-      levelSince: dayToDate(cairoToday(now)),
+      levelSince: current?.levelSince ?? dayToDate(cairoToday(now)),
+      level: current?.level,
+      part: current?.part,
     });
     await this.outbox.publish(EnrollmentChanged, {
       profile_id: ref.profileId,

@@ -104,7 +104,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-071 | done | local | FeatureKey in platform, guard in features, FEATURE_GATE port (#135) |
 | S-072 | done | local | core-admin client app + admin permission from sync (#137); change log + feature.changed |
 | S-073 | done | local | Settings in platform (#139); join role self from the minimum study year (#140) |
-| S-074 | todo | | |
+| S-074 | done | local | Level carried over (#141); foreign personal rule ends today (#142) |
 | S-075 | todo | | |
 | S-076 | todo | | |
 | S-077 | todo | | |

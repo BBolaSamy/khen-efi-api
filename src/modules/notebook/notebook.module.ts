@@ -1,5 +1,6 @@
 import { Module, OnModuleInit } from '@nestjs/common';
 import { IdentityModule, LinkRejected, ProfilesService } from '../identity';
+import { EnrollmentChanged } from '../programs';
 import { Outbox } from '../../platform/outbox/outbox';
 import { ProgramsModule } from '../programs';
 import { ProgressModule } from '../progress';
@@ -47,6 +48,9 @@ export class NotebookModule implements OnModuleInit {
   /** Linking at once is only allowed on a profile with no marks or sacrament dates. */
   onModuleInit(): void {
     this.profiles.registerDataProbe('notebook', (id) => this.notebook.hasData(id));
+    this.outbox.on(EnrollmentChanged, 'notebook.rule-fits-stage', async (event) => {
+      await this.notebook.endRuleForeignToProgram(event.tenantId!, event.payload.profile_id);
+    });
     this.outbox.on(LinkRejected, 'notebook.forget-rejected-link', async (event) => {
       const { profile_id, since } = event.payload;
       await this.notebook.forgetSince(event.tenantId!, profile_id, new Date(since));

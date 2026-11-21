@@ -48,8 +48,18 @@ export class EnrollmentRepository {
     profileId: string;
     programVersionId: string;
     levelSince: Date;
+    level?: number;
+    part?: number;
   }): Promise<void> {
     await this.db.client.enrollment.create({ data: input });
+  }
+
+  /** Closes the profile's open enrollments (a move to another stage). */
+  async closeOpen(profileId: string, at: Date): Promise<void> {
+    await this.db.client.enrollment.updateMany({
+      where: { profileId, endedAt: null },
+      data: { endedAt: at },
+    });
   }
 
   /** Moves the profile's current enrollment to a new level and part. */
