@@ -95,4 +95,16 @@ export class AccountRepository {
     }
     return out;
   }
+
+  async setAdmin(accountId: string, admin: boolean): Promise<void> {
+    await this.db.client.account.update({ where: { id: accountId }, data: { admin } });
+  }
+
+  async isAdmin(accountId: string): Promise<boolean> {
+    const row = await this.db.client.account.findUnique({
+      where: { id: accountId },
+      select: { admin: true, state: true },
+    });
+    return row?.admin === true && row.state === 'active';
+  }
 }

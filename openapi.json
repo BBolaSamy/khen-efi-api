@@ -2375,6 +2375,263 @@
         ]
       }
     },
+    "/v1/admin/features": {
+      "get": {
+        "operationId": "AdminFeatures_table",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeatureTableDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/church/features/{key}": {
+      "put": {
+        "operationId": "AdminFeatures_setChurch",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetFeatureDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeatureStateDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/stages/{stage}/features/{key}": {
+      "put": {
+        "operationId": "AdminFeatures_setStage",
+        "parameters": [
+          {
+            "name": "stage",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetFeatureDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeatureStateDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/cohorts/{cohortId}/features/{key}": {
+      "put": {
+        "operationId": "AdminFeatures_setService",
+        "parameters": [
+          {
+            "name": "cohortId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetFeatureDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeatureStateDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/integration/people/{ref}": {
       "put": {
         "operationId": "Integration_putPerson",
@@ -5306,6 +5563,156 @@
           "next_cursor"
         ]
       },
+      "FeatureCellDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "example": true
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "service",
+              "stage",
+              "church",
+              "none"
+            ],
+            "example": "church",
+            "description": "The level that decided it"
+          }
+        },
+        "required": [
+          "enabled",
+          "source"
+        ]
+      },
+      "FeatureKeyDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "notebook"
+          },
+          "name": {
+            "type": "string",
+            "example": "النوتة الروحية"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ]
+      },
+      "FeatureTableRowDto": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "church",
+              "stage",
+              "service"
+            ]
+          },
+          "ref": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "features": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FeatureCellDto"
+            },
+            "example": {
+              "notebook": {
+                "enabled": true,
+                "source": "church"
+              }
+            }
+          }
+        },
+        "required": [
+          "scope",
+          "ref",
+          "name",
+          "features"
+        ]
+      },
+      "FeatureTableDto": {
+        "type": "object",
+        "properties": {
+          "features": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeatureKeyDto"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeatureTableRowDto"
+            }
+          }
+        },
+        "required": [
+          "features",
+          "rows"
+        ]
+      },
+      "SetFeatureDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "description": "Client-made UUID"
+          },
+          "enabled": {
+            "type": "boolean",
+            "example": true,
+            "description": "Turning off deletes nothing"
+          }
+        },
+        "required": [
+          "op_id",
+          "enabled"
+        ]
+      },
+      "FeatureStateDto": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "church",
+              "stage",
+              "service"
+            ],
+            "example": "service"
+          },
+          "ref": {
+            "type": "string",
+            "example": "0193b1c2-…",
+            "description": "'' for the church; the stage; the service id"
+          },
+          "feature_key": {
+            "type": "string",
+            "example": "competitions"
+          },
+          "enabled": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "scope",
+          "ref",
+          "feature_key",
+          "enabled"
+        ]
+      },
       "PhonesDto": {
         "type": "object",
         "properties": {
@@ -5499,6 +5906,11 @@
             ],
             "example": "approved",
             "description": "Only an approved user can sign in to the Core"
+          },
+          "admin": {
+            "type": "boolean",
+            "example": false,
+            "description": "Holds Church Admin's admin permission: may use the dashboard (core-admin)"
           },
           "updated_at": {
             "type": "string",

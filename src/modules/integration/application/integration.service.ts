@@ -23,6 +23,8 @@ export interface UserRecord {
   uid: string;
   personRef: string;
   state: UserState;
+  /** Church Admin's admin permission (S-072). */
+  admin?: boolean;
 }
 
 /**
@@ -113,12 +115,12 @@ export class IntegrationService {
         ref: user.uid,
         waitsKind: 'person',
         waitsRef: user.personRef,
-        body: { person_ref: user.personRef, state: user.state },
+        body: { person_ref: user.personRef, state: user.state, admin: user.admin ?? false },
         updatedAt,
       });
       return { applied: true, state: 'waiting_for_person' };
     }
-    await this.provisionServant(tenantId, user.uid, profileId);
+    await this.provisionServant(tenantId, user.uid, profileId, user.admin ?? false);
     await this.pending.drop(tenantId, 'user', user.uid);
     return { applied: true, state: 'provisioned' };
   }
@@ -233,7 +235,8 @@ export class IntegrationService {
   ): Promise<void> {
     for (const row of await this.pending.waitingFor(tenantId, 'person', personRef)) {
       if (row.kind === 'user') {
-        await this.provisionServant(tenantId, row.ref, profileId);
+        const admin = (row.body as { admin?: boolean } | null)?.admin ?? false;
+        await this.provisionServant(tenantId, row.ref, profileId, admin);
         await this.pending.drop(tenantId, 'user', row.ref);
       } else {
         await this.applyAssignment(tenantId, row.body as unknown as AssignmentBody, row.updatedAt);
@@ -242,8 +245,13 @@ export class IntegrationService {
   }
 
   /** The servant's own notebook follows the "servant" program (design section 7). */
-  private async provisionServant(tenantId: string, uid: string, profileId: string): Promise<void> {
-    await this.provisioning.provision({ tenantId, uid, profileId });
+  private async provisionServant(
+    tenantId: string,
+    uid: string,
+    profileId: string,
+    admin = false,
+  ): Promise<void> {
+    await this.provisioning.provision({ tenantId, uid, profileId, admin });
     await this.programs.enroll({ profileId, tenantId }, 'servant');
   }
 }

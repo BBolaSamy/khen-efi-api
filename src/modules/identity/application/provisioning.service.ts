@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ClientApps } from '../../../platform/auth/client-apps';
+import type { AdminAccess } from '../../../platform/auth/admin-access';
 import { CoreError } from '../../../platform/errors/core-error';
 import { logger } from '../../../platform/logging/logger';
 import { AccountRepository } from '../infra/account.repository';
@@ -14,7 +15,7 @@ export const CHURCH_ADMIN_APP = 'church-admin';
  * Runs in system mode (the integration request).
  */
 @Injectable()
-export class ProvisioningService {
+export class ProvisioningService implements AdminAccess {
   constructor(
     private readonly clientApps: ClientApps,
     private readonly accounts: AccountRepository,
@@ -22,7 +23,12 @@ export class ProvisioningService {
   ) {}
 
   /** An approved user: active account, linked "self" to his person's profile. */
-  async provision(input: { tenantId: string; uid: string; profileId: string }): Promise<string> {
+  async provision(input: {
+    tenantId: string;
+    uid: string;
+    profileId: string;
+    admin?: boolean;
+  }): Promise<string> {
     const provider = await this.provider();
     const found = await this.accounts.findByIdentity(provider, input.uid);
     const accountId = found
@@ -30,6 +36,7 @@ export class ProvisioningService {
       : (await this.accounts.createWithIdentity(provider, input.uid)).id;
     if (found && !found.active) await this.accounts.setState(accountId, 'active');
     await this.accounts.linkSelfOnly(accountId, input.tenantId, input.profileId);
+    await this.accounts.setAdmin(accountId, input.admin ?? false);
     return accountId;
   }
 
@@ -45,6 +52,12 @@ export class ProvisioningService {
   /** Church Admin Firebase uids of the users behind these profiles (system mode). */
   async churchAdminUids(profileIds: string[]): Promise<Map<string, string>> {
     return this.accounts.selfSubjects(profileIds, await this.provider());
+  }
+
+  /** ADMIN_ACCESS: the church of an account that holds the admin permission. */
+  async adminChurch(accountId: string): Promise<string | null> {
+    if (!(await this.accounts.isAdmin(accountId))) return null;
+    return (await this.accounts.selfProfile(accountId))?.tenantId ?? null;
   }
 
   private async provider(): Promise<string> {

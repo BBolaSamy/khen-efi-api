@@ -29,19 +29,33 @@ function decide(rules: FeatureRule[]): boolean | null {
   return pool.some((r) => r.enabled);
 }
 
+/** Where the answer came from: the level that decided, or nothing set (off). */
+export type Source = Scope | 'none';
+
+export function explain(
+  key: string,
+  rules: readonly FeatureRule[],
+  place: ProfilePlace,
+): { enabled: boolean; source: Source } {
+  const mine = rules.filter((r) => r.key === key);
+  const service = decide(
+    mine.filter((r) => r.scope === 'service' && place.serviceIds.includes(r.scopeRef)),
+  );
+  if (service !== null) return { enabled: service, source: 'service' };
+  const stage = decide(mine.filter((r) => r.scope === 'stage' && r.scopeRef === place.stage));
+  if (stage !== null) return { enabled: stage, source: 'stage' };
+  const church = decide(mine.filter((r) => r.scope === 'church'));
+  return church === null
+    ? { enabled: false, source: 'none' }
+    : { enabled: church, source: 'church' };
+}
+
 export function featureOn(
   key: string,
   rules: readonly FeatureRule[],
   place: ProfilePlace,
 ): boolean {
-  const mine = rules.filter((r) => r.key === key);
-  const service = decide(
-    mine.filter((r) => r.scope === 'service' && place.serviceIds.includes(r.scopeRef)),
-  );
-  if (service !== null) return service;
-  const stage = decide(mine.filter((r) => r.scope === 'stage' && r.scopeRef === place.stage));
-  if (stage !== null) return stage;
-  return decide(mine.filter((r) => r.scope === 'church')) ?? false;
+  return explain(key, rules, place).enabled;
 }
 
 export function resolveFeatures(

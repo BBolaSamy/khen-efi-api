@@ -121,6 +121,14 @@ export class UserDto {
   @IsIn(['approved', 'pending', 'disabled'])
   state!: 'approved' | 'pending' | 'disabled';
 
+  @ApiPropertyOptional({
+    example: false,
+    description: "Holds Church Admin's admin permission: may use the dashboard (core-admin)",
+  })
+  @IsOptional()
+  @IsBoolean()
+  admin?: boolean;
+
   @ApiProperty({ example: '2026-11-21T09:30:00Z', description: 'Last change in Church Admin' })
   @IsISO8601({ strict: true })
   updated_at!: string;

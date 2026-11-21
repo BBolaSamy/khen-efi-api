@@ -42,6 +42,7 @@ model Tenant {
   webhookDeliveries WebhookDelivery[]
   webhookAttempts   WebhookAttempt[]
   featureSettings   FeatureSetting[]
+  featureChanges    FeatureChangeLog[]
   cohorts           Cohort[]
   cohortMembers     CohortMember[]
   supervisions      Supervision[]
@@ -90,6 +91,8 @@ model ClientApp {
 model Account {
   id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
   state     String   @default("active")
+  /// Holds Church Admin's admin permission: may use the dashboard (S-072).
+  admin     Boolean  @default(false)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -102,6 +105,7 @@ model Account {
   decisions    LinkRequest[] @relation("decider")
   claimsMade   ClaimCode[]   @relation("claim_creator")
   claimsUsed   ClaimCode[]   @relation("claim_user")
+  featureChanges FeatureChangeLog[]
 
   @@map("account")
 }
@@ -758,6 +762,7 @@ model Feature {
 
   defaults FeatureDefault[]
   settings FeatureSetting[]
+  changes  FeatureChangeLog[]
 
   @@map("feature")
 }
@@ -789,4 +794,25 @@ model FeatureSetting {
 
   @@id([tenantId, scope, scopeRef, featureKey])
   @@map("feature_setting")
+}
+
+/// Who turned which feature on or off, where, and when (S-072).
+model FeatureChangeLog {
+  id          BigInt   @id @default(autoincrement())
+  tenantId    String   @map("tenant_id") @db.Uuid
+  accountId   String   @map("account_id") @db.Uuid
+  opId        String   @map("op_id") @db.Uuid
+  scope       String
+  scopeRef    String   @map("scope_ref")
+  featureKey  String   @map("feature_key")
+  fromEnabled Boolean? @map("from_enabled")
+  toEnabled   Boolean  @map("to_enabled")
+  at          DateTime @default(now()) @db.Timestamptz(6)
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  account Account @relation(fields: [accountId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  feature Feature @relation(fields: [featureKey], references: [key], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenantId, opId])
+  @@map("feature_change_log")
 }

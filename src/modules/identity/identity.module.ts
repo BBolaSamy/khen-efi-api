@@ -1,4 +1,5 @@
 import { Module, Type } from '@nestjs/common';
+import { ADMIN_ACCESS } from '../../platform/auth/admin-access';
 import { PROFILE_ACCESS } from '../../platform/auth/profile-access';
 import { AuthController } from './api/auth.controller';
 import { ClaimController } from './api/claim.controller';
@@ -67,6 +68,7 @@ function controllers(): Type[] {
     DeviceRepository,
     UnlockRepository,
     { provide: PROFILE_ACCESS, useExisting: ProfilesService },
+    { provide: ADMIN_ACCESS, useExisting: ProvisioningService },
     SessionRepository,
     AccountRepository,
     ProfileRepository,
@@ -81,6 +83,7 @@ function controllers(): Type[] {
     PhoneHasher,
     DevicesService,
     PROFILE_ACCESS,
+    ADMIN_ACCESS,
   ],
 })
 export class IdentityModule {}

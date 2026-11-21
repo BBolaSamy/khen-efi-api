@@ -96,6 +96,11 @@ export class ProgramsService implements OnModuleInit {
     );
   }
 
+  /** Every stage that has a program. */
+  async stages(): Promise<string[]> {
+    return this.programs.stages();
+  }
+
   /** The stage of the program the profile follows, or null when it follows none. */
   async currentStage(profileId: string): Promise<Stage | null> {
     const current = (await this.enrollments.currentFor([profileId])).get(profileId);

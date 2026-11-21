@@ -110,7 +110,7 @@ export class IntegrationController {
     const userUid = refParam(uid);
     const result = await this.integration.syncUser(
       req.coreScope!.tenantId!,
-      { uid: userUid, personRef: body.person_ref, state: body.state },
+      { uid: userUid, personRef: body.person_ref, state: body.state, admin: body.admin ?? false },
       new Date(body.updated_at),
     );
     if (result.state === 'waiting_for_person') res.status(202);

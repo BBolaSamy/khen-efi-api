@@ -51,10 +51,11 @@ describe('S-010 client apps and Core sessions', () => {
   const startSession = (clientApp = 'makhdoum-app'): Promise<SessionTokens> =>
     app.get(UnitOfWork).run({}, () => app.get(SessionService).issue(accountId, clientApp));
 
-  it('knows the two client apps with their Firebase project and scopes', async () => {
+  it('knows the client apps with their Firebase project and scopes', async () => {
     const rows = await owner.clientApp.findMany({ orderBy: { key: 'asc' } });
     expect(rows.map((r) => [r.key, r.scopes])).toEqual([
       ['church-admin', ['profiles', 'notebook', 'supervision']],
+      ['core-admin', ['admin']], // the dashboard (S-072)
       ['makhdoum-app', ['profiles', 'notebook', 'devices']],
     ]);
   });

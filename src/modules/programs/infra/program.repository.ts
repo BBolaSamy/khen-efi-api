@@ -42,4 +42,12 @@ export class ProgramRepository {
     });
     return row && { ...row, stage: row.program.stage, skin: row.program.skin };
   }
+
+  async stages(): Promise<string[]> {
+    const rows = await this.db.client.program.findMany({
+      select: { stage: true },
+      orderBy: { stage: 'asc' },
+    });
+    return rows.map((r) => r.stage);
+  }
 }

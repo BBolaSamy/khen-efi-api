@@ -78,6 +78,13 @@ export class SupervisionService {
     return out;
   }
 
+  /** The services of the church (cohorts of kind service), for the admin table (S-072). */
+  async services(): Promise<{ id: string; ref: string; name: string }[]> {
+    return (await this.repo.cohorts('all'))
+      .filter((c) => c.kind === 'service')
+      .map((c) => ({ id: c.id, ref: c.ref, name: c.name }));
+  }
+
   async setMembership(
     tenantId: string,
     assignmentRef: string,
