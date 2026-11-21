@@ -63,6 +63,15 @@ describe('checkBoundaries', () => {
     ).toEqual(['api-no-infra']);
   });
 
+  it('fails when a controller imports SystemWork', () => {
+    expect(
+      rules({
+        'src/modules/notebook/api/c.ts': `import { SystemWork } from '../../../platform/database/system-work';`,
+        'src/modules/notebook/application/s.ts': `import { SystemWork } from '../../../platform/database/system-work';`,
+      }),
+    ).toEqual(['no-system-work-in-api']);
+  });
+
   it('checks dynamic imports and re-exports too', () => {
     expect(
       rules({

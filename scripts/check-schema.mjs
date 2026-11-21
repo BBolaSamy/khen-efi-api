@@ -11,8 +11,19 @@ if (!shadow) {
 }
 const result = spawnSync(
   'npx',
-  ['--no-install', 'prisma', 'migrate', 'diff', '--from-migrations', 'db/migrations',
-    '--to-schema-datamodel', 'db/schema.prisma', '--shadow-database-url', shadow, '--exit-code'],
+  [
+    '--no-install',
+    'prisma',
+    'migrate',
+    'diff',
+    '--from-migrations',
+    'db/migrations',
+    '--to-schema-datamodel',
+    'db/schema.prisma',
+    '--shadow-database-url',
+    shadow,
+    '--exit-code',
+  ],
   { stdio: 'inherit' },
 );
 process.exit(result.status ?? 1);

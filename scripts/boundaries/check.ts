@@ -116,6 +116,14 @@ export function checkBoundaries(
         if (to.layer === 'infra') report('api-no-infra', 'a controller never calls a repository');
       }
 
+      if (
+        from.kind === 'module' &&
+        from.layer === 'api' &&
+        target?.startsWith('src/platform/database/system-work')
+      ) {
+        report('no-system-work-in-api', 'SystemWork is not reachable from a controller');
+      }
+
       if (!to || to.kind !== 'module' || !to.module || !target) continue;
 
       if (from.kind === 'platform') {
