@@ -29,6 +29,8 @@ const VARIABLES = [
   'profile_id',
   'program_id',
   'today',
+  'device_id',
+  'inbox_item_id',
 ];
 
 function url(endpoint: Endpoint, path: string) {

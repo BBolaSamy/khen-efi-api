@@ -36,6 +36,7 @@ describe('M1 end to end', () => {
   let mina: { id: string; programId: string };
   let mariam: { id: string };
   let programEtag: string;
+  let medalChild: string;
 
   beforeAll(async () => {
     owner = ownerClient();
@@ -463,6 +464,7 @@ describe('M1 end to end', () => {
           role: 'guardian',
         },
       });
+      medalChild = child.body.id;
       const { programVersionId } = await asSystem(owner, DEV_TENANT_ID, (tx) =>
         tx.enrollment.findFirstOrThrow({ where: { profileId: child.body.id } }),
       );
@@ -514,7 +516,129 @@ describe('M1 end to end', () => {
     });
   });
 
-  describe('9. refresh and revocation', () => {
+  describe('9. PIN, devices and notifications', () => {
+    it('protects a profile with a PIN: another session must unlock it', async () => {
+      const set = await api.call('setPin', {
+        example: 'PIN set (this session stays in)',
+        params: { profile_id: mariam.id },
+        body: { op_id: randomUUID(), pin: '2468' },
+      });
+      expect(set.body).toEqual({ pin_protected: true });
+
+      // A second sign-in on the same account: the mother's phone.
+      const other = await api.call('exchange', {
+        example: 'Makhdoum app: signed in (account created on first sign-in)',
+        body: { id_token: firebaseIdToken, client_app: 'makhdoum-app' },
+      });
+      const motherPhone = other.body.access_token as string;
+      const locked = await api.call('readDay', {
+        example: '403 profile_locked: unlock with the PIN first',
+        params: { profile_id: mariam.id, today },
+        bearer: motherPhone,
+      });
+      expect(locked.body.error.code).toBe('profile_locked');
+
+      const wrong = await api.call('unlock', {
+        example: '403 wrong PIN (tries_before_lock)',
+        params: { profile_id: mariam.id },
+        body: { pin: '1111' },
+        bearer: motherPhone,
+      });
+      expect(wrong.status).toBe(403);
+      const unlocked = await api.call('unlock', {
+        example: 'Unlocked for this session',
+        params: { profile_id: mariam.id },
+        body: { pin: '2468' },
+        bearer: motherPhone,
+      });
+      expect(unlocked.status).toBe(200);
+
+      const removed = await api.call('setPin', {
+        example: 'PIN removed (pin: null)',
+        params: { profile_id: mariam.id },
+        body: { op_id: randomUUID(), pin: null },
+      });
+      expect(removed.body).toEqual({ pin_protected: false });
+    });
+
+    it('registers and removes a device', async () => {
+      const device = await api.call('registerDevice', {
+        example: 'Device registered',
+        body: {
+          op_id: randomUUID(),
+          push_token: `fcm-token-${'e2e'.repeat(10)}`,
+          platform: 'android',
+        },
+      });
+      expect(device.status).toBe(200);
+      const removed = await api.call('removeDevice', {
+        example: 'Device removed (204)',
+        params: { device_id: device.body.id },
+      });
+      expect(removed.status).toBe(204);
+    });
+
+    it('keeps the medal notification in the inbox, and marks it read', async () => {
+      const deadline = Date.now() + 10_000;
+      let items: { id: string; kind: string }[] = [];
+      while (Date.now() < deadline && !items.some((i) => i.kind === 'medal')) {
+        await new Promise((r) => setTimeout(r, 250));
+        items = (
+          await api.call('readInbox', {
+            example: 'Inbox while the outbox catches up',
+            params: { profile_id: medalChild },
+          })
+        ).body.items;
+      }
+      const inbox = await api.call('readInbox', {
+        example: 'Inbox with the medals of the day (one notification)',
+        params: { profile_id: medalChild },
+      });
+      const medal = inbox.body.items.find((i: { kind: string }) => i.kind === 'medal');
+      expect(medal.body).toContain('أبانوب، ');
+      const read = await api.call('markRead', {
+        example: 'Marked read',
+        params: { profile_id: medalChild, inbox_item_id: medal.id },
+        body: { op_id: randomUUID() },
+      });
+      expect(read.body.read_at).not.toBeNull();
+    });
+
+    it('reads and changes notification preferences', async () => {
+      const prefs = await api.call('readPrefs', {
+        example: 'Defaults: every kind on',
+        params: { profile_id: mina.id },
+      });
+      expect(prefs.body.items.length).toBeGreaterThan(0);
+      const changed = await api.call('setPrefs', {
+        example: 'Tree reminder at 21:00, medals off',
+        params: { profile_id: mina.id },
+        body: {
+          op_id: randomUUID(),
+          items: [
+            { kind: 'tree_reminder', enabled: true, time: '21:00' },
+            { kind: 'medal', enabled: false },
+          ],
+        },
+      });
+      expect(changed.body.items).toContainEqual({
+        kind: 'tree_reminder',
+        enabled: true,
+        time: '21:00',
+      });
+      const refused = await api.call('setPrefs', {
+        example: '422 a time off the hour',
+        params: { profile_id: mina.id },
+        body: {
+          op_id: randomUUID(),
+          items: [{ kind: 'tree_reminder', enabled: true, time: '21:30' }],
+        },
+      });
+      expect(refused.status).toBe(422);
+    });
+  });
+
+  describe('10. refresh and revocation', () => {
     it('rotates the refresh token, and a reused one revokes the session', async () => {
       const res = await api.call('refresh', {
         example: 'New pair (store both tokens)',

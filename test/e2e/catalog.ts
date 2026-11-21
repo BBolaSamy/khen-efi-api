@@ -35,6 +35,7 @@ export const FOLDERS = [
   '4. Programs',
   '5. Notebook',
   '6. Progress',
+  '7. Notifications',
 ] as const;
 
 export const ENDPOINTS = {
@@ -238,6 +239,124 @@ export const ENDPOINTS = {
       'Earned medals with their date, and locked ones with what earns them. Medals are judged ' +
       'a few seconds after a mark or the nightly close, never in the mark itself. Names and art ' +
       'live in the app, by key.',
+  },
+  setPin: {
+    key: 'setPin',
+    folder: '3. Profiles',
+    name: 'Set or remove the PIN of a profile',
+    method: 'PUT',
+    path: '/v1/profiles/:profile_id/pin',
+    target: 'api',
+    auth: true,
+    description:
+      'Optional privacy for a teenager on a shared phone. pin: 4 to 6 digits, or null to ' +
+      'remove it. Every other session (guardians included) must then unlock the profile. ' +
+      'The list of profiles shows pin_protected.',
+    postmanBody: { op_id: '{{$guid}}', pin: '2468' },
+  },
+  unlock: {
+    key: 'unlock',
+    folder: '3. Profiles',
+    name: 'Unlock a PIN-protected profile',
+    method: 'POST',
+    path: '/v1/profiles/:profile_id/unlock',
+    target: 'api',
+    auth: true,
+    description:
+      'When a call answers 403 profile_locked, show the PIN screen and unlock: the session may ' +
+      'open the profile until unlocked_until. Wrong PIN: 403 with tries_before_lock; after 3 ' +
+      'wrong PINs, 429 rate_limited with retry_after_seconds (the wait doubles each time).',
+    postmanBody: { pin: '2468' },
+  },
+  registerDevice: {
+    key: 'registerDevice',
+    folder: '7. Notifications',
+    name: 'Register this device for push',
+    method: 'POST',
+    path: '/v1/devices',
+    target: 'api',
+    auth: true,
+    description:
+      'Makhdoum app only. Send the FCM token after sign-in and whenever FCM gives a new one. ' +
+      'Keep the returned id: DELETE it on sign-out. A push carries data.profile_id: open the ' +
+      'app on that profile.',
+    postmanBody: {
+      op_id: '{{$guid}}',
+      push_token: 'fcm-token-from-the-firebase-sdk',
+      platform: 'android',
+    },
+    postmanScript: [
+      'if (pm.response.code === 200) {',
+      "  pm.environment.set('device_id', pm.response.json().id);",
+      '}',
+    ],
+  },
+  removeDevice: {
+    key: 'removeDevice',
+    folder: '7. Notifications',
+    name: 'Remove this device (sign-out)',
+    method: 'DELETE',
+    path: '/v1/devices/:device_id',
+    target: 'api',
+    auth: true,
+    description: 'On sign-out: this install stops receiving pushes. 204, no body.',
+  },
+  readInbox: {
+    key: 'readInbox',
+    folder: '7. Notifications',
+    name: 'Read the inbox',
+    method: 'GET',
+    path: '/v1/profiles/:profile_id/inbox',
+    target: 'api',
+    auth: true,
+    description:
+      'Every notification of the profile, newest first, including those whose push never ' +
+      'arrived. ?limit=50&cursor=<next_cursor> for older ones.',
+    postmanScript: [
+      'const items = pm.response.json().items || [];',
+      "if (items.length > 0) pm.environment.set('inbox_item_id', items[0].id);",
+    ],
+  },
+  markRead: {
+    key: 'markRead',
+    folder: '7. Notifications',
+    name: 'Mark a notification read',
+    method: 'POST',
+    path: '/v1/profiles/:profile_id/inbox/:inbox_item_id/read',
+    target: 'api',
+    auth: true,
+    description:
+      'Sets read_at. Doing it again changes nothing. Needs an item from "Read the inbox": a new ' +
+      "profile's inbox stays empty until its first notification (404 until then).",
+    postmanBody: { op_id: '{{$guid}}' },
+  },
+  readPrefs: {
+    key: 'readPrefs',
+    folder: '7. Notifications',
+    name: 'Read notification preferences',
+    method: 'GET',
+    path: '/v1/profiles/:profile_id/notification-prefs',
+    target: 'api',
+    auth: true,
+    description:
+      'Each kind on or off; timed kinds (tree_reminder, the Sunday reminders) with their Cairo ' +
+      'hour. Unset kinds are on at their default time.',
+  },
+  setPrefs: {
+    key: 'setPrefs',
+    folder: '7. Notifications',
+    name: 'Change notification preferences',
+    method: 'PUT',
+    path: '/v1/profiles/:profile_id/notification-prefs',
+    target: 'api',
+    auth: true,
+    description:
+      'Send only the kinds to change. time is on the hour (HH:00, Cairo). A kind that is off ' +
+      'writes neither an inbox item nor a push.',
+    postmanBody: {
+      op_id: '{{$guid}}',
+      items: [{ kind: 'tree_reminder', enabled: true, time: '21:00' }],
+    },
   },
 } satisfies Record<string, Endpoint>;
 

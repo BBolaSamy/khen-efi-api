@@ -50,6 +50,15 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
 - Until linking exists, `POST /v1/dev/profiles` (local and staging only) creates a test
   profile linked to you, already enrolled in its stage.
 
+### PIN
+
+- `pin_protected` in the profile list shows a lock. A call on a locked profile answers
+  **403 `profile_locked`**: show the PIN screen, then `POST .../unlock` with the PIN. The unlock
+  lasts 30 minutes for this session.
+- Wrong PIN: **403** with `tries_before_lock`. After 3 wrong PINs: **429 `rate_limited`** with
+  `retry_after_seconds` (the wait doubles each time).
+- `PUT .../pin` sets it (4 to 6 digits) or removes it (`pin: null`); the profile must be open.
+
 ### Program
 
 - `GET /v1/programs/{program_id}` gives the items (key, type, target, core), levels, tree and
@@ -100,6 +109,19 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
   says so in `editable`. An older day answers **409 `conflict`**: drop that mark from the
   queue and reload the day.
 
+### Devices, push and the inbox
+
+- After sign-in (makhdoum app), `POST /v1/devices` with the FCM token; send it again when FCM
+  gives a new one. Keep the returned `id` and `DELETE /v1/devices/{id}` on sign-out.
+- A push carries `data.profile_id` (open the app on that profile), `data.kind` and
+  `data.inbox_item_id`. Its title is the profile owner's first name.
+- Every notification is also in `GET .../inbox` (newest first, cursor paging), even when the
+  push never arrived. `POST .../inbox/{item}/read` marks it read.
+- `GET` and `PUT .../notification-prefs`: each kind on or off; timed kinds have a Cairo hour
+  (`HH:00`). Server reminders: `tree_reminder` (default 20:00), and on Sunday
+  `communion_reminder` and `confession_reminder` (default 12:00). Prayer-time reminders stay
+  local on the phone.
+
 ## Errors
 
 Every error has one shape:
@@ -120,6 +142,7 @@ Switch on `code`, never on `message`. Quote `request_id` in bug reports.
 | 403 | `forbidden` | Hide the action; reload profiles |
 | 403 | `user_not_provisioned` | "Your account is still being prepared" |
 | 403 | `feature_disabled` | Hide the feature |
+| 403 | `profile_locked` | Show the PIN screen, then unlock |
 | 404 | `not_found` | Reload |
 | 404 | `person_not_synced` | "Not ready yet, try later" |
 | 409 | `conflict` | Reload the resource; drop a queued mark |
