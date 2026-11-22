@@ -1,4 +1,4 @@
-import type { Day } from '../../../shared/day';
+import type { Day } from '../../../platform/time/day';
 import { nameWords } from './normalize';
 
 /**

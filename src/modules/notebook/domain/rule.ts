@@ -1,4 +1,4 @@
-import { Day } from '../../../shared/day';
+import { Day } from '../../../platform/time/day';
 import type { ItemRule } from './day';
 
 /** One item of a weekday in a personal rule. Type and core come from the program. */

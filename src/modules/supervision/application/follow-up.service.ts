@@ -6,7 +6,7 @@ import { defineEvent } from '../../../platform/outbox/event';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { RateLimiter } from '../../../platform/rate-limit/rate-limiter';
 import { EncouragementRequested } from '../events';
-import { addDays, cairoToday, Day } from '../../../shared/day';
+import { addDays, cairoToday, Day } from '../../../platform/time/day';
 import { completeDaysIn, needsEncouragement } from '../domain/encouragement';
 import { mayFollow } from '../domain/follow';
 import { AccessLogRepository } from '../infra/access-log.repository';

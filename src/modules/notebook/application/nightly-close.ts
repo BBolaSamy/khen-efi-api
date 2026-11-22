@@ -3,7 +3,7 @@ import { SystemWork } from '../../../platform/database/system-work';
 import { CairoCron } from '../../../platform/jobs/cairo-cron';
 import { JobRunner } from '../../../platform/jobs/job-runner';
 import { logger } from '../../../platform/logging/logger';
-import { Day, dayToClose } from '../../../shared/day';
+import { Day, dayToClose } from '../../../platform/time/day';
 import { ProgramsService } from '../../programs';
 import { NotebookService } from './notebook.service';
 

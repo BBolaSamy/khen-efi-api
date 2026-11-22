@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createApp } from '../../src/bootstrap';
 import { OutboxWorker } from '../../src/platform/outbox/outbox.worker';
 import { RateLimiter } from '../../src/platform/rate-limit/rate-limiter';
-import { addDays, cairoToday } from '../../src/shared/day';
+import { addDays, cairoToday } from '../../src/platform/time/day';
 import { signedInAccount } from './auth';
 import { ownerClient, resetDatabase } from './db';
 import { CHURCH_ADMIN_PROJECT, clearEmulator } from './firebase-tokens';

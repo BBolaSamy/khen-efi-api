@@ -14,7 +14,7 @@ import {
   NOTEBOOK_RULES,
   NotebookRules,
 } from '../../../platform/ports/notebook-rules';
-import { addDays, cairoToday } from '../../../shared/day';
+import { addDays, cairoToday } from '../../../platform/time/day';
 import { completeDaysIn, needsEncouragement, SummaryDay } from '../domain/encouragement';
 import { Action, mayFollow } from '../domain/follow';
 import { AccessLogRepository } from '../infra/access-log.repository';

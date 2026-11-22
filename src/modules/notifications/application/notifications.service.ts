@@ -3,7 +3,7 @@ import { ModuleRef } from '@nestjs/core';
 import { FEATURE_GATE, FeatureGate } from '../../../platform/ports/feature-gate';
 import { CoreError } from '../../../platform/errors/core-error';
 import { Outbox } from '../../../platform/outbox/outbox';
-import { NotificationRequested } from '../../../shared/notification-requested';
+import { NotificationRequested } from '../../../platform/ports/notification-request';
 import { effectivePrefs, isKind, Kind, KINDS, Preference, featureOfKind } from '../domain/kinds';
 import { pushFor } from '../domain/push';
 import { PushRequested } from '../events';

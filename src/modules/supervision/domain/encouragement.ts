@@ -1,4 +1,4 @@
-import { addDays, type Day } from '../../../shared/day';
+import { addDays, type Day } from '../../../platform/time/day';
 
 /**
  * When a follower should send encouragement (design section 9, `needs_encouragement`).

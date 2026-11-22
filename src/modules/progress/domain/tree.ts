@@ -1,4 +1,4 @@
-import { addDays, Day, daysBetween } from '../../../shared/day';
+import { addDays, Day, daysBetween } from '../../../platform/time/day';
 
 /**
  * The tree (design section 8): grows with complete days, gives fruit and branches, gets

@@ -6,7 +6,7 @@ import { DEV_TENANT_ID } from '../../src/modules/identity';
 import { NightlyClose, NotebookService } from '../../src/modules/notebook';
 import { SystemWork } from '../../src/platform/database/system-work';
 import { OutboxWorker } from '../../src/platform/outbox/outbox.worker';
-import { addDays, cairoToday, dayToDate } from '../../src/shared/day';
+import { addDays, cairoToday, dayToDate } from '../../src/platform/time/day';
 import { signedInAccount } from './auth';
 import { asSystem, ownerClient, resetDatabase } from './db';
 import { http } from './http';

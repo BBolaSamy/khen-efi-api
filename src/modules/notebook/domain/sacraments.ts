@@ -1,4 +1,4 @@
-import { addDays, Day, isDay } from '../../../shared/day';
+import { addDays, Day, isDay } from '../../../platform/time/day';
 
 export type SacramentKind = 'confession' | 'communion';
 

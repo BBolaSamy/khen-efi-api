@@ -1,5 +1,5 @@
 import { CronJob } from 'cron';
-import { addDays, dayToClose } from '../../../shared/day';
+import { addDays, dayToClose } from '../../../platform/time/day';
 
 /** Every instant the 00:00 Cairo schedule fires between two instants. */
 function fires(fromIso: string, toIso: string): Date[] {

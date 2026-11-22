@@ -1,4 +1,4 @@
-import type { Day } from '../../../shared/day';
+import type { Day } from '../../../platform/time/day';
 
 export const PHONE_RELATIONS = ['self', 'father', 'mother'] as const;
 export type PhoneRelation = (typeof PHONE_RELATIONS)[number];

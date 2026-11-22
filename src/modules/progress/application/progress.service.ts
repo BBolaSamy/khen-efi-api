@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { CoreError } from '../../../platform/errors/core-error';
 import { Outbox } from '../../../platform/outbox/outbox';
-import { addDays, cairoToday, dateToDay, Day, dayToDate } from '../../../shared/day';
+import { addDays, cairoToday, dateToDay, Day, dayToDate } from '../../../platform/time/day';
 import { ProgramsService } from '../../programs';
 import { LevelConfig, LevelPosition, promotion } from '../domain/levels';
 import { DayClosed, LevelUp } from '../events';

@@ -1,10 +1,10 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { CoreError } from '../../../platform/errors/core-error';
 import { Outbox } from '../../../platform/outbox/outbox';
-import { cairoToday, dayToDate } from '../../../shared/day';
+import { cairoToday, dayToDate } from '../../../platform/time/day';
 import { ProfileFacet, ProfileRef, ProfilesService, Stage } from '../../identity';
 import { logger } from '../../../platform/logging/logger';
-import { NotificationRequested } from '../../../shared/notification-requested';
+import { NotificationRequested } from '../../../platform/ports/notification-request';
 import { parseDefinition, ProgramDefinition } from '../domain/definition';
 import { DEFAULT_TEMPLATES, render, TemplateKind } from '../domain/templates';
 import { EnrollmentRecord, EnrollmentRepository } from '../infra/enrollment.repository';

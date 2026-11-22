@@ -4,7 +4,7 @@ import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { AuthRequest } from '../../../platform/auth/auth-request';
 import { ReadsOthersData, RequireScopes } from '../../../platform/auth/decorators';
 import { NoTransaction } from '../../../platform/database/transaction.interceptor';
-import { cairoToday } from '../../../shared/day';
+import { cairoToday } from '../../../platform/time/day';
 import { FollowUpService } from '../application/follow-up.service';
 import {
   CohortListDto,

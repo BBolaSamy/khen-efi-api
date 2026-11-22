@@ -1,4 +1,4 @@
-import { defineEvent } from '../platform/outbox/event';
+import { defineEvent } from '../outbox/event';
 
 /**
  * A module asks for a notification to a profile. The text is already written (programs

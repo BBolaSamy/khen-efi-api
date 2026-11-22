@@ -6,7 +6,7 @@ import { CoreError } from '../../../platform/errors/core-error';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { RateLimiter } from '../../../platform/rate-limit/rate-limiter';
 import { ChurchSettings } from '../../../platform/settings/church-settings';
-import { type Day, dateToDay, dayToDate } from '../../../shared/day';
+import { type Day, dateToDay, dayToDate } from '../../../platform/time/day';
 import { LinkRequested, ProfileLinked } from '../events';
 import { decideJoin } from '../domain/join';
 import { evaluate, evaluateInCohort } from '../domain/matching';

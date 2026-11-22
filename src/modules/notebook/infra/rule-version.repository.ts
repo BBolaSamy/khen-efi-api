@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { Db } from '../../../platform/database/db';
-import { dateToDay, Day, dayToDate } from '../../../shared/day';
+import { dateToDay, Day, dayToDate } from '../../../platform/time/day';
 import type { RuleVersionData, Weekdays } from '../domain/rule';
 
 export interface RuleVersionRecord extends RuleVersionData {

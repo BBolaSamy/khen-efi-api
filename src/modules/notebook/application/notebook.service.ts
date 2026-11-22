@@ -3,7 +3,7 @@ import { APP_CONFIG, AppConfig } from '../../../platform/config/config';
 import { logger } from '../../../platform/logging/logger';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { CoreError } from '../../../platform/errors/core-error';
-import { cairoToday, dateToDay, Day, isDay } from '../../../shared/day';
+import { cairoToday, dateToDay, Day, isDay } from '../../../platform/time/day';
 import { CurrentEnrollment, ProgramsService } from '../../programs';
 import {
   HistoryDay,

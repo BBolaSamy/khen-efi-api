@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { createApp } from '../../src/bootstrap';
 import { listRoutes } from '../../src/platform/openapi/routes';
 import { RateLimiter } from '../../src/platform/rate-limit/rate-limiter';
-import { cairoToday } from '../../src/shared/day';
+import { cairoToday } from '../../src/platform/time/day';
 import { signedInAccount } from './auth';
 import { ownerClient, resetDatabase } from './db';
 import { CHURCH_ADMIN_PROJECT, clearEmulator } from './firebase-tokens';

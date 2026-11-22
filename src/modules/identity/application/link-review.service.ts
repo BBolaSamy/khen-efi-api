@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { CoreError } from '../../../platform/errors/core-error';
 import { Outbox } from '../../../platform/outbox/outbox';
-import { type Day, dateToDay } from '../../../shared/day';
+import { type Day, dateToDay } from '../../../platform/time/day';
 import { LinkRejected, ProfileLinked } from '../events';
 import type { Tier } from '../domain/matching';
 import { AccountRepository } from '../infra/account.repository';

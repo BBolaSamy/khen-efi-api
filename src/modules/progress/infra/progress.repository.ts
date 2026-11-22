@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Db } from '../../../platform/database/db';
-import { dateToDay, Day, dayToDate } from '../../../shared/day';
+import { dateToDay, Day, dayToDate } from '../../../platform/time/day';
 import { EMPTY_PROGRESS, ProgressState } from '../domain/progress-state';
 
 interface ProgressRow {
