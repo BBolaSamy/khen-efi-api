@@ -1,7 +1,7 @@
 # Design conformance
 
 How `core-api` maps to `docs/system-design.md`, section by section, and what keeps it that way.
-Checked against design version 1.1 on 22 November 2026. When the design changes, update this
+Checked against design version 1.2 on 22 November 2026. When the design changes, update this
 page in the same pull request as the code.
 
 ## Shape: a modular monolith (sections 3, 4, 5, 19)
@@ -99,7 +99,7 @@ the fields it reads locally (the "notice" pattern); the type string is the contr
 | 12 Church Admin integration, `coreEvents` | `integration`; `docs/church-admin-sync.md`, `docs/church-admin-events.md` |
 | 13 Notifications and jobs (00:00, 20:00, Sunday 12:00 Cairo) | `notifications`; jobs in `notebook`, `progress`, `integration` with `@CairoCron` |
 | 15 Jobs inside the service, heartbeats, health | `platform/jobs`, `platform/health` |
-| 16 Restore | `docs/restore.md` (drills run on production's machines; core-infra's job) |
+| 16 Restore | `docs/restore.md` (the monthly drill runs by itself on the production server with the drill key; core-infra's job) |
 | 17 Security, rate limits, load | `docs/security.md`, `docs/load-test.md` |
 | 18 Data model | `db/schema.prisma`; tables above |
 

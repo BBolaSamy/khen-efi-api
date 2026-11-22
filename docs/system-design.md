@@ -1,6 +1,6 @@
 # Spiritual Core: System Design
 
-Version 1.1, 21 November 2026. This is the reference for every repository of the project.
+Version 1.2, 22 November 2026 (section 16: the monthly restore drill runs by itself). This is the reference for every repository of the project.
 Read the section you need; do not load the whole file for a small task.
 "Spiritual Core" is a working name. The Arabic original lives in the team's design doc.
 
@@ -859,12 +859,13 @@ There are three layers, and the one that matters most is the copy outside the se
 - The first layer is not enough alone: one copy, a day old, at the same provider.
 - Without WAL archiving the worst case is losing 24 hours of marks. With it, about 5 minutes.
 - Tool for WAL: pgBackRest. Its maintainer announced the end of maintenance in April 2026 and returned in May with funding. The alternative is WAL-G.
-- Backups are encrypted on the server before upload, with a public key. The server cannot decrypt its own backups, and the bucket has a key limited to it.
+- Backups are encrypted on the server before upload, with public keys only, and the bucket has a key limited to it. The main backup key never reaches the server.
+- **Decided 22 November 2026:** every backup is also encrypted to a separate drill key whose private half is on the server, so the monthly drill below runs by itself. The cost: whoever takes over the server can read the backups as well as the live database. If that happens, a new drill key is made; older backups then open with the main key only.
 - The app itself keeps unsent marks on the phone and sends them with an `op_id`, so a short outage loses nothing.
 
 ### Restore drills
 
-1. Once a month: a job downloads the latest copy, opens it in a temporary container on the production server itself, compares row counts, then removes it.
+1. Once a month: a job downloads the latest copy, opens it with the drill key in a temporary database on the production server itself, compares row counts, then removes it. A missing heartbeat raises the alert.
 2. Real data is never moved to the staging server.
 3. Once before launch: a full worst-case run. A new server from Terraform and Ansible, then a restore, with the real time recorded.
 
