@@ -23,6 +23,7 @@ import { PhoneHasher } from './application/phone-hasher';
 import { PinService } from './application/pin.service';
 import { ProvisioningService } from './application/provisioning.service';
 import { ProfilesService } from './application/profiles.service';
+import { IdentityService } from './application/identity.service';
 import { SessionService } from './application/session.service';
 import { AccountRepository } from './infra/account.repository';
 import { ClaimCodeRepository } from './infra/claim-code.repository';
@@ -52,6 +53,7 @@ function controllers(): Type[] {
 @Module({
   controllers: controllers(),
   providers: [
+    IdentityService,
     SessionService,
     ExchangeService,
     ProfilesService,
@@ -78,16 +80,7 @@ function controllers(): Type[] {
     ProfileRepository,
     FirebaseVerifier,
   ],
-  exports: [
-    SessionService,
-    ProfilesService,
-    PeopleService,
-    ProvisioningService,
-    LinkReviewService,
-    PhoneHasher,
-    DevicesService,
-    PROFILE_ACCESS,
-    ADMIN_ACCESS,
-  ],
+  // One service for other modules (design section 4); the ports are platform's contracts.
+  exports: [IdentityService, PROFILE_ACCESS, ADMIN_ACCESS],
 })
 export class IdentityModule {}

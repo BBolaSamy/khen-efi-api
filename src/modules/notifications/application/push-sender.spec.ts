@@ -1,4 +1,4 @@
-import type { DevicesService } from '../../identity';
+import type { IdentityService } from '../../identity';
 import { pushFor, PushMessage } from '../domain/push';
 import type { PushTransport } from '../infra/push-transport';
 import { PushSender } from './push-sender';
@@ -6,8 +6,8 @@ import { PushSender } from './push-sender';
 function setup(tokenCount: number, dead: string[] = []) {
   const tokens = Array.from({ length: tokenCount }, (_, i) => `token-${i}`);
   const devices = {
-    tokensForProfile: jest.fn().mockResolvedValue(tokens),
-    removeTokens: jest.fn().mockResolvedValue(dead.length),
+    deviceTokensForProfile: jest.fn().mockResolvedValue(tokens),
+    removeDeviceTokens: jest.fn().mockResolvedValue(dead.length),
   };
   const sent: { tokens: string[]; message: PushMessage }[] = [];
   const transport: PushTransport = {
@@ -16,7 +16,7 @@ function setup(tokenCount: number, dead: string[] = []) {
       return Promise.resolve({ deadTokens: batch.filter((t) => dead.includes(t)) });
     },
   };
-  const sender = new PushSender(devices as unknown as DevicesService, transport);
+  const sender = new PushSender(devices as unknown as IdentityService, transport);
   return { sender, devices, sent };
 }
 
@@ -36,7 +36,7 @@ describe('PushSender', () => {
   it('forgets the tokens FCM reports as dead', async () => {
     const { sender, devices } = setup(3, ['token-1']);
     await sender.sendToProfile('profile-1', message);
-    expect(devices.removeTokens).toHaveBeenCalledWith(['token-1']);
+    expect(devices.removeDeviceTokens).toHaveBeenCalledWith(['token-1']);
   });
 
   it('sends nothing when the profile has no device', async () => {

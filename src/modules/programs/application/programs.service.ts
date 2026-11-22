@@ -2,7 +2,7 @@ import { Injectable, OnModuleInit } from '@nestjs/common';
 import { CoreError } from '../../../platform/errors/core-error';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { cairoToday, dayToDate } from '../../../platform/time/day';
-import { ProfileFacet, ProfileRef, ProfilesService, Stage } from '../../identity';
+import { ProfileFacet, ProfileRef, Stage, IdentityService } from '../../identity';
 import { logger } from '../../../platform/logging/logger';
 import { NotificationRequested } from '../../../platform/ports/notification-request';
 import { parseDefinition, ProgramDefinition } from '../domain/definition';
@@ -37,13 +37,13 @@ export class ProgramsService implements OnModuleInit {
   constructor(
     private readonly programs: ProgramRepository,
     private readonly enrollments: EnrollmentRepository,
-    private readonly profiles: ProfilesService,
+    private readonly identity: IdentityService,
     private readonly outbox: Outbox,
   ) {}
 
   onModuleInit(): void {
-    this.profiles.registerFacet('programs', (refs) => this.facets(refs));
-    this.profiles.onProfileCreated('programs.enroll', (p) => this.enroll(p, p.stage));
+    this.identity.registerFacet('programs', (refs) => this.facets(refs));
+    this.identity.onProfileCreated('programs.enroll', (p) => this.enroll(p, p.stage));
   }
 
   /** The current version of a program. */
@@ -142,7 +142,7 @@ export class ProgramsService implements OnModuleInit {
       );
       text = DEFAULT_TEMPLATES[template];
     }
-    const firstName = await this.profiles.firstName(profileId);
+    const firstName = await this.identity.firstName(profileId);
     return { title: firstName, body: render(firstName, text, params) };
   }
 
@@ -156,7 +156,7 @@ export class ProgramsService implements OnModuleInit {
     text: string | null;
     servantName: string;
   }): Promise<void> {
-    const firstName = await this.profiles.firstName(input.profileId);
+    const firstName = await this.identity.firstName(input.profileId);
     const base = input.text
       ? { title: firstName, body: `${firstName}، ${input.text.trim()}` }
       : await this.compose(input.profileId, 'encouragement');

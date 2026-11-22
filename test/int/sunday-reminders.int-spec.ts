@@ -3,7 +3,7 @@ import { Prisma, PrismaClient } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 import { createApp } from '../../src/bootstrap';
 import { DEV_TENANT_ID } from '../../src/modules/identity';
-import { SundayReminders } from '../../src/modules/notebook';
+import { SundayReminders } from '../../src/modules/notebook/application/sunday-reminders';
 import { OutboxWorker } from '../../src/platform/outbox/outbox.worker';
 import { dayToDate } from '../../src/platform/time/day';
 import { signedInAccount } from './auth';

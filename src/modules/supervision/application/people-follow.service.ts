@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
-import { PeopleService } from '../../identity';
+import { IdentityService } from '../../identity';
 import { LevelChange, ProgressService } from '../../progress';
 import { CoreError } from '../../../platform/errors/core-error';
 import { FEATURE_GATE, FeatureGate } from '../../../platform/ports/feature-gate';
@@ -59,7 +59,7 @@ export class PeopleFollowService {
     private readonly access: ServantAccess,
     private readonly repo: SupervisionRepository,
     private readonly summaries: DailySummaryRepository,
-    private readonly people: PeopleService,
+    private readonly identity: IdentityService,
     private readonly progress: ProgressService,
     private readonly moduleRef: ModuleRef,
     private readonly log: AccessLogRepository,
@@ -175,7 +175,7 @@ export class PeopleFollowService {
 
   private async withName(rule: FollowerRule): Promise<RuleForFollower> {
     const names = rule.setByAccountId
-      ? await this.people.accountNames([rule.setByAccountId])
+      ? await this.identity.accountNames([rule.setByAccountId])
       : new Map<string, string>();
     return {
       ...rule,
@@ -190,8 +190,8 @@ export class PeopleFollowService {
 
   /** The person's profile, if the servant may do `action` on it: 404 or 403 otherwise. */
   async target(servant: Servant, personRef: string, action: Action) {
-    const profileId = await this.people.profileIdOf(servant.tenantId, personRef);
-    const [facts] = profileId ? await this.people.memberFacts([profileId]) : [];
+    const profileId = await this.identity.profileIdOf(servant.tenantId, personRef);
+    const [facts] = profileId ? await this.identity.memberFacts([profileId]) : [];
     if (!profileId || !facts?.active) throw new CoreError('person_not_synced');
     const allowed = mayFollow(
       servant.grants,

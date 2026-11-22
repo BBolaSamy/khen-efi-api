@@ -1,7 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { createApp } from '../../src/bootstrap';
-import { PhoneHasher } from '../../src/modules/identity';
+import { PhoneHasher } from '../../src/modules/identity/application/phone-hasher';
 import { dayToDate } from '../../src/platform/time/day';
 import { asSystem, ownerClient, resetDatabase } from './db';
 import { http } from './http';

@@ -3,7 +3,7 @@ import { PrismaClient } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 import { createApp } from '../../src/bootstrap';
 import { DEV_TENANT_ID } from '../../src/modules/identity';
-import { PushSender } from '../../src/modules/notifications';
+import { PushSender } from '../../src/modules/notifications/application/push-sender';
 import { pushFor } from '../../src/modules/notifications/domain/push';
 import { SystemWork } from '../../src/platform/database/system-work';
 import { signedInAccount } from './auth';

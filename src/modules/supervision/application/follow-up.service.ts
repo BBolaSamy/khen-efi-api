@@ -1,6 +1,6 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { APP_CONFIG, AppConfig } from '../../../platform/config/config';
-import { PeopleService } from '../../identity';
+import { IdentityService } from '../../identity';
 import { DayClosed, ProgressService } from '../../progress';
 import { defineEvent } from '../../../platform/outbox/event';
 import { Outbox } from '../../../platform/outbox/outbox';
@@ -67,7 +67,7 @@ export class FollowUpService implements OnModuleInit {
     private readonly access: ServantAccess,
     private readonly repo: SupervisionRepository,
     private readonly summaries: DailySummaryRepository,
-    private readonly people: PeopleService,
+    private readonly identity: IdentityService,
     private readonly progress: ProgressService,
     private readonly outbox: Outbox,
     private readonly log: AccessLogRepository,
@@ -114,7 +114,7 @@ export class FollowUpService implements OnModuleInit {
     }
     return this.access.run(accountId, 'cohorts.summary', async (servant) => {
       const subtree = await this.access.cohortSubtree(servant, cohortId);
-      const facts = (await this.people.memberFacts(await this.repo.membersOf(subtree))).filter(
+      const facts = (await this.identity.memberFacts(await this.repo.membersOf(subtree))).filter(
         (f) => f.active && f.personRef !== null,
       );
       const memberships = await this.repo.membershipsOf(facts.map((f) => f.profileId));
@@ -153,7 +153,7 @@ export class FollowUpService implements OnModuleInit {
     return this.access.run(accountId, 'cohorts.servants-summary', async (servant) => {
       const subtree = await this.access.cohortSubtree(servant, serviceId, 'follow_servants');
       const ids = (await this.repo.servantsIn(subtree)).filter((id) => id !== servant.profileId);
-      const facts = (await this.people.memberFacts(ids)).filter(
+      const facts = (await this.identity.memberFacts(ids)).filter(
         (f) => f.active && f.personRef !== null,
       );
       const serves = await this.repo.servesInMany(facts.map((f) => f.profileId));
@@ -202,7 +202,7 @@ export class FollowUpService implements OnModuleInit {
         this.config.rateLimits.encourage_per_servant_per_day,
         DAY_MS,
       );
-      const facts = (await this.people.memberFacts(await this.repo.membersOf(subtree))).filter(
+      const facts = (await this.identity.memberFacts(await this.repo.membersOf(subtree))).filter(
         (f) => f.active && f.personRef !== null,
       );
       const memberships = await this.repo.membershipsOf(facts.map((f) => f.profileId));
@@ -237,7 +237,7 @@ export class FollowUpService implements OnModuleInit {
         }
       }
       const servantName =
-        (await this.people.names([servant.profileId])).get(servant.profileId) ?? '';
+        (await this.identity.profileNames([servant.profileId])).get(servant.profileId) ?? '';
       for (const t of targets) {
         await this.outbox.publish(EncouragementRequested, {
           profile_id: t.profileId,
@@ -280,7 +280,7 @@ export class FollowUpService implements OnModuleInit {
     for (const profileId of servants) {
       const grants = (await this.access.grants(profileId)).filter((g) => g.scope === 'cohort');
       const cohorts = [...new Set(grants.flatMap((g) => [...g.cohortIds]))];
-      const facts = (await this.people.memberFacts(await this.repo.membersOf(cohorts))).filter(
+      const facts = (await this.identity.memberFacts(await this.repo.membersOf(cohorts))).filter(
         (f) => f.active && f.personRef !== null && f.profileId !== profileId,
       );
       const memberships = await this.repo.membershipsOf(facts.map((f) => f.profileId));

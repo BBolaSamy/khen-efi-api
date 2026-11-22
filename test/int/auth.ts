@@ -1,6 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
-import { SessionService } from '../../src/modules/identity';
+import { SessionService } from '../../src/modules/identity/application/session.service';
 import { UnitOfWork } from '../../src/platform/database/unit-of-work';
 
 /** A new account with a session on the given client app. Returns the bearer header value. */

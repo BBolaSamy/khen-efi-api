@@ -3,7 +3,10 @@ import { Test } from '@nestjs/testing';
 import { PrismaClient } from '@prisma/client';
 import { AppModule } from '../../src/app.module';
 import { configureApp } from '../../src/bootstrap';
-import { SessionService, SessionTokens } from '../../src/modules/identity';
+import {
+  SessionService,
+  SessionTokens,
+} from '../../src/modules/identity/application/session.service';
 import { AccessTokens } from '../../src/platform/auth/access-token';
 import { RequireScopes } from '../../src/platform/auth/decorators';
 import { UnitOfWork } from '../../src/platform/database/unit-of-work';

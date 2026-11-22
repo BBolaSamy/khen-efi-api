@@ -1,5 +1,5 @@
 import { Module, OnModuleInit } from '@nestjs/common';
-import { IdentityModule, ProfilesService } from '../identity';
+import { IdentityModule, IdentityService } from '../identity';
 import { ProgressModule } from '../progress';
 import { CohortsController } from './api/cohorts.controller';
 import { FollowersController } from './api/followers.controller';
@@ -29,11 +29,11 @@ import { SupervisionRepository } from './infra/supervision.repository';
     SupervisionRepository,
     DailySummaryRepository,
   ],
-  exports: [SupervisionService, FollowUpService],
+  exports: [SupervisionService],
 })
 export class SupervisionModule implements OnModuleInit {
   constructor(
-    private readonly profiles: ProfilesService,
+    private readonly identity: IdentityService,
     private readonly repo: SupervisionRepository,
     private readonly summaries: DailySummaryRepository,
   ) {}
@@ -41,10 +41,10 @@ export class SupervisionModule implements OnModuleInit {
   /** A class invite limits matching to the cohort's members (S-035). */
   onModuleInit(): void {
     // S-075: the follow-up summary of a profile goes with its data; access_log stays.
-    this.profiles.registerEraser('supervision', async (profileId) => ({
+    this.identity.registerEraser('supervision', async (profileId) => ({
       daily_summaries: await this.summaries.eraseAll(profileId),
     }));
-    this.profiles.registerCohortMembers(async (cohortId) =>
+    this.identity.registerCohortMembers(async (cohortId) =>
       this.repo.membersOf(await this.repo.subtree(cohortId)),
     );
   }

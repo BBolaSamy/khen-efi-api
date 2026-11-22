@@ -1,5 +1,6 @@
+import { FollowUpService } from './follow-up.service';
 import { Injectable } from '@nestjs/common';
-import { PeopleService } from '../../identity';
+import { IdentityService } from '../../identity';
 import { Action, Grant, mayFollow, Permission, PRIEST_PERMISSIONS } from '../domain/follow';
 import { CohortFields, SupervisionRepository } from '../infra/supervision.repository';
 
@@ -31,8 +32,23 @@ export interface ServantAssignment {
 export class SupervisionService {
   constructor(
     private readonly repo: SupervisionRepository,
-    private readonly people: PeopleService,
+    private readonly identity: IdentityService,
+    private readonly followUp: FollowUpService,
   ) {}
+
+  // For integration's servant pushes (S-061): who to tell, and about whom.
+
+  cohortsOfProfiles(...args: Parameters<FollowUpService['cohortsOfProfiles']>) {
+    return this.followUp.cohortsOfProfiles(...args);
+  }
+
+  servantsOf(...args: Parameters<FollowUpService['servantsOf']>) {
+    return this.followUp.servantsOf(...args);
+  }
+
+  encouragementCounts(...args: Parameters<FollowUpService['encouragementCounts']>) {
+    return this.followUp.encouragementCounts(...args);
+  }
 
   /** Creates or updates a cohort. A deleted one is archived and stops granting anything. */
   async upsertCohort(tenantId: string, cohort: CohortRecord): Promise<string> {
@@ -148,7 +164,9 @@ export class SupervisionService {
         permissions: r.permissions,
       })),
     );
-    const facts = (await this.people.facts(tenantId, [targetProfileId])).get(targetProfileId);
+    const facts = (await this.identity.personFacts(tenantId, [targetProfileId])).get(
+      targetProfileId,
+    );
     if (!facts) return false;
     return mayFollow(
       grants,

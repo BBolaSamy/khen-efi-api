@@ -40,6 +40,6 @@ import { SyncStateRepository } from './infra/sync-state.repository';
     PendingRepository,
     ReconcileRepository,
   ],
-  exports: [IntegrationService, CoreEventsService],
+  exports: [IntegrationService],
 })
 export class IntegrationModule {}

@@ -3,7 +3,7 @@ import { PrismaClient } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createApp } from '../../src/bootstrap';
-import { ServantPushes } from '../../src/modules/integration';
+import { ServantPushes } from '../../src/modules/integration/application/servant-pushes';
 import { LevelUp } from '../../src/modules/progress';
 import { UnitOfWork } from '../../src/platform/database/unit-of-work';
 import { Outbox } from '../../src/platform/outbox/outbox';
@@ -151,19 +151,15 @@ describe('S-061 push to servants through Church Admin', () => {
         tx.profile.findFirstOrThrow({ where: { personRef: '900' } }),
       )
     ).id;
-    await app
-      .get(UnitOfWork)
-      .run({ tenantId: CHURCH_ID, profileId: servantProfile }, () =>
-        app
-          .get(Outbox)
-          .publish(LevelUp, {
-            profile_id: servantProfile,
-            level: 2,
-            part: 1,
-            from_level: 1,
-            from_part: 3,
-          }),
-      );
+    await app.get(UnitOfWork).run({ tenantId: CHURCH_ID, profileId: servantProfile }, () =>
+      app.get(Outbox).publish(LevelUp, {
+        profile_id: servantProfile,
+        level: 2,
+        part: 1,
+        from_level: 1,
+        from_part: 3,
+      }),
+    );
     await deliverAll();
     expect(pushes()).toEqual([
       expect.objectContaining({

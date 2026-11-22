@@ -1,3 +1,4 @@
+import { SacramentsService } from './sacraments.service';
 import { Inject, Injectable } from '@nestjs/common';
 import { APP_CONFIG, AppConfig } from '../../../platform/config/config';
 import { logger } from '../../../platform/logging/logger';
@@ -85,8 +86,16 @@ export class NotebookService {
     private readonly programs: ProgramsService,
     private readonly progress: ProgressService,
     private readonly outbox: Outbox,
+    private readonly sacramentDates: SacramentsService,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
+
+  /** Confession and communion dates sent by Church Admin (S-060), for integration. */
+  recordSacramentsFromChurchAdmin(
+    ...args: Parameters<SacramentsService['recordFromChurchAdmin']>
+  ): Promise<number> {
+    return this.sacramentDates.recordFromChurchAdmin(...args);
+  }
 
   /**
    * A servant rejected a provisional link: what was marked since it was made belonged to

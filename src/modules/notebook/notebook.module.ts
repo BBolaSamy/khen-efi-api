@@ -1,5 +1,5 @@
 import { Module, OnModuleInit } from '@nestjs/common';
-import { IdentityModule, LinkRejected, ProfilesService } from '../identity';
+import { IdentityModule, LinkRejected, IdentityService } from '../identity';
 import { EnrollmentChanged } from '../programs';
 import { Outbox } from '../../platform/outbox/outbox';
 import { ProgramsModule } from '../programs';
@@ -36,19 +36,19 @@ import { SacramentRepository } from './infra/sacrament.repository';
     MarkEventRepository,
     RuleVersionRepository,
   ],
-  exports: [NotebookService, SacramentsService, NOTEBOOK_READER, NOTEBOOK_RULES],
+  exports: [NotebookService, NOTEBOOK_READER, NOTEBOOK_RULES],
 })
 export class NotebookModule implements OnModuleInit {
   constructor(
-    private readonly profiles: ProfilesService,
+    private readonly identity: IdentityService,
     private readonly notebook: NotebookService,
     private readonly outbox: Outbox,
   ) {}
 
   /** Linking at once is only allowed on a profile with no marks or sacrament dates. */
   onModuleInit(): void {
-    this.profiles.registerDataProbe('notebook', (id) => this.notebook.hasData(id));
-    this.profiles.registerEraser('notebook', (id) => this.notebook.erase(id));
+    this.identity.registerDataProbe('notebook', (id) => this.notebook.hasData(id));
+    this.identity.registerEraser('notebook', (id) => this.notebook.erase(id));
     this.outbox.on(EnrollmentChanged, 'notebook.rule-fits-stage', async (event) => {
       await this.notebook.endRuleForeignToProgram(event.tenantId!, event.payload.profile_id);
     });

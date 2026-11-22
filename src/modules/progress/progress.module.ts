@@ -11,6 +11,6 @@ import { ProgressRepository } from './infra/progress.repository';
   imports: [ProgramsModule],
   controllers: [MedalsController],
   providers: [ProgressService, MedalsService, TreeReminder, ProgressRepository, MedalRepository],
-  exports: [ProgressService, MedalsService],
+  exports: [ProgressService],
 })
 export class ProgressModule {}
