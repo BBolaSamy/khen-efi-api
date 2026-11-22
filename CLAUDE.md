@@ -11,6 +11,8 @@ Two Flutter apps call it: the makhdoum app and Church Admin.
 - `docs/backlog/README.md`: how work is cut into stories and which one is next.
 - `docs/api-conventions.md`: error shape, idempotency, naming. Follow it for every endpoint.
 - `docs/reference/e3traf/`: the original rule engine. Port it; do not invent rules.
+- `docs/design-conformance.md`: where each part of the design lives, who owns each table,
+  the ports and events. Keep it current when a module, table, port or event changes.
 
 If the design and a story disagree, stop and ask. Do not pick one silently.
 
@@ -26,11 +28,12 @@ src/modules/<name>/
   <name>.module.ts
   index.ts          # the only file other modules may import
   api/              # controllers and DTOs. No logic, no repository calls
-  application/      # <Name>Service: the one exported service. Opens transactions
+  application/      # <Name>Service: the one exported service (other services stay inside)
   domain/           # pure functions and types. No NestJS, no Prisma, no I/O
   infra/            # repositories for THIS module's tables only
   events.ts         # events this module emits, with payload types
-src/platform/       # transaction + RLS, auth guard, outbox, scheduler, logging
+src/platform/       # transaction + RLS, auth guard, outbox, scheduler, logging, ports, time
+                    # (a port: a contract platform holds, one module provides, another uses)
 db/                 # Prisma schema and migrations (RLS policies are SQL in migrations)
 ```
 

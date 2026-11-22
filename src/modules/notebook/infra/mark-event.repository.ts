@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { Db } from '../../../platform/database/db';
-import { Day, dayToDate } from '../../../shared/day';
+import { Day, dayToDate } from '../../../platform/time/day';
 
 /** mark_event: immutable history of accepted marks, one per (profile, op_id). */
 @Injectable()

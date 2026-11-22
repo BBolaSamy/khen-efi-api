@@ -7,7 +7,6 @@ import { HealthModule } from './health/health.module';
 import { JobsModule } from './jobs/jobs.module';
 import { OutboxModule } from './outbox/outbox.module';
 import { RateLimitModule } from './rate-limit/rate-limit.module';
-import { SettingsModule } from './settings/settings.module';
 
 /** Cross-cutting infrastructure. Depends on no module under src/modules. */
 @Module({
@@ -19,7 +18,6 @@ import { SettingsModule } from './settings/settings.module';
     OutboxModule,
     JobsModule,
     HealthModule,
-    SettingsModule,
   ],
 })
 export class PlatformModule implements NestModule {

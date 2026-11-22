@@ -1,5 +1,5 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
-import { PeopleService } from '../../identity';
+import { IdentityService } from '../../identity';
 import { LevelUp, MedalAwarded } from '../../progress';
 import { ClientApps } from '../../../platform/auth/client-apps';
 import { Outbox } from '../../../platform/outbox/outbox';
@@ -15,7 +15,7 @@ export class ExternalEvents implements OnModuleInit {
   constructor(
     private readonly outbox: Outbox,
     private readonly clientApps: ClientApps,
-    private readonly people: PeopleService,
+    private readonly identity: IdentityService,
     private readonly events: CoreEventsService,
   ) {}
 
@@ -43,7 +43,7 @@ export class ExternalEvents implements OnModuleInit {
     if (!tenantId) return;
     const targets = await this.clientApps.subscribedTo(type);
     if (targets.length === 0) return;
-    const personRef = await this.people.personRefOf(profileId);
+    const personRef = await this.identity.personRefOf(profileId);
     if (!personRef) return; // not a Church Admin person (a development profile)
     for (const app of targets) {
       await this.events.send(

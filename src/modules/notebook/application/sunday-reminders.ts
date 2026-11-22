@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { SystemWork } from '../../../platform/database/system-work';
 import { CairoCron } from '../../../platform/jobs/cairo-cron';
 import { JobRunner } from '../../../platform/jobs/job-runner';
-import { cairoHour, cairoToday } from '../../../shared/day';
+import { cairoHour, cairoToday } from '../../../platform/time/day';
 import { ProgramsService } from '../../programs';
 import { sundayRemindersDue } from '../domain/sacraments';
 import { weekdayOf } from '../domain/rule';

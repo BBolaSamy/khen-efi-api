@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { CoreError } from '../../../platform/errors/core-error';
 import { Outbox } from '../../../platform/outbox/outbox';
-import { cairoToday, Day } from '../../../shared/day';
+import { cairoToday, Day } from '../../../platform/time/day';
 import { lastDate, SacramentKind, sacramentDateProblem } from '../domain/sacraments';
 import { SacramentRecorded } from '../events';
 import { SacramentRepository } from '../infra/sacrament.repository';

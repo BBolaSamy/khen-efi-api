@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PeopleService } from '../../identity';
+import { IdentityService } from '../../identity';
 import { SystemWork } from '../../../platform/database/system-work';
 import { grantAllows, Permission, Target } from '../domain/follow';
 import { AccessLogRepository } from '../infra/access-log.repository';
@@ -21,13 +21,13 @@ export class FollowersService {
   constructor(
     private readonly system: SystemWork,
     private readonly repo: SupervisionRepository,
-    private readonly people: PeopleService,
+    private readonly identity: IdentityService,
     private readonly log: AccessLogRepository,
   ) {}
 
   async followers(tenantId: string, profileId: string): Promise<Follower[]> {
     return this.system.forTenantInRequest(tenantId, 'profiles.followers', async () => {
-      const [facts] = await this.people.memberFacts([profileId]);
+      const [facts] = await this.identity.memberFacts([profileId]);
       const target: Target = {
         gender: facts?.gender ?? null,
         studyYear: facts?.studyYear ?? null,
@@ -70,7 +70,7 @@ export class FollowersService {
       }
       const ids = [...byFollower.keys()];
       const [names, views] = await Promise.all([
-        this.people.names(ids),
+        this.identity.profileNames(ids),
         this.log.lastViews(profileId),
       ]);
       return ids

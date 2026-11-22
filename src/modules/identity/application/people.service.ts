@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { dayToDate } from '../../../shared/day';
+import { dayToDate } from '../../../platform/time/day';
 import { PersonRecord, phoneHashes } from '../domain/person';
 import { MemberFacts, PersonRepository } from '../infra/person.repository';
 import { PhoneHasher } from './phone-hasher';

@@ -65,13 +65,11 @@ describe('S-079 events for external projects', () => {
       await app
         .get(Outbox)
         .publish(LevelUp, { profile_id: mina, level: 2, part: 1, from_level: 1, from_part: 3 });
-      await app
-        .get(Outbox)
-        .publish(MedalAwarded, {
-          profile_id: mina,
-          medal_key: 'streak_7',
-          awarded_on: '2026-11-21',
-        });
+      await app.get(Outbox).publish(MedalAwarded, {
+        profile_id: mina,
+        medal_key: 'streak_7',
+        awarded_on: '2026-11-21',
+      });
     });
     for (let i = 0; i < 4; i++) await app.get(OutboxWorker).drain(200);
   };

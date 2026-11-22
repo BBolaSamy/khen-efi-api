@@ -5,7 +5,8 @@ import type { AuthRequest } from '../../../platform/auth/auth-request';
 import { RequireScopes } from '../../../platform/auth/decorators';
 import { NoTransaction } from '../../../platform/database/transaction.interceptor';
 import { CoreError } from '../../../platform/errors/core-error';
-import { ChurchSettings, isSettingKey, SETTINGS } from '../../../platform/settings/church-settings';
+import { ChurchSettingsService } from '../application/church-settings.service';
+import { isSettingKey, SETTINGS } from '../domain/settings';
 import { AdminFeaturesService } from '../application/admin-features.service';
 
 export class SettingDto {
@@ -32,7 +33,7 @@ export class SetSettingDto {
 export class AdminSettingsController {
   constructor(
     private readonly admin: AdminFeaturesService,
-    private readonly settings: ChurchSettings,
+    private readonly settings: ChurchSettingsService,
   ) {}
 
   @Get()

@@ -1,14 +1,25 @@
-# Restore drill (S-078)
+# Restore check (S-078)
 
-A backup that was never restored is only a hope. Once a month, restore the latest backup on
-staging and compare it with the source. The backup and restore themselves are core-infra's
-(`compose/backup/backup.sh`, and "Restore a backup" in core-infra's README); this page is
-what to compare, and how.
+A backup that was never restored is only a hope. Design section 16 sets two drills, and both
+stay on production's own machines: **real data is never moved to the staging server.**
 
-## The report
+| Drill | When | Where | Who runs it |
+| --- | --- | --- | --- |
+| Monthly restore | Once a month | A temporary container on the production server | core-infra's `restore-drill` job (`compose/backup/restore-drill.sh`) |
+| Worst-case rebuild | Once before launch | A new production server built from Terraform and Ansible | By hand, following core-infra's README, "Restore a backup" |
 
-`GET /v1/admin/integrity` (the dashboard's client app `core-admin`, a user with Church
-Admin's admin permission) returns, for the admin's church:
+This page is what to compare and how. The backup, the restore and the job itself are
+core-infra's.
+
+## What is compared
+
+For one church, every table that carries `tenant_id`, its row count, plus the last migration
+applied and the latest day anyone marked. Tables without a church (accounts, sessions,
+reference data) are compared with a plain `SELECT count(*)` if needed.
+
+### On a running API: `GET /v1/admin/integrity`
+
+The dashboard's client app `core-admin`, a user with Church Admin's admin permission:
 
 ```json
 {
@@ -19,52 +30,58 @@ Admin's admin permission) returns, for the admin's church:
 }
 ```
 
-Every table that carries `tenant_id` is counted. Tables without a church (accounts,
-sessions, reference data) are not: compare those with `SELECT count(*)` if needed.
+The row counts are read from the database catalog (every table with `tenant_id`); the latest
+day comes from the notebook module through its `NOTEBOOK_STATS` port.
 
-## The monthly drill
+### On a restored copy with no API: the same figures in SQL
 
-1. **Before.** On the source (production, read-only), take the report and keep it:
+The monthly job restores into a temporary PostgreSQL container that runs no API, so it runs
+the same counts in SQL on both databases and compares them. The query it uses matches the
+endpoint: for each `information_schema.columns` row with `column_name = 'tenant_id'` in a base
+table of schema `public`, `SELECT count(*) FROM <table> WHERE tenant_id = $1`; then
+`max(migration_name)` from `_prisma_migrations` and `max(day)` from `day_log`.
 
-   ```
-   curl -s -H "Authorization: Bearer $ADMIN_TOKEN" https://api.<domain>/v1/admin/integrity > before.json
-   ```
+## The monthly drill (automatic)
 
-   Note the backup file the nightly job made just after it (R2, `daily/core-production-<stamp>.dump.age`).
-   Rows written between the report and the dump will differ: take the report at a quiet hour.
-
-2. **Restore on staging.** Follow core-infra's README, "Restore a backup", with production's
-   backup key, into staging's database. Never copy production data anywhere else, and wipe
-   staging's copy when the drill ends (core-infra's rules).
-
-3. **After.** On staging, the same call:
-
-   ```
-   curl -s -H "Authorization: Bearer $ADMIN_TOKEN" https://api.staging.<domain>/v1/admin/integrity > after.json
-   ```
-
-4. **Compare.**
+1. The job downloads the latest dump from R2 and decrypts it on the production server.
+2. It starts a temporary PostgreSQL 18 container with no published port and no volume, and
+   restores the dump into it. It records how long the restore took.
+3. It compares the figures above between the live database and the copy:
 
    | Field | Must be |
    | --- | --- |
-   | `migration` | equal (else the restored data is older than the code: stop) |
-   | `latest_day` | equal |
-   | every `tables[].rows` | equal, except rows written after the report (outbox, sessions) |
+   | migration | equal (else the backup is older than the code: an incident) |
+   | latest day | equal, or the live one is later by the hours since the dump |
+   | rows per table | equal, except tables written since the dump (outbox, sessions, marks of today) |
+
+4. It removes the container and the decrypted file, then sends its heartbeat. A failed
+   comparison sends no heartbeat, so the missing heartbeat raises the alert.
+5. Record the date, the backup file, the duration and the result in the operations log. A
+   failed drill is an incident: the backup is not trusted until a drill passes.
+
+## The worst-case rebuild (once before launch)
+
+1. Take `GET /v1/admin/integrity` on the current production API and keep it (`before.json`).
+2. Build a new server from Terraform and Ansible, restore the latest backup there (core-infra's
+   README), start the API on it, and time the whole run.
+3. Take the same report on the new server (`after.json`) and compare:
 
    ```
    diff <(jq -S '.migration, .latest_day, .tables' before.json) \
         <(jq -S '.migration, .latest_day, .tables' after.json)
    ```
 
-5. **Time it.** Note how long the restore took; the plan is to know it before launch.
+4. Destroy whichever server is not kept. Both are production; no copy reaches staging.
 
-6. **Record** the date, the backup file, the duration and the diff in the operations log.
-   A failed comparison is an incident: the backup is not trusted until a drill passes.
-
-## Also check
+## Also check after a rebuild
 
 - The API starts on the restored database (`/health` answers `database: up`): the service
   refuses to run as the owner role, so the restore must keep `core_app` and `core_owner`.
-- A makhdoum's day and progress open in the app against staging (read-only check).
-- `npm run progress:rebuild` on staging gives the same streaks and trees: progress is
-  derived data and must be rebuildable from `day_log`.
+- A makhdoum's day and progress open in the app (read-only check).
+- `npm run progress:rebuild` gives the same streaks and trees: progress is derived data and
+  must be rebuildable from `day_log`.
+
+## Staging
+
+Staging is restored only from **staging's own** backups, to practise the commands. Its data is
+invented (seed and load scripts), never a copy of production.

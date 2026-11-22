@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { CLASS_INVITE, LinkRequestView, LinkReviewService, PeopleService } from '../../identity';
+import { CLASS_INVITE, LinkRequestView, IdentityService } from '../../identity';
 import { SignedTokens } from '../../../platform/auth/signed-token';
 import { CoreError } from '../../../platform/errors/core-error';
 import { SupervisionRepository } from '../infra/supervision.repository';
@@ -18,8 +18,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export class LinkRequestsService {
   constructor(
     private readonly access: ServantAccess,
-    private readonly links: LinkReviewService,
-    private readonly people: PeopleService,
+    private readonly identity: IdentityService,
     private readonly repo: SupervisionRepository,
     private readonly tokens: SignedTokens,
   ) {}
@@ -44,7 +43,7 @@ export class LinkRequestsService {
   async list(accountId: string, cohortId: string): Promise<LinkRequestView[]> {
     return this.access.run(accountId, 'link-requests.list', async (servant) => {
       const cohorts = await this.access.cohortSubtree(servant, cohortId);
-      return this.links.openFor(await this.repo.membersOf(cohorts));
+      return this.identity.openLinkRequests(await this.repo.membersOf(cohorts));
     });
   }
 
@@ -53,17 +52,17 @@ export class LinkRequestsService {
       await this.assertMayReviewRequest(servant, requestId);
       let chosen: string | undefined;
       if (personRef !== undefined) {
-        chosen = (await this.people.profileIdOf(servant.tenantId, personRef)) ?? undefined;
+        chosen = (await this.identity.profileIdOf(servant.tenantId, personRef)) ?? undefined;
         if (!chosen) throw new CoreError('person_not_synced');
       }
-      return this.links.approve(requestId, accountId, chosen);
+      return this.identity.approveLink(requestId, accountId, chosen);
     });
   }
 
   async reject(accountId: string, requestId: string) {
     return this.access.run(accountId, 'link-requests.reject', async (servant) => {
       await this.assertMayReviewRequest(servant, requestId);
-      return this.links.reject(requestId, accountId);
+      return this.identity.rejectLink(requestId, accountId);
     });
   }
 
@@ -71,12 +70,14 @@ export class LinkRequestsService {
   async approveAll(accountId: string, cohortId: string): Promise<number> {
     return this.access.run(accountId, 'link-requests.approve-all', async (servant) => {
       const cohorts = await this.access.cohortSubtree(servant, cohortId);
-      return this.links.approveAllHigh(await this.repo.membersOf(cohorts), accountId);
+      return this.identity.approveAllHighLinks(await this.repo.membersOf(cohorts), accountId);
     });
   }
 
   private async assertMayReviewRequest(servant: Servant, requestId: string): Promise<void> {
-    const profiles = UUID.test(requestId) ? await this.links.profilesOf(requestId) : null;
+    const profiles = UUID.test(requestId)
+      ? await this.identity.linkRequestProfiles(requestId)
+      : null;
     if (!profiles) throw new CoreError('not_found', 'Unknown link request');
     const reach = this.access.reach(servant);
     if (reach.all) return;

@@ -1,9 +1,10 @@
+import { SacramentsService } from './sacraments.service';
 import { Inject, Injectable } from '@nestjs/common';
 import { APP_CONFIG, AppConfig } from '../../../platform/config/config';
 import { logger } from '../../../platform/logging/logger';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { CoreError } from '../../../platform/errors/core-error';
-import { cairoToday, dateToDay, Day, isDay } from '../../../shared/day';
+import { cairoToday, dateToDay, Day, isDay } from '../../../platform/time/day';
 import { CurrentEnrollment, ProgramsService } from '../../programs';
 import {
   HistoryDay,
@@ -85,8 +86,21 @@ export class NotebookService {
     private readonly programs: ProgramsService,
     private readonly progress: ProgressService,
     private readonly outbox: Outbox,
+    private readonly sacramentDates: SacramentsService,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
+
+  /** NOTEBOOK_STATS (the restore check): the church's latest marked day. */
+  latestDay(tenantId: string): Promise<string | null> {
+    return this.days.latestDay(tenantId);
+  }
+
+  /** Confession and communion dates sent by Church Admin (S-060), for integration. */
+  recordSacramentsFromChurchAdmin(
+    ...args: Parameters<SacramentsService['recordFromChurchAdmin']>
+  ): Promise<number> {
+    return this.sacramentDates.recordFromChurchAdmin(...args);
+  }
 
   /**
    * A servant rejected a provisional link: what was marked since it was made belonged to

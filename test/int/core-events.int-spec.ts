@@ -1,7 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import { createApp } from '../../src/bootstrap';
-import { CoreEventsService } from '../../src/modules/integration';
+import { CoreEventsService } from '../../src/modules/integration/application/core-events.service';
 import { verify } from '../../src/modules/integration/domain/core-events';
 import { SystemWork } from '../../src/platform/database/system-work';
 import { OutboxWorker } from '../../src/platform/outbox/outbox.worker';

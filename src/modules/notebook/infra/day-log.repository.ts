@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Db } from '../../../platform/database/db';
-import { dateToDay, Day, dayToDate } from '../../../shared/day';
+import { dateToDay, Day, dayToDate } from '../../../platform/time/day';
 import type { Marks } from '../domain/day';
 
 export interface DayLogRecord {
@@ -16,6 +16,15 @@ export interface DayLogRecord {
 @Injectable()
 export class DayLogRepository {
   constructor(private readonly db: Db) {}
+
+  /** The latest marked day of a church (the restore check). */
+  async latestDay(tenantId: string): Promise<Day | null> {
+    const row = await this.db.client.dayLog.aggregate({
+      where: { tenantId },
+      _max: { day: true },
+    });
+    return row._max.day ? dateToDay(row._max.day) : null;
+  }
 
   async find(profileId: string, day: Day): Promise<DayLogRecord | null> {
     const row = await this.db.client.dayLog.findUnique({

@@ -5,7 +5,7 @@ import { createApp } from '../../src/bootstrap';
 import { DEV_TENANT_ID } from '../../src/modules/identity';
 import { NotebookService } from '../../src/modules/notebook';
 import { UnitOfWork } from '../../src/platform/database/unit-of-work';
-import { addDays, cairoToday } from '../../src/shared/day';
+import { addDays, cairoToday } from '../../src/platform/time/day';
 import { signedInAccount } from './auth';
 import { asSystem, ownerClient, resetDatabase } from './db';
 import { http } from './http';

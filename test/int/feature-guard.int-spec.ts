@@ -6,7 +6,7 @@ import { ProgramsService } from '../../src/modules/programs';
 import { UnitOfWork } from '../../src/platform/database/unit-of-work';
 import { OutboxWorker } from '../../src/platform/outbox/outbox.worker';
 import { RateLimiter } from '../../src/platform/rate-limit/rate-limiter';
-import { cairoToday } from '../../src/shared/day';
+import { cairoToday } from '../../src/platform/time/day';
 import { signedInAccount } from './auth';
 import { asSystem, ownerClient, resetDatabase } from './db';
 import { http } from './http';

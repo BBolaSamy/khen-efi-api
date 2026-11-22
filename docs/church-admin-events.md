@@ -70,6 +70,19 @@ Church Admin are never sent back).
 Record it in the person's confession or communion history, as if a servant had entered it.
 The existing weekly confession reminder then covers it.
 
+### `person.linked` and `person.unlinked`
+
+The makhdoum activated the app: a guardian (or the makhdoum himself) linked an account to this
+person's profile (design section 12, Part A step 6). `person.unlinked` follows when a servant
+rejects the only link of the profile, so the person is no longer activated.
+
+```json
+{ "person_ref": "5512" }
+```
+
+Mark the person "activated" (or clear the mark) in Church Admin. Nothing else is sent: no
+name, no account.
+
 ### `push.send`
 
 A notification for servants or the priest in the Church Admin app.

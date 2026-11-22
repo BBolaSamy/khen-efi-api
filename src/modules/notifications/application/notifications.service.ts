@@ -2,8 +2,11 @@ import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { FEATURE_GATE, FeatureGate } from '../../../platform/ports/feature-gate';
 import { CoreError } from '../../../platform/errors/core-error';
+import { PayloadOf } from '../../../platform/outbox/event';
 import { Outbox } from '../../../platform/outbox/outbox';
-import { NotificationRequested } from '../../../shared/notification-requested';
+import { NotificationRequested } from '../../../platform/ports/notification-request';
+
+type NotificationRequest = PayloadOf<typeof NotificationRequested>;
 import { effectivePrefs, isKind, Kind, KINDS, Preference, featureOfKind } from '../domain/kinds';
 import { pushFor } from '../domain/push';
 import { PushRequested } from '../events';
@@ -55,25 +58,32 @@ export class NotificationsService implements OnModuleInit {
     return this.gate ? this.gate.isOn({ profileId, tenantId }, feature) : true;
   }
 
+  /**
+   * Delivers a written notification: the preference's hour, grouping with the day's earlier
+   * one, then the inbox and the push (after the commit).
+   */
+  async deliver(tenantId: string, p: NotificationRequest): Promise<void> {
+    if (!isKind(p.kind)) return;
+    // A timed kind waits for the hour the profile chose.
+    if (p.at_hour && (await this.timeOf(p.profile_id, p.kind)) !== p.at_hour) return;
+    if (p.dedupe_key && p.group_body) {
+      const grouped = await this.group(p.profile_id, p.dedupe_key, p.group_body, p.data);
+      if (grouped) return;
+    }
+    await this.notify({
+      tenantId,
+      profileId: p.profile_id,
+      kind: p.kind,
+      title: p.title,
+      body: p.body,
+      data: p.data,
+      dedupeKey: p.dedupe_key ?? undefined,
+    });
+  }
+
   onModuleInit(): void {
     this.outbox.on(NotificationRequested, 'notifications.deliver', async (event) => {
-      const p = event.payload;
-      if (!event.tenantId || !isKind(p.kind)) return;
-      // A timed kind waits for the hour the profile chose.
-      if (p.at_hour && (await this.timeOf(p.profile_id, p.kind)) !== p.at_hour) return;
-      if (p.dedupe_key && p.group_body) {
-        const grouped = await this.group(p.profile_id, p.dedupe_key, p.group_body, p.data);
-        if (grouped) return;
-      }
-      await this.notify({
-        tenantId: event.tenantId,
-        profileId: p.profile_id,
-        kind: p.kind,
-        title: p.title,
-        body: p.body,
-        data: p.data,
-        dedupeKey: p.dedupe_key ?? undefined,
-      });
+      if (event.tenantId) await this.deliver(event.tenantId, event.payload);
     });
     this.outbox.on(PushRequested, 'notifications.push', async (event) => {
       const item = await this.inbox.find(event.payload.inbox_item_id);

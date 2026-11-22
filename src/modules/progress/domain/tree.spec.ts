@@ -1,4 +1,4 @@
-import { addDays } from '../../../shared/day';
+import { addDays } from '../../../platform/time/day';
 import {
   applyTreeChange,
   isThirsty,

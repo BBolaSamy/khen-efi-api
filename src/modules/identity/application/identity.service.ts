@@ -1,0 +1,141 @@
+import { Injectable } from '@nestjs/common';
+import { DevicesService } from './devices.service';
+import { LinkReviewService } from './link-review.service';
+import { PeopleService } from './people.service';
+import { ProfilesService } from './profiles.service';
+import { ProvisioningService } from './provisioning.service';
+
+type Args<S, K extends keyof S> = S[K] extends (...args: infer A) => unknown ? A : never;
+
+/**
+ * The one service identity exports (design sections 4 and 5). Other modules reach accounts,
+ * profiles, people synced from Church Admin, link requests and devices through it only; the
+ * services behind it stay inside the module.
+ */
+@Injectable()
+export class IdentityService {
+  constructor(
+    private readonly profiles: ProfilesService,
+    private readonly people: PeopleService,
+    private readonly provisioning: ProvisioningService,
+    private readonly linkReview: LinkReviewService,
+    private readonly devices: DevicesService,
+  ) {}
+
+  // Profiles, and what other modules attach to them.
+
+  /** The profile's first name, for the start of a notification. */
+  firstName(...args: Args<ProfilesService, 'firstName'>) {
+    return this.profiles.firstName(...args);
+  }
+
+  /** Runs when a profile is created (programs enrolls it). */
+  onProfileCreated(...args: Args<ProfilesService, 'onProfileCreated'>) {
+    return this.profiles.onProfileCreated(...args);
+  }
+
+  /** Adds a field to each profile in `GET /v1/profiles` (programs: stage; features: features). */
+  registerFacet(...args: Args<ProfilesService, 'registerFacet'>) {
+    return this.profiles.registerFacet(...args);
+  }
+
+  /** Tells identity whether a profile already holds data (linking at once needs an empty one). */
+  registerDataProbe(...args: Args<ProfilesService, 'registerDataProbe'>) {
+    return this.profiles.registerDataProbe(...args);
+  }
+
+  /** Deletes a module's data of a profile when its owner asks (S-075). */
+  registerEraser(...args: Args<ProfilesService, 'registerEraser'>) {
+    return this.profiles.registerEraser(...args);
+  }
+
+  /** The members of a cohort, for matching limited to a class invite (S-035). */
+  registerCohortMembers(...args: Args<ProfilesService, 'registerCohortMembers'>) {
+    return this.profiles.registerCohortMembers(...args);
+  }
+
+  // People synced from Church Admin.
+
+  ensureTenant(...args: Args<PeopleService, 'ensureTenant'>) {
+    return this.people.ensureTenant(...args);
+  }
+
+  upsertPerson(...args: Args<PeopleService, 'upsert'>) {
+    return this.people.upsert(...args);
+  }
+
+  profileIdOf(...args: Args<PeopleService, 'profileIdOf'>) {
+    return this.people.profileIdOf(...args);
+  }
+
+  personRefOf(...args: Args<PeopleService, 'personRefOf'>) {
+    return this.people.personRefOf(...args);
+  }
+
+  personFacts(...args: Args<PeopleService, 'facts'>) {
+    return this.people.facts(...args);
+  }
+
+  memberFacts(...args: Args<PeopleService, 'memberFacts'>) {
+    return this.people.memberFacts(...args);
+  }
+
+  profileNames(...args: Args<PeopleService, 'names'>) {
+    return this.people.names(...args);
+  }
+
+  accountNames(...args: Args<PeopleService, 'accountNames'>) {
+    return this.people.accountNames(...args);
+  }
+
+  // Church Admin users (servants and priests).
+
+  provisionUser(...args: Args<ProvisioningService, 'provision'>) {
+    return this.provisioning.provision(...args);
+  }
+
+  disableUser(...args: Args<ProvisioningService, 'disable'>) {
+    return this.provisioning.disable(...args);
+  }
+
+  churchAdminUids(...args: Args<ProvisioningService, 'churchAdminUids'>) {
+    return this.provisioning.churchAdminUids(...args);
+  }
+
+  /** The servant's own profile, from his Church Admin account. */
+  selfProfile(...args: Args<LinkReviewService, 'selfProfile'>) {
+    return this.linkReview.selfProfile(...args);
+  }
+
+  // Link requests, reviewed by the class servant.
+
+  openLinkRequests(...args: Args<LinkReviewService, 'openFor'>) {
+    return this.linkReview.openFor(...args);
+  }
+
+  linkRequestProfiles(...args: Args<LinkReviewService, 'profilesOf'>) {
+    return this.linkReview.profilesOf(...args);
+  }
+
+  approveLink(...args: Args<LinkReviewService, 'approve'>) {
+    return this.linkReview.approve(...args);
+  }
+
+  approveAllHighLinks(...args: Args<LinkReviewService, 'approveAllHigh'>) {
+    return this.linkReview.approveAllHigh(...args);
+  }
+
+  rejectLink(...args: Args<LinkReviewService, 'reject'>) {
+    return this.linkReview.reject(...args);
+  }
+
+  // Devices of the makhdoum app.
+
+  deviceTokensForProfile(...args: Args<DevicesService, 'tokensForProfile'>) {
+    return this.devices.tokensForProfile(...args);
+  }
+
+  removeDeviceTokens(...args: Args<DevicesService, 'removeTokens'>) {
+    return this.devices.removeTokens(...args);
+  }
+}

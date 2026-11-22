@@ -49,6 +49,35 @@ describe('checkBoundaries', () => {
     ).toEqual(['pure-domain', 'pure-domain', 'pure-domain']);
   });
 
+  it('allows domain to import platform/time (Cairo days, pure) and nothing else of platform', () => {
+    expect(
+      rules({
+        'src/modules/notebook/domain/a.ts': `import { Day } from '../../../platform/time/day';`,
+        'src/modules/notebook/domain/b.ts': `import { Outbox } from '../../../platform/outbox/outbox';`,
+      }),
+    ).toEqual(['pure-domain']);
+  });
+
+  it('keeps platform/time pure: no framework, no database, no other platform code', () => {
+    expect(
+      rules({
+        'src/platform/time/day.ts': `import { x } from './other';`,
+        'src/platform/time/bad.ts': `import { Injectable } from '@nestjs/common'; import { L } from '../logging/logger';`,
+      }),
+    ).toEqual(['pure-time', 'pure-time']);
+  });
+
+  it('allows only modules/, platform/ and the bootstrap files directly under src (design section 4)', () => {
+    expect(
+      rules({
+        'src/main.ts': ``,
+        'src/app.module.ts': ``,
+        'src/shared/day.ts': ``,
+        'src/utils.ts': ``,
+      }),
+    ).toEqual(['src-layout', 'src-layout']);
+  });
+
   it('allows domain to import other domain files and plain packages', () => {
     expect(
       rules({

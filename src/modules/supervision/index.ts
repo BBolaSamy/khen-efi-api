@@ -1,7 +1,7 @@
-// The only file other modules may import.
+// The only file other modules may import: the module, its one service (design section 5),
+// its events, and the types other modules need.
 export { SupervisionModule } from './supervision.module';
 export { SupervisionService } from './application/supervision.service';
-export { FollowUpService } from './application/follow-up.service';
 export type {
   CohortKind,
   CohortRecord,

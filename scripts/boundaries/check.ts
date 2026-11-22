@@ -15,6 +15,12 @@ export interface Violation {
 /** Packages a file under domain/ may never import: framework, ORM, I/O. */
 const DOMAIN_FORBIDDEN_PACKAGES = [/^@nestjs\//, /^@prisma\//, /^\.prisma\//, /^prisma$/];
 
+/** Pure date helpers (a day in Africa/Cairo): the only platform code domain/ may import. */
+const PURE_TIME = 'src/platform/time';
+
+/** Files allowed directly under src/: the service's entry and root module. */
+const SRC_ROOT_FILES = ['main.ts', 'bootstrap.ts', 'app.module.ts', 'preload-env.ts'];
+
 interface Location {
   kind: 'module' | 'platform' | 'other';
   module?: string;
@@ -86,6 +92,20 @@ export function checkBoundaries(
 
   for (const [file, text] of Object.entries(files)) {
     const from = locate(file);
+    const [root, top = ''] = file.split('/');
+    const depth = file.split('/').length;
+    if (
+      root === 'src' &&
+      !['modules', 'platform'].includes(top) &&
+      !(depth === 2 && SRC_ROOT_FILES.includes(top))
+    ) {
+      violations.push({
+        file,
+        specifier: '',
+        rule: 'src-layout',
+        message: 'src/ holds modules/, platform/ and the bootstrap files only (design section 4)',
+      });
+    }
     if (from.kind === 'module' && from.module && !(from.module in config.modules)) {
       violations.push({
         file,
@@ -107,8 +127,17 @@ export function checkBoundaries(
         if (!relative && DOMAIN_FORBIDDEN_PACKAGES.some((re) => re.test(specifier))) {
           report('pure-domain', 'domain/ may not import NestJS or Prisma');
         }
-        if (to && (to.layer === 'infra' || to.kind === 'platform')) {
-          report('pure-domain', 'domain/ may not import infra/ or platform');
+        const pureTime = target?.startsWith(`${PURE_TIME}/`) ?? false;
+        if (to && (to.layer === 'infra' || (to.kind === 'platform' && !pureTime))) {
+          report('pure-domain', 'domain/ may not import infra/ or platform (except platform/time)');
+        }
+      }
+
+      // platform/time is the one part of platform domain code may use, so it stays pure.
+      if (file.startsWith(`${PURE_TIME}/`)) {
+        const inside = target?.startsWith(`${PURE_TIME}/`) ?? false;
+        if ((relative && !inside) || DOMAIN_FORBIDDEN_PACKAGES.some((re) => re.test(specifier))) {
+          report('pure-time', 'platform/time may import only its own files and plain packages');
         }
       }
 

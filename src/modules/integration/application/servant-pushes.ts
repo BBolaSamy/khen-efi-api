@@ -1,7 +1,7 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
-import { LinkRequested, ProvisioningService } from '../../identity';
+import { LinkRequested, IdentityService } from '../../identity';
 import { NotificationsService, PushRequested } from '../../notifications';
-import { FollowUpService } from '../../supervision';
+import { SupervisionService } from '../../supervision';
 import { SystemWork } from '../../../platform/database/system-work';
 import { CairoCron } from '../../../platform/jobs/cairo-cron';
 import { JobRunner } from '../../../platform/jobs/job-runner';
@@ -27,8 +27,8 @@ export class ServantPushes implements OnModuleInit {
     private readonly outbox: Outbox,
     private readonly events: CoreEventsService,
     private readonly deliveries: WebhookRepository,
-    private readonly followUp: FollowUpService,
-    private readonly provisioning: ProvisioningService,
+    private readonly supervision: SupervisionService,
+    private readonly identity: IdentityService,
     private readonly notifications: NotificationsService,
   ) {}
 
@@ -57,8 +57,8 @@ export class ServantPushes implements OnModuleInit {
     let sent = 0;
     for (const tenantId of await this.system.tenantIds()) {
       sent += await this.system.forTenant(tenantId, async () => {
-        const counts = await this.followUp.encouragementCounts(now);
-        const uids = await this.provisioning.churchAdminUids([...counts.keys()]);
+        const counts = await this.supervision.encouragementCounts(now);
+        const uids = await this.identity.churchAdminUids([...counts.keys()]);
         let n = 0;
         for (const [profileId, count] of counts) {
           const uid = uids.get(profileId);
@@ -80,12 +80,12 @@ export class ServantPushes implements OnModuleInit {
 
   /** A new request waits: the servants of each cohort concerned, at most once an hour. */
   private async linkRequested(tenantId: string, profileIds: string[], now = new Date()) {
-    for (const cohortId of await this.followUp.cohortsOfProfiles(profileIds)) {
+    for (const cohortId of await this.supervision.cohortsOfProfiles(profileIds)) {
       const since = new Date(now.getTime() - LINK_REQUEST_QUIET_MS);
       if (await this.deliveries.recentPush('coreLinkRequest', cohortId, since)) continue;
       const uids = [
         ...(
-          await this.provisioning.churchAdminUids(await this.followUp.servantsOf(cohortId))
+          await this.identity.churchAdminUids(await this.supervision.servantsOf(cohortId))
         ).values(),
       ];
       if (uids.length === 0) continue;
@@ -101,7 +101,7 @@ export class ServantPushes implements OnModuleInit {
 
   /** A servant's own notebook (level, medal, rule changed) reaches him in Church Admin. */
   private async ownNotebook(tenantId: string, profileId: string, inboxItemId: string) {
-    const uid = (await this.provisioning.churchAdminUids([profileId])).get(profileId);
+    const uid = (await this.identity.churchAdminUids([profileId])).get(profileId);
     if (!uid) return;
     const item = await this.notifications.item(inboxItemId);
     if (!item) return;

@@ -1,4 +1,4 @@
-import { addDays } from '../../../shared/day';
+import { addDays } from '../../../platform/time/day';
 import { completeDaysIn, needsEncouragement, SummaryDay } from './encouragement';
 
 const TODAY = '2026-11-21';

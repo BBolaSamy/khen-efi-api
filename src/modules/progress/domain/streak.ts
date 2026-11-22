@@ -1,4 +1,4 @@
-import { addDays, Day } from '../../../shared/day';
+import { addDays, Day } from '../../../platform/time/day';
 
 /**
  * The streak: counted days in a row (design section 8, "fixed in the engine").

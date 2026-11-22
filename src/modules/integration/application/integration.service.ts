@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PeopleService, PersonRecord, ProvisioningService } from '../../identity';
+import { PersonRecord, IdentityService } from '../../identity';
 import { ProgramsService } from '../../programs';
 import { CohortRecord, Permission, SupervisionService } from '../../supervision';
 import { CoreError } from '../../../platform/errors/core-error';
@@ -68,8 +68,7 @@ export interface UserSyncResult {
 @Injectable()
 export class IntegrationService {
   constructor(
-    private readonly people: PeopleService,
-    private readonly provisioning: ProvisioningService,
+    private readonly identity: IdentityService,
     private readonly programs: ProgramsService,
     private readonly supervision: SupervisionService,
     private readonly syncState: SyncStateRepository,
@@ -81,11 +80,11 @@ export class IntegrationService {
     person: PersonRecord,
     updatedAt: Date,
   ): Promise<PersonSyncResult> {
-    await this.people.ensureTenant(tenantId, TENANT_NAME);
+    await this.identity.ensureTenant(tenantId, TENANT_NAME);
     const last = await this.syncState.lastAccepted(tenantId, 'person', person.personRef);
     if (!isNewer(updatedAt, last)) return { applied: false, state: null };
 
-    const result = await this.people.upsert(tenantId, person);
+    const result = await this.identity.upsertPerson(tenantId, person);
     // A new person starts on his study year's stage; a membership may change it (S-052).
     const stage = stageForStudyYear(person.studyYear);
     if (result.created && stage) {
@@ -97,17 +96,17 @@ export class IntegrationService {
   }
 
   async syncUser(tenantId: string, user: UserRecord, updatedAt: Date): Promise<UserSyncResult> {
-    await this.people.ensureTenant(tenantId, TENANT_NAME);
+    await this.identity.ensureTenant(tenantId, TENANT_NAME);
     const last = await this.syncState.lastAccepted(tenantId, 'user', user.uid);
     if (!isNewer(updatedAt, last)) return { applied: false, state: null };
     await this.syncState.accept(tenantId, 'user', user.uid, updatedAt);
 
     if (user.state !== 'approved') {
       await this.pending.drop(tenantId, 'user', user.uid);
-      await this.provisioning.disable(user.uid);
+      await this.identity.disableUser(user.uid);
       return { applied: true, state: 'disabled' };
     }
-    const profileId = await this.people.profileIdOf(tenantId, user.personRef);
+    const profileId = await this.identity.profileIdOf(tenantId, user.personRef);
     if (!profileId) {
       await this.pending.keep({
         tenantId,
@@ -130,7 +129,7 @@ export class IntegrationService {
     cohort: CohortRecord,
     updatedAt: Date,
   ): Promise<CohortSyncResult> {
-    await this.people.ensureTenant(tenantId, TENANT_NAME);
+    await this.identity.ensureTenant(tenantId, TENANT_NAME);
     const last = await this.syncState.lastAccepted(tenantId, 'cohort', cohort.ref);
     if (!isNewer(updatedAt, last)) return { applied: false, state: null };
     await this.supervision.upsertCohort(tenantId, cohort);
@@ -153,7 +152,7 @@ export class IntegrationService {
         fields: [{ field: 'cohort_ref', problems: ['cohort_ref is required for this kind'] }],
       });
     }
-    await this.people.ensureTenant(tenantId, TENANT_NAME);
+    await this.identity.ensureTenant(tenantId, TENANT_NAME);
     const last = await this.syncState.lastAccepted(tenantId, 'assignment', assignment.ref);
     if (!isNewer(updatedAt, last)) return { applied: false, state: null };
     await this.syncState.accept(tenantId, 'assignment', assignment.ref, updatedAt);
@@ -190,7 +189,7 @@ export class IntegrationService {
       });
       return waitsKind === 'person' ? 'waiting_for_person' : 'waiting_for_cohort';
     };
-    const profileId = await this.people.profileIdOf(tenantId, a.personRef);
+    const profileId = await this.identity.profileIdOf(tenantId, a.personRef);
     if (!profileId) return wait('person', a.personRef);
 
     if (a.kind === 'priest') {
@@ -251,7 +250,7 @@ export class IntegrationService {
     profileId: string,
     admin = false,
   ): Promise<void> {
-    await this.provisioning.provision({ tenantId, uid, profileId, admin });
+    await this.identity.provisionUser({ tenantId, uid, profileId, admin });
     await this.programs.enroll({ profileId, tenantId }, 'servant');
   }
 }

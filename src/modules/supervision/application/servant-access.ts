@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { LinkReviewService } from '../../identity';
+import { IdentityService } from '../../identity';
 import { SystemWork } from '../../../platform/database/system-work';
 import { UnitOfWork } from '../../../platform/database/unit-of-work';
 import { CoreError } from '../../../platform/errors/core-error';
@@ -29,7 +29,7 @@ export class ServantAccess {
   constructor(
     private readonly uow: UnitOfWork,
     private readonly system: SystemWork,
-    private readonly links: LinkReviewService,
+    private readonly identity: IdentityService,
     private readonly repo: SupervisionRepository,
   ) {}
 
@@ -38,7 +38,7 @@ export class ServantAccess {
     reason: string,
     fn: (servant: Servant) => Promise<T>,
   ): Promise<T> {
-    const self = await this.uow.run({ accountId }, () => this.links.selfProfile(accountId));
+    const self = await this.uow.run({ accountId }, () => this.identity.selfProfile(accountId));
     if (!self) throw new CoreError('forbidden', 'Only a servant may do this');
     return this.system.forTenantInRequest(self.tenantId, reason, async () =>
       fn({ accountId, ...self, grants: await this.grants(self.profileId) }),

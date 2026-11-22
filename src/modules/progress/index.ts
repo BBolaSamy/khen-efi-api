@@ -1,4 +1,5 @@
-// The only file other modules may import.
+// The only file other modules may import: the module, its one service (design section 5),
+// its events, and the types other modules need.
 export { ProgressModule } from './progress.module';
 export { ProgressService } from './application/progress.service';
 export type {
@@ -12,6 +13,4 @@ export type { ProgressState } from './domain/progress-state';
 export type { StreakState } from './domain/streak';
 export type { LevelConfig, LevelPosition } from './domain/levels';
 export { DayClosed, LevelUp, MedalAwarded } from './events';
-export { MedalsService } from './application/medals.service';
-export { TreeReminder, TREE_REMINDER } from './application/tree-reminder';
 export type { ClosedDays, LevelChange, ProgressSummary } from './application/progress.service';

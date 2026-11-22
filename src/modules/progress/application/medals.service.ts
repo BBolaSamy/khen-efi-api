@@ -1,7 +1,7 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { DeliveredEvent } from '../../../platform/outbox/event';
 import { Outbox } from '../../../platform/outbox/outbox';
-import { Day } from '../../../shared/day';
+import { Day } from '../../../platform/time/day';
 import { ProgramsService } from '../../programs';
 import { MedalCondition, MedalDefinition, MedalFacts, newlyEarned } from '../domain/medals';
 import { DayClosed, DayMarkedNotice, MedalAwarded } from '../events';

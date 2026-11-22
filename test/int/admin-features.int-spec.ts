@@ -3,7 +3,7 @@ import { Prisma, PrismaClient } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 import { createApp } from '../../src/bootstrap';
 import { RateLimiter } from '../../src/platform/rate-limit/rate-limiter';
-import { cairoToday } from '../../src/shared/day';
+import { cairoToday } from '../../src/platform/time/day';
 import { signedInAccount } from './auth';
 import { asSystem, ownerClient, resetDatabase } from './db';
 import { CHURCH_ADMIN_PROJECT, clearEmulator, signedIn } from './firebase-tokens';

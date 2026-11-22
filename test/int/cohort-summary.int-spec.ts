@@ -8,7 +8,7 @@ import { UnitOfWork } from '../../src/platform/database/unit-of-work';
 import { Outbox } from '../../src/platform/outbox/outbox';
 import { OutboxWorker } from '../../src/platform/outbox/outbox.worker';
 import { RateLimiter } from '../../src/platform/rate-limit/rate-limiter';
-import { addDays, cairoToday, dayToDate } from '../../src/shared/day';
+import { addDays, cairoToday, dayToDate } from '../../src/platform/time/day';
 import { signedInAccount } from './auth';
 import { asSystem, ownerClient, resetDatabase } from './db';
 import { CHURCH_ADMIN_PROJECT, clearEmulator } from './firebase-tokens';

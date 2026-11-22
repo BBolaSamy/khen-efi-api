@@ -10,7 +10,7 @@ import { UnitOfWork } from '../../src/platform/database/unit-of-work';
 import { SystemWork } from '../../src/platform/database/system-work';
 import { Outbox } from '../../src/platform/outbox/outbox';
 import { OutboxWorker } from '../../src/platform/outbox/outbox.worker';
-import { addDays, cairoToday, dayToDate } from '../../src/shared/day';
+import { addDays, cairoToday, dayToDate } from '../../src/platform/time/day';
 import { signedInAccount } from './auth';
 import { asSystem, ownerClient, resetDatabase } from './db';
 import { http } from './http';

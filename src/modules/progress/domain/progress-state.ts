@@ -1,4 +1,4 @@
-import type { Day } from '../../../shared/day';
+import type { Day } from '../../../platform/time/day';
 import { EMPTY_STREAK, StreakState } from './streak';
 import { NO_TREE, TreeState } from './tree';
 

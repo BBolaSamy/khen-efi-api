@@ -1,4 +1,4 @@
-import { cairoToday, Day } from '../../../shared/day';
+import { cairoToday, Day } from '../../../platform/time/day';
 
 /** An item of the rule in force for a day (structurally a program item). */
 export interface ItemRule {

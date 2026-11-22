@@ -1,6 +1,6 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
-import { PeopleService } from '../../identity';
-import { SacramentRecorded, SacramentsService } from '../../notebook';
+import { IdentityService } from '../../identity';
+import { SacramentRecorded, NotebookService } from '../../notebook';
 import { CoreError } from '../../../platform/errors/core-error';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { CoreEventsService } from './core-events.service';
@@ -13,8 +13,8 @@ import { CoreEventsService } from './core-events.service';
 @Injectable()
 export class SacramentExchange implements OnModuleInit {
   constructor(
-    private readonly people: PeopleService,
-    private readonly sacraments: SacramentsService,
+    private readonly identity: IdentityService,
+    private readonly notebook: NotebookService,
     private readonly events: CoreEventsService,
     private readonly outbox: Outbox,
   ) {}
@@ -25,7 +25,7 @@ export class SacramentExchange implements OnModuleInit {
       'integration.sacrament-to-church-admin',
       async ({ tenantId, payload }) => {
         if (payload.source !== 'self' || !tenantId) return;
-        const personRef = await this.people.personRefOf(payload.profile_id);
+        const personRef = await this.identity.personRefOf(payload.profile_id);
         if (!personRef) return; // not a Church Admin person (a development profile)
         await this.events.send(tenantId, 'sacrament.recorded', {
           person_ref: personRef,
@@ -42,8 +42,8 @@ export class SacramentExchange implements OnModuleInit {
     personRef: string,
     dates: { kind: 'confession' | 'communion'; date: string }[],
   ): Promise<number> {
-    const profileId = await this.people.profileIdOf(tenantId, personRef);
+    const profileId = await this.identity.profileIdOf(tenantId, personRef);
     if (!profileId) throw new CoreError('person_not_synced');
-    return this.sacraments.recordFromChurchAdmin(tenantId, profileId, dates);
+    return this.notebook.recordSacramentsFromChurchAdmin(tenantId, profileId, dates);
   }
 }
