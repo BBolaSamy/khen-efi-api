@@ -12,6 +12,7 @@ import { WebhookRepository } from './infra/webhook.repository';
 import { ExternalEvents } from './application/external-events';
 import { IntegrationService } from './application/integration.service';
 import { ReconcileService } from './application/reconcile.service';
+import { PersonActivation } from './application/person-activation';
 import { SacramentExchange } from './application/sacrament-exchange';
 import { ServantPushes } from './application/servant-pushes';
 import { ReconcileRepository } from './infra/reconcile.repository';
@@ -33,6 +34,7 @@ import { SyncStateRepository } from './infra/sync-state.repository';
     ReconcileService,
     CoreEventsService,
     SacramentExchange,
+    PersonActivation,
     ExternalEvents,
     ServantPushes,
     WebhookRepository,

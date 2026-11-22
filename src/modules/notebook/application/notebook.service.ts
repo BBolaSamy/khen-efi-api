@@ -90,6 +90,11 @@ export class NotebookService {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
+  /** NOTEBOOK_STATS (the restore check): the church's latest marked day. */
+  latestDay(tenantId: string): Promise<string | null> {
+    return this.days.latestDay(tenantId);
+  }
+
   /** Confession and communion dates sent by Church Admin (S-060), for integration. */
   recordSacramentsFromChurchAdmin(
     ...args: Parameters<SacramentsService['recordFromChurchAdmin']>

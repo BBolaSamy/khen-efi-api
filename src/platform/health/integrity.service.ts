@@ -5,6 +5,7 @@ import { Db } from '../database/db';
 import { SystemWork } from '../database/system-work';
 import { UnitOfWork } from '../database/unit-of-work';
 import { CoreError } from '../errors/core-error';
+import { NOTEBOOK_STATS, NotebookStats } from '../ports/notebook-stats';
 
 export interface IntegrityReport {
   checkedAt: Date;
@@ -18,7 +19,8 @@ export interface IntegrityReport {
 
 /**
  * After a restore (S-078): row counts per table and the latest day, to compare with the same
- * report taken before. For an admin, counted in his church only, in system mode.
+ * report taken before. The counts are generic (every table with tenant_id, from the catalog);
+ * nothing here reads a module's rows. For an admin, counted in his church only, in system mode.
  */
 @Injectable()
 export class IntegrityService {
@@ -53,14 +55,16 @@ export class IntegrityService {
         );
         tables.push({ table: table_name, rows: Number(row?.n ?? 0) });
       }
-      const [latest] = await tx.$queryRaw<{ day: string | null }[]>`
-        SELECT to_char(max(day), 'YYYY-MM-DD') AS day FROM day_log WHERE tenant_id = ${tenantId}::uuid`;
+      // day_log is notebook's: its latest day comes through notebook's port.
+      const latestDay = await this.moduleRef
+        .get<NotebookStats>(NOTEBOOK_STATS, { strict: false })
+        .latestDay(tenantId);
       const [migration] = await tx.$queryRaw<{ name: string | null }[]>`
         SELECT max(migration_name) AS name FROM _prisma_migrations WHERE finished_at IS NOT NULL`;
       return {
         checkedAt: now,
         migration: migration?.name ?? null,
-        latestDay: latest?.day ?? null,
+        latestDay,
         tables,
       };
     });

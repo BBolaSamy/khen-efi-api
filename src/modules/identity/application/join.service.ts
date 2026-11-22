@@ -1,3 +1,4 @@
+import { ModuleRef } from '@nestjs/core';
 import { Inject, Injectable } from '@nestjs/common';
 import { SignedTokens } from '../../../platform/auth/signed-token';
 import { APP_CONFIG, AppConfig } from '../../../platform/config/config';
@@ -5,7 +6,7 @@ import { SystemWork } from '../../../platform/database/system-work';
 import { CoreError } from '../../../platform/errors/core-error';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { RateLimiter } from '../../../platform/rate-limit/rate-limiter';
-import { ChurchSettings } from '../../../platform/settings/church-settings';
+import { CHURCH_SETTINGS, ChurchSettingsReader } from '../../../platform/ports/church-settings';
 import { type Day, dateToDay, dayToDate } from '../../../platform/time/day';
 import { LinkRequested, ProfileLinked } from '../events';
 import { decideJoin } from '../domain/join';
@@ -62,8 +63,13 @@ export class JoinService {
     private readonly profiles: ProfilesService,
     private readonly outbox: Outbox,
     private readonly tokens: SignedTokens,
-    private readonly settings: ChurchSettings,
+    private readonly moduleRef: ModuleRef,
   ) {}
+
+  /** The church's settings are features' (design section 10), read through their port. */
+  private get settings(): ChurchSettingsReader {
+    return this.moduleRef.get<ChurchSettingsReader>(CHURCH_SETTINGS, { strict: false });
+  }
 
   async join(
     accountId: string,
