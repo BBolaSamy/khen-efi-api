@@ -5,7 +5,7 @@ stay on production's own machines: **real data is never moved to the staging ser
 
 | Drill | When | Where | Who runs it |
 | --- | --- | --- | --- |
-| Monthly restore | Once a month | A temporary container on the production server | core-infra's `restore-drill` job (`compose/backup/restore-drill.sh`) |
+| Monthly restore | The 2nd of each month, 03:00 Cairo, by itself | A throwaway database inside the backup container, on the production server | core-infra's `compose/backup/restore-drill.sh`, from cron |
 | Worst-case rebuild | Once before launch | A new production server built from Terraform and Ansible | By hand, following core-infra's README, "Restore a backup" |
 
 This page is what to compare and how. The backup, the restore and the job itself are
@@ -43,7 +43,11 @@ table of schema `public`, `SELECT count(*) FROM <table> WHERE tenant_id = $1`; t
 
 ## The monthly drill (automatic)
 
-1. The job downloads the latest dump from R2 and decrypts it on the production server.
+Every backup is encrypted to two public keys: the main backup key (its private half is
+offline, with two people) and a drill key whose private half is on the server, so the drill
+needs nobody. The owner chose this on 22 November 2026 (design section 16).
+
+1. The job downloads the latest dump from R2 and decrypts it with the drill key.
 2. It starts a temporary PostgreSQL 18 container with no published port and no volume, and
    restores the dump into it. It records how long the restore took.
 3. It compares the figures above between the live database and the copy:
@@ -54,7 +58,7 @@ table of schema `public`, `SELECT count(*) FROM <table> WHERE tenant_id = $1`; t
    | latest day | equal, or the live one is later by the hours since the dump |
    | rows per table | equal, except tables written since the dump (outbox, sessions, marks of today) |
 
-4. It removes the container and the decrypted file, then sends its heartbeat. A failed
+4. It removes the throwaway database and the decrypted file, then sends its heartbeat. A failed
    comparison sends no heartbeat, so the missing heartbeat raises the alert.
 5. Record the date, the backup file, the duration and the result in the operations log. A
    failed drill is an incident: the backup is not trusted until a drill passes.
