@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1
-
 # ---- build: install everything, generate the Prisma client, compile ----
 FROM node:22-alpine AS build
 WORKDIR /app

@@ -37,6 +37,20 @@ hosted CI (design section 15): `npm run ci` is the CI, run before every merge in
 It starts the local database and the Auth Emulator if they are not running, then runs
 `check:all`.
 
+## The whole pipeline
+
+`npm run pipeline` runs everything, infrastructure and backend, and ends with the hand-off for
+the app developers:
+
+1. core-infra's checks (`../core-infra/scripts/check.sh`; tools not installed run in containers)
+2. every backend check, then the end-to-end journey recorded into the Postman collection
+3. the Docker image, built for linux/amd64 as the servers run it
+4. `out/core-api-mobile-<date>-<commit>.zip`: the collection, its environments, the guide,
+   `openapi.json` and a `HANDOFF.md`
+
+Needs Node, Java 21 and Docker running. If it says the collection or the contract changed,
+commit `docs/api` and `openapi.json`.
+
 ## Release
 
 `npm run release -- staging` and `npm run release -- production`, from your own machine.
