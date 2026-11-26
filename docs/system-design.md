@@ -1047,7 +1047,7 @@ About 3 weeks until the notebook works on staging with one-command releases, and
 | OVHcloud VPS price by commitment length | To be read on the order page |
 | Firebase Auth free tier for Google and Apple sign-in | To be confirmed on the pricing page |
 | Apple sign-in required next to Google on iOS | Believed to be an App Store rule; to be confirmed before submission |
-| First release | `npm run release` and the server's `release.sh` passed tests with stand-ins for SSH and Docker only. The first real run on staging is the proof |
+| First release | The image and the server's deploy (migrations, switch, health, rollback) ran on real Docker on 26 November 2026; SSH to a real server and the staging machine itself are proven by the first release |
 | First Terraform run | Never run. VPS-1 is often out of stock, and the OVHcloud provider has a known issue where the first `apply` can report an error after the order went through |
 
 ## 22. Sources
