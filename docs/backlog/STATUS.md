@@ -1,7 +1,7 @@
 # Status
 
 The memory of the build. `/build` reads this first and updates it after every story.
-States: `todo`, `done`, `blocked`. A blocked story says what it waits for.
+States: `todo`, `done`, `blocked`, `dropped`. A blocked story says what it waits for; a dropped one says who dropped it and why.
 
 ## Waiting for the owner
 
@@ -9,10 +9,10 @@ Nothing here stops the build; these stories are skipped until the item arrives.
 
 | Item | Needed by | State |
 | --- | --- | --- |
-| E3traf source in `docs/reference/e3traf/` | Exact rules for S-016, S-019, S-020, S-022, S-056; S-026 cannot run without it | missing |
+| E3traf source in `docs/reference/e3traf/` | Not available (owner, 26 Nov 2026). The assumed rules are the owner's: complete day, streak, late marks, rule setters, tree, levels, medals, reminder times confirmed in `docs/assumptions.md` | settled |
 | Staging server, its secrets file and `RELEASE_STAGING_SSH` (`core-infra` I-01 to I-04) | The first real release (S-009); running S-077 | missing |
-| Firebase project for the makhdoum app | Real sign-in and push outside the emulator (S-011, S-039) | missing |
-| `coreEvents` function agreed with Church Admin | Real delivery in S-059 to S-061 | missing |
+| Firebase projects for staging and production (the owner creates both, with Google and Apple sign-in) | Their project ids in `client_app`; the makhdoum service account in `fcm_service_account_json` of the secrets file (S-011, S-039) | owner creating |
+| `coreEvents` function and the Integration API calls on Church Admin's side (built by our team) | Real delivery in S-059 to S-061; guides in `docs/church-admin-sync.md` and `docs/church-admin-events.md` | our team to build |
 
 ## Needs a human read
 
@@ -71,7 +71,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-023 | done | local | Same builder as the day's progress block |
 | S-024 | done | local | Church Admin side of the exchange comes with S-060 |
 | S-025 | done | local | Grace window 24h until the owner confirms (assumptions 1, 55) |
-| S-026 | blocked |  | Waits for E3traf's source in docs/reference/e3traf (tree.ts, law.ts, badges.ts, followup.ts) and recorded histories with E3traf's results |
+| S-026 | dropped |  | The owner has no E3traf source (26 Nov 2026); there is nothing to compare with. The assumed rules became the owner's (assumptions marked `owner, 26 Nov 2026`) |
 | S-030 | done | local | Needs PHONE_HMAC_KEY on each server (stable: changing it breaks matching) |
 | S-031 | done | local | Pure function; used by linking (S-032) once people are synced (S-050) |
 | S-032 | done | local | Join church = INTEGRATION_TENANT_ID (#90); 5 tries/account/day (#89); linked profiles only by review (#91) |
