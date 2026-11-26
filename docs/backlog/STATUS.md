@@ -10,7 +10,7 @@ Nothing here stops the build; these stories are skipped until the item arrives.
 | Item | Needed by | State |
 | --- | --- | --- |
 | E3traf source in `docs/reference/e3traf/` | Exact rules for S-016, S-019, S-020, S-022, S-056; S-026 cannot run without it | missing |
-| Staging server and deploy key (`core-infra` I-01 to I-06) | The deploy half of S-009; running S-077 | missing |
+| Staging server, its secrets file and `RELEASE_STAGING_SSH` (`core-infra` I-01 to I-04) | The first real release (S-009); running S-077 | missing |
 | Firebase project for the makhdoum app | Real sign-in and push outside the emulator (S-011, S-039) | missing |
 | `coreEvents` function agreed with Church Admin | Real delivery in S-059 to S-061 | missing |
 
@@ -21,6 +21,7 @@ when green; they are listed here so a person reads them afterwards.
 
 | PR | Story | Why |
 | --- | --- | --- |
+| local (design 1.4) | S-009 | Release path: scripts/release.sh, core-infra compose/release/release.sh (migrations, switch, health, rollback) |
 | local (design 1.3) | item reminders | Item reminders by push (design 13, 26 Nov 2026): an hourly job across every profile of each church in system mode; ports OPEN_ITEMS and NOTIFICATION_TEXTS.reminderTimes |
 | local (design 1.2) | conformance | One service per module, ports CHURCH_SETTINGS, NOTEBOOK_STATS, NOTIFICATION_TEXTS; src layout check |
 | local (S-001) | S-001 | Adds src/platform (config, database client, health) |
@@ -45,15 +46,15 @@ when green; they are listed here so a person reads them afterwards.
 
 | Story | State | PR | Note |
 | --- | --- | --- | --- |
-| S-001 | done | local | Dockerfile written but not built here (no Docker on this machine); first CI run in S-009 builds it |
+| S-001 | done | local | Dockerfile written but not built here (no Docker on this machine); the first release builds it on staging. prisma CLI moved to dependencies so migrations run inside the image |
 | S-002 | done | local | boundaries.config.json mirrors section 5; checker unit-tested (12 cases) |
 | S-003 | done | local | Migration diffed against schema.prisma with no drift; core_app owns nothing |
 | S-004 | done | local | RLS proven on one pooled connection; read by a human before relying on it |
 | S-005 | done | local | Redaction covered by unit test; Sentry wired, inactive without SENTRY_DSN |
-| S-006 | done | local | Workflow written; first real CI run happens once the repo is on GitHub |
+| S-006 | done | local | The checks run locally as `npm run ci` (design 1.4: no hosted CI) |
 | S-007 | done | local | SKIP LOCKED proven with two concurrent drains; retry and final failure covered |
 | S-008 | done | local | Advisory lock proven with two instances; sample job daily-check at 03:00 Cairo |
-| S-009 | todo | | |
+| S-009 | done | local | Local CI and release (design 1.4, 26 Nov 2026): `npm run ci`, `npm run release`, docs/release.md; tested with stand-ins for SSH and Docker, first real release waits for the staging server. Branch protection waits for the push |
 | S-010 | done | local | Needs AUTH_TOKEN_SECRET on each server and the real Firebase project ids in client_app |
 | S-011 | done | local | Tested against the real Auth Emulator; real projects need the Firebase project ids in client_app |
 | S-012 | done | local | Stage and program appear once S-013 registers its facet |
@@ -109,6 +110,6 @@ when green; they are listed here so a person reads them afterwards.
 | S-074 | done | local | Level carried over (#141); foreign personal rule ends today (#142) |
 | S-075 | done | local | Confirmation = first name (#143); erasers per module (#144) |
 | S-076 | done | local | Limits in config; routes.md + check; 403 sweep; audit in docs/security.md (#146) |
-| S-077 | done | local | Script, seed, local results and query fixes done; the k6 run on staging waits for S-009 (#147) |
+| S-077 | done | local | Script, seed, local results and query fixes done; the k6 run waits for the first staging release (#147) |
 | S-078 | done | local | Integrity report per church (#148); docs/restore.md: monthly drill on the production server (core-infra job), never on staging (design 16) |
 | S-079 | done | local | Webhook on client_app (#149); same sender, target per delivery |

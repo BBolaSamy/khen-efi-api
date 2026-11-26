@@ -1,0 +1,85 @@
+# Release (S-009)
+
+CI and deploy run on your own machine (design section 15, version 1.4). There is no hosted CI
+and no image registry. Two commands:
+
+| Command | What it does |
+| --- | --- |
+| `npm run ci` | Every check, before each merge into `staging` |
+| `npm run release -- <staging\|production>` | Ships a commit to a server |
+
+The server's half is `core-infra`'s `compose/release/release.sh`, installed at
+`/opt/core/release/release.sh` by the playbook.
+
+## Once, before the first release
+
+1. The server is set up by `core-infra`'s README (Terraform, then Ansible). The secrets file
+   (`secrets.staging.yml`) holds the API's secrets too: `auth_token_secret` and
+   `phone_hmac_key` at least. Ansible writes them to `/opt/core/api.env`; a release never
+   carries secrets.
+2. In this repository's `.env` (ignored by git):
+
+   ```
+   RELEASE_STAGING_SSH=deploy@<staging ip or host>
+   RELEASE_PRODUCTION_SSH=deploy@<production ip or host>
+   ```
+
+   `ssh deploy@<host>` must work without a password prompt (your key in `deploy_public_keys`,
+   or a restricted key in `release_public_keys`).
+3. After the first release, register the real Firebase project ids in `client_app` (see the
+   README, "Client apps").
+
+Your machine needs Node, Java 21 (the Auth Emulator) and `git`. It does not need Docker: the
+staging server builds the image.
+
+## Before each merge: `npm run ci`
+
+Runs `check:all` (lint, typecheck, unit, boundaries, OpenAPI, routes, breaking changes, schema,
+integration, end to end). Starts the local database and the Auth Emulator if they are not
+running and stops them after. Merge into `staging` only when it passes.
+
+## Staging: `npm run release -- staging`
+
+1. Takes the tip of your local `staging` branch. If staging already runs it, stops.
+2. Checks it out clean in a temporary folder, runs `npm ci` and every check there, with the
+   contract compared against the commit staging runs now (`OPENAPI_BASE_REF`). Your
+   uncommitted work never reaches a server.
+3. Sends the commit's source (`git archive`) over SSH; the server builds `core-api:<sha>`.
+4. The server deploys it:
+   - migrations as a one-off container (`core_owner`);
+   - `api` is recreated on the new image;
+   - `/health` must answer with the new version and `database: up` within a minute.
+
+   If the migrations or the health check fail, the previous image runs again and the command
+   fails.
+
+## Production: `npm run release -- production`
+
+1. Merge `staging` into `main` first.
+2. The script looks for the staging release whose code is exactly `main`'s (same tree), and
+   refuses if there is none: production only gets what staging ran.
+3. It shows the commit and what production runs now, and waits for you to type `production`.
+4. It copies that same image from staging to production through your machine. No rebuild.
+5. Same deploy as staging.
+
+## Rollback
+
+```bash
+npm run release -- history staging          # every release, oldest first
+npm run release -- rollback staging <sha>
+npm run release -- rollback production <sha>   # asks for "production" again
+```
+
+Each server keeps the last five images. Migrations are written to stay compatible with the
+previous release (add before remove), so a rollback needs no database change. Practise one
+rollback on staging before launch (design section 20).
+
+## When it fails
+
+| Message | Meaning |
+| --- | --- |
+| `RELEASE_STAGING_SSH is not set` | Add it to `.env` |
+| `main's code was never released on staging` | Release staging, then merge into `main` again |
+| `migrations failed; nothing was switched` | Read the output above it; the old version still runs |
+| `did not answer /health` | The new version started badly; the old one runs again. `ssh <host> 'cd /opt/core && docker compose logs api --tail 200'` |
+| `API_IMAGE=...: clear api_image in group_vars` | Someone pinned an image in Ansible; clear it and run the playbook with `--tags app` |

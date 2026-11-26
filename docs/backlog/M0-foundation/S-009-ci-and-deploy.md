@@ -5,18 +5,30 @@
 | Milestone | M0-foundation |
 | Module | platform |
 | Depends on | S-001, core-infra I-05 |
-| Design | section 15 (pipeline and branches) |
+| Design | section 15 (pipeline and branches), version 1.4: local scripts, no hosted CI |
 
-**As a developer, I merge into `staging` and see my change on the staging server without doing anything else.**
+**As a developer, I run one command and see the `staging` branch on the staging server.**
+
+Changed on 26 November 2026: the hosted CI's free minutes ran out, so CI and deploy are scripts
+on the owner's machine. There is no GitHub Actions workflow and no registry.
 
 ## Backend
-- [ ] Pull request workflow: lint, typecheck, unit tests, integration tests with a PostgreSQL service, boundary check, OpenAPI check, and a trial of all migrations on an empty database.
-- [ ] Push to `staging`: build the image once, tag it with the commit SHA, push to GitHub Container Registry, deploy over SSH with the script from `core-infra`.
-- [ ] Deploy runs migrations as a one-off container before switching `api`, then checks `/health`; a failed health check leaves the previous version running and fails the workflow.
-- [ ] Push to `main`: after manual approval of the `production` environment, deploy the image that was built for the same code on `staging`. No rebuild.
-- [ ] `docs/rollback.md`: redeploy a previous image tag.
-- [ ] `staging` is the default branch; `staging` and `main` are protected.
+- [x] `npm run ci`: lint, typecheck, unit tests, integration tests on PostgreSQL, end to end,
+      boundary check, OpenAPI and breaking-change checks, and the migrations against the schema.
+      Starts the local database and the Auth Emulator if needed.
+- [x] `npm run release -- staging`: every check again on a clean checkout of the tip of
+      `staging`; the server builds the image from the commit's source and tags it with the sha.
+- [x] The deploy runs migrations as a one-off container before switching `api`, then checks
+      `/health` (new version, database up); a failure keeps or restores the previous version
+      and fails the command.
+- [x] `npm run release -- production`: after typed approval, deploys the image staging built for
+      the same code (same tree as `main`). No rebuild.
+- [x] `docs/release.md`: checks, release, rollback to a previous sha.
+- [ ] `staging` is the default branch; `staging` and `main` are protected (GitHub settings,
+      once the repositories are pushed).
 ## App
 - None.
 ## Notes
-- Needs from the owner: GitHub Environments `staging` and `production` with their secrets, and the deploy key installed on the server.
+- Needs from the owner: the staging server (core-infra I-01 to I-04), its secrets file with the
+  API's secrets, and `RELEASE_STAGING_SSH` in `.env`.
+- Tested with stand-ins for SSH and Docker only; the first real release on staging is the proof.
