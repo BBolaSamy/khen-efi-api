@@ -1,5 +1,8 @@
 # ---- build: install everything, generate the Prisma client, compile ----
-FROM node:22-alpine AS build
+# Node 22 on Alpine, pinned by digest: the same base on every build, and a build needs no
+# registry lookup when it is already cached. Update by pulling node:22-alpine and copying its digest.
+ARG NODE_IMAGE=node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+FROM ${NODE_IMAGE} AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY db/schema.prisma db/schema.prisma
@@ -9,7 +12,7 @@ COPY src src
 RUN npm run build && npm prune --omit=dev
 
 # ---- runtime: compiled code, production dependencies, non-root ----
-FROM node:22-alpine AS runtime
+FROM ${NODE_IMAGE} AS runtime
 ENV NODE_ENV=production PORT=3000 TZ=Africa/Cairo
 WORKDIR /app
 RUN apk add --no-cache openssl tzdata
