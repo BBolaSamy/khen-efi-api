@@ -26,6 +26,15 @@ export class DayLogRepository {
     return row._max.day ? dateToDay(row._max.day) : null;
   }
 
+  /** The marks of these profiles on one day; a profile with no row has none. */
+  async marksOn(profileIds: string[], day: Day): Promise<Map<string, Marks>> {
+    const rows = await this.db.client.dayLog.findMany({
+      where: { profileId: { in: profileIds }, day: dayToDate(day) },
+      select: { profileId: true, marks: true },
+    });
+    return new Map(rows.map((r) => [r.profileId, r.marks as Marks]));
+  }
+
   async find(profileId: string, day: Day): Promise<DayLogRecord | null> {
     const row = await this.db.client.dayLog.findUnique({
       where: { profileId_day: { profileId, day: dayToDate(day) } },

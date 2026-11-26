@@ -12,6 +12,8 @@ export const KINDS = {
   level_changed: { time: null },
   communion_reminder: { time: '12:00' },
   confession_reminder: { time: '12:00' },
+  /** All the item reminders at once; each item's time is set apart (item-reminders.ts). */
+  item_reminder: { time: null },
 } as const satisfies Record<string, { time: string | null }>;
 
 export type Kind = keyof typeof KINDS;

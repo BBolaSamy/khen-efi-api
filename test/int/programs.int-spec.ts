@@ -27,7 +27,7 @@ describe('S-013 program of a stage', () => {
 
   const programOf = (stage: string) => owner.program.findUniqueOrThrow({ where: { stage } });
 
-  it('seeds one program per stage, each with valid versions 1, 2 and 3', async () => {
+  it('seeds one program per stage, each with valid versions 1 to 4', async () => {
     const programs = await owner.program.findMany({ include: { versions: true } });
     expect(programs.map((p) => p.stage).sort()).toEqual([
       'prep',
@@ -37,8 +37,13 @@ describe('S-013 program of a stage', () => {
       'university',
     ]);
     for (const program of programs) {
-      expect(program.versions.map((v) => v.version).sort()).toEqual([1, 2, 3]);
+      // Version 4 (26 November 2026): a push reminder time per item (design section 13).
+      expect(program.versions.map((v) => v.version).sort()).toEqual([1, 2, 3, 4]);
       program.versions.forEach((v) => parseDefinition(v.definition));
+      const v4 = parseDefinition(program.versions.find((v) => v.version === 4)?.definition);
+      expect(v4.items.find((i) => i.key === 'prayer_prime')?.reminder_time).toBe('06:00');
+      expect(v4.items.find((i) => i.key === 'metanoia')?.reminder_time).toBeNull();
+      expect(v4.notifications?.item_reminder).toBeTruthy();
       const definition = parseDefinition(program.versions.find((v) => v.version === 2)?.definition);
       expect(definition.tree).toMatchObject({
         branch_every_complete_days: 30,
@@ -73,13 +78,14 @@ describe('S-013 program of a stage', () => {
       id: program.id,
       stage: 'primary',
       skin: 'skin_primary',
-      version: 3,
+      version: 4,
     });
     expect(res.body.items[0]).toEqual({
       key: 'prayer_prime',
       type: 'check',
       target: 1,
       core: true,
+      reminder_time: '06:00',
     });
     expect(res.body.streak.milestones).toEqual({ first: [5, 15, 25], every: 10 });
     const etag = res.headers.etag as string;

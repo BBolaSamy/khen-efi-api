@@ -1649,6 +1649,124 @@
         ]
       }
     },
+    "/v1/profiles/{profileId}/item-reminders": {
+      "get": {
+        "operationId": "Inbox_itemReminders",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemRemindersDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "notifications"
+        ]
+      },
+      "put": {
+        "operationId": "Inbox_setItemReminders",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetItemRemindersDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemRemindersDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
     "/v1/cohorts/{cohortId}/link-requests": {
       "get": {
         "operationId": "LinkRequests_list",
@@ -4066,6 +4184,12 @@
             "type": "boolean",
             "example": true,
             "description": "Core items decide whether a day is complete"
+          },
+          "reminder_time": {
+            "type": "string",
+            "nullable": true,
+            "example": "06:00",
+            "description": "The stage's default push reminder time, Cairo on the hour (version 4); absent or null: none. The profile's own time is in GET .../item-reminders"
           }
         },
         "required": [
@@ -4768,7 +4892,8 @@
               "rule_changed",
               "level_changed",
               "communion_reminder",
-              "confession_reminder"
+              "confession_reminder",
+              "item_reminder"
             ],
             "example": "medal"
           },
@@ -4856,7 +4981,8 @@
               "rule_changed",
               "level_changed",
               "communion_reminder",
-              "confession_reminder"
+              "confession_reminder",
+              "item_reminder"
             ],
             "example": "tree_reminder"
           },
@@ -4902,6 +5028,95 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PreferenceDto"
+            }
+          }
+        },
+        "required": [
+          "op_id",
+          "items"
+        ]
+      },
+      "ItemReminderViewDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "prayer_prime"
+          },
+          "enabled": {
+            "type": "boolean",
+            "example": true
+          },
+          "time": {
+            "type": "string",
+            "nullable": true,
+            "example": "06:00",
+            "description": "When it goes out; null when neither the stage nor the profile set a time"
+          },
+          "default_time": {
+            "type": "string",
+            "nullable": true,
+            "example": "06:00",
+            "description": "The stage's time"
+          }
+        },
+        "required": [
+          "key",
+          "enabled",
+          "time",
+          "default_time"
+        ]
+      },
+      "ItemRemindersDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemReminderViewDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "ItemReminderDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "prayer_prime",
+            "description": "An item of the profile's stage"
+          },
+          "enabled": {
+            "type": "boolean",
+            "example": true
+          },
+          "time": {
+            "type": "string",
+            "nullable": true,
+            "example": "06:00",
+            "description": "Cairo time on the hour. In a change, null goes back to the stage time and an absent time keeps the current one"
+          }
+        },
+        "required": [
+          "key",
+          "enabled"
+        ]
+      },
+      "SetItemRemindersDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "description": "Client-made UUID"
+          },
+          "items": {
+            "description": "Only the items to change",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemReminderDto"
             }
           }
         },

@@ -6,6 +6,11 @@ export interface ProgramItem {
   target: number;
   /** Core items decide whether a day is complete. */
   core: boolean;
+  /**
+   * When the push reminder for this item goes out by default, "HH:00" Cairo (version 4);
+   * null or absent: no reminder unless the profile sets a time. Design section 13.
+   */
+  reminder_time?: string | null;
 }
 
 export interface ProgramDefinition {
@@ -30,6 +35,8 @@ export interface ProgramDefinition {
 }
 
 const KEY = /^[a-z][a-z0-9_]{0,40}$/;
+/** A reminder time: a whole hour in Cairo, as every timed notification (design section 13). */
+export const HOUR = /^([01]\d|2[0-3]):00$/;
 
 function fail(message: string): never {
   throw new Error(`Invalid program definition: ${message}`);
@@ -63,6 +70,10 @@ export function parseDefinition(raw: unknown): ProgramDefinition {
     if (!positiveInt(item.target)) fail(`bad target for ${item.key}`);
     if (item.type === 'check' && item.target !== 1) fail(`a check item has target 1: ${item.key}`);
     if (typeof item.core !== 'boolean') fail(`core must be true or false: ${item.key}`);
+    const time = item.reminder_time;
+    if (time !== undefined && time !== null && (typeof time !== 'string' || !HOUR.test(time))) {
+      fail(`reminder_time of ${item.key} must be HH:00`);
+    }
   }
   if (!d.items.some((i) => i.core)) fail('at least one item must be core');
 

@@ -1,7 +1,7 @@
 # Design conformance
 
 How `core-api` maps to `docs/system-design.md`, section by section, and what keeps it that way.
-Checked against design version 1.2 on 22 November 2026. When the design changes, update this
+Checked against design version 1.3 on 26 November 2026. When the design changes, update this
 page in the same pull request as the code.
 
 ## Shape: a modular monolith (sections 3, 4, 5, 19)
@@ -68,7 +68,8 @@ forbids.
 | `ports/church-settings` (`CHURCH_SETTINGS`) | features | identity (minimum study year, 7) |
 | `ports/notebook-reader`, `ports/notebook-rules` | notebook | supervision (follower reads, set rule, 9) |
 | `ports/notebook-stats` (`NOTEBOOK_STATS`) | notebook | platform's integrity report (16) |
-| `ports/notification-texts` (`NOTIFICATION_TEXTS`) | programs | notifications (texts are stage data, 13 and 14) |
+| `ports/notification-texts` (`NOTIFICATION_TEXTS`) | programs | notifications (texts and default item reminder times are stage data, 13 and 14) |
+| `ports/item-reminders` (`OPEN_ITEMS`) | notebook | notifications (today's unfinished items, for the item reminders, 13) |
 | `ports/notification-request` (event `notification.requested`) | published by programs for notebook and progress reminders | notifications |
 
 ## Events (section 5)
@@ -97,7 +98,7 @@ the fields it reads locally (the "notice" pattern); the type string is the contr
 | 10 Features and settings | `features` (catalog, settings, guard registered globally; `@FeatureKey` is platform's) |
 | 11 API | `docs/routes.md` (generated), `openapi.json`, `docs/api/` (Postman) |
 | 12 Church Admin integration, `coreEvents` | `integration`; `docs/church-admin-sync.md`, `docs/church-admin-events.md` |
-| 13 Notifications and jobs (00:00, 20:00, Sunday 12:00 Cairo) | `notifications`; jobs in `notebook`, `progress`, `integration` with `@CairoCron` |
+| 13 Notifications and jobs (every hour item reminders, 00:00, 20:00, Sunday 12:00 Cairo); every reminder a push | `notifications` (`application/item-reminders.ts`); jobs in `notebook`, `progress`, `integration` with `@CairoCron` |
 | 15 Jobs inside the service, heartbeats, health | `platform/jobs`, `platform/health` |
 | 16 Restore | `docs/restore.md` (the monthly drill runs by itself on the production server with the drill key; core-infra's job) |
 | 17 Security, rate limits, load | `docs/security.md`, `docs/load-test.md` |

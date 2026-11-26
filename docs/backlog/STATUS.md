@@ -21,6 +21,8 @@ when green; they are listed here so a person reads them afterwards.
 
 | PR | Story | Why |
 | --- | --- | --- |
+| local (design 1.3) | item reminders | Item reminders by push (design 13, 26 Nov 2026): an hourly job across every profile of each church in system mode; ports OPEN_ITEMS and NOTIFICATION_TEXTS.reminderTimes |
+| local (design 1.2) | conformance | One service per module, ports CHURCH_SETTINGS, NOTEBOOK_STATS, NOTIFICATION_TEXTS; src layout check |
 | local (S-001) | S-001 | Adds src/platform (config, database client, health) |
 | local (S-003) | S-003 | First RLS policies, runtime role check, system mode setting |
 | local (S-040) | S-040 | RLS policies on inbox_item and notification_pref |

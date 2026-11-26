@@ -1,6 +1,8 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { FEATURE_GATE, FeatureGate } from '../../../platform/ports/feature-gate';
+import { NOTIFICATION_TEXTS, NotificationTexts } from '../../../platform/ports/notification-texts';
+import { effectiveItemReminders, ItemPref, ItemReminder } from '../domain/item-reminders';
 import { CoreError } from '../../../platform/errors/core-error';
 import { PayloadOf } from '../../../platform/outbox/event';
 import { Outbox } from '../../../platform/outbox/outbox';
@@ -182,6 +184,51 @@ export class NotificationsService implements OnModuleInit {
 
   async preferences(profileId: string): Promise<Preference[]> {
     return effectivePrefs(await this.prefs.stored(profileId));
+  }
+
+  /** The stage's items and default times (NOTIFICATION_TEXTS, provided by programs). */
+  private texts(): NotificationTexts {
+    return this.moduleRef.get<NotificationTexts>(NOTIFICATION_TEXTS, { strict: false });
+  }
+
+  /** Each item of the profile's stage with its reminder: on or off, and when. */
+  async itemReminders(profileId: string): Promise<ItemReminder[]> {
+    const items = (await this.texts().reminderTimes(profileId)).map((i) => ({
+      key: i.key,
+      defaultTime: i.time,
+    }));
+    const prefs =
+      (await this.prefs.itemPrefs([profileId])).get(profileId) ?? new Map<string, ItemPref>();
+    return effectiveItemReminders(items, prefs);
+  }
+
+  /** Only the items sent change. A null time goes back to the stage's time. */
+  async setItemReminders(
+    tenantId: string,
+    profileId: string,
+    changes: { key: string; enabled: boolean; time?: string | null }[],
+  ): Promise<ItemReminder[]> {
+    const offered = new Set((await this.texts().reminderTimes(profileId)).map((i) => i.key));
+    const problems = changes
+      .filter((c) => !offered.has(c.key))
+      .map((c) => `${c.key} is not an item of the profile's stage`);
+    if (problems.length > 0) {
+      throw new CoreError('validation_failed', 'Some reminders are invalid', {
+        fields: [{ field: 'items', problems }],
+      });
+    }
+    const stored =
+      (await this.prefs.itemPrefs([profileId])).get(profileId) ?? new Map<string, ItemPref>();
+    await this.prefs.saveItems(
+      tenantId,
+      profileId,
+      changes.map((c) => ({
+        key: c.key,
+        enabled: c.enabled,
+        time: c.time === undefined ? (stored.get(c.key)?.time ?? null) : c.time,
+      })),
+    );
+    return this.itemReminders(profileId);
   }
 
   async setPreferences(

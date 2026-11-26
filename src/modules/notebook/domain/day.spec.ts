@@ -7,6 +7,7 @@ import {
   isDayComplete,
   isEditable,
   ItemRule,
+  openItems,
 } from './day';
 
 const rule: ItemRule[] = [
@@ -76,5 +77,14 @@ describe('a mark', () => {
 
   it('refuses an item that is not in the rule', () => {
     expect(applyMark(rule, {}, 'psalm', 1)).toBeNull();
+  });
+
+  it('reminds only of the items still below their target (design section 13)', () => {
+    expect(openItems(rule, {}).map((i) => i.key)).toEqual(['prayer_prime', 'bible', 'metanoia']);
+    expect(openItems(rule, { prayer_prime: 1, bible: 1 }).map((i) => i.key)).toEqual([
+      'bible',
+      'metanoia',
+    ]);
+    expect(openItems(rule, { prayer_prime: 1, bible: 2, metanoia: 12 })).toEqual([]);
   });
 });

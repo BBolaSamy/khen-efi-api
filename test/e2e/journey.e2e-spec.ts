@@ -607,6 +607,42 @@ describe('M1 end to end', () => {
       expect(read.body.read_at).not.toBeNull();
     });
 
+    it('reads and changes the push reminder of each item', async () => {
+      const reminders = await api.call('readItemReminders', {
+        example: "Every item at the stage's time",
+        params: { profile_id: mina.id },
+      });
+      expect(reminders.body.items).toContainEqual({
+        key: 'prayer_prime',
+        enabled: true,
+        time: '06:00',
+        default_time: '06:00',
+      });
+      const changed = await api.call('setItemReminders', {
+        example: 'Bible at 07:00, sext off',
+        params: { profile_id: mina.id },
+        body: {
+          op_id: randomUUID(),
+          items: [
+            { key: 'bible', enabled: true, time: '07:00' },
+            { key: 'prayer_sext', enabled: false },
+          ],
+        },
+      });
+      expect(changed.body.items).toContainEqual({
+        key: 'bible',
+        enabled: true,
+        time: '07:00',
+        default_time: '21:00',
+      });
+      const refused = await api.call('setItemReminders', {
+        example: '422 an item the stage does not offer',
+        params: { profile_id: mina.id },
+        body: { op_id: randomUUID(), items: [{ key: 'psalm', enabled: true }] },
+      });
+      expect(refused.status).toBe(422);
+    });
+
     it('reads and changes notification preferences', async () => {
       const prefs = await api.call('readPrefs', {
         example: 'Defaults: every kind on',

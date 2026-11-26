@@ -18,6 +18,20 @@ export class RuleVersionRepository {
     return rows.map((r) => this.toRecord(r));
   }
 
+  /** Every personal rule version of these profiles, by profile (the reminders job). */
+  async listMany(profileIds: string[]): Promise<Map<string, RuleVersionRecord[]>> {
+    const rows = await this.db.client.ruleVersion.findMany({
+      where: { profileId: { in: profileIds } },
+    });
+    const byProfile = new Map<string, RuleVersionRecord[]>();
+    for (const row of rows) {
+      const list = byProfile.get(row.profileId) ?? [];
+      list.push(this.toRecord(row));
+      byProfile.set(row.profileId, list);
+    }
+    return byProfile;
+  }
+
   async byId(id: string): Promise<RuleVersionRecord | null> {
     const row = await this.db.client.ruleVersion.findUnique({ where: { id } });
     return row ? this.toRecord(row) : null;
