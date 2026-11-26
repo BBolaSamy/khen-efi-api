@@ -5,6 +5,7 @@
 #
 #   npm run ci
 #   OPENAPI_BASE_REF=<sha> npm run ci     # compare the contract with that commit (release does)
+#   bash scripts/ci.sh check:all postman:record   # other npm scripts, same database and emulator
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -46,5 +47,9 @@ if ! port_open 9099; then
   wait_for 9099 "the Auth Emulator" 90
 fi
 
-npm run check:all
-echo "ci: every check passed"
+[ "$#" -gt 0 ] || set -- check:all
+for script in "$@"; do
+  echo "ci: npm run $script"
+  npm run "$script"
+done
+echo "ci: passed ($*)"

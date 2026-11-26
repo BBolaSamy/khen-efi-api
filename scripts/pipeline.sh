@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# The whole local pipeline, infrastructure and backend, in one command (design section 15:
+# no hosted CI). The end product is the hand-off for the app developers: the Postman
+# collection with real recorded responses, its environments, the guide and openapi.json,
+# zipped in out/.
+#
+#   npm run pipeline
+#
+# Stages, each must pass before the next:
+#   1. infra    core-infra's scripts/check.sh (Terraform, Ansible, Compose, shellcheck)
+#   2. backend  every check of `npm run ci`, then the end-to-end journey recorded into the
+#               Postman collection (npm run postman:record), on the same database and emulator
+#   3. image    the Docker image built for linux/amd64, as the servers run it
+#   4. package  out/core-api-mobile-<date>-<commit>.zip
+#
+# Needs Node, Java 21 (the Auth Emulator) and Docker running. core-infra is expected next to
+# this repository; set CORE_INFRA_DIR to point elsewhere.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PATH="$PATH:$HOME/.docker/bin:/Applications/Docker.app/Contents/Resources/bin"
+
+INFRA="${CORE_INFRA_DIR:-../core-infra}"
+started_at=$SECONDS
+timings=()
+
+die() {
+  printf '\npipeline: %s\n' "$*" >&2
+  exit 1
+}
+stage() {
+  printf '\n==================== %s ====================\n' "$*"
+  stage_started=$SECONDS
+}
+stage_done() { timings+=("$1 $((SECONDS - stage_started))s"); }
+
+[ -x "$INFRA/scripts/check.sh" ] || die "core-infra not found at $INFRA (set CORE_INFRA_DIR)"
+command -v docker >/dev/null 2>&1 || die "Docker is not installed"
+docker info >/dev/null 2>&1 || die "Docker is not running: open Docker Desktop and try again"
+
+commit="$(git rev-parse --short HEAD)"
+version="$(git rev-parse HEAD)"
+if [ -n "$(git status --porcelain -- . ':!docs/api' ':!openapi.json')" ]; then
+  commit="$commit-dirty"
+  version="$version-dirty"
+fi
+
+stage "1/4 infra (core-infra)"
+bash "$INFRA/scripts/check.sh"
+stage_done infra
+
+stage "2/4 backend: every check, then the Postman collection"
+bash scripts/ci.sh check:all postman:record
+stage_done backend
+
+stage "3/4 image (linux/amd64)"
+docker build --platform linux/amd64 -t core-api:pipeline --build-arg "APP_VERSION=$version" .
+stage_done image
+
+stage "4/4 package for the app developers"
+out="out/core-api-mobile-$(date +%Y%m%d)-$commit"
+rm -rf "$out" "$out.zip"
+mkdir -p "$out"
+cp docs/api/core-api.postman_collection.json docs/api/local.postman_environment.json \
+  docs/api/staging.postman_environment.json docs/api/README.md openapi.json "$out/"
+cat >"$out/HANDOFF.md" <<EOF
+# Core API for the app developers
+
+Commit \`$version\`, built $(date -u +%Y-%m-%dT%H:%MZ) by \`npm run pipeline\`: every check
+passed and every example in the collection is a real response recorded from the end-to-end
+journey.
+
+| File | Use |
+| --- | --- |
+| \`core-api.postman_collection.json\` | Import into Postman: every request, grouped by flow, with recorded responses |
+| \`staging.postman_environment.json\` | Base URL and variables for the staging server |
+| \`local.postman_environment.json\` | The same for a backend running on your own machine |
+| \`README.md\` | The guide: sign-in, profiles, the notebook, offline marks, errors, the generated client |
+| \`openapi.json\` | The contract. Generate the Dart client into \`core_domain\` from this file |
+
+Until the staging server is up, a Postman mock server made from this collection answers with
+the recorded examples (Postman: the collection's menu, "Mock collection").
+EOF
+name="$(basename "$out")"
+(cd out && zip -qr "$name.zip" "$name")
+rm -rf "$out"
+stage_done package
+
+printf '\n==================== done in %ss ====================\n' "$((SECONDS - started_at))"
+printf '  %s\n' "${timings[@]}"
+printf '\nHand-off: %s\n' "$PWD/$out.zip"
+if [ -n "$(git status --porcelain -- docs/api openapi.json)" ]; then
+  printf 'The collection or the contract changed: commit docs/api and openapi.json.\n'
+fi

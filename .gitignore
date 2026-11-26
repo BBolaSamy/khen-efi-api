@@ -11,3 +11,6 @@ coverage/
 
 # Load test sessions (S-077): generated, secret-bearing.
 load/tokens.csv
+
+# npm run pipeline: the hand-off zip for the app developers.
+out/

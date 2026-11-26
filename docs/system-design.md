@@ -838,6 +838,8 @@ CI and deploy run as scripts on the owner's machine (decided 26 November 2026, w
 4. **Release to production (`npm run release -- production`):** only code already released on staging: the script finds the staging release whose code is exactly `main`'s, asks the owner to type `production`, and copies that same image from staging to production through the owner's machine. No rebuild.
 5. **Rollback (`npm run release -- rollback <env> <sha>`):** deploy an earlier image; each server keeps the last five. Migrations are written to stay compatible with the previous release (add before remove), so rolling back needs no database rollback.
 
+`npm run pipeline` runs the whole chain short of a release: `core-infra`'s checks (missing tools run in containers), every backend check, the end-to-end journey recorded into the Postman collection, the image build for linux/amd64, and a zip for the app developers (collection, environments, guide, `openapi.json`).
+
 The cost: checks and releases depend on someone running them, and nothing stops a merge that skipped `npm run ci`. The release itself re-runs every check, so untested code never reaches a server.
 
 Daily work is pull requests into `staging`, which is the default branch of `core-api`. `main` is production and receives merges from `staging` only. An urgent production fix goes into `staging` first and is then merged into `main`, so the two branches never drift apart.
