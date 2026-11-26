@@ -1,6 +1,6 @@
 # Spiritual Core: System Design
 
-Version 1.3, 26 November 2026 (sections 4, 13 and 19: every reminder is a push and the Flutter client is generated; section 15: secrets). Version 1.2, 22 November 2026: the monthly restore drill runs by itself. This is the reference for every repository of the project.
+Version 1.4, 26 November 2026 (sections 4, 15, 19 and 20: CI and deploy run as scripts on the owner's machine, with no hosted CI and no registry; the secrets' one source is an encrypted file per environment). Version 1.3, 26 November 2026 (sections 4, 13 and 19: every reminder is a push and the Flutter client is generated; section 15: secrets). Version 1.2, 22 November 2026: the monthly restore drill runs by itself. This is the reference for every repository of the project.
 Read the section you need; do not load the whole file for a small task.
 "Spiritual Core" is a working name. The Arabic original lives in the team's design doc.
 
@@ -121,12 +121,12 @@ The backend is one NestJS service on a VPS, with PostgreSQL and Caddy in one Doc
 | Outbox | A worker inside the service, every 5 seconds | Picks events with `FOR UPDATE SKIP LOCKED`; failed ones are retried |
 | Sign-in check | `firebase-admin` inside a guard | Accepts tokens from the makhdoum Firebase project and from Church Admin's project |
 | Push | `firebase-admin` messaging | Service account key for the makhdoum project only. Church Admin's pushes are sent by a Cloud Function on their side |
-| Secrets | GitHub Environments, and a `.env` file on the server | Written at deploy time with mode 600 |
+| Secrets | One encrypted file per environment (`ansible-vault`), written to `.env` and `api.env` on the server | Written by Ansible with mode 600 |
 | Backup | Daily `pg_dump` and WAL archiving to Cloudflare R2 | See section 16 |
 | Skin assets | Cloudflare R2 | A bucket separate from backups. Artwork is downloaded on first use |
 | Infrastructure as code | Terraform and Ansible | Terraform for servers, DNS and buckets. Ansible for the server itself |
 | Tests | Jest | Unit tests for engine rules, integration tests on a real PostgreSQL |
-| CI/CD | GitHub Actions and GitHub Container Registry | The image is built once and deployed over SSH |
+| CI/CD | Scripts on the owner's machine: `npm run ci` and `npm run release` (26 November 2026; was GitHub Actions and GitHub Container Registry) | The staging server builds the image from the commit's source; production receives the same image over SSH. No hosted CI, no registry |
 | Logs | Docker logs with rotation, Sentry for errors | Structured JSON with `request_id` and `profile_id` |
 
 ### Repositories
@@ -763,8 +763,8 @@ Staging and production are two identical VPS servers at OVHcloud, each running t
 | Address | `api.staging.<domain>` | `api.<domain>` |
 | Firebase | A test Firebase project | The real Firebase projects |
 | Backup | Daily `pg_dump`, kept 7 days | Daily `pg_dump` and WAL archiving |
-| Secrets | GitHub Environment `staging` | GitHub Environment `production`, with manual approval |
-| Deploy | Automatic on every push to the `staging` branch | On merge into `main`, with manual approval |
+| Secrets | `secrets.staging.yml`, encrypted | `secrets.production.yml`, encrypted, its own values and keys |
+| Deploy | `npm run release -- staging`: the tip of `staging`, once every check passes on it | `npm run release -- production`: what `main` holds, with typed approval |
 
 ### What runs on each server
 
@@ -823,18 +823,22 @@ The VPS price is the "from" price on OVHcloud's page, which does not break it do
 
 ### Secrets
 
-- All secrets are in GitHub Environments, one for staging and one for production: the one source. The pipeline writes them to `.env` on the server at deploy time, with mode 600, readable by the deploy user and root only.
+- All secrets of an environment are in one file, `core-infra/ansible/secrets.<env>.yml`, encrypted with `ansible-vault` and never in git: the one source (26 November 2026; GitHub Environments were planned and dropped with the hosted CI). The vault password is in the owner's password manager. Ansible writes the secrets to `.env` and `api.env` on the server, with mode 600, readable by the deploy user and root only. A release never carries secrets.
 - **A secrets service (for example Infisical) was considered on 26 November 2026 and not taken now.** On one server it cannot remove the secrets from the machine: the service needs its own credential there, and Docker keeps each container's environment on disk in plain text. Whoever is root on the server reads them in every case, and already reads the database. What it would add is central management, rotation and an audit of reads, at the cost of one more service the API depends on. It is worth taking when there are several servers or several people with access. Until then, secrets are rotated by the steps in `core-infra`'s README.
 - The secrets are: database passwords, the service account key of the makhdoum Firebase project, the Integration API key, the shared secret with Church Admin's `coreEvents`, R2 keys, and the backup encryption key.
-- The backup encryption key has a second copy outside GitHub and the server, held by two people. Without it no backup can be opened.
+- The backup encryption key has a second copy outside the repositories and the server, held by two people. Without it no backup can be opened.
 
 ### Pipeline and branches
 
-1. **Pull request:** lint, type check, tests, and a trial of the migrations on a temporary database.
-2. **Push to `staging`:** build the Docker image, push it to GitHub Container Registry, deploy it to the staging server.
-3. **Deploy over SSH:** pull the image, run migrations as a temporary container, then switch `api` to the new version. Caddy holds requests for the seconds this takes.
-4. **Merge `staging` into `main`:** manual approval, then the same steps on production with the same image that was built and tested on staging. No rebuild.
-5. **Rollback:** deploy the previous image by its tag. Migrations are written to stay compatible with the previous release (add before remove), so rolling back needs no database rollback.
+CI and deploy run as scripts on the owner's machine (decided 26 November 2026, when the hosted CI's free minutes ran out). There is no hosted CI and no image registry; the steps and their order are the same as before.
+
+1. **Before a merge into `staging`:** `npm run ci` runs every check: lint, type check, unit, integration and end-to-end tests, module boundaries, the OpenAPI and breaking-change checks, and the migrations against the schema. It starts the local database and the Auth Emulator if needed. A change is merged only when it passes.
+2. **Release to staging (`npm run release -- staging`):** the same checks again on a clean checkout of the tip of `staging`, with the contract compared against the commit staging runs now. Then the commit's source goes over SSH to the staging server, which builds the image there (`core-api:<sha>`), so the owner's machine needs no Docker.
+3. **Deploy on the server** (`core-infra`'s `compose/release/release.sh`): migrations as a one-off container, then `api` switches to the new image and must answer `/health` with the new version and the database up. If either fails, the previous image runs again. Caddy holds requests for the seconds this takes.
+4. **Release to production (`npm run release -- production`):** only code already released on staging: the script finds the staging release whose code is exactly `main`'s, asks the owner to type `production`, and copies that same image from staging to production through the owner's machine. No rebuild.
+5. **Rollback (`npm run release -- rollback <env> <sha>`):** deploy an earlier image; each server keeps the last five. Migrations are written to stay compatible with the previous release (add before remove), so rolling back needs no database rollback.
+
+The cost: checks and releases depend on someone running them, and nothing stops a merge that skipped `npm run ci`. The release itself re-runs every check, so untested code never reaches a server.
 
 Daily work is pull requests into `staging`, which is the default branch of `core-api`. `main` is production and receives merges from `staging` only. An urgent production fix goes into `staging` first and is then merged into `main`, so the two branches never drift apart.
 
@@ -977,7 +981,8 @@ Each decision has a known cost, and the alternative is named so that it can be c
 | Repositories | Three separate repositories | A monorepo | A cross-cutting change is two pull requests, but each part has its own people and access |
 | Flutter API client | Generated from `openapi.json` into `core_domain` (26 November 2026; was written by hand) | Written by hand; or generated into its own repository | One generator to keep in step, but models and calls never drift from the contract and nothing is typed twice; no extra repository |
 | Reminders | Push from the server only (26 November 2026; were local at prayer times) | Local notifications scheduled on the device | No reminder reaches a phone with no connection at that hour, but no Android alarm restrictions, no iOS limit of 64, and no reminder for an item already done |
-| Secrets | GitHub Environments written to `.env` at deploy | A secrets service such as Infisical | Rotation is by hand, but there is no extra service; the secrets are on the server either way |
+| Secrets | One encrypted file per environment, written to `.env` and `api.env` by Ansible (26 November 2026; was GitHub Environments) | A secrets service such as Infisical | Rotation is by hand, but there is no extra service; the secrets are on the server either way |
+| CI and deploy | Scripts on the owner's machine; the staging server builds the image and passes it to production (26 November 2026; was GitHub Actions and GitHub Container Registry) | Hosted CI with a registry | Checks and releases wait for someone to run them, and staging spends a few minutes of CPU per build, but there are no CI minutes to pay for, no registry, and no Docker needed on the owner's machine |
 | Branches | `staging` deploys to staging, `main` to production | `main` to staging and tags to production | Two long-lived branches to keep in step, but the path to production is a simple merge with approval |
 
 ## 20. Delivery plan and current status
@@ -994,12 +999,12 @@ Each decision has a known cost, and the alternative is named so that it can be c
 
 ### Foundation checklist
 
-1. **Accounts:** an OVHcloud account in the service's name with API keys; a Cloudflare account with DNS and R2 buckets; a domain; a Firebase project for staging; GitHub repositories with protection on `staging` and `main`; GitHub Environments `staging` and `production`.
+1. **Accounts:** an OVHcloud account in the service's name with API keys; a Cloudflare account with DNS and R2 buckets; a domain; a Firebase project for staging; GitHub repositories with protection on `staging` and `main` (code only: no Actions, no Environments); the vault-encrypted secrets file of each environment.
 2. **Server:** the `core-server` Terraform module with `envs/staging` applied and `envs/production` written; the Ansible playbook; Docker Compose with TLS working on the staging address; one drill of wiping staging and rebuilding it from scratch.
 3. **Structure:** the three repositories; TypeScript strict, lint and formatter; a NestJS service with a health endpoint and an empty module to copy; a small two-stage Dockerfile; a lint rule for module boundaries.
 4. **Database:** Prisma and the first migration (`tenant`, `account`, `profile`, `account_profile`); the app role and the first RLS policy; the per-request transaction that sets `app.profile_id`; the test that proves a profile cannot read another's data; a seed script.
 5. **Shared basics:** the guard that verifies a Firebase token and exchanges it for a Core session; one error format, `request_id` and structured logging; the `outbox` table and its worker; jobs in Cairo time with a heartbeat; the OpenAPI contract generated in CI and Swagger UI on staging.
-6. **Pipeline:** pull-request checks; image build and push; automatic deploy to staging on push to `staging`; the production workflow on merge into `main` with approval, tried against staging; one rollback drill.
+6. **Pipeline (local scripts):** `npm run ci` before each merge; `npm run release -- staging` building on the staging server and deploying after the checks pass; `npm run release -- production` with typed approval and the same image, tried against staging; one rollback drill.
 7. **Backup and monitoring:** encrypted daily `pg_dump` from staging to R2; one restore into a temporary container; Sentry, uptime checks and heartbeats; disk, RAM and CPU alerts; a k6 load test on staging; WAL archiving prepared with the production server.
 8. **For the team:** a README for running locally; "how to add a module" and "how to add a migration" pages; a pull-request template.
 
@@ -1019,11 +1024,11 @@ This is an estimate, not a commitment. It assumes one working session a day, acc
 | Part | Estimate |
 | --- | --- |
 | Bringing staging up for real (first `apply` and fixes) | 1 to 2 sessions, once the accounts exist |
-| Pipeline: push to `staging` builds and deploys | 1 session |
+| Pipeline: `npm run release` builds and deploys | 1 session |
 | Notebook backend: sign-in, profiles, notebook, progress | 9 to 10 sessions |
 | Rest of the backend: follow-up, sync, matching, notifications, features | 2 to 3 more weeks |
 
-About 3 weeks until the notebook works on staging with automatic deploys, and 5 to 6 weeks for the whole backend. The suggested order is one full path first (sign in, profile, mark today, streak moves), so that the Flutter developer can start against a real API early.
+About 3 weeks until the notebook works on staging with one-command releases, and 5 to 6 weeks for the whole backend. The suggested order is one full path first (sign in, profile, mark today, streak moves), so that the Flutter developer can start against a real API early.
 
 ## 21. Open items and things to verify
 
@@ -1042,6 +1047,7 @@ About 3 weeks until the notebook works on staging with automatic deploys, and 5 
 | OVHcloud VPS price by commitment length | To be read on the order page |
 | Firebase Auth free tier for Google and Apple sign-in | To be confirmed on the pricing page |
 | Apple sign-in required next to Google on iOS | Believed to be an App Store rule; to be confirmed before submission |
+| First release | `npm run release` and the server's `release.sh` passed tests with stand-ins for SSH and Docker only. The first real run on staging is the proof |
 | First Terraform run | Never run. VPS-1 is often out of stock, and the OVHcloud provider has a known issue where the first `apply` can report an error after the order went through |
 
 ## 22. Sources

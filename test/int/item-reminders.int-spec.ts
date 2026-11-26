@@ -50,7 +50,10 @@ describe('item reminders by push', () => {
   };
   const sent = (profileId: string) =>
     stored((tx) =>
-      tx.inboxItem.findMany({ where: { profileId, kind: 'item_reminder' }, orderBy: { id: 'asc' } }),
+      tx.inboxItem.findMany({
+        where: { profileId, kind: 'item_reminder' },
+        orderBy: { id: 'asc' },
+      }),
     );
 
   async function child() {
@@ -135,9 +138,7 @@ describe('item reminders by push', () => {
     await remindAt('21:00');
     await expect(sent(c.profileId)).resolves.toHaveLength(0);
     await remindAt('07:00');
-    expect((await sent(c.profileId)).map((i) => i.data)).toEqual([
-      { items: 'bible', day: today },
-    ]);
+    expect((await sent(c.profileId)).map((i) => i.data)).toEqual([{ items: 'bible', day: today }]);
 
     const reset = await c.put([{ key: 'bible', enabled: true, time: null }]).expect(200);
     expect(reset.body.items).toContainEqual(

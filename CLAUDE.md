@@ -73,8 +73,10 @@ The owner wants the whole backlog built without being asked at each step. `/buil
 
 - One story, one branch, one pull request into `staging`. Branch name: `s-014-mark-item`.
 - Do not wait for approval of a plan. Write the acceptance lines as tests first, then the code.
-- A story is done when every Backend line has a passing test and lint, typecheck, unit,
-  integration, boundary and OpenAPI checks are green. Then merge it and take the next one.
+- A story is done when every Backend line has a passing test and `npm run ci` is green (lint,
+  typecheck, unit, integration, e2e, boundary and OpenAPI checks). Then merge it and take the
+  next one. There is no hosted CI: `npm run ci` is the gate (design section 15).
+- Releasing (`npm run release`) is the owner's step; never run it unless asked in the session.
 - Never merge red, and never get to green by weakening a test.
 - Commit messages: imperative, story id first (`S-014 accept marks with op_id`).
 - Update this file when a command or a convention changes.
@@ -119,6 +121,9 @@ npm run openapi:breaking          # fail on a breaking change under /v1 against 
 npm run db:check-schema           # fail if schema.prisma and the migrations disagree
 npm run check:boundaries          # module import rules
 npm run check:all                 # every check above, stops at the first failure
+npm run ci                        # the CI: starts the DB and emulator if needed, then check:all
+npm run release -- staging        # owner only: checks, build on staging, deploy (docs/release.md)
+npm run release -- production     # owner only: same image to production, typed approval
 ```
 
 ## Never do without asking

@@ -32,8 +32,15 @@ Start with `CLAUDE.md` (rules and commands) and `docs/system-design.md` (the des
    npm run db:check-schema
    ```
 
-The same checks run on every pull request (`.github/workflows/checks.yml`).
-`npm run check:all` runs all of them in order and stops at the first failure.
+`npm run check:all` runs all of them in order and stops at the first failure. There is no
+hosted CI (design section 15): `npm run ci` is the CI, run before every merge into `staging`.
+It starts the local database and the Auth Emulator if they are not running, then runs
+`check:all`.
+
+## Release
+
+`npm run release -- staging` and `npm run release -- production`, from your own machine.
+See `docs/release.md` (checks, build on the staging server, deploy, rollback).
 
 ## For the app developers
 

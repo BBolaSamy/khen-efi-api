@@ -116,21 +116,21 @@
 <rect x="60" y="1090" width="2140" height="370" rx="18" fill="#FFFFFF" stroke="#8E8A80" stroke-width="2"/>
 <text x="82.0" y="1124.0" font-family="Inter" font-size="19" font-weight="600" fill="#1F1E1D" text-anchor="start">Delivery (three repos: core-infra, core-api, makhdoum-app)</text>
 <rect x="85" y="1150" width="330" height="124" rx="12" fill="#FFFFFF" stroke="#8E8A80" stroke-width="1.8"/>
-<text x="103.0" y="1186.9" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">core-api repo</text>
-<text x="103.0" y="1215.5" font-family="Inter" font-size="14.5" font-weight="400" fill="#55534E" text-anchor="start">Pull request: lint, type check, tests,</text>
+<text x="103.0" y="1186.9" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">Local CI: npm run ci</text>
+<text x="103.0" y="1215.5" font-family="Inter" font-size="14.5" font-weight="400" fill="#55534E" text-anchor="start">Before each merge: lint, type check, tests,</text>
 <text x="103.0" y="1236.1" font-family="Inter" font-size="14.5" font-weight="400" fill="#55534E" text-anchor="start">migrations on a temporary database</text>
 <rect x="475" y="1150" width="330" height="124" rx="12" fill="#FFFFFF" stroke="#8E8A80" stroke-width="1.8"/>
-<text x="493.0" y="1186.9" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">GitHub Actions</text>
-<text x="493.0" y="1215.5" font-family="Inter" font-size="14.5" font-weight="400" fill="#55534E" text-anchor="start">Builds the Docker image and pushes it to</text>
-<text x="493.0" y="1236.1" font-family="Inter" font-size="14.5" font-weight="400" fill="#55534E" text-anchor="start">GitHub Container Registry</text>
+<text x="493.0" y="1186.9" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">npm run release</text>
+<text x="493.0" y="1215.5" font-family="Inter" font-size="14.5" font-weight="400" fill="#55534E" text-anchor="start">Checks again, sends the commit over SSH;</text>
+<text x="493.0" y="1236.1" font-family="Inter" font-size="14.5" font-weight="400" fill="#55534E" text-anchor="start">no hosted CI, no registry</text>
 <rect x="865" y="1150" width="330" height="124" rx="12" fill="#FFFFFF" stroke="#3A8C62" stroke-width="1.8"/>
 <text x="883.0" y="1186.9" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">Staging server</text>
-<text x="883.0" y="1215.5" font-family="Inter" font-size="14.5" font-weight="400" fill="#55534E" text-anchor="start">Deploys by itself on every push to the</text>
-<text x="883.0" y="1236.1" font-family="Inter" font-size="14.5" font-weight="400" fill="#55534E" text-anchor="start">staging branch</text>
+<text x="883.0" y="1215.5" font-family="Inter" font-size="14.5" font-weight="400" fill="#55534E" text-anchor="start">Builds the image from the tip of the</text>
+<text x="883.0" y="1236.1" font-family="Inter" font-size="14.5" font-weight="400" fill="#55534E" text-anchor="start">staging branch, then deploys it</text>
 <rect x="1255" y="1150" width="330" height="124" rx="12" fill="#FFFFFF" stroke="#3A8C62" stroke-width="1.8"/>
 <text x="1273.0" y="1186.9" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">Production server</text>
-<text x="1273.0" y="1215.5" font-family="Inter" font-size="14.5" font-weight="400" fill="#55534E" text-anchor="start">Merge staging into main, manual</text>
-<text x="1273.0" y="1236.1" font-family="Inter" font-size="14.5" font-weight="400" fill="#55534E" text-anchor="start">approval, same image, no rebuild</text>
+<text x="1273.0" y="1215.5" font-family="Inter" font-size="14.5" font-weight="400" fill="#55534E" text-anchor="start">Merge into main, typed approval,</text>
+<text x="1273.0" y="1236.1" font-family="Inter" font-size="14.5" font-weight="400" fill="#55534E" text-anchor="start">same image from staging, no rebuild</text>
 <rect x="1645" y="1150" width="530" height="124" rx="12" fill="#FFFFFF" stroke="#4F82CC" stroke-width="1.8"/>
 <text x="1663.0" y="1186.9" font-family="Inter" font-size="18" font-weight="600" fill="#1F1E1D" text-anchor="start">Makhdoum app releases</text>
 <text x="1663.0" y="1215.5" font-family="Inter" font-size="14.5" font-weight="400" fill="#55534E" text-anchor="start">Built from makhdoum-app. Church Admin picks up core_domain and</text>
