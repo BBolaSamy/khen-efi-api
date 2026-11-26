@@ -12,6 +12,7 @@ import {
 } from 'class-validator';
 import { KIND_NAMES } from '../domain/kinds';
 import type { InboxRecord } from '../domain/inbox';
+import type { ItemReminder } from '../domain/item-reminders';
 import type { Preference } from '../domain/kinds';
 
 export class InboxItemDto {
@@ -93,4 +94,68 @@ export function toInboxItemDto(item: InboxRecord): InboxItemDto {
 
 export function toPreferencesDto(prefs: Preference[]): PreferencesDto {
   return { items: prefs.map((p) => ({ kind: p.kind, enabled: p.enabled, time: p.time })) };
+}
+
+export class ItemReminderDto {
+  @ApiProperty({ example: 'prayer_prime', description: "An item of the profile's stage" })
+  @IsString()
+  key!: string;
+
+  @ApiProperty({ example: true })
+  @IsBoolean()
+  enabled!: boolean;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    required: false,
+    example: '06:00',
+    description:
+      'Cairo time on the hour. In a change, null goes back to the stage time and an absent time keeps the current one',
+  })
+  @IsOptional()
+  @Matches(/^([01]\d|2[0-3]):00$/, { message: 'time must be on the hour, HH:00' })
+  time?: string | null;
+}
+
+export class ItemReminderViewDto {
+  @ApiProperty({ example: 'prayer_prime' }) key!: string;
+  @ApiProperty({ example: true }) enabled!: boolean;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: '06:00',
+    description: 'When it goes out; null when neither the stage nor the profile set a time',
+  })
+  time!: string | null;
+  @ApiProperty({ type: String, nullable: true, example: '06:00', description: "The stage's time" })
+  default_time!: string | null;
+}
+
+export class ItemRemindersDto {
+  @ApiProperty({ type: [ItemReminderViewDto] }) items!: ItemReminderViewDto[];
+}
+
+export class SetItemRemindersDto {
+  @ApiProperty({ description: 'Client-made UUID' })
+  @IsUUID()
+  op_id!: string;
+
+  @ApiProperty({ type: [ItemReminderDto], description: 'Only the items to change' })
+  @IsArray()
+  @ArrayMaxSize(50)
+  @ValidateNested({ each: true })
+  @Type(() => ItemReminderDto)
+  items!: ItemReminderDto[];
+}
+
+export function toItemRemindersDto(items: ItemReminder[]): ItemRemindersDto {
+  return {
+    items: items.map((i) => ({
+      key: i.key,
+      enabled: i.enabled,
+      time: i.time,
+      default_time: i.defaultTime,
+    })),
+  };
 }

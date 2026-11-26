@@ -146,6 +146,12 @@ export class ProgramsService implements OnModuleInit {
     return { title: firstName, body: render(firstName, text, params) };
   }
 
+  /** NOTIFICATION_TEXTS: the stage's items with their default reminder time (version 4). */
+  async reminderTimes(profileId: string): Promise<{ key: string; time: string | null }[]> {
+    const { version } = await this.currentEnrollment(profileId);
+    return version.definition.items.map((i) => ({ key: i.key, time: i.reminder_time ?? null }));
+  }
+
   /** Composes a notification and asks notifications to deliver it (after the commit). */
   async requestNotification(input: {
     profileId: string;

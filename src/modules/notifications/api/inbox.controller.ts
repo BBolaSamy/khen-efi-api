@@ -18,10 +18,13 @@ import { INBOX_PAGE, NotificationsService } from '../application/notifications.s
 import {
   InboxItemDto,
   InboxPageDto,
+  ItemRemindersDto,
   MarkReadDto,
   PreferencesDto,
+  SetItemRemindersDto,
   SetPreferencesDto,
   toInboxItemDto,
+  toItemRemindersDto,
   toPreferencesDto,
 } from './notifications.dto';
 
@@ -81,5 +84,30 @@ export class InboxController {
       body.items,
     );
     return toPreferencesDto(prefs);
+  }
+
+  /**
+   * The push reminder of each item of the profile's stage (design section 13): on or off,
+   * and at what time. The server sends it only for items still unfinished at that hour.
+   */
+  @Get('item-reminders')
+  @ApiOkResponse({ type: ItemRemindersDto })
+  async itemReminders(@Param('profileId') profileId: string): Promise<ItemRemindersDto> {
+    return toItemRemindersDto(await this.notifications.itemReminders(profileId));
+  }
+
+  @Put('item-reminders')
+  @ApiOkResponse({ type: ItemRemindersDto })
+  async setItemReminders(
+    @Req() req: AuthRequest,
+    @Param('profileId') profileId: string,
+    @Body() body: SetItemRemindersDto,
+  ): Promise<ItemRemindersDto> {
+    const items = await this.notifications.setItemReminders(
+      req.coreScope!.tenantId!,
+      profileId,
+      body.items,
+    );
+    return toItemRemindersDto(items);
   }
 }

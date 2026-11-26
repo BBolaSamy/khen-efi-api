@@ -32,6 +32,11 @@ export function isDayComplete(rule: ItemRule[], marks: Marks): boolean {
   return decisive.every((i) => (marks[i.key] ?? 0) >= i.target);
 }
 
+/** The items of the day's rule still below their target: what a reminder may ask for. */
+export function openItems(rule: ItemRule[], marks: Marks): ItemRule[] {
+  return rule.filter((item) => (marks[item.key] ?? 0) < item.target);
+}
+
 export type DayKind = 'future' | 'today' | 'past';
 
 export function dayKind(day: Day, today: Day): DayKind {

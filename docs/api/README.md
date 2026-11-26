@@ -3,6 +3,13 @@
 Everything a Flutter developer needs to call the Core. The contract itself is `openapi.json`
 (Swagger UI at `/docs` on local and staging). This page explains the flows and the rules.
 
+**The Dart client is generated** from `openapi.json` into `core_domain` (design section 4):
+models and calls. Generate from the `openapi.json` of the `core-api` release the app targets,
+commit the output, and let the app's CI regenerate and fail on any difference. Every operation
+has an `operationId` (`Notebook_mark`, `Profiles_list`...) and every body a named schema, so
+the generated names are stable. Write by hand only what the contract does not hold: the
+offline queue, the session renewal (refresh, then exchange again) and a new `op_id` per write.
+
 ## Files here
 
 | File | What it is |
@@ -211,8 +218,14 @@ Messages from the Core to Church Admin (`coreEvents`): `docs/church-admin-events
   push never arrived. `POST .../inbox/{item}/read` marks it read.
 - `GET` and `PUT .../notification-prefs`: each kind on or off; timed kinds have a Cairo hour
   (`HH:00`). Server reminders: `tree_reminder` (default 20:00), and on Sunday
-  `communion_reminder` and `confession_reminder` (default 12:00). Prayer-time reminders stay
-  local on the phone.
+  `communion_reminder` and `confession_reminder` (default 12:00). `item_reminder` turns every
+  item reminder on or off at once.
+- **Every reminder is a push; schedule nothing on the phone** (design section 13). Each item of
+  the rule has a reminder at a Cairo hour: `GET .../item-reminders` lists the stage's items with
+  `time` and `default_time`; `PUT .../item-reminders` moves one (`time: "07:00"`), turns it off
+  (`enabled: false`) or resets it (`time: null`). The server sends one push per hour for the
+  items still unfinished, `kind: item_reminder`, with the item keys in `data.items`
+  (`"prayer_prime,bible"`), so a finished item is never reminded.
 
 ## Errors
 

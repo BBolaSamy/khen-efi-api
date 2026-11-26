@@ -13,6 +13,8 @@ import { NightlyClose } from './application/nightly-close';
 import { NOTEBOOK_READER } from '../../platform/ports/notebook-reader';
 import { NOTEBOOK_RULES } from '../../platform/ports/notebook-rules';
 import { NOTEBOOK_STATS } from '../../platform/ports/notebook-stats';
+import { OPEN_ITEMS } from '../../platform/ports/item-reminders';
+import { OpenItems } from './application/open-items';
 import { NotebookService } from './application/notebook.service';
 import { SacramentsService } from './application/sacraments.service';
 import { SundayReminders } from './application/sunday-reminders';
@@ -30,6 +32,8 @@ import { SacramentRepository } from './infra/sacrament.repository';
     { provide: NOTEBOOK_READER, useExisting: FollowerReads },
     { provide: NOTEBOOK_RULES, useExisting: FollowerReads },
     { provide: NOTEBOOK_STATS, useExisting: NotebookService },
+    OpenItems,
+    { provide: OPEN_ITEMS, useExisting: OpenItems },
     NightlyClose,
     SacramentsService,
     SundayReminders,
@@ -38,7 +42,7 @@ import { SacramentRepository } from './infra/sacrament.repository';
     MarkEventRepository,
     RuleVersionRepository,
   ],
-  exports: [NotebookService, NOTEBOOK_READER, NOTEBOOK_RULES, NOTEBOOK_STATS],
+  exports: [NotebookService, NOTEBOOK_READER, NOTEBOOK_RULES, NOTEBOOK_STATS, OPEN_ITEMS],
 })
 export class NotebookModule implements OnModuleInit {
   constructor(

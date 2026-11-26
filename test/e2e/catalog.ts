@@ -371,6 +371,36 @@ export const ENDPOINTS = {
       items: [{ kind: 'tree_reminder', enabled: true, time: '21:00' }],
     },
   },
+  readItemReminders: {
+    key: 'readItemReminders',
+    folder: '7. Notifications',
+    name: 'Read item reminders',
+    method: 'GET',
+    path: '/v1/profiles/:profile_id/item-reminders',
+    target: 'api',
+    auth: true,
+    description:
+      "Every item of the profile's stage with its push reminder: on or off, its time (HH:00, " +
+      "Cairo) and the stage's default_time. Every reminder is a push from the server, sent " +
+      'only for items still unfinished at that hour. The app schedules nothing on the device.',
+  },
+  setItemReminders: {
+    key: 'setItemReminders',
+    folder: '7. Notifications',
+    name: 'Change item reminders',
+    method: 'PUT',
+    path: '/v1/profiles/:profile_id/item-reminders',
+    target: 'api',
+    auth: true,
+    description:
+      'Send only the items to change. time is on the hour; null goes back to the stage time; ' +
+      'an absent time keeps the current one. The kind item_reminder in notification-prefs ' +
+      'turns them all off at once.',
+    postmanBody: {
+      op_id: '{{$guid}}',
+      items: [{ key: 'bible', enabled: true, time: '07:00' }],
+    },
+  },
   integrationCohort: {
     key: 'integrationCohort',
     folder: '10. Integration (Church Admin backend)',

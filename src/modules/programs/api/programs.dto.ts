@@ -13,6 +13,16 @@ export class ProgramItemDto {
 
   @ApiProperty({ example: true, description: 'Core items decide whether a day is complete' })
   core!: boolean;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    required: false,
+    example: '06:00',
+    description:
+      "The stage's default push reminder time, Cairo on the hour (version 4); absent or null: none. The profile's own time is in GET .../item-reminders",
+  })
+  reminder_time?: string | null;
 }
 
 export class ProgramLevelsDto {

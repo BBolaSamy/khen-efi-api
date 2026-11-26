@@ -14,6 +14,7 @@ export const TEMPLATE_KINDS = [
   'level_changed',
   'communion_reminder',
   'confession_reminder',
+  'item_reminder',
 ] as const;
 
 export type TemplateKind = (typeof TEMPLATE_KINDS)[number];
@@ -29,6 +30,7 @@ export const DEFAULT_TEMPLATES: Record<TemplateKind, string> = {
   level_changed: 'مستواك دلوقتي المستوى {level}، الجزء {part}',
   communion_reminder: 'القداس الجاي مستنيك، ربنا يفرح قلبك بالتناول',
   confession_reminder: 'وقت حلو للاعتراف الشهر ده، أب اعترافك مستنيك',
+  item_reminder: 'وقت قانونك جه، يلا نكمل سوا',
 };
 
 /** Words of blame or loss no template may use. Kept in the repository; extend it, never shorten it. */

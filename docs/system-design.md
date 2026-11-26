@@ -1,6 +1,6 @@
 # Spiritual Core: System Design
 
-Version 1.2, 22 November 2026 (section 16: the monthly restore drill runs by itself). This is the reference for every repository of the project.
+Version 1.3, 26 November 2026 (sections 4, 13 and 19: every reminder is a push and the Flutter client is generated; section 15: secrets). Version 1.2, 22 November 2026: the monthly restore drill runs by itself. This is the reference for every repository of the project.
 Read the section you need; do not load the whole file for a small task.
 "Spiritual Core" is a working name. The Arabic original lives in the team's design doc.
 
@@ -96,7 +96,7 @@ Three connections are absent on purpose: the makhdoum app never talks to Church 
 
 | Component | Responsible for | Not responsible for |
 | --- | --- | --- |
-| Makhdoum app (Flutter) | Showing the stage skin, switching profiles, entering marks, local reminders, keeping marks until the connection returns | Calculating level, tree or medals |
+| Makhdoum app (Flutter) | Showing the stage skin, switching profiles, entering marks, showing push notifications, keeping marks until the connection returns | Calculating level, tree or medals, or scheduling reminders |
 | Church Admin app (Flutter) | New screens: My notebook, Class follow-up, Makhdoum summary, Link requests, Servants follow-up | Storing any spiritual data |
 | Core (NestJS on a VPS) | Identity, rules, calculation, permissions, notifications, the API | Managing people, classes and attendance |
 | Church Admin backend | Source of people, classes and assignments; sends them to the Core; delivers push to its own app | Reading spiritual data |
@@ -160,7 +160,7 @@ core-api/
 
 makhdoum-app/
   lib/                          # app shell, navigation, profile switcher
-  packages/core_domain/         # API calls, models, state, offline queue
+  packages/core_domain/         # generated API client and models, state, offline queue
   packages/skin_primary/
   packages/skin_prep/
   packages/skin_secondary/
@@ -169,8 +169,8 @@ makhdoum-app/
 ```
 
 - **The contract:** `core-api` publishes `openapi.json` and Swagger UI at `/docs` on staging. This is the reference for anyone integrating, and a Postman collection can be imported from it.
-- **Breaking changes:** a CI check compares the new contract with the old one and rejects any removal or type change inside `/v1`. This protects released apps, because the calls are written by hand.
-- **Flutter calls:** written once in `core_domain` and used by both apps. There is no generated client and no repository for one.
+- **Breaking changes:** a CI check compares the new contract with the old one and rejects any removal or type change inside `/v1`. This protects released apps, which keep the client generated from the contract of their release.
+- **Flutter calls (decided 26 November 2026):** generated from `openapi.json` into `core_domain` (models and calls) and used by both apps; there is no repository for the client. The generator runs against the `openapi.json` of a pinned `core-api` release, and the app's CI fails when the generated code differs from what is committed. What is not in the contract stays hand-written in `core_domain`: the offline queue, the session renewal and the `op_id` of each write. Every operation has an `operationId` and every body a named schema, so the generated names are stable.
 - **The cost:** a change that touches both the API and the app is two pull requests.
 - **Later:** the dashboard becomes a fourth repository, `core-admin`.
 
@@ -700,16 +700,17 @@ Name, class and photo are already in Church Admin. The Core returns the spiritua
 Every notification is addressed to a profile, not to a device. The Core knows the devices from the profile's accounts, and puts the owner's name at the start of the text.
 
 - **On a phone with several profiles:** the notification shows its owner's name, and tapping it opens the app on that profile. On Android each profile has its own notification group.
-- **Two kinds:** push from the server (encouragement, "last day for your tree", new level, new medal), and local reminders on the device at prayer times.
-- **iOS limit:** the system keeps 64 pending local notifications per app. With several profiles, the active profile gets more days and the others get a day or two, or fall back to server push.
+- **One kind, push (decided 26 November 2026):** every notification is a push from the server, the reminders at prayer times included. Nothing is scheduled on the device. Local notifications proved unreliable on Android (exact alarms need a permission since Android 12 and are refused by default since Android 14, some brands drop scheduled alarms, and a restart loses them), and a push lets the server skip an item that is already done.
+- **Item reminders:** each item of the rule has a reminder time, a whole hour in Cairo: the stage's default in `program_version`, which the profile may move or turn off (`GET` and `PUT /v1/profiles/{id}/item-reminders`). Every hour the server sends one push per profile for the items of today's rule still below their target whose time has come.
 - **Texts:** templates per stage, so the tone for primary differs from university. E3traf's rule stays: the text never blames and never speaks of loss.
-- **Preferences:** per profile, on or off per kind, with its times.
+- **Preferences:** per profile, on or off per kind, with its times; per item for the item reminders.
 - **Inbox:** every notification is written to `inbox_item` before sending, so it appears in the app even if the push never arrives.
 - **For the servant:** a weekly digest of those who need encouragement, and a group message from the summary screen.
 
 | Time, Cairo | Job | Effect |
 | --- | --- | --- |
 | 00:00 daily | Nightly close | Closes the tree's day, promotes levels, writes the daily summary |
+| Every hour | Item reminders | A notification for the items still unfinished whose reminder time has come |
 | 20:00 daily | Tree reminder | A notification to whoever is on the tree's last day and has not marked today |
 | Sunday 12:00 | Follow-up digest | A notification to the servant about who needs encouragement |
 
@@ -721,7 +722,7 @@ These are E3traf's current times and can be changed in settings.
 - **Usual case:** a notification arrives within seconds on a phone that is online.
 - **Android in Doze:** a normal-priority message is delayed until the phone wakes. Anything the user should see is sent with high priority.
 - **Phones that kill background apps:** some Android brands stop the app in the background, so push is late or missing. This is to be tested on the phones common among users.
-- **Therefore:** fixed-time reminders are local on the device and need no connection, and every notification is in the inbox even if the push is lost.
+- **Therefore:** every notification is in the inbox even if the push is lost, and it is sent with high priority. The cost of push-only reminders: a phone with no connection at the reminder's hour gets it when the connection returns, or not at all. This is accepted against the failures of local alarms on Android.
 
 ## 14. App structure: one app, several skins
 
@@ -822,7 +823,8 @@ The VPS price is the "from" price on OVHcloud's page, which does not break it do
 
 ### Secrets
 
-- All secrets are in GitHub Environments, one for staging and one for production. The pipeline writes them to `.env` on the server at deploy time, with mode 600.
+- All secrets are in GitHub Environments, one for staging and one for production: the one source. The pipeline writes them to `.env` on the server at deploy time, with mode 600, readable by the deploy user and root only.
+- **A secrets service (for example Infisical) was considered on 26 November 2026 and not taken now.** On one server it cannot remove the secrets from the machine: the service needs its own credential there, and Docker keeps each container's environment on disk in plain text. Whoever is root on the server reads them in every case, and already reads the database. What it would add is central management, rotation and an audit of reads, at the cost of one more service the API depends on. It is worth taking when there are several servers or several people with access. Until then, secrets are rotated by the steps in `core-infra`'s README.
 - The secrets are: database passwords, the service account key of the makhdoum Firebase project, the Integration API key, the shared secret with Church Admin's `coreEvents`, R2 keys, and the backup encryption key.
 - The backup encryption key has a second copy outside GitHub and the server, held by two people. Without it no backup can be opened.
 
@@ -973,7 +975,9 @@ Each decision has a known cost, and the alternative is named so that it can be c
 | Push to Church Admin | Their own function sends, on request from the Core | The Core holds their Firebase key and sends | One more hop, but tokens and keys stay on their side and the app's existing notification handling is reused |
 | The spiritual rule | Default from the stage program; the class servant and the priest may set a personal rule from Church Admin | Fully automatic, or set only by a confession father as in E3traf | One more permission and one more screen, but the rule can follow the person |
 | Repositories | Three separate repositories | A monorepo | A cross-cutting change is two pull requests, but each part has its own people and access |
-| Flutter API client | Written by hand in `core_domain` | A generated client in its own repository | Calls are maintained by hand, but there is one less layer; the CI contract check protects released apps |
+| Flutter API client | Generated from `openapi.json` into `core_domain` (26 November 2026; was written by hand) | Written by hand; or generated into its own repository | One generator to keep in step, but models and calls never drift from the contract and nothing is typed twice; no extra repository |
+| Reminders | Push from the server only (26 November 2026; were local at prayer times) | Local notifications scheduled on the device | No reminder reaches a phone with no connection at that hour, but no Android alarm restrictions, no iOS limit of 64, and no reminder for an item already done |
+| Secrets | GitHub Environments written to `.env` at deploy | A secrets service such as Infisical | Rotation is by hand, but there is no extra service; the secrets are on the server either way |
 | Branches | `staging` deploys to staging, `main` to production | `main` to staging and tags to production | Two long-lived branches to keep in step, but the path to production is a simple merge with approval |
 
 ## 20. Delivery plan and current status
