@@ -31,4 +31,4 @@ on the owner's machine. There is no GitHub Actions workflow and no registry.
 ## Notes
 - Needs from the owner: the staging server (core-infra I-01 to I-04), its secrets file with the
   API's secrets, and `RELEASE_STAGING_SSH` in `.env`.
-- Tested with stand-ins for SSH and Docker only; the first real release on staging is the proof.
+- The image and the server's deploy ran on real Docker on 26 November 2026 (amd64, migrations, health, rollback). SSH to a real server is proven by the first release on staging.

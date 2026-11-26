@@ -46,7 +46,7 @@ when green; they are listed here so a person reads them afterwards.
 
 | Story | State | PR | Note |
 | --- | --- | --- | --- |
-| S-001 | done | local | Dockerfile written but not built here (no Docker on this machine); the first release builds it on staging. prisma CLI moved to dependencies so migrations run inside the image |
+| S-001 | done | local | Image built for linux/amd64 and run on Docker on 26 Nov 2026 (628 MB): migrations inside it, /health with its version. prisma CLI moved to dependencies so migrations run inside the image |
 | S-002 | done | local | boundaries.config.json mirrors section 5; checker unit-tested (12 cases) |
 | S-003 | done | local | Migration diffed against schema.prisma with no drift; core_app owns nothing |
 | S-004 | done | local | RLS proven on one pooled connection; read by a human before relying on it |
@@ -54,7 +54,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-006 | done | local | The checks run locally as `npm run ci` (design 1.4: no hosted CI) |
 | S-007 | done | local | SKIP LOCKED proven with two concurrent drains; retry and final failure covered |
 | S-008 | done | local | Advisory lock proven with two instances; sample job daily-check at 03:00 Cairo |
-| S-009 | done | local | Local CI and release (design 1.4, 26 Nov 2026): `npm run ci`, `npm run release`, docs/release.md; tested with stand-ins for SSH and Docker, first real release waits for the staging server. Branch protection waits for the push |
+| S-009 | done | local | Local CI and release (design 1.4, 26 Nov 2026): `npm run ci`, `npm run release`, docs/release.md; image and server deploy proven on real Docker (26 Nov), SSH to a real server waits for staging. Branch protection waits for the push |
 | S-010 | done | local | Needs AUTH_TOKEN_SECRET on each server and the real Firebase project ids in client_app |
 | S-011 | done | local | Tested against the real Auth Emulator; real projects need the Firebase project ids in client_app |
 | S-012 | done | local | Stage and program appear once S-013 registers its facet |
