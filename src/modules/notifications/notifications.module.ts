@@ -2,6 +2,7 @@ import { Module, OnModuleInit } from '@nestjs/common';
 import { IdentityModule, IdentityService } from '../identity';
 import { InboxController } from './api/inbox.controller';
 import { EventNotices } from './application/event-notices';
+import { FastReminders } from './application/fast-reminders';
 import { ItemReminders } from './application/item-reminders';
 import { NotificationsService } from './application/notifications.service';
 import { PushSender } from './application/push-sender';
@@ -23,6 +24,7 @@ import { PUSH_TRANSPORT, PushTransportFactory } from './infra/push-transport';
     NotificationsService,
     EventNotices,
     ItemReminders,
+    FastReminders,
     InboxRepository,
     PrefRepository,
   ],

@@ -69,7 +69,7 @@ forbids.
 | `ports/church-settings` (`CHURCH_SETTINGS`) | features | identity (minimum study year, 7) |
 | `ports/notebook-reader`, `ports/notebook-rules` | notebook | supervision (follower reads, set rule, 9) |
 | `ports/notebook-stats` (`NOTEBOOK_STATS`) | notebook | platform's integrity report (16) |
-| `ports/notification-texts` (`NOTIFICATION_TEXTS`) | programs | notifications (texts and default item reminder times are stage data, 13 and 14) |
+| `ports/notification-texts` (`NOTIFICATION_TEXTS`) | programs | notifications (texts and default item reminder times are stage data, 13 and 14; the enrolled profiles, for the fasting reminders) |
 | `ports/item-reminders` (`OPEN_ITEMS`) | notebook | notifications (today's unfinished items, for the item reminders, 13) |
 | `ports/notification-request` (event `notification.requested`) | published by programs for notebook, progress and library notifications | notifications |
 
@@ -101,7 +101,7 @@ the fields it reads locally (the "notice" pattern); the type string is the contr
 | The library (owner, 27 November 2026) | `library`; feature key `library`, on for the church by default |
 | 11 API | `docs/routes.md` (generated), `openapi.json`, `docs/api/` (Postman) |
 | 12 Church Admin integration, `coreEvents` | `integration`; `docs/church-admin-sync.md`, `docs/church-admin-events.md` |
-| 13 Notifications and jobs (every hour item reminders, 00:00, 20:00, Sunday 12:00 Cairo); every reminder a push | `notifications` (`application/item-reminders.ts`); jobs in `notebook`, `progress`, `integration` with `@CairoCron` |
+| 13 Notifications and jobs (every hour item reminders, 00:00, 20:00, Sunday 12:00 Cairo); every reminder a push | `notifications` (`application/item-reminders.ts`, `application/fast-reminders.ts` with the calendar in `platform/time/coptic.ts`); jobs in `notebook`, `progress`, `integration` with `@CairoCron` |
 | 15 Jobs inside the service, heartbeats, health | `platform/jobs`, `platform/health` |
 | 15 CI and deploy: local scripts, no hosted CI, image built on staging | `npm run ci` (`scripts/ci.sh`), `npm run release` (`scripts/release.sh`), `docs/release.md`; the server half is core-infra's `compose/release/release.sh` |
 | 16 Restore | `docs/restore.md` (the monthly drill runs by itself on the production server with the drill key; core-infra's job) |

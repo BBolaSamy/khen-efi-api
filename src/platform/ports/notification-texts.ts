@@ -15,9 +15,15 @@ export interface NotificationTexts {
       | 'link'
       | 'item_reminder'
       | 'edit_approved'
-      | 'edit_rejected',
+      | 'edit_rejected'
+      | 'fast_weekly'
+      | 'fast_eve'
+      | 'fast_station',
     params?: Record<string, string | number>,
   ): Promise<{ title: string; body: string }>;
+
+  /** Enrolled profiles of the current church after this id, a page at a time (system work). */
+  enrolledProfileIds(after: string | null, limit: number): Promise<string[]>;
 
   /** Every item the profile's stage offers, with its default reminder time ("HH:00" or null). */
   reminderTimes(profileId: string): Promise<{ key: string; time: string | null }[]>;

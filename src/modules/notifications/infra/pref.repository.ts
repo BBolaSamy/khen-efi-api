@@ -24,6 +24,16 @@ export class PrefRepository {
     }
   }
 
+  /** What these profiles chose for one kind; a profile that chose nothing is left out. */
+  async kindPrefs(profileIds: string[], kind: Kind): Promise<Map<string, Preference>> {
+    const rows = await this.db.client.notificationPref.findMany({
+      where: { profileId: { in: profileIds }, kind },
+    });
+    return new Map(
+      rows.map((r) => [r.profileId, { kind: r.kind as Kind, enabled: r.enabled, time: r.time }]),
+    );
+  }
+
   /** The item reminder choices of these profiles, by profile and item key. */
   async itemPrefs(profileIds: string[]): Promise<Map<string, Map<string, ItemPref>>> {
     const rows = await this.db.client.notificationPref.findMany({

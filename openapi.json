@@ -6344,7 +6344,8 @@
               "confession_reminder",
               "item_reminder",
               "library",
-              "edit_request"
+              "edit_request",
+              "fast_reminder"
             ],
             "example": "medal"
           },
@@ -6435,7 +6436,8 @@
               "confession_reminder",
               "item_reminder",
               "library",
-              "edit_request"
+              "edit_request",
+              "fast_reminder"
             ],
             "example": "tree_reminder"
           },

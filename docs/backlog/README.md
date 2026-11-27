@@ -126,3 +126,4 @@ From checking the app's design against the API (`docs/app-design-gap.md`).
 | [S-081](M6-app-design/S-081-design-additions.md) | What the app's screens need | S-080 |
 | [S-082](M6-app-design/S-082-library.md) | The church library (Drive links) | S-081 |
 | [S-083](M6-app-design/S-083-edit-requests.md) | Edit requests | S-080 |
+| [S-084](M6-app-design/S-084-fasting-reminders.md) | Fasting reminders | S-040 |
