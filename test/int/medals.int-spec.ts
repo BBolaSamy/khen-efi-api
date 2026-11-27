@@ -95,13 +95,11 @@ describe('S-022 medals', () => {
     expect(await awardedKeys(c.profileId)).toEqual([]); // the request awarded nothing
 
     await deliver();
-    expect(await awardedKeys(c.profileId)).toEqual(['fruit_1', 'streak_7']);
+    // No fruit medal for a streak any more: fruit is a tree stage (owner, 27 November 2026).
+    expect(await awardedKeys(c.profileId)).toEqual(['streak_7']);
 
     const events = await stored((tx) => tx.outbox.findMany({ where: { type: 'medal.awarded' } }));
-    expect(events.map((e) => (e.payload as { medal_key: string }).medal_key).sort()).toEqual([
-      'fruit_1',
-      'streak_7',
-    ]);
+    expect(events.map((e) => (e.payload as { medal_key: string }).medal_key)).toEqual(['streak_7']);
   });
 
   it('awards a medal once, however many events arrive', async () => {
@@ -115,17 +113,23 @@ describe('S-022 medals', () => {
       .send({ op_id: randomUUID(), item: 'metanoia', value: 3 })
       .expect(200);
     await deliver();
-    expect(await awardedKeys(c.profileId)).toHaveLength(2);
+    expect(await awardedKeys(c.profileId)).toEqual(['streak_7']);
     await expect(
       stored((tx) => tx.outbox.count({ where: { type: 'medal.awarded' } })),
-    ).resolves.toBe(2);
+    ).resolves.toBe(1);
   });
 
-  it('also judges at the nightly close (day.closed)', async () => {
-    const c = await child(10, [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
+  it('also judges at the nightly close (day.closed), where the tree grows', async () => {
+    const days = Array.from({ length: 25 }, (_, i) => 25 - i);
+    const c = await child(25, days);
+    await deliver();
+    // The tree grows only at the close: 25 complete days, none closed yet, is still a seed.
+    expect(await awardedKeys(c.profileId)).not.toContain('tree_seedling');
+
     await app.get(NightlyClose).closeThrough(addDays(today, -1));
     await deliver();
-    expect(await awardedKeys(c.profileId)).toEqual(['complete_10', 'fruit_1', 'streak_7']);
+    // 25 closed complete days: stage 9, the young tree (the medal's old 25 days).
+    expect(await awardedKeys(c.profileId)).toEqual(['complete_10', 'streak_7', 'tree_seedling']);
   });
 
   it('lists earned medals with their date and locked ones with their condition', async () => {
@@ -138,8 +142,21 @@ describe('S-022 medals', () => {
       .expect(200);
     expect(res.body.earned).toEqual([
       { key: 'streak_7', category: 'streak', grade: 'bronze', awarded_on: today },
-      { key: 'fruit_1', category: 'fruits', grade: 'bronze', awarded_on: today },
     ]);
+    // The tree medals on the thirty stages (owner, 27 November 2026).
+    for (const [key, category, grade, atLeast] of [
+      ['tree_seedling', 'tree', 'silver', 9],
+      ['tree_big', 'tree', 'gold', 16],
+      ['fruit_1', 'fruits', 'bronze', 21],
+      ['fruit_10', 'fruits', 'silver', 30],
+    ] as const) {
+      expect(res.body.locked).toContainEqual({
+        key,
+        category,
+        grade,
+        condition: { type: 'tree_stage', at_least: atLeast },
+      });
+    }
     expect(res.body.locked).toContainEqual({
       key: 'streak_30',
       category: 'streak',

@@ -35,19 +35,31 @@ export class ProgramLevelsDto {
 
 export class TreeStageDto {
   @ApiProperty({ example: 1 }) stage!: number;
-  @ApiProperty({ example: 'seed' }) name!: string;
-  @ApiProperty({ example: 0 }) from_complete_days!: number;
+  @ApiProperty({ example: 'seed', description: 'The shape the app draws' }) name!: string;
+  @ApiProperty({ example: 1, description: 'Step within the shape' }) part!: number;
+  @ApiProperty({ example: 2, description: 'Steps of the shape' }) parts!: number;
+  @ApiProperty({ example: 1, description: 'Closed complete days this stage starts from' })
+  from_complete_days!: number;
+  @ApiProperty({ example: 7, description: 'Days this stage lasts without water' })
+  endures_days!: number;
 }
 
 export class ProgramTreeDto {
-  @ApiProperty({ type: [TreeStageDto] }) stages!: TreeStageDto[];
-  @ApiProperty({ example: 7, description: 'Complete days in a row that give a fruit' })
+  @ApiProperty({ type: [TreeStageDto], description: 'Thirty stages (version 5)' })
+  stages!: TreeStageDto[];
+  @ApiProperty({ example: 15, description: 'Thirst levels: 1 watered, the last one dead' })
+  thirst_levels!: number;
+  @ApiProperty({ example: 0, description: 'Always 0 since version 5: fruit is a stage now' })
   fruit_after_streak!: number;
-  @ApiProperty({ example: 30, description: 'A new branch every N complete days on the tree' })
+  @ApiProperty({ example: 0, description: 'Always 0 since version 5: no branches' })
   branch_every_complete_days!: number;
-  @ApiProperty({ example: 1, description: 'Thirsty after this many missed days in a row' })
+  @ApiProperty({ example: 1, description: 'Thirst starts when one missed day closes' })
   thirsty_after_missed_days!: number;
-  @ApiProperty({ example: 7, description: 'The tree dies after this many missed days in a row' })
+  @ApiProperty({
+    example: 8,
+    description:
+      "Since version 5 each stage lasts its own endures_days; this is the first stage's, in missed days",
+  })
   dies_after_missed_days!: number;
 }
 

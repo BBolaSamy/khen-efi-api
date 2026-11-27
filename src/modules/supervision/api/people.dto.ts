@@ -15,9 +15,15 @@ import {
 import type { FollowerDay } from '../../../platform/ports/notebook-reader';
 import type { PersonSummary, RuleForFollower } from '../application/people-follow.service';
 
+const THIRST_STATES = ['none', 'watered', 'thirsty', 'wilting', 'last_day', 'dead'] as const;
+
 export class SummaryTreeDto {
-  @ApiProperty({ example: 3 }) stage!: number;
+  @ApiProperty({ example: 3, description: '1 to 30; 0 before the first complete day' })
+  stage!: number;
   @ApiProperty({ example: false }) thirsty!: boolean;
+  @ApiProperty({ enum: THIRST_STATES, example: 'watered' }) thirst_state!: string;
+  @ApiProperty({ example: 1, description: '0 with no tree, 1 watered, up to 15 (dead)' })
+  thirst_level!: number;
 }
 
 /** Design section 11, "the makhdoum summary, as a follower sees it". Progress only. */
@@ -47,11 +53,29 @@ export class FollowerItemDto {
   @ApiProperty({ example: true }) core!: boolean;
 }
 
+export class FollowerThirstDto {
+  @ApiProperty({ example: 3 }) level!: number;
+  @ApiProperty({ enum: THIRST_STATES, example: 'thirsty' }) state!: string;
+  @ApiProperty({ type: Number, nullable: true, example: 26 }) hours!: number | null;
+  @ApiProperty({ type: String, format: 'date-time', nullable: true }) since!: string | null;
+  @ApiProperty({ type: String, format: 'date-time', nullable: true }) dies_at!: string | null;
+}
+
+/** The same tree block as the owner's day (notebook's DayTreeDto). */
 export class FollowerTreeDto {
   @ApiProperty({ example: 3 }) stage!: number;
+  @ApiProperty({ type: String, nullable: true, example: 'sprout' }) shape!: string | null;
+  @ApiProperty({ type: Number, nullable: true, example: 1 }) shape_part!: number | null;
+  @ApiProperty({ type: Number, nullable: true, example: 3 }) shape_parts!: number | null;
+  @ApiProperty({ type: Number, nullable: true, example: 7 }) endures_days!: number | null;
+  @ApiProperty({ example: 3 }) days_on_tree!: number;
+  @ApiProperty({ type: Number, nullable: true, example: 5 }) next_stage_from!: number | null;
+  @ApiProperty({ type: FollowerThirstDto }) thirst!: FollowerThirstDto;
   @ApiProperty({ example: false }) thirsty!: boolean;
-  @ApiProperty({ example: 2 }) fruits!: number;
-  @ApiProperty({ example: 1 }) branches!: number;
+  @ApiProperty({ example: 0, description: 'Always 0 since the tree rules of 27 November 2026' })
+  fruits!: number;
+  @ApiProperty({ example: 0, description: 'Always 0 since the tree rules of 27 November 2026' })
+  branches!: number;
   @ApiProperty({ example: false }) dead!: boolean;
   @ApiProperty({ nullable: true, example: '2026-10-01' }) planted_on!: string | null;
 }
@@ -85,7 +109,12 @@ export function toPersonSummaryDto(s: PersonSummary): PersonSummaryDto {
     part: s.part,
     streak: s.streak,
     longest_streak: s.longestStreak,
-    tree: s.tree,
+    tree: s.tree && {
+      stage: s.tree.stage,
+      thirsty: s.tree.thirsty,
+      thirst_state: s.tree.thirstState,
+      thirst_level: s.tree.thirstLevel,
+    },
     complete_days_7d: s.completeDays7d,
     complete_days_30d: s.completeDays30d,
     medals: s.medals,
@@ -117,6 +146,19 @@ export function toFollowerDayDto(d: FollowerDay): FollowerDayDto {
       days_needed: p.daysNeeded,
       tree: {
         stage: p.tree.stage,
+        shape: p.tree.shape,
+        shape_part: p.tree.shapePart,
+        shape_parts: p.tree.shapeParts,
+        endures_days: p.tree.enduresDays,
+        days_on_tree: p.tree.daysOnTree,
+        next_stage_from: p.tree.nextStageFrom,
+        thirst: {
+          level: p.tree.thirst.level,
+          state: p.tree.thirst.state,
+          hours: p.tree.thirst.hours,
+          since: p.tree.thirst.since?.toISOString() ?? null,
+          dies_at: p.tree.thirst.diesAt?.toISOString() ?? null,
+        },
         thirsty: p.tree.thirsty,
         fruits: p.tree.fruits,
         branches: p.tree.branches,

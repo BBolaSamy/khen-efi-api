@@ -11,19 +11,125 @@ export class DayItemDto {
   @ApiProperty({ example: true }) core!: boolean;
 }
 
+export const THIRST_STATES = ['none', 'watered', 'thirsty', 'wilting', 'last_day', 'dead'] as const;
+
+/** The tree's thirst, counted by the hour from the close of the first missed day. */
+export class DayTreeThirstDto {
+  @ApiProperty({
+    example: 3,
+    description:
+      '0 with no tree, 1 watered, then up to 15 (dead): floor(hours / (endures_days x 24) x 14) + 1',
+  })
+  level!: number;
+  @ApiProperty({
+    enum: THIRST_STATES,
+    example: 'thirsty',
+    description:
+      'By time, not by level: thirsty in the first 24 hours, last_day in the 24 hours before it dies, wilting between',
+  })
+  state!: (typeof THIRST_STATES)[number];
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    example: 26,
+    description:
+      'Whole hours since thirst started; 0 when watered; null with no tree or a dead one',
+  })
+  hours!: number | null;
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    example: '2026-11-26T22:00:00.000Z',
+    description: 'When thirst started: the midnight (Cairo) that closed a day left incomplete',
+  })
+  since!: string | null;
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    example: '2026-12-03T22:00:00.000Z',
+    description: 'When it dies unless a day is completed before',
+  })
+  dies_at!: string | null;
+}
+
 export class DayTreeDto {
-  @ApiProperty({ example: 3, description: '0 before the first complete day plants it' })
+  @ApiProperty({
+    example: 3,
+    description:
+      '1 to 30; 0 before the first complete day plants it. Changes only when a day closes at midnight (Cairo)',
+  })
   stage!: number;
-  @ApiProperty({ example: false, description: 'Yesterday was missed: show the thirsty tree' })
-  thirsty!: boolean;
-  @ApiProperty({ example: 2 }) fruits!: number;
-  @ApiProperty({ example: 1 }) branches!: number;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'sprout',
+    description:
+      'The shape to draw: seed, sprout, seedling, young_tree, leafy_tree, big_tree, fruiting_tree, perennial_tree',
+  })
+  shape!: string | null;
+  @ApiProperty({ type: Number, nullable: true, example: 1, description: 'Step within the shape' })
+  shape_part!: number | null;
+  @ApiProperty({ type: Number, nullable: true, example: 3, description: 'Steps of the shape' })
+  shape_parts!: number | null;
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    example: 7,
+    description: 'Days this stage lasts without water',
+  })
+  endures_days!: number | null;
+  @ApiProperty({ example: 3, description: 'Closed complete days of this tree' })
+  days_on_tree!: number;
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    example: 5,
+    description: 'Closed complete days the next stage starts from; null on the last stage',
+  })
+  next_stage_from!: number | null;
+  @ApiProperty({ type: DayTreeThirstDto }) thirst!: DayTreeThirstDto;
   @ApiProperty({
     example: false,
-    description: 'Too many missed days: the next complete day plants a new one',
+    description: 'Thirst has started (thirst.state is thirsty, wilting or last_day)',
+  })
+  thirsty!: boolean;
+  @ApiProperty({ example: 0, description: 'Always 0: fruit is a stage now (fruiting_tree)' })
+  fruits!: number;
+  @ApiProperty({ example: 0, description: 'Always 0 since the tree rules of 27 November 2026' })
+  branches!: number;
+  @ApiProperty({
+    example: false,
+    description: 'Its days without water ran out: the next complete day plants a new seed',
   })
   dead!: boolean;
   @ApiProperty({ type: String, nullable: true, example: '2026-10-01' }) planted_on!: string | null;
+}
+
+/** The tree block of a progress response, from the view progress worked out. */
+export function toTreeDto(tree: ProgressBlock['tree']): DayTreeDto {
+  return {
+    stage: tree.stage,
+    shape: tree.shape,
+    shape_part: tree.shapePart,
+    shape_parts: tree.shapeParts,
+    endures_days: tree.enduresDays,
+    days_on_tree: tree.daysOnTree,
+    next_stage_from: tree.nextStageFrom,
+    thirst: {
+      level: tree.thirst.level,
+      state: tree.thirst.state,
+      hours: tree.thirst.hours,
+      since: tree.thirst.since?.toISOString() ?? null,
+      dies_at: tree.thirst.diesAt?.toISOString() ?? null,
+    },
+    thirsty: tree.thirsty,
+    fruits: tree.fruits,
+    branches: tree.branches,
+    dead: tree.dead,
+    planted_on: tree.plantedOn,
+  };
 }
 
 export class DayProgressDto {
@@ -66,14 +172,7 @@ export function toProgressDto(progress: ProgressBlock): DayProgressDto {
     complete_days: progress.completeDays,
     days_needed: progress.daysNeeded,
     streak_milestone: progress.streakMilestone,
-    tree: {
-      stage: progress.tree.stage,
-      thirsty: progress.tree.thirsty,
-      fruits: progress.tree.fruits,
-      branches: progress.tree.branches,
-      dead: progress.tree.dead,
-      planted_on: progress.tree.plantedOn,
-    },
+    tree: toTreeDto(progress.tree),
   };
 }
 

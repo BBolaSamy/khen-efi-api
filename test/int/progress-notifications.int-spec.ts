@@ -104,14 +104,14 @@ describe('S-043 notifications for level, medal and link', () => {
   });
 
   it('groups the medals of one day into one notification with one push', async () => {
-    const c = await child([6, 5, 4, 3, 2, 1]);
-    await completeToday(c); // seven in a row: streak_7 and fruit_1 the same day
+    const c = await child([9, 8, 7, 6, 5, 4, 3, 2, 1]);
+    await completeToday(c); // ten in a row: streak_7 and complete_10 the same day
     await deliverAll();
     const items = await inbox(c.profileId, 'medal');
     expect(items).toHaveLength(1);
     expect(items[0]?.body).toBe('مينا، مبروك! كسبت 2 ميداليات جديدة النهارده');
     expect((items[0]?.data as { medal_keys: string }).medal_keys.split(',').sort()).toEqual([
-      'fruit_1',
+      'complete_10',
       'streak_7',
     ]);
     await expect(

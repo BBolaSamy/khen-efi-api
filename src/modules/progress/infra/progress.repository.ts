@@ -11,6 +11,7 @@ interface ProgressRow {
   tree_planted_on: Date | null;
   tree_stage: number;
   tree_complete_days: number;
+  tree_stage_days: number;
   tree_run: number;
   tree_last_complete_day: Date | null;
   tree_fruits: number;
@@ -77,6 +78,7 @@ export class ProgressRepository {
       treePlantedOn: date(tree.plantedOn),
       treeStage: tree.stage,
       treeCompleteDays: tree.completeDays,
+      treeStageDays: tree.stageDays,
       treeRun: tree.run,
       treeLastCompleteDay: date(tree.lastCompleteDay),
       treeFruits: tree.fruits,
@@ -106,6 +108,7 @@ export class ProgressRepository {
         plantedOn: day(row.tree_planted_on),
         stage: row.tree_stage,
         completeDays: row.tree_complete_days,
+        stageDays: row.tree_stage_days,
         run: row.tree_run,
         lastCompleteDay: day(row.tree_last_complete_day),
         fruits: row.tree_fruits,

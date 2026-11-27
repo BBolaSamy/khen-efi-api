@@ -1,3 +1,5 @@
+import { TREE_V5, TreeStageRule } from './tree-rules';
+
 /** The rules of a program version, as data (design section 8, "configured per stage"). */
 export interface ProgramItem {
   key: string;
@@ -17,14 +19,18 @@ export interface ProgramDefinition {
   items: ProgramItem[];
   levels: { count: number; parts_per_level: number; days_per_part: number; names: string[] };
   tree: {
-    stages: { stage: number; name: string; from_complete_days: number }[];
-    /** Complete days in a row that give a fruit. */
+    /** Version 5: thirty stages, each from a number of complete days, each lasting some days without water. */
+    stages: TreeStageRule[];
+    /** Thirst levels, from 1 (watered) to this one (dead). Version 5. */
+    thirst_levels: number;
+    /**
+     * Kept in the contract, worked out when read (never stored since version 5): fruit and
+     * branches are no more (0, fruit is a stage now), thirst starts after one missed day,
+     * and a tree on its first stage dies after its days without water plus the day they began.
+     */
     fruit_after_streak: number;
-    /** A new branch every N complete days on the tree (version 2). */
     branch_every_complete_days: number;
-    /** The tree is thirsty after this many missed days in a row (version 2). */
     thirsty_after_missed_days: number;
-    /** The tree dies after this many missed days in a row (version 2). */
     dies_after_missed_days: number;
   };
   streak: { counted_items: string[]; milestones: { first: number[]; every: number } };
@@ -48,14 +54,36 @@ const positiveInt = (v: unknown): v is number => Number.isInteger(v) && (v as nu
 const REMINDER_DEFAULTS = { communion_days: 7, confession_days: 30 };
 
 /**
- * Tree thresholds added in version 2. Version 1 was published without them and reads them
- * as these values, which version 2 publishes as data. NOT E3traf's values (assumption 42).
+ * The tree of a stored version. Versions 1 to 4 were published with the assumed six-stage
+ * tree; the owner replaced it on 27 November 2026 for every profile, so they read version 5's
+ * tree (tree-rules.ts). The contract's older fields are worked out from the stages.
  */
-const TREE_V2_DEFAULTS = {
-  branch_every_complete_days: 30,
-  thirsty_after_missed_days: 1,
-  dies_after_missed_days: 7,
-};
+function readTree(stored: unknown): ProgramDefinition['tree'] {
+  const raw = stored as Partial<ProgramDefinition['tree']> | undefined;
+  const tree = raw && raw.thirst_levels !== undefined ? raw : TREE_V5;
+  const { stages, thirst_levels } = tree as { stages: TreeStageRule[]; thirst_levels: number };
+  if (!Array.isArray(stages) || stages.length === 0) fail('tree needs stages');
+  stages.forEach((s, i) => {
+    if (s.stage !== i + 1) fail('tree stages are numbered from 1 in order');
+    if (typeof s.name !== 'string' || !KEY.test(s.name)) fail(`bad tree stage name ${s.name}`);
+    if (!positiveInt(s.part) || !positiveInt(s.parts) || s.part > s.parts) {
+      fail(`tree stage ${s.stage} needs part of parts`);
+    }
+    if (!positiveInt(s.endures_days)) fail(`tree stage ${s.stage} needs endures_days`);
+    const prev = stages[i - 1];
+    if (prev && s.from_complete_days <= prev.from_complete_days) fail('tree thresholds must rise');
+  });
+  if (stages[0]!.from_complete_days !== 1) fail('the first tree stage starts at 1 complete day');
+  if (!Number.isInteger(thirst_levels) || thirst_levels < 2) fail('tree needs thirst_levels');
+  return {
+    stages: stages.map((s) => ({ ...s })),
+    thirst_levels,
+    fruit_after_streak: 0,
+    branch_every_complete_days: 0,
+    thirsty_after_missed_days: 1,
+    dies_after_missed_days: stages[0]!.endures_days + 1,
+  };
+}
 
 /** Checks a stored definition and returns it typed. A bad version must never reach a day. */
 export function parseDefinition(raw: unknown): ProgramDefinition {
@@ -77,31 +105,17 @@ export function parseDefinition(raw: unknown): ProgramDefinition {
   }
   if (!d.items.some((i) => i.core)) fail('at least one item must be core');
 
-  if (d.tree) d.tree = { ...TREE_V2_DEFAULTS, ...d.tree };
+  d.tree = readTree(d.tree);
   // Versions before 3 have no reminders: they read version 3's values. Missing templates are
   // left missing: the composer falls back to a default and logs it.
   d.reminders = { ...REMINDER_DEFAULTS, ...(d.reminders ?? {}) };
-  const { levels, tree, streak } = d;
+  const { levels, streak } = d;
   if (!levels || !positiveInt(levels.count) || !positiveInt(levels.parts_per_level)) {
     fail('levels need count and parts_per_level');
   }
   if (!positiveInt(levels.days_per_part)) fail('levels need days_per_part');
   if (!Array.isArray(levels.names) || levels.names.length !== levels.count) {
     fail('one name per level');
-  }
-  if (!tree || !Array.isArray(tree.stages) || tree.stages.length === 0) fail('tree needs stages');
-  tree.stages.forEach((s, i) => {
-    if (s.stage !== i + 1) fail('tree stages are numbered from 1 in order');
-    const prev = tree.stages[i - 1];
-    if (prev && s.from_complete_days <= prev.from_complete_days) fail('tree thresholds must rise');
-  });
-  if (tree.stages[0]?.from_complete_days !== 0) fail('the first tree stage starts at 0');
-  if (!positiveInt(tree.fruit_after_streak)) fail('tree needs fruit_after_streak');
-  for (const key of Object.keys(TREE_V2_DEFAULTS) as (keyof typeof TREE_V2_DEFAULTS)[]) {
-    if (!positiveInt(tree[key])) fail(`tree needs ${key}`);
-  }
-  if (tree.dies_after_missed_days <= tree.thirsty_after_missed_days) {
-    fail('a tree is thirsty before it dies');
   }
   if (!streak || !Array.isArray(streak.counted_items) || streak.counted_items.length === 0) {
     fail('streak needs counted_items');

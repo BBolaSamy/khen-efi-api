@@ -62,7 +62,21 @@ describe('S-014 read a day', () => {
       complete_days: 0,
       days_needed: 120,
       streak_milestone: null,
-      tree: { stage: 0, thirsty: false, fruits: 0, branches: 0, dead: false, planted_on: null },
+      tree: {
+        stage: 0,
+        shape: null,
+        shape_part: null,
+        shape_parts: null,
+        endures_days: null,
+        days_on_tree: 0,
+        next_stage_from: null,
+        thirst: { level: 0, state: 'none', hours: null, since: null, dies_at: null },
+        thirsty: false,
+        fruits: 0,
+        branches: 0,
+        dead: false,
+        planted_on: null,
+      },
     });
   });
 

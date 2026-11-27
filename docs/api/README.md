@@ -173,9 +173,20 @@ Messages from the Core to Church Admin (`coreEvents`): `docs/church-admin-events
 - `day` is `YYYY-MM-DD` in **Africa/Cairo**, sent explicitly with every call, so a mark made at
   23:59 never lands on the next day.
 - `progress.streak_milestone` is set only on the mark that reached a milestone: celebrate then.
-- `progress.tree`: `stage` 0 means no tree yet (the first complete day plants it); draw
-  `thirsty` when yesterday was missed; `dead` after too many missed days (the next complete
-  day plants a new one); `fruits` and `branches` are counts to draw.
+- `progress.tree` (the owner's tree rules, 27 November 2026). Draw it; never calculate it:
+  - `stage` 1 to 30 (0: no tree yet; the first complete day plants a seed at once). It changes
+    only at midnight Cairo, when the day closes, never at a mark.
+  - `shape` (`seed`, `sprout`, `seedling`, `young_tree`, `leafy_tree`, `big_tree`,
+    `fruiting_tree`, `perennial_tree`) with `shape_part` of `shape_parts`: the artwork to show.
+  - `days_on_tree` and `next_stage_from`: closed complete days now, and where the next stage
+    starts (null on stage 30). `endures_days`: days this stage lasts without water.
+  - `thirst`: `level` 1 (watered) to 15 (dead); `state` is `none`, `watered`, `thirsty` (first
+    24 hours), `wilting`, `last_day` (24 hours before death) or `dead`; `hours` since it
+    started; `since` (the midnight that closed a missed day) and `dies_at`. Show a countdown
+    from `dies_at` if you like; read the tree again after a mark or at midnight for the new
+    state. A complete day waters it at once.
+  - `thirsty` is true while `thirst.state` is thirsty, wilting or last_day. `dead`: the next
+    complete day plants a new seed. `fruits` and `branches` are always 0 (fruit is a stage).
 - `progress.complete_days` counts toward the current `part` of the `level`, out of `days_needed`.
   Levels move at midnight; `level.up` reaches the app as a notification (milestone 3).
 

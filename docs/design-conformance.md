@@ -1,7 +1,7 @@
 # Design conformance
 
 How `core-api` maps to `docs/system-design.md`, section by section, and what keeps it that way.
-Checked against design version 1.4 on 26 November 2026. When the design changes, update this
+Checked against design version 1.5 on 27 November 2026. When the design changes, update this
 page in the same pull request as the code.
 
 ## Shape: a modular monolith (sections 3, 4, 5, 19)

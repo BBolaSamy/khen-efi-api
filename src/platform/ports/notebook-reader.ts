@@ -25,7 +25,20 @@ export interface FollowerDay {
     daysNeeded: number;
     tree: {
       stage: number;
+      shape: string | null;
+      shapePart: number | null;
+      shapeParts: number | null;
+      enduresDays: number | null;
+      daysOnTree: number;
+      nextStageFrom: number | null;
       thirsty: boolean;
+      thirst: {
+        level: number;
+        state: 'none' | 'watered' | 'thirsty' | 'wilting' | 'last_day' | 'dead';
+        hours: number | null;
+        since: Date | null;
+        diesAt: Date | null;
+      };
       fruits: number;
       branches: number;
       dead: boolean;

@@ -4242,51 +4242,78 @@
           },
           "name": {
             "type": "string",
-            "example": "seed"
+            "example": "seed",
+            "description": "The shape the app draws"
+          },
+          "part": {
+            "type": "number",
+            "example": 1,
+            "description": "Step within the shape"
+          },
+          "parts": {
+            "type": "number",
+            "example": 2,
+            "description": "Steps of the shape"
           },
           "from_complete_days": {
             "type": "number",
-            "example": 0
+            "example": 1,
+            "description": "Closed complete days this stage starts from"
+          },
+          "endures_days": {
+            "type": "number",
+            "example": 7,
+            "description": "Days this stage lasts without water"
           }
         },
         "required": [
           "stage",
           "name",
-          "from_complete_days"
+          "part",
+          "parts",
+          "from_complete_days",
+          "endures_days"
         ]
       },
       "ProgramTreeDto": {
         "type": "object",
         "properties": {
           "stages": {
+            "description": "Thirty stages (version 5)",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TreeStageDto"
             }
           },
+          "thirst_levels": {
+            "type": "number",
+            "example": 15,
+            "description": "Thirst levels: 1 watered, the last one dead"
+          },
           "fruit_after_streak": {
             "type": "number",
-            "example": 7,
-            "description": "Complete days in a row that give a fruit"
+            "example": 0,
+            "description": "Always 0 since version 5: fruit is a stage now"
           },
           "branch_every_complete_days": {
             "type": "number",
-            "example": 30,
-            "description": "A new branch every N complete days on the tree"
+            "example": 0,
+            "description": "Always 0 since version 5: no branches"
           },
           "thirsty_after_missed_days": {
             "type": "number",
             "example": 1,
-            "description": "Thirsty after this many missed days in a row"
+            "description": "Thirst starts when one missed day closes"
           },
           "dies_after_missed_days": {
             "type": "number",
-            "example": 7,
-            "description": "The tree dies after this many missed days in a row"
+            "example": 8,
+            "description": "Since version 5 each stage lasts its own endures_days; this is the first stage's, in missed days"
           }
         },
         "required": [
           "stages",
+          "thirst_levels",
           "fruit_after_streak",
           "branch_every_complete_days",
           "thirsty_after_missed_days",
@@ -4430,31 +4457,121 @@
           "core"
         ]
       },
+      "DayTreeThirstDto": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "number",
+            "example": 3,
+            "description": "0 with no tree, 1 watered, then up to 15 (dead): floor(hours / (endures_days x 24) x 14) + 1"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "none",
+              "watered",
+              "thirsty",
+              "wilting",
+              "last_day",
+              "dead"
+            ],
+            "example": "thirsty",
+            "description": "By time, not by level: thirsty in the first 24 hours, last_day in the 24 hours before it dies, wilting between"
+          },
+          "hours": {
+            "type": "number",
+            "nullable": true,
+            "example": 26,
+            "description": "Whole hours since thirst started; 0 when watered; null with no tree or a dead one"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-11-26T22:00:00.000Z",
+            "description": "When thirst started: the midnight (Cairo) that closed a day left incomplete"
+          },
+          "dies_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-12-03T22:00:00.000Z",
+            "description": "When it dies unless a day is completed before"
+          }
+        },
+        "required": [
+          "level",
+          "state",
+          "hours",
+          "since",
+          "dies_at"
+        ]
+      },
       "DayTreeDto": {
         "type": "object",
         "properties": {
           "stage": {
             "type": "number",
             "example": 3,
-            "description": "0 before the first complete day plants it"
+            "description": "1 to 30; 0 before the first complete day plants it. Changes only when a day closes at midnight (Cairo)"
+          },
+          "shape": {
+            "type": "string",
+            "nullable": true,
+            "example": "sprout",
+            "description": "The shape to draw: seed, sprout, seedling, young_tree, leafy_tree, big_tree, fruiting_tree, perennial_tree"
+          },
+          "shape_part": {
+            "type": "number",
+            "nullable": true,
+            "example": 1,
+            "description": "Step within the shape"
+          },
+          "shape_parts": {
+            "type": "number",
+            "nullable": true,
+            "example": 3,
+            "description": "Steps of the shape"
+          },
+          "endures_days": {
+            "type": "number",
+            "nullable": true,
+            "example": 7,
+            "description": "Days this stage lasts without water"
+          },
+          "days_on_tree": {
+            "type": "number",
+            "example": 3,
+            "description": "Closed complete days of this tree"
+          },
+          "next_stage_from": {
+            "type": "number",
+            "nullable": true,
+            "example": 5,
+            "description": "Closed complete days the next stage starts from; null on the last stage"
+          },
+          "thirst": {
+            "$ref": "#/components/schemas/DayTreeThirstDto"
           },
           "thirsty": {
             "type": "boolean",
             "example": false,
-            "description": "Yesterday was missed: show the thirsty tree"
+            "description": "Thirst has started (thirst.state is thirsty, wilting or last_day)"
           },
           "fruits": {
             "type": "number",
-            "example": 2
+            "example": 0,
+            "description": "Always 0: fruit is a stage now (fruiting_tree)"
           },
           "branches": {
             "type": "number",
-            "example": 1
+            "example": 0,
+            "description": "Always 0 since the tree rules of 27 November 2026"
           },
           "dead": {
             "type": "boolean",
             "example": false,
-            "description": "Too many missed days: the next complete day plants a new one"
+            "description": "Its days without water ran out: the next complete day plants a new seed"
           },
           "planted_on": {
             "type": "string",
@@ -4464,6 +4581,13 @@
         },
         "required": [
           "stage",
+          "shape",
+          "shape_part",
+          "shape_parts",
+          "endures_days",
+          "days_on_tree",
+          "next_stage_from",
+          "thirst",
           "thirsty",
           "fruits",
           "branches",
@@ -5554,16 +5678,36 @@
         "properties": {
           "stage": {
             "type": "number",
-            "example": 3
+            "example": 3,
+            "description": "1 to 30; 0 before the first complete day"
           },
           "thirsty": {
             "type": "boolean",
             "example": false
+          },
+          "thirst_state": {
+            "type": "string",
+            "enum": [
+              "none",
+              "watered",
+              "thirsty",
+              "wilting",
+              "last_day",
+              "dead"
+            ],
+            "example": "watered"
+          },
+          "thirst_level": {
+            "type": "number",
+            "example": 1,
+            "description": "0 with no tree, 1 watered, up to 15 (dead)"
           }
         },
         "required": [
           "stage",
-          "thirsty"
+          "thirsty",
+          "thirst_state",
+          "thirst_level"
         ]
       },
       "PersonSummaryDto": {
@@ -5696,6 +5840,49 @@
           "core"
         ]
       },
+      "FollowerThirstDto": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "number",
+            "example": 3
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "none",
+              "watered",
+              "thirsty",
+              "wilting",
+              "last_day",
+              "dead"
+            ],
+            "example": "thirsty"
+          },
+          "hours": {
+            "type": "number",
+            "nullable": true,
+            "example": 26
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "dies_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "level",
+          "state",
+          "hours",
+          "since",
+          "dies_at"
+        ]
+      },
       "FollowerTreeDto": {
         "type": "object",
         "properties": {
@@ -5703,17 +5890,51 @@
             "type": "number",
             "example": 3
           },
+          "shape": {
+            "type": "string",
+            "nullable": true,
+            "example": "sprout"
+          },
+          "shape_part": {
+            "type": "number",
+            "nullable": true,
+            "example": 1
+          },
+          "shape_parts": {
+            "type": "number",
+            "nullable": true,
+            "example": 3
+          },
+          "endures_days": {
+            "type": "number",
+            "nullable": true,
+            "example": 7
+          },
+          "days_on_tree": {
+            "type": "number",
+            "example": 3
+          },
+          "next_stage_from": {
+            "type": "number",
+            "nullable": true,
+            "example": 5
+          },
+          "thirst": {
+            "$ref": "#/components/schemas/FollowerThirstDto"
+          },
           "thirsty": {
             "type": "boolean",
             "example": false
           },
           "fruits": {
             "type": "number",
-            "example": 2
+            "example": 0,
+            "description": "Always 0 since the tree rules of 27 November 2026"
           },
           "branches": {
             "type": "number",
-            "example": 1
+            "example": 0,
+            "description": "Always 0 since the tree rules of 27 November 2026"
           },
           "dead": {
             "type": "boolean",
@@ -5727,6 +5948,13 @@
         },
         "required": [
           "stage",
+          "shape",
+          "shape_part",
+          "shape_parts",
+          "endures_days",
+          "days_on_tree",
+          "next_stage_from",
+          "thirst",
           "thirsty",
           "fruits",
           "branches",
