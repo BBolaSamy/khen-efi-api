@@ -30,6 +30,7 @@
     "ci": "bash scripts/ci.sh",
     "release": "bash scripts/release.sh",
     "pipeline": "bash scripts/pipeline.sh",
+    "firebase:check": "ts-node --transpile-only scripts/firebase-check.ts",
     "emulator:auth": "npx --yes firebase-tools@15.30.2 emulators:start --only auth --project demo-makhdoum",
     "progress:rebuild": "ts-node --transpile-only scripts/rebuild-progress.ts",
     "test:e2e": "jest --config jest.e2e.config.ts --runInBand",

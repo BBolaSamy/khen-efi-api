@@ -123,6 +123,7 @@ npm run check:boundaries          # module import rules
 npm run check:all                 # every check above, stops at the first failure
 npm run ci                        # the CI: starts the DB and emulator if needed, then check:all
 npm run pipeline                  # infra checks + ci + Postman record + image + out/ hand-off zip
+npm run firebase:check -- <key>   # the real Firebase project: key, FCM, push sender, sign-in
 npm run release -- staging        # owner only: checks, build on staging, deploy (docs/release.md)
 npm run release -- production     # owner only: same image to production, typed approval
 ```

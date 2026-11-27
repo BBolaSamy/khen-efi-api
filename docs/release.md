@@ -26,8 +26,14 @@ The server's half is `core-infra`'s `compose/release/release.sh`, installed at
 
    `ssh deploy@<host>` must work without a password prompt (your key in `deploy_public_keys`,
    or a restricted key in `release_public_keys`).
-3. After the first release, register the real Firebase project ids in `client_app` (see the
-   README, "Client apps").
+3. Check the Firebase project with its service account key before it goes on the server:
+   `npm run firebase:check -- path/to/key.json`. It uses the backend's own sign-in verifier
+   and push sender against the real project (a temporary user is made and deleted; a push
+   is a dry run). Keep the key out of the repository (`.gitignore` refuses
+   `*firebase-adminsdk*.json`); on the server it is `fcm_service_account_json` in
+   `secrets.staging.yml`.
+4. After the first release, register the real Firebase project ids in `client_app` (see the
+   README, "Client apps"). Staging's makhdoum project is `makhdoum-staging`.
 
 Your machine needs Node, Java 21 (the Auth Emulator) and `git`. It does not need Docker: the
 staging server builds the image.

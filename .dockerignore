@@ -8,3 +8,5 @@ coverage
 docs
 test
 *.md
+*firebase-adminsdk*.json
+*service-account*.json
