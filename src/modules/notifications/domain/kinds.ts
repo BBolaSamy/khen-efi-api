@@ -18,6 +18,8 @@ export const KINDS = {
   library: { time: null },
   /** The servant decided an edit request (S-083). */
   edit_request: { time: null },
+  /** Wednesday and Friday, the eve of each big fast, Lent's stations (S-084). */
+  fast_reminder: { time: '07:00' },
 } as const satisfies Record<string, { time: string | null }>;
 
 export type Kind = keyof typeof KINDS;

@@ -265,8 +265,11 @@ Messages from the Core to Church Admin (`coreEvents`): `docs/church-admin-events
   push never arrived. `POST .../inbox/{item}/read` marks it read.
 - `GET` and `PUT .../notification-prefs`: each kind on or off; timed kinds have a Cairo hour
   (`HH:00`). Server reminders: `tree_reminder` (default 20:00), and on Sunday
-  `communion_reminder` and `confession_reminder` (default 12:00). `item_reminder` turns every
-  item reminder on or off at once.
+  `communion_reminder` and `confession_reminder` (default 12:00), `fast_reminder` (default
+  07:00: «تذكيرات الصوم» on a Wednesday or Friday fast, the eve of each big fast with
+  `data.fast`, and Lent's stations with `data.station`). `item_reminder` turns every item
+  reminder on or off at once. Other kinds: `library` (a new book), `edit_request` (the
+  servant's decision).
 - **Every reminder is a push; schedule nothing on the phone** (design section 13). Each item of
   the rule has a reminder at a Cairo hour: `GET .../item-reminders` lists the stage's items with
   `time` and `default_time`; `PUT .../item-reminders` moves one (`time: "07:00"`), turns it off

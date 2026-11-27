@@ -18,6 +18,9 @@ export const TEMPLATE_KINDS = [
   'library_book',
   'edit_approved',
   'edit_rejected',
+  'fast_weekly',
+  'fast_eve',
+  'fast_station',
 ] as const;
 
 export type TemplateKind = (typeof TEMPLATE_KINDS)[number];
@@ -37,6 +40,9 @@ export const DEFAULT_TEMPLATES: Record<TemplateKind, string> = {
   library_book: 'في كتاب جديد في المكتبة: {title}',
   edit_approved: 'خادمك وافق على تعديل بياناتك',
   edit_rejected: 'خادمك شاف طلب تعديل بياناتك، كلمه نتفاهم سوا',
+  fast_weekly: 'النهارده صوم، ربنا يقوّي صومك',
+  fast_eve: 'بكرة يبدأ {fast}، ربنا يبارك صومك',
+  fast_station: 'النهارده {station}، ربنا يبارك صومك',
 };
 
 /** Words of blame or loss no template may use. Kept in the repository; extend it, never shorten it. */

@@ -728,6 +728,7 @@ Every notification is addressed to a profile, not to a device. The Core knows th
 | --- | --- | --- |
 | 00:00 daily | Nightly close | Closes the tree's day, promotes levels, writes the daily summary |
 | Every hour | Item reminders | A notification for the items still unfinished whose reminder time has come |
+| Every hour | Fasting reminders | On a Wednesday or Friday fast, the eve of each big fast and Lent's stations, one notification at the profile's hour (07:00 by default); the Coptic calendar is calculated on the server (added 27 November 2026, owner) |
 | 20:00 daily | Tree reminder | A notification to whoever is on the tree's last day and has not marked today |
 | Sunday 12:00 | Follow-up digest | A notification to the servant about who needs encouragement |
 
