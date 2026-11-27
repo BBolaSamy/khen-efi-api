@@ -117,6 +117,7 @@ describe('S-076 rate limits and a security pass', () => {
       .filter((r) => r.readsOthersData)
       .map((r) => `${r.method} ${r.path}`);
     expect(marked).toEqual([
+      'GET /v1/cohorts/:cohortId/edit-requests',
       'GET /v1/cohorts/:cohortId/link-requests',
       'GET /v1/cohorts/:cohortId/summary',
       'GET /v1/people/:personRef/days',

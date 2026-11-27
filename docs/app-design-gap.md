@@ -42,7 +42,8 @@ So M3 (points and ranking) and M4 (attendance) are dropped, P7 stays data, and M
 since the servant gave the link; it continues a safe Church Admin match or is a new profile;
 the servant's summary carries the optional contact details). P1 to P6 as story S-081. M2 (the
 library) as story S-082: the priest adds Drive links from Church Admin for the whole church or
-chosen stages; no file is kept.
+chosen stages; no file is kept. M1 (edit requests) as story S-083: a profile written in the
+app changes in the Core at once; a Church Admin person's change is sent to Church Admin.
 
 ## 2. Served by the API today
 

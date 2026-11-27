@@ -54,6 +54,35 @@ export class PersonRepository {
     await this.db.client.profile.update({ where: { id: profileId }, data: fields });
   }
 
+  /** What a person may ask to change, as the profile holds it (S-083). */
+  async editable(profileId: string): Promise<{
+    personRef: string | null;
+    displayName: string;
+    birthDate: Date | null;
+    gender: string | null;
+    studyYear: number | null;
+  } | null> {
+    return this.db.client.profile.findUnique({
+      where: { id: profileId },
+      select: {
+        personRef: true,
+        displayName: true,
+        birthDate: true,
+        gender: true,
+        studyYear: true,
+      },
+    });
+  }
+
+  /** Changes some of a profile's own facts (an approved edit of a profile written in the app). */
+  async patch(
+    profileId: string,
+    fields: Partial<Pick<PersonFields, 'displayName' | 'gender' | 'birthDate' | 'studyYear'>>,
+  ): Promise<void> {
+    if (Object.keys(fields).length === 0) return;
+    await this.db.client.profile.update({ where: { id: profileId }, data: fields });
+  }
+
   /** Replaces the person's phone HMACs with exactly these. */
   async replacePhones(
     tenantId: string,

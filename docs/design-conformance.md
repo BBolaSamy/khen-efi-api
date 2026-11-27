@@ -40,14 +40,14 @@ Every module has `<name>.module.ts`, `index.ts`, `events.ts`, `api/`, `applicati
 
 | Module | Depends on | Tables in the design | Also owns (added by stories) |
 | --- | --- | --- | --- |
-| `identity` | nothing | `account`, `account_identity`, `device`, `profile`, `account_profile`, `link_request` | `session`, `refresh_token` (the Core session, 7), `person_phone` (phones as HMAC, 7), `profile_contact` (numbers a person wrote, S-080), `claim_code` (servant's code, 7), `profile_unlock` (PIN, 7), `tenant` (the church, 17) |
+| `identity` | nothing | `account`, `account_identity`, `device`, `profile`, `account_profile`, `link_request` | `session`, `refresh_token` (the Core session, 7), `person_phone` (phones as HMAC, 7), `profile_contact` (numbers a person wrote, S-080), `edit_request` (a person's change, decided by the servant, S-083), `claim_code` (servant's code, 7), `profile_unlock` (PIN, 7), `tenant` (the church, 17) |
 | `programs` | identity | `program`, `program_version`, `enrollment` | |
 | `notebook` | identity, programs, progress | `rule_version`, `day_log`, `mark_event`, `sacrament_event` | |
 | `progress` | programs | `progress`, `medal_def`, `medal_award` | |
 | `supervision` | identity, progress | `cohort`, `cohort_member`, `supervision`, `daily_summary`, `access_log` | |
 | `notifications` | identity | `notification_pref`, `inbox_item` | |
 | `features` | programs, supervision | `feature`, `feature_setting`, `feature_change_log` | `feature_default` (reference data), `church_setting` (general settings, 10) |
-| `library` | programs, supervision | `library_book`, `library_reading` (added with the module, owner 27 November 2026) | |
+| `library` | identity, programs, supervision | `library_book`, `library_reading` (added with the module, owner 27 November 2026) | |
 | `integration` | all of the above | `sync_state`, `webhook_delivery` | `webhook_attempt` (each attempt, 12), `pending_record` (held until the person arrives, 12), `reconcile_run`, `reconcile_seen` (nightly reconciliation, 12) |
 | `platform` (not a module) | none | `client_app`, `outbox` | |
 
@@ -77,15 +77,15 @@ forbids.
 
 | Module | Emits (design) | Also emits | Listens to |
 | --- | --- | --- | --- |
-| identity | `profile.linked` | `link.requested`, `link.rejected` | |
+| identity | `profile.linked` | `link.requested`, `link.rejected`, `profile.joined_class`, `edit.requested`, `edit.decided` | |
 | programs | `enrollment.changed` | `notification.requested` (a reminder written from the stage's texts) | |
 | notebook | `day.marked`, `sacrament.recorded` | | `enrollment.changed`, `link.rejected` |
 | progress | `day.closed`, `level.up`, `medal.awarded` | | `day.marked`, `day.closed` (medals) |
 | supervision | none | `encouragement.requested` | `day.marked`, `day.closed` (summaries) |
-| notifications | none | `notification.push` (the push after the inbox commit) | `level.up`, `medal.awarded`, `profile.linked`, `encouragement.requested`, `notification.requested` |
+| notifications | none | `notification.push` (the push after the inbox commit) | `level.up`, `medal.awarded`, `profile.linked`, `encouragement.requested`, `notification.requested`, `edit.decided` |
 | features | `feature.changed` | | |
 | library | `library.book_added` | | `library.book_added` (asks programs for a notification to each reader) |
-| integration | none | | `sacrament.recorded`, `profile.linked`, `link.rejected`, `link.requested`, `level.up`, `medal.awarded`, `notification.push` |
+| integration | none | | `sacrament.recorded`, `profile.linked`, `link.rejected`, `link.requested`, `edit.requested`, `edit.decided`, `level.up`, `medal.awarded`, `notification.push` |
 
 A listener in a module that may not import the emitter declares the event's type string and
 the fields it reads locally (the "notice" pattern); the type string is the contract.

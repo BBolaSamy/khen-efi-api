@@ -16,6 +16,8 @@ export const TEMPLATE_KINDS = [
   'confession_reminder',
   'item_reminder',
   'library_book',
+  'edit_approved',
+  'edit_rejected',
 ] as const;
 
 export type TemplateKind = (typeof TEMPLATE_KINDS)[number];
@@ -33,6 +35,8 @@ export const DEFAULT_TEMPLATES: Record<TemplateKind, string> = {
   confession_reminder: 'وقت حلو للاعتراف الشهر ده، أب اعترافك مستنيك',
   item_reminder: 'وقت قانونك جه، يلا نكمل سوا',
   library_book: 'في كتاب جديد في المكتبة: {title}',
+  edit_approved: 'خادمك وافق على تعديل بياناتك',
+  edit_rejected: 'خادمك شاف طلب تعديل بياناتك، كلمه نتفاهم سوا',
 };
 
 /** Words of blame or loss no template may use. Kept in the repository; extend it, never shorten it. */

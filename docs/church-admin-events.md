@@ -83,6 +83,26 @@ rejects the only link of the profile, so the person is no longer activated.
 Mark the person "activated" (or clear the mark) in Church Admin. Nothing else is sent: no
 name, no account.
 
+### `person.update_requested`
+
+A person asked to change their data in the app and the class servant approved it (S-083,
+owner 27 November 2026). The person is yours, so the Core does not change it: update your
+record, and your next sync of the person (`PUT /v1/integration/people/{ref}`) brings the
+change to the Core.
+
+```json
+{
+  "person_ref": "5512",
+  "request_id": "0193b1c2-5f7a-7c3e-9a10-6d2e8f4b1a20",
+  "changes": { "study_year": 9, "father_phone": "+201112345678" }
+}
+```
+
+`changes` holds only the fields asked for: `name`, `birth_date` (`YYYY-MM-DD`), `gender`
+(`male` or `female`), `study_year` (1-18), `phone`, `father_phone`, `mother_phone` (Egyptian
+mobiles as `+201XXXXXXXXX`; `null` clears the father's or the mother's). Apply it as if the
+class servant had edited the person. A person you no longer hold: answer `200` and ignore it.
+
 ### `push.send`
 
 A notification for servants or the priest in the Church Admin app.
@@ -106,7 +126,7 @@ A notification for servants or the priest in the Church Admin app.
   kind of alert travels in `code`. The app opens a screen by `code`; an unknown `code` opens
   the notifications list.
 - Codes sent today: `coreFollowUp` (Sunday digest), `coreLinkRequest` (a new link request in
-  a cohort), `coreLevelUp`, `coreMedal`, `coreRuleChanged` (the servant's own notebook).
+  a cohort), `coreEditRequest` (a new edit request in a cohort, S-083), `coreLevelUp`, `coreMedal`, `coreRuleChanged` (the servant's own notebook).
 - Names of makhdoumeen never appear in the push text; the app shows them inside the screen.
 
 ## External projects (S-079)

@@ -116,5 +116,6 @@ when green; they are listed here so a person reads them afterwards.
 | S-078 | done | local | Integrity report per church (#148); docs/restore.md: monthly drill on the production server (core-infra job), never on staging (design 16) |
 | S-079 | done | local | Webhook on client_app (#149); same sender, target per delivery |
 | S-081 | done | local | Days range, about, medal progress, a child's medals and days for the servant, thirst and last communion in the class list |
+| S-083 | done | local | A person asks to change their data; the class servant decides; core: changes at once, Church Admin people via person.update_requested (#174-180) |
 | S-082 | done | local | Library module: the priest adds Drive links for the church or chosen stages; shelf with reading; counts for servants; optional push (#167-173) |
 | S-080 | done | local | Written profile from the class link opens at once (owner: the link is the approval); continues a safe Church Admin match or a new profile (#161-166); design 1.6 |

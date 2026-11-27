@@ -135,13 +135,14 @@ export class ProfileRepository {
   }
 
   /** S-075: the profile stays, empty and unlinked; its PIN and claim codes go. */
-  async unlinkAndClear(profileId: string): Promise<{ links: number }> {
+  async unlinkAndClear(profileId: string): Promise<{ links: number; edit_requests: number }> {
     await this.db.client.profile.update({
       where: { id: profileId },
       data: { pinHash: null, pinFailures: 0, pinLockedUntil: null },
     });
     await this.db.client.claimCode.deleteMany({ where: { profileId } });
+    const edits = await this.db.client.editRequest.deleteMany({ where: { profileId } });
     const { count } = await this.db.client.accountProfile.deleteMany({ where: { profileId } });
-    return { links: count };
+    return { links: count, edit_requests: edits.count };
   }
 }

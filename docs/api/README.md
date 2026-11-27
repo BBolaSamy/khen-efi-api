@@ -65,6 +65,13 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
   wording, كمّلت / كمّلتي), `study_year` and `next_study_year` with `moves_up_on` (the next
   Nayrouz: «هتطلع … في عيد النيروز»), `church`, `classes` and their `servants` by name
   («خادمك»). Any of them may be null or empty: show what is there.
+- **Edit requests («اطلب تعديل بياناتك»):** `POST /v1/profiles/{id}/edit-requests` with
+  `changes` (any of `name`, `birth_date`, `gender`, `study_year`, `phone`, `father_phone`,
+  `mother_phone`) and an optional `note`. Only what differs is kept; one request waits at a
+  time (409). `GET` lists them with `state`; `approved` with `applied_in: church_admin` means
+  Church Admin changes the record and the next sync shows it. `POST …/{request_id}/withdraw`
+  withdraws a waiting one. Church Admin: `GET /v1/cohorts/{id}/edit-requests`, then
+  `POST /v1/edit-requests/{id}/approve` or `/reject` (with an optional `reason`).
 - **Library («المكتبة»):** `GET /v1/profiles/{id}/library` lists the books for the profile's
   stage, newest first, each with `drive_url` (open it in the browser or Drive app), `fresh`
   («جديد»), and the profile's own `opened`, `page`, `finished`. Call
