@@ -193,7 +193,7 @@ The Core is one service deployed as one unit and split into nine modules (the li
 | `supervision` | Services, classes and members, who follows whom, summaries, access log | `cohort`, `cohort_member`, `supervision`, `daily_summary`, `access_log` | `identity`, `progress` | none |
 | `notifications` | Preferences, inbox, push, reminders | `notification_pref`, `inbox_item` | `identity` | none |
 | `features` | Feature keys and switching them per scope | `feature`, `feature_setting`, `feature_change_log` | `programs`, `supervision` | `feature.changed` |
-| `library` | The church library: books as Google Drive links (no file kept), for the whole church or chosen stages; each profile's reading | `library_book`, `library_reading` | `programs`, `supervision` | `library.book_added` |
+| `library` | The church library: books as Google Drive links (no file kept), for the whole church or chosen stages; each profile's reading | `library_book`, `library_reading` | `identity`, `programs`, `supervision` | `library.book_added` |
 | `integration` | Sync from Church Admin, reconciliation, outgoing events | `sync_state`, `webhook_delivery` | all of the above | none |
 
 `platform` is not a module. It holds the transaction and row-level security, the auth guard, the outbox, the scheduler and logging, with two tables: `client_app` and `outbox`. Every module depends on it; it depends on none of them.

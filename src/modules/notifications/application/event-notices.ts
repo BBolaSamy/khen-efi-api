@@ -21,6 +21,10 @@ const EncouragementNotice = defineEvent<
   'encouragement.requested',
   { profile_id: string; op_id: string; text: string | null; servant_name: string }
 >('encouragement.requested');
+const EditDecidedNotice = defineEvent<
+  'edit.decided',
+  { request_id: string; profile_id: string; state: 'approved' | 'rejected' }
+>('edit.decided');
 const ProfileLinkedNotice = defineEvent<
   'profile.linked',
   { profile_id: string; account_id: string }
@@ -102,6 +106,22 @@ export class EventNotices implements OnModuleInit {
         });
       },
     );
+
+    // The servant decided an edit request (S-083): the person is told either way.
+    this.outbox.on(EditDecidedNotice, 'notifications.edit', async ({ tenantId, payload }) => {
+      if (!tenantId) return;
+      const template = payload.state === 'approved' ? 'edit_approved' : 'edit_rejected';
+      const text = await this.texts().compose(payload.profile_id, template);
+      await this.notifications.deliver(tenantId, {
+        profile_id: payload.profile_id,
+        kind: 'edit_request',
+        ...text,
+        data: { request_id: payload.request_id, state: payload.state },
+        dedupe_key: `edit_request:${payload.request_id}`,
+        group_body: null,
+        at_hour: null,
+      });
+    });
 
     this.outbox.on(ProfileLinkedNotice, 'notifications.link', async ({ tenantId, payload }) => {
       if (!tenantId) return;

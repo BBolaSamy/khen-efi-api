@@ -10,4 +10,13 @@ export type { PersonRecord } from './domain/person';
 export type { LinkRequestView } from './application/link-review.service';
 export { CLASS_INVITE } from './application/join.service';
 export { CORE_REF_PREFIX } from './application/link-review.service';
-export { LinkRejected, LinkRequested, ProfileJoinedClass, ProfileLinked } from './events';
+export {
+  EditDecided,
+  EditRequested,
+  LinkRejected,
+  LinkRequested,
+  ProfileJoinedClass,
+  ProfileLinked,
+} from './events';
+export type { EditRequestView } from './application/edit-requests.service';
+export type { EditValues } from './domain/edit-request';

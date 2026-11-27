@@ -124,6 +124,10 @@ export class LibraryRepository {
     });
   }
 
+  async eraseReadings(profileId: string): Promise<number> {
+    return (await this.db.client.libraryReading.deleteMany({ where: { profileId } })).count;
+  }
+
   /** How many profiles opened and finished each book (system work: every profile's row). */
   async counts(bookIds: string[]): Promise<Map<string, { opened: number; finished: number }>> {
     if (bookIds.length === 0) return new Map();

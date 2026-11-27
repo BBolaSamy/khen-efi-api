@@ -29,3 +29,23 @@ export const LinkRequested = defineEvent<
   'link.requested',
   { request_id: string; profile_ids: string[] }
 >('link.requested');
+
+/** A person asked to change their data (S-083): the class servants are told. Ids only. */
+export const EditRequested = defineEvent<
+  'edit.requested',
+  { request_id: string; profile_id: string }
+>('edit.requested');
+
+/**
+ * A servant decided an edit request (S-083): the person is told; for a Church Admin person an
+ * approved change is sent to Church Admin (`applied_in: church_admin`). Ids only.
+ */
+export const EditDecided = defineEvent<
+  'edit.decided',
+  {
+    request_id: string;
+    profile_id: string;
+    state: 'approved' | 'rejected';
+    applied_in: 'core' | 'church_admin' | null;
+  }
+>('edit.decided');

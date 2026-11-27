@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DevicesService } from './devices.service';
+import { EditRequestsService } from './edit-requests.service';
 import { LinkReviewService } from './link-review.service';
 import { ProfileContactRepository } from '../infra/profile-contact.repository';
 import { PeopleService } from './people.service';
@@ -22,6 +23,7 @@ export class IdentityService {
     private readonly linkReview: LinkReviewService,
     private readonly devices: DevicesService,
     private readonly contacts: ProfileContactRepository,
+    private readonly edits: EditRequestsService,
   ) {}
 
   // Profiles, and what other modules attach to them.
@@ -143,6 +145,24 @@ export class IdentityService {
 
   rejectLink(...args: Args<LinkReviewService, 'reject'>) {
     return this.linkReview.reject(...args);
+  }
+
+  // Edit requests, decided by the class servant (S-083).
+
+  pendingEditRequests(...args: Args<EditRequestsService, 'pendingFor'>) {
+    return this.edits.pendingFor(...args);
+  }
+
+  editRequestProfile(...args: Args<EditRequestsService, 'profileOf'>) {
+    return this.edits.profileOf(...args);
+  }
+
+  decideEditRequest(...args: Args<EditRequestsService, 'decide'>) {
+    return this.edits.decide(...args);
+  }
+
+  approvedEditForChurchAdmin(...args: Args<EditRequestsService, 'approvedForChurchAdmin'>) {
+    return this.edits.approvedForChurchAdmin(...args);
   }
 
   // Devices of the makhdoum app.

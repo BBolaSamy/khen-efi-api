@@ -1419,6 +1419,73 @@ describe('M1 end to end', () => {
       );
     });
 
+    it('the child asks to change his data; the servant approves and rejects', async () => {
+      const asked = await api.call('askEdit', {
+        example: 'A new school year and the father’s number',
+        params: { profile_id: minaLinked },
+        body: {
+          op_id: randomUUID(),
+          changes: { study_year: 5, father_phone: '01112345678' },
+          note: 'نجحت وطلعت خامسة',
+        },
+      });
+      expect(asked.body).toMatchObject({ state: 'pending', changes: { study_year: 5 } });
+      const busy = await api.call('askEdit', {
+        example: '409 one request already waits',
+        params: { profile_id: minaLinked },
+        body: { op_id: randomUUID(), changes: { study_year: 6 } },
+      });
+      expect(busy.status).toBe(409);
+      const waiting = await api.call('cohortEdits', {
+        example: 'One request: asked next to held',
+        params: { cohort_id: cohortId },
+        bearer: servantBearer,
+      });
+      expect(waiting.body.items).toEqual([
+        expect.objectContaining({ id: asked.body.id, person_ref: '5512' }),
+      ]);
+      const approved = await api.call('approveEdit', {
+        example: 'Approved: sent to Church Admin to change its record',
+        params: { edit_request_id: asked.body.id },
+        body: { op_id: randomUUID() },
+        bearer: servantBearer,
+      });
+      expect(approved.body).toMatchObject({ state: 'approved', applied_in: 'church_admin' });
+
+      const second = await api.call('askEdit', {
+        example: 'Another name',
+        params: { profile_id: minaLinked },
+        body: { op_id: randomUUID(), changes: { name: 'مينا عادل فهيم جرجس' } },
+      });
+      const rejected = await api.call('rejectEdit', {
+        example: 'Rejected with a reason',
+        params: { edit_request_id: second.body.id },
+        body: { op_id: randomUUID(), reason: 'كلمني الأول' },
+        bearer: servantBearer,
+      });
+      expect(rejected.body).toMatchObject({ state: 'rejected', reason: 'كلمني الأول' });
+      const third = await api.call('askEdit', {
+        example: 'The mother’s number',
+        params: { profile_id: minaLinked },
+        body: { op_id: randomUUID(), changes: { mother_phone: '01223456789' } },
+      });
+      const withdrawn = await api.call('withdrawEdit', {
+        example: 'Withdrawn by the person',
+        params: { profile_id: minaLinked, edit_request_id: third.body.id },
+        body: { op_id: randomUUID() },
+      });
+      expect(withdrawn.body.state).toBe('withdrawn');
+      const mine = await api.call('myEdits', {
+        example: 'Withdrawn, rejected and approved',
+        params: { profile_id: minaLinked },
+      });
+      expect(mine.body.items.map((i: { state: string }) => i.state)).toEqual([
+        'withdrawn',
+        'rejected',
+        'approved',
+      ]);
+    });
+
     it('the dashboard switches features and settings, and checks integrity', async () => {
       await person('admin-1', {
         name: 'القس يوحنا فايز',

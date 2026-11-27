@@ -929,6 +929,199 @@
         ]
       }
     },
+    "/v1/profiles/{profileId}/edit-requests": {
+      "get": {
+        "operationId": "EditRequests_list",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditRequestListDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profiles"
+        ]
+      },
+      "post": {
+        "description": "Only the fields that differ are kept (422 when none does). One waiting request per profile: 409 while one waits. The servant is told in Church Admin.",
+        "operationId": "EditRequests_ask",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskEditDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditRequestDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ask the class servant to change the profile’s data",
+        "tags": [
+          "profiles"
+        ]
+      }
+    },
+    "/v1/profiles/{profileId}/edit-requests/{requestId}/withdraw": {
+      "post": {
+        "operationId": "EditRequests_withdraw",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "requestId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawEditDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditRequestDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profiles"
+        ]
+      }
+    },
     "/v1/dev/profiles": {
       "post": {
         "description": "For building the app before linking exists. The profile is enrolled in its stage at once. This route does not exist when ENVIRONMENT=production.",
@@ -2908,6 +3101,191 @@
         ]
       }
     },
+    "/v1/cohorts/{cohortId}/edit-requests": {
+      "get": {
+        "operationId": "EditReviews_list",
+        "parameters": [
+          {
+            "name": "cohortId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditReviewListDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "supervision"
+        ]
+      }
+    },
+    "/v1/edit-requests/{id}/approve": {
+      "post": {
+        "operationId": "EditReviews_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditDecisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditReviewDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "supervision"
+        ]
+      }
+    },
+    "/v1/edit-requests/{id}/reject": {
+      "post": {
+        "operationId": "EditReviews_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditRejectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditReviewDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "supervision"
+        ]
+      }
+    },
     "/v1/admin/features": {
       "get": {
         "operationId": "AdminFeatures_table",
@@ -4790,6 +5168,205 @@
           "platform"
         ]
       },
+      "EditValuesDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "مينا عادل فهيم"
+          },
+          "birth_date": {
+            "type": "string",
+            "example": "2015-03-14"
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "male",
+              "female"
+            ]
+          },
+          "study_year": {
+            "type": "number",
+            "example": 8
+          },
+          "phone": {
+            "type": "string",
+            "example": "+201012345678"
+          },
+          "father_phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "mother_phone": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "EditRequestDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected",
+              "withdrawn"
+            ],
+            "example": "pending"
+          },
+          "changes": {
+            "description": "Only the fields asked for",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditValuesDto"
+              }
+            ]
+          },
+          "current": {
+            "description": "The values when asked. A Church Admin person has no phone here (kept as HMAC)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditValuesDto"
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "applied_in": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "core",
+              "church_admin"
+            ],
+            "description": "Approved: core is changed now; church_admin is changed by Church Admin, then the sync brings it back (shown after the next sync)"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "description": "The servant’s reason, on a rejection"
+          },
+          "created_at": {
+            "type": "string",
+            "example": "2026-11-27T10:00:00.000Z"
+          },
+          "decided_at": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "changes",
+          "current",
+          "note",
+          "applied_in",
+          "reason",
+          "created_at",
+          "decided_at"
+        ]
+      },
+      "EditRequestListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Newest first, at most 20",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditRequestDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "EditChangesDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "مينا عادل فهيم",
+            "description": "Two to six words, Arabic letters"
+          },
+          "birth_date": {
+            "type": "string",
+            "example": "2015-03-14"
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "male",
+              "female"
+            ]
+          },
+          "study_year": {
+            "type": "number",
+            "example": 9,
+            "description": "1-6 primary, 7-9 prep, 10-12 secondary, 13-18 university"
+          },
+          "phone": {
+            "type": "string",
+            "example": "01012345678",
+            "description": "The person's own mobile"
+          },
+          "father_phone": {
+            "type": "string",
+            "nullable": true,
+            "example": "01112345678",
+            "description": "null clears it"
+          },
+          "mother_phone": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "null clears it"
+          }
+        }
+      },
+      "AskEditDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "description": "Client-made UUID; repeating it returns the first request"
+          },
+          "changes": {
+            "$ref": "#/components/schemas/EditChangesDto"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "example": "اتنقلت سنة تالتة",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "op_id",
+          "changes"
+        ]
+      },
+      "WithdrawEditDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "description": "Client-made UUID"
+          }
+        },
+        "required": [
+          "op_id"
+        ]
+      },
       "CreateDevProfileDto": {
         "type": "object",
         "properties": {
@@ -5766,7 +6343,8 @@
               "communion_reminder",
               "confession_reminder",
               "item_reminder",
-              "library"
+              "library",
+              "edit_request"
             ],
             "example": "medal"
           },
@@ -5856,7 +6434,8 @@
               "communion_reminder",
               "confession_reminder",
               "item_reminder",
-              "library"
+              "library",
+              "edit_request"
             ],
             "example": "tree_reminder"
           },
@@ -7449,6 +8028,162 @@
           "church",
           "classes",
           "servants"
+        ]
+      },
+      "EditFieldsDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "مينا عادل فهيم"
+          },
+          "birth_date": {
+            "type": "string",
+            "example": "2015-03-14"
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "male",
+              "female"
+            ]
+          },
+          "study_year": {
+            "type": "number",
+            "example": 9
+          },
+          "phone": {
+            "type": "string",
+            "example": "+201012345678"
+          },
+          "father_phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "mother_phone": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "EditReviewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "person_ref": {
+            "type": "string",
+            "nullable": true,
+            "example": "5512",
+            "description": "Church Admin's person id, or core:<uuid> for a profile written in the app"
+          },
+          "display_name": {
+            "type": "string",
+            "example": "مينا عادل فهيم"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected",
+              "withdrawn"
+            ]
+          },
+          "changes": {
+            "description": "What the person asked for",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditFieldsDto"
+              }
+            ]
+          },
+          "current": {
+            "description": "What the Core held when asked",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditFieldsDto"
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "applied_in": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "core",
+              "church_admin"
+            ],
+            "description": "Approved: changed in the Core now, or sent to Church Admin to change its record"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "person_ref",
+          "display_name",
+          "state",
+          "changes",
+          "current",
+          "note",
+          "applied_in",
+          "reason",
+          "created_at"
+        ]
+      },
+      "EditReviewListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Waiting requests, oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditReviewDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "EditDecisionDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "description": "Client-made UUID"
+          }
+        },
+        "required": [
+          "op_id"
+        ]
+      },
+      "EditRejectDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "description": "Client-made UUID"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "example": "كلمني الأول",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "op_id"
         ]
       },
       "FeatureCellDto": {

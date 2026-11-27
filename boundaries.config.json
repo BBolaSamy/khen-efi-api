@@ -8,7 +8,7 @@
     "supervision": ["identity", "progress"],
     "notifications": ["identity"],
     "features": ["programs", "supervision"],
-    "library": ["programs", "supervision"],
+    "library": ["identity", "programs", "supervision"],
     "integration": ["identity", "programs", "notebook", "progress", "supervision", "notifications", "features"],
     "example": []
   }

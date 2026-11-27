@@ -1090,6 +1090,86 @@ export const ENDPOINTS = {
     description: 'The first call opens it. page and finished change only when sent.',
     postmanBody: { op_id: '{{$guid}}', page: 42 },
   },
+  askEdit: {
+    key: 'askEdit',
+    folder: '3. Profiles',
+    name: 'Ask the servant to change the profile’s data',
+    method: 'POST',
+    path: '/v1/profiles/:profile_id/edit-requests',
+    target: 'api',
+    auth: true,
+    description:
+      '«اطلب تعديل بياناتك». Only the fields that differ are kept (422 when none). One waiting ' +
+      'request per profile (409). The class servant is told in Church Admin.',
+    postmanBody: {
+      op_id: '{{$guid}}',
+      changes: { study_year: 5, father_phone: '01112345678' },
+      note: 'نجحت وطلعت خامسة',
+    },
+    postmanScript: [
+      "if (pm.response.code === 200) pm.environment.set('edit_request_id', pm.response.json().id);",
+    ],
+  },
+  myEdits: {
+    key: 'myEdits',
+    folder: '3. Profiles',
+    name: 'The profile’s edit requests and their state',
+    method: 'GET',
+    path: '/v1/profiles/:profile_id/edit-requests',
+    target: 'api',
+    auth: true,
+    description:
+      'Newest first. approved with applied_in church_admin: Church Admin changes it, and the ' +
+      'next sync shows it; core: changed already.',
+  },
+  withdrawEdit: {
+    key: 'withdrawEdit',
+    folder: '3. Profiles',
+    name: 'Withdraw a waiting edit request',
+    method: 'POST',
+    path: '/v1/profiles/:profile_id/edit-requests/:edit_request_id/withdraw',
+    target: 'api',
+    auth: true,
+    description: 'A decided request is 409.',
+    postmanBody: { op_id: '{{$guid}}' },
+  },
+  cohortEdits: {
+    key: 'cohortEdits',
+    folder: '9. Church Admin: links and invites',
+    name: 'Edit requests of a cohort',
+    method: 'GET',
+    path: '/v1/cohorts/:cohort_id/edit-requests',
+    target: 'api',
+    auth: true,
+    bearerVariable: servant,
+    description: '«تعديل بيانات»: what each person asked, next to what the Core holds. Logged.',
+  },
+  approveEdit: {
+    key: 'approveEdit',
+    folder: '9. Church Admin: links and invites',
+    name: 'Approve an edit request',
+    method: 'POST',
+    path: '/v1/edit-requests/:edit_request_id/approve',
+    target: 'api',
+    auth: true,
+    bearerVariable: servant,
+    description:
+      'A profile written in the app changes now; a Church Admin person’s change is sent to ' +
+      'Church Admin (person.update_requested). The person is told.',
+    postmanBody: { op_id: '{{$guid}}' },
+  },
+  rejectEdit: {
+    key: 'rejectEdit',
+    folder: '9. Church Admin: links and invites',
+    name: 'Reject an edit request',
+    method: 'POST',
+    path: '/v1/edit-requests/:edit_request_id/reject',
+    target: 'api',
+    auth: true,
+    bearerVariable: servant,
+    description: 'With an optional reason the person sees. The person is told.',
+    postmanBody: { op_id: '{{$guid}}', reason: 'كلمني الأول' },
+  },
 } satisfies Record<string, Endpoint>;
 
 export type EndpointKey = keyof typeof ENDPOINTS;

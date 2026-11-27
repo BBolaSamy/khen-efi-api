@@ -1,5 +1,7 @@
 import { ProfileAboutController } from './api/profile-about.controller';
 import { ProfileAboutService } from './application/profile-about.service';
+import { EditReviewsController } from './api/edit-reviews.controller';
+import { EditReviewsService } from './application/edit-reviews.service';
 import { Module, OnModuleInit } from '@nestjs/common';
 import { IdentityModule, IdentityService } from '../identity';
 import { ProgressModule } from '../progress';
@@ -25,6 +27,7 @@ import { SupervisionRepository } from './infra/supervision.repository';
     PeopleController,
     FollowersController,
     ProfileAboutController,
+    EditReviewsController,
   ],
   providers: [
     SupervisionService,
@@ -34,6 +37,7 @@ import { SupervisionRepository } from './infra/supervision.repository';
     PeopleFollowService,
     FollowersService,
     ProfileAboutService,
+    EditReviewsService,
     AccessLogRepository,
     SupervisionRepository,
     DailySummaryRepository,

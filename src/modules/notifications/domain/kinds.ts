@@ -16,6 +16,8 @@ export const KINDS = {
   item_reminder: { time: null },
   /** A new book in the library (S-082). */
   library: { time: null },
+  /** The servant decided an edit request (S-083). */
+  edit_request: { time: null },
 } as const satisfies Record<string, { time: string | null }>;
 
 export type Kind = keyof typeof KINDS;
@@ -48,9 +50,9 @@ export function effectivePrefs(stored: Preference[]): Preference[] {
 
 /**
  * The feature each kind belongs to: a kind whose feature is off for the profile is not sent
- * (design section 10). `link` belongs to none: it is always sent. `library` is the library's.
+ * (design section 10). `link` belongs to none: it is always sent. `library` is the library's; `edit_request` is account data, always sent.
  */
 export function featureOfKind(kind: string): string | null {
-  if (kind === 'link') return null;
+  if (kind === 'link' || kind === 'edit_request') return null;
   return kind === 'library' ? 'library' : 'notebook';
 }

@@ -7,7 +7,15 @@ export interface NotificationTexts {
   /** The template rendered for the profile: the title is his first name. */
   compose(
     profileId: string,
-    template: 'level_up' | 'medal' | 'medals' | 'encouragement' | 'link' | 'item_reminder',
+    template:
+      | 'level_up'
+      | 'medal'
+      | 'medals'
+      | 'encouragement'
+      | 'link'
+      | 'item_reminder'
+      | 'edit_approved'
+      | 'edit_rejected',
     params?: Record<string, string | number>,
   ): Promise<{ title: string; body: string }>;
 

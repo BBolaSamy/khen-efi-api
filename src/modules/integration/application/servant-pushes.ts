@@ -1,5 +1,5 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
-import { LinkRequested, IdentityService } from '../../identity';
+import { EditRequested, LinkRequested, IdentityService } from '../../identity';
 import { NotificationsService, PushRequested } from '../../notifications';
 import { SupervisionService } from '../../supervision';
 import { SystemWork } from '../../../platform/database/system-work';
@@ -38,6 +38,13 @@ export class ServantPushes implements OnModuleInit {
       'integration.link-request-push',
       async ({ tenantId, payload }) => {
         if (tenantId) await this.linkRequested(tenantId, payload.profile_ids);
+      },
+    );
+    this.outbox.on(
+      EditRequested,
+      'integration.edit-request-push',
+      async ({ tenantId, payload }) => {
+        if (tenantId) await this.editRequested(tenantId, payload.profile_id);
       },
     );
     this.outbox.on(PushRequested, 'integration.servant-own-push', async ({ tenantId, payload }) => {
@@ -94,6 +101,27 @@ export class ServantPushes implements OnModuleInit {
         title: 'طلبات ربط',
         body: 'فيه طلب ربط جديد في فصلك',
         code: 'coreLinkRequest',
+        params: { cohort_id: cohortId },
+      });
+    }
+  }
+
+  /** A person asked to change their data (S-083): the servants of their classes, hourly at most. */
+  private async editRequested(tenantId: string, profileId: string, now = new Date()) {
+    for (const cohortId of await this.supervision.cohortsOfProfiles([profileId])) {
+      const since = new Date(now.getTime() - LINK_REQUEST_QUIET_MS);
+      if (await this.deliveries.recentPush('coreEditRequest', cohortId, since)) continue;
+      const uids = [
+        ...(
+          await this.identity.churchAdminUids(await this.supervision.servantsOf(cohortId))
+        ).values(),
+      ];
+      if (uids.length === 0) continue;
+      await this.events.send(tenantId, 'push.send', {
+        recipients: { uids },
+        title: 'تعديل بيانات',
+        body: 'فيه طلب تعديل بيانات جديد في فصلك',
+        code: 'coreEditRequest',
         params: { cohort_id: cohortId },
       });
     }
