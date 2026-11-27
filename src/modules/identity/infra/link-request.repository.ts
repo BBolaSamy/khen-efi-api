@@ -91,7 +91,8 @@ export class LinkRequestRepository {
     id: string,
     input: {
       state: LinkState;
-      decidedBy: string;
+      /** null: decided by the class link itself (S-080). */
+      decidedBy: string | null;
       decidedAt: Date;
       profileId?: string;
       linkedAt?: Date;

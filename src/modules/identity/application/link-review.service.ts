@@ -4,7 +4,7 @@ import { CoreError } from '../../../platform/errors/core-error';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { type Day, dateToDay } from '../../../platform/time/day';
 import { stageForStudyYear } from '../domain/profile';
-import { LinkRejected, ProfileLinked } from '../events';
+import { LinkRejected, ProfileJoinedClass, ProfileLinked } from '../events';
 import type { Tier } from '../domain/matching';
 import { AccountRepository } from '../infra/account.repository';
 import {
@@ -103,26 +103,10 @@ export class LinkReviewService {
    * Confirms a provisional link, or links a pending one to the chosen person (needed when
    * there are several candidates). Approving twice changes nothing.
    */
-  async approve(
-    id: string,
-    deciderId: string,
-    chosenProfileId?: string,
-    newProfile = false,
-    now = new Date(),
-  ) {
+  async approve(id: string, deciderId: string, chosenProfileId?: string, now = new Date()) {
     const row = await this.requests.find(id);
     if (!row) throw new CoreError('not_found', 'Unknown link request');
     if (row.state === 'approved') return this.view(id);
-    if (newProfile && !row.written) {
-      throw new CoreError('validation_failed', 'Only a written profile can become a new profile', {
-        fields: [
-          { field: 'new_profile', problems: ['new_profile needs a request from a class link'] },
-        ],
-      });
-    }
-    if (row.written && row.state === 'pending') {
-      return this.approveWritten(row, row.written, deciderId, chosenProfileId, newProfile, now);
-    }
     if (row.state === 'provisional') {
       await this.requests.decide(id, { state: 'approved', decidedBy: deciderId, decidedAt: now });
       return this.view(id);
@@ -154,25 +138,19 @@ export class LinkReviewService {
   }
 
   /**
-   * A profile the person wrote (S-080): the servant links it to the person suggested from
-   * Church Admin, or makes it a new profile (enrolled in its school year's stage). Either way
-   * the numbers the person wrote are kept for the servant, and the account is linked.
+   * A profile the person wrote from the class link opens at once (S-080; owner, 27 November
+   * 2026: the link is the servant's approval). It continues `existingProfileId` (the person
+   * Church Admin holds) or becomes a new profile on its school year's stage. The numbers the
+   * person wrote are kept for the servant, the account is linked, and the person joins the class.
    */
-  private async approveWritten(
+  async openWritten(
     row: LinkRequestRow,
     written: WrittenProfile,
-    deciderId: string,
-    chosenProfileId: string | undefined,
-    newProfile: boolean,
-    now: Date,
-  ) {
-    let profileId: string;
-    if (newProfile) {
-      if (chosenProfileId) {
-        throw new CoreError('validation_failed', 'Choose a person or a new profile, not both', {
-          fields: [{ field: 'person_ref', problems: ['person_ref and new_profile together'] }],
-        });
-      }
+    existingProfileId: string | null,
+    now = new Date(),
+  ): Promise<string> {
+    let profileId = existingProfileId;
+    if (!profileId) {
       profileId = await this.people.create(row.tenantId, `${CORE_REF_PREFIX}${randomUUID()}`, {
         displayName: row.typedName,
         gender: written.gender,
@@ -186,20 +164,6 @@ export class LinkReviewService {
         tenantId: row.tenantId,
         stage: stageForStudyYear(written.studyYear) ?? 'primary',
       });
-    } else {
-      const chosen =
-        chosenProfileId ?? (row.candidateIds.length === 1 ? row.candidateIds[0] : undefined);
-      if (!chosen || !row.candidateIds.includes(chosen)) {
-        throw new CoreError('validation_failed', 'Choose a suggested person or a new profile', {
-          fields: [
-            {
-              field: 'person_ref',
-              problems: ['person_ref must be a suggested person, or send new_profile: true'],
-            },
-          ],
-        });
-      }
-      profileId = chosen;
     }
     await this.contacts.save(row.tenantId, profileId, {
       phone: written.phone,
@@ -209,7 +173,7 @@ export class LinkReviewService {
     await this.accounts.addLink(row.accountId, row.tenantId, profileId, row.role);
     await this.requests.decide(row.id, {
       state: 'approved',
-      decidedBy: deciderId,
+      decidedBy: null,
       decidedAt: now,
       profileId,
       linkedAt: now,
@@ -220,7 +184,12 @@ export class LinkReviewService {
       person_ref: held?.personRef ?? '',
       account_id: row.accountId,
     });
-    return this.view(row.id);
+    await this.outbox.publish(ProfileJoinedClass, {
+      profile_id: profileId,
+      cohort_id: written.cohortId,
+      request_id: row.id,
+    });
+    return profileId;
   }
 
   /**

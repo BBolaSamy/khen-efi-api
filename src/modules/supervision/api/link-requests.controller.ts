@@ -3,6 +3,7 @@ import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { AuthRequest } from '../../../platform/auth/auth-request';
 import { ReadsOthersData, RequireScopes } from '../../../platform/auth/decorators';
 import { NoTransaction } from '../../../platform/database/transaction.interceptor';
+import { CoreError } from '../../../platform/errors/core-error';
 import { LinkRequestsService } from '../application/link-requests.service';
 import {
   ApproveAllDto,
@@ -69,9 +70,16 @@ export class LinkRequestsController {
     @Param('id') id: string,
     @Body() body: ApproveDto,
   ): Promise<LinkRequestDto> {
-    return toLinkRequestDto(
-      await this.requests.approve(req.auth!.accountId, id, body.person_ref, body.new_profile),
-    );
+    if (body.new_profile) {
+      throw new CoreError(
+        'validation_failed',
+        'A written profile opens at once; nothing to approve',
+        {
+          fields: [{ field: 'new_profile', problems: ['new_profile is no longer used'] }],
+        },
+      );
+    }
+    return toLinkRequestDto(await this.requests.approve(req.auth!.accountId, id, body.person_ref));
   }
 
   /** Rejects: a provisional link is removed and the marks made during it are deleted. */

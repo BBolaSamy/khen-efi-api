@@ -1,7 +1,8 @@
-import { Injectable } from '@nestjs/common';
-import { CLASS_INVITE, LinkRequestView, IdentityService } from '../../identity';
+import { Injectable, OnModuleInit } from '@nestjs/common';
+import { CLASS_INVITE, IdentityService, LinkRequestView, ProfileJoinedClass } from '../../identity';
 import { SignedTokens } from '../../../platform/auth/signed-token';
 import { CoreError } from '../../../platform/errors/core-error';
+import { Outbox } from '../../../platform/outbox/outbox';
 import { SupervisionRepository } from '../infra/supervision.repository';
 import { Servant, ServantAccess } from './servant-access';
 
@@ -15,13 +16,30 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  * cohort with "view" (on it or a service above it), or be the priest.
  */
 @Injectable()
-export class LinkRequestsService {
+export class LinkRequestsService implements OnModuleInit {
   constructor(
     private readonly access: ServantAccess,
     private readonly identity: IdentityService,
     private readonly repo: SupervisionRepository,
     private readonly tokens: SignedTokens,
+    private readonly outbox: Outbox,
   ) {}
+
+  /**
+   * A profile written from the class link opened (S-080): it is a member of that class from
+   * now on, alongside the memberships Church Admin sends (system mode, the profile's church).
+   */
+  onModuleInit(): void {
+    this.outbox.on(ProfileJoinedClass, 'supervision.class-join', async ({ tenantId, payload }) => {
+      if (!tenantId) return;
+      await this.repo.setMembership(
+        tenantId,
+        `app-join:${payload.request_id}`,
+        payload.cohort_id,
+        payload.profile_id,
+      );
+    });
+  }
 
   /**
    * A class invite link (S-035): a signed token naming the church and the cohort, so
@@ -47,11 +65,7 @@ export class LinkRequestsService {
     });
   }
 
-  /**
-   * Links the request to the chosen person, or (a profile written from the class link, S-080)
-   * makes it a new profile. A written profile joins the class it was sent to.
-   */
-  async approve(accountId: string, requestId: string, personRef?: string, newProfile = false) {
+  async approve(accountId: string, requestId: string, personRef?: string) {
     return this.access.run(accountId, 'link-requests.approve', async (servant) => {
       await this.assertMayReviewRequest(servant, requestId);
       let chosen: string | undefined;
@@ -59,17 +73,7 @@ export class LinkRequestsService {
         chosen = (await this.identity.profileIdOf(servant.tenantId, personRef)) ?? undefined;
         if (!chosen) throw new CoreError('person_not_synced');
       }
-      const view = await this.identity.approveLink(requestId, accountId, chosen, newProfile);
-      const linked = view.held[0]?.profileId;
-      if (view.written && linked) {
-        await this.repo.setMembership(
-          servant.tenantId,
-          `app-join:${view.id}`,
-          view.written.cohortId,
-          linked,
-        );
-      }
-      return view;
+      return this.identity.approveLink(requestId, accountId, chosen);
     });
   }
 

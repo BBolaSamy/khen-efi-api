@@ -2,6 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 import { createApp } from '../../src/bootstrap';
+import { OutboxWorker } from '../../src/platform/outbox/outbox.worker';
 import { RateLimiter } from '../../src/platform/rate-limit/rate-limiter';
 import { signedInAccount } from './auth';
 import { asSystem, ownerClient, resetDatabase } from './db';
@@ -21,9 +22,9 @@ const KATRINE = {
 };
 
 /**
- * S-080 (owner, 27 November 2026): the person writes their own profile from the class link;
- * the class servant accepts it, linking it to a person suggested from Church Admin or making
- * a new profile.
+ * S-080 (owner, 27 November 2026): the person writes their own profile from the class link,
+ * and it opens at once: the servant gave the link. It continues the person Church Admin holds
+ * when that is safe, and otherwise opens a new profile in the class.
  */
 describe('S-080 a profile written from the class link', () => {
   let app: INestApplication;
@@ -102,70 +103,48 @@ describe('S-080 a profile written from the class link', () => {
     return { person, res };
   }
 
-  const requests = (as = servant) =>
-    http(app).get(`/v1/cohorts/${class8}/link-requests`).set('Authorization', as).expect(200);
-  const approve = (id: string, body: object, as = servant) =>
-    http(app)
-      .post(`/v1/link-requests/${id}/approve`)
-      .set('Authorization', as)
-      .send({ op_id: randomUUID(), ...body });
+  const requests = () =>
+    http(app).get(`/v1/cohorts/${class8}/link-requests`).set('Authorization', servant).expect(200);
+  const classRefs = async () => {
+    await app.get(OutboxWorker).drain(200);
+    const res = await http(app)
+      .get(`/v1/cohorts/${class8}/summary`)
+      .set('Authorization', servant)
+      .expect(200);
+    return (res.body.items as { person_ref: string }[]).map((m) => m.person_ref);
+  };
   const mine = (bearer: string) =>
     http(app).get('/v1/profiles/join-requests').set('Authorization', bearer).expect(200);
   const profilesOf = (bearer: string) =>
     http(app).get('/v1/profiles').set('Authorization', bearer).expect(200);
 
-  it('waits for the class servant, who makes it a new profile in the class', async () => {
+  it('opens at once as a new profile in the class: no one waits for the servant', async () => {
     const { person, res } = await writeProfile();
-    expect(res.body).toMatchObject({ outcome: 'pending', profile_id: null });
-    expect((await mine(person.bearer)).body.items).toEqual([
-      expect.objectContaining({ state: 'pending', source: 'written', name: KATRINE.name }),
-    ]);
-
-    const [request] = (await requests()).body.items as Record<string, unknown>[];
-    expect(request).toMatchObject({
-      id: res.body.request_id,
-      state: 'pending',
-      source: 'written',
-      tier: 'weak',
-      held: [],
-      typed: { name: KATRINE.name, birth_date: KATRINE.birth_date },
-      written: {
-        gender: 'female',
-        study_year: 8,
-        phone: '+201223456789',
-        father_phone: null,
-        mother_phone: '+201009876543',
-        cohort_id: class8,
-      },
-    });
-
-    const approved = await approve(res.body.request_id as string, { new_profile: true }).expect(
-      200,
-    );
-    expect(approved.body.state).toBe('approved');
-    const personRef = approved.body.held[0].person_ref as string;
-    expect(personRef).toMatch(/^core:/);
-
-    // Her notebook opens on her school year's stage, and she is in the class.
     const profiles = await profilesOf(person.bearer);
     expect(profiles.body.items).toEqual([
       expect.objectContaining({ display_name: KATRINE.name, stage: 'prep', role: 'self' }),
     ]);
-    expect((await mine(person.bearer)).body.items[0]).toMatchObject({
-      state: 'approved',
-      profile_id: profiles.body.items[0].id,
-    });
-    const summary = await http(app)
-      .get(`/v1/cohorts/${class8}/summary`)
-      .set('Authorization', servant)
-      .expect(200);
-    expect(summary.body.items.map((m: { person_ref: string }) => m.person_ref)).toContain(
-      personRef,
+    expect(res.body).toMatchObject({ outcome: 'linked', profile_id: profiles.body.items[0].id });
+    expect((await mine(person.bearer)).body.items).toEqual([
+      expect.objectContaining({
+        state: 'approved',
+        source: 'written',
+        name: KATRINE.name,
+        profile_id: profiles.body.items[0].id,
+      }),
+    ]);
+    // Nothing left for the servant to decide.
+    expect((await requests()).body.items).toEqual([]);
+
+    const held = await asSystem(owner, CHURCH_ID, (tx) =>
+      tx.profile.findUniqueOrThrow({ where: { id: profiles.body.items[0].id as string } }),
     );
+    expect(held.personRef).toMatch(/^core:/);
+    expect(await classRefs()).toContain(held.personRef);
 
     // The servant may reach her (owner: optional data).
     const card = await http(app)
-      .get(`/v1/people/${personRef}/summary`)
+      .get(`/v1/people/${held.personRef}/summary`)
       .set('Authorization', servant)
       .expect(200);
     expect(card.body.contact).toEqual({
@@ -176,66 +155,39 @@ describe('S-080 a profile written from the class link', () => {
     });
   });
 
-  it('suggests the person Church Admin holds; the servant links it to that person', async () => {
-    const mina = {
-      ...KATRINE,
-      name: 'مينا عادل فهيم',
-      birth_date: '2015-03-14',
-      gender: 'male',
-      phone: '01012345678',
-    };
-    const { person, res } = await writeProfile(mina);
-    // Never linked at once, even with a strong match: the servant decides.
-    expect(res.body.outcome).toBe('pending');
-    const [request] = (await requests()).body.items as {
-      held: { person_ref: string }[];
-    }[];
-    expect(request).toMatchObject({ source: 'written', tier: 'high' });
-    expect(request!.held.map((h) => h.person_ref)).toEqual(['5512']);
+  const MINA = {
+    ...KATRINE,
+    name: 'مينا عادل فهيم',
+    birth_date: '2015-03-14',
+    gender: 'male',
+    phone: '01012345678',
+  };
+  const mina5512 = async () =>
+    (
+      await asSystem(owner, CHURCH_ID, (tx) =>
+        tx.profile.findFirstOrThrow({ where: { personRef: '5512' } }),
+      )
+    ).id;
 
-    await approve(res.body.request_id as string, { person_ref: '5512' }).expect(200);
-    const held = await asSystem(owner, CHURCH_ID, (tx) =>
-      tx.profile.findFirstOrThrow({ where: { personRef: '5512' } }),
-    );
+  it('continues the person Church Admin holds on a strong match nobody opens yet', async () => {
+    const { person, res } = await writeProfile(MINA);
+    const id = await mina5512();
+    expect(res.body).toMatchObject({ outcome: 'linked', profile_id: id });
     const profiles = await profilesOf(person.bearer);
-    expect(profiles.body.items.map((p: { id: string }) => p.id)).toEqual([held.id]);
+    expect(profiles.body.items.map((p: { id: string }) => p.id)).toEqual([id]);
     await expect(
       asSystem(owner, CHURCH_ID, (tx) =>
-        tx.profileContact.findUnique({ where: { profileId: held.id } }),
+        tx.profileContact.findUnique({ where: { profileId: id } }),
       ),
     ).resolves.toMatchObject({ phone: '+201012345678' });
+    expect(await classRefs()).toContain('5512');
   });
 
-  it('a rejected request opens nothing, and the person sees it was not accepted', async () => {
-    const { person, res } = await writeProfile();
-    await http(app)
-      .post(`/v1/link-requests/${res.body.request_id}/reject`)
-      .set('Authorization', servant)
-      .send({ op_id: randomUUID() })
-      .expect(200);
-    expect((await mine(person.bearer)).body.items[0]).toMatchObject({
-      state: 'rejected',
-      profile_id: null,
-    });
-    expect((await profilesOf(person.bearer)).body.items).toEqual([]);
-  });
-
-  it('only the servants of that class decide it', async () => {
-    const { res } = await writeProfile();
-    const other = await servantSession(app, 'uid-901', '901');
-    await approve(res.body.request_id as string, { new_profile: true }, other).expect(403);
-  });
-
-  it('tells the class servants a request waits, even with no one suggested', async () => {
-    const { res } = await writeProfile();
-    const event = await asSystem(owner, CHURCH_ID, (tx) =>
-      tx.outbox.findFirstOrThrow({ where: { type: 'link.requested' } }),
-    );
-    expect(event.payload).toEqual({
-      request_id: res.body.request_id,
-      profile_ids: [],
-      cohort_ids: [class8],
-    });
+  it('opens a new profile when the matching one is already opened by someone else', async () => {
+    await writeProfile(MINA);
+    const { res } = await writeProfile(MINA);
+    expect(res.body.outcome).toBe('linked');
+    expect(res.body.profile_id).not.toBe(await mina5512());
   });
 
   it('refuses a written profile without the class link, half a profile, or a bad number', async () => {
@@ -261,7 +213,7 @@ describe('S-080 a profile written from the class link', () => {
     expect(badNumber.body.error.details.fields[0].field).toBe('father_phone');
   });
 
-  it('new_profile only applies to a written profile', async () => {
+  it('new_profile on approve is deprecated: nothing written waits, so it answers 422', async () => {
     const person = await signedInAccount(app, owner);
     const plain = await http(app)
       .post('/v1/profiles/join')
@@ -273,8 +225,11 @@ describe('S-080 a profile written from the class link', () => {
         phone: '01299999999',
       })
       .expect(200);
-    expect(plain.body.outcome).toBe('pending');
-    const res = await approve(plain.body.request_id as string, { new_profile: true }).expect(422);
+    const res = await http(app)
+      .post(`/v1/link-requests/${plain.body.request_id}/approve`)
+      .set('Authorization', servant)
+      .send({ op_id: randomUUID(), new_profile: true })
+      .expect(422);
     expect(res.body.error.details.fields[0].field).toBe('new_profile');
   });
 });

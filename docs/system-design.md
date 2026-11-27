@@ -333,13 +333,12 @@ The phone and the birth date decide; the name confirms. So one misspelt name out
 
 ### A profile written from the class link (the owner, 27 November 2026)
 
-The app's join form lets the person write their own profile, the way the design of the app shows it: full name, boy or girl, birth date, school year, their own mobile, and optionally the father's and the mother's. It is sent from the class link only, and **always waits for the class servant**; nothing opens before.
+The app's join form lets the person write their own profile, the way the design of the app shows it: full name, boy or girl, birth date, school year, their own mobile, and optionally the father's and the mother's. It is sent from the class link only, and **it opens at once: the servant gave the link, and that is the approval** (the owner).
 
 1. The person signs in (Google or Apple), opens the class link and fills the form. Guardians are optional: a person with their own phone joins alone (below the church's minimum school year, a guardian fills it).
-2. The Core still searches Church Admin's people of that class, as above. A likely person is only **suggested** to the servant, never linked at once.
-3. The servant sees the written profile next to the suggestions and chooses: link it to the suggested person, or make it a **new profile** (enrolled on its school year's stage, a member of the class). Or reject it.
-4. The person sees where the request stands (`GET /v1/profiles/join-requests`); once accepted, the profile opens and a notification follows.
-5. A new profile has no Church Admin record: its `person_ref` is the Core's own (`core:…`), so every follow-up route works, and nothing is sent to Church Admin about it. The numbers it wrote are kept for its servants as optional contact details (the owner); Church Admin's numbers stay HMAC only.
+2. The Core still searches Church Admin's people of that class, as above. On a high match whose profile nobody opens and that holds no data yet, the profile **continues that person** (history and `person_ref` kept). Anything else (medium, twins, a profile already opened or with data, no match) opens a **new profile** on its school year's stage: an unverified number never opens someone else's data.
+3. Either way the profile is a member of the class at once, and the person sees it in `GET /v1/profiles` (and `GET /v1/profiles/join-requests` says approved).
+4. A new profile has no Church Admin record: its `person_ref` is the Core's own (`core:…`), so every follow-up route works, and nothing is sent to Church Admin about it. The numbers it wrote are kept for its servants as optional contact details (the owner); Church Admin's numbers stay HMAC only.
 
 ### Basic data and where it comes from
 
