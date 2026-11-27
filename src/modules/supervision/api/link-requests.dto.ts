@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsString, IsUUID, Matches } from 'class-validator';
+import { IsBoolean, IsOptional, IsString, IsUUID, Matches } from 'class-validator';
 import type { LinkRequestView } from '../../identity';
 
 export class DecisionDto {
@@ -17,6 +17,28 @@ export class ApproveDto extends DecisionDto {
   @IsString()
   @Matches(/^[A-Za-z0-9_.:-]{1,128}$/)
   person_ref?: string;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      'A profile written from the class link (source written): make it a new profile instead ' +
+      "of linking a suggested person. It is enrolled in its school year's stage and joins the class",
+  })
+  @IsOptional()
+  @IsBoolean()
+  new_profile?: boolean;
+}
+
+/** What the person wrote from the class link (source written, S-080). */
+export class WrittenDto {
+  @ApiProperty({ enum: ['male', 'female'], example: 'female' }) gender!: string;
+  @ApiProperty({ example: 8, description: 'School year 1-18' }) study_year!: number;
+  @ApiProperty({ example: '+201012345678', description: "The person's own mobile" })
+  phone!: string;
+  @ApiProperty({ type: String, nullable: true, example: '+201112223344' })
+  father_phone!: string | null;
+  @ApiProperty({ type: String, nullable: true, example: null }) mother_phone!: string | null;
+  @ApiProperty({ description: 'The class the link was for' }) cohort_id!: string;
 }
 
 export class TypedDto {
@@ -45,15 +67,24 @@ export class LinkRequestDto {
     description: 'provisional: linked already, to confirm. pending: waits for you',
   })
   state!: string;
-  @ApiProperty({ enum: ['high', 'medium'], example: 'high' }) tier!: string;
+  @ApiProperty({
+    enum: ['high', 'medium', 'weak'],
+    example: 'high',
+    description: 'How well the suggested person matches; weak: no one suggested',
+  })
+  tier!: string;
   @ApiProperty({ example: false, description: 'Matched among twins by the first name' })
   twin!: boolean;
   @ApiProperty({
-    enum: ['join', 'sibling'],
+    enum: ['join', 'sibling', 'written'],
     example: 'join',
-    description: 'sibling: the guardian accepted a sibling suggestion (typed shows the held data)',
+    description:
+      'sibling: the guardian accepted a sibling suggestion (typed shows the held data). ' +
+      'written: a profile the person wrote from the class link; held are only suggestions',
   })
   source!: string;
+  @ApiProperty({ type: WrittenDto, nullable: true, description: 'source written only' })
+  written!: WrittenDto | null;
   @ApiProperty({ type: TypedDto, description: 'What the guardian typed' }) typed!: TypedDto;
   @ApiProperty({ type: [HeldDto], description: 'What Church Admin holds; several: choose one' })
   held!: HeldDto[];
@@ -85,6 +116,14 @@ export function toLinkRequestDto(v: LinkRequestView): LinkRequestDto {
       phone_matches: h.phoneMatches,
     })),
     created_at: v.createdAt.toISOString(),
+    written: v.written && {
+      gender: v.written.gender,
+      study_year: v.written.studyYear,
+      phone: v.written.phone,
+      father_phone: v.written.fatherPhone,
+      mother_phone: v.written.motherPhone,
+      cohort_id: v.written.cohortId,
+    },
   };
 }
 

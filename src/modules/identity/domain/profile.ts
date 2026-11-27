@@ -2,6 +2,20 @@
 export const STAGES = ['primary', 'prep', 'secondary', 'university', 'servant'] as const;
 export type Stage = (typeof STAGES)[number];
 
+/**
+ * The stage a study year opens until a membership in a service says otherwise (S-052).
+ * Assumed numbering (docs/assumptions.md): 1-6 primary, 7-9 prep, 10-12 secondary,
+ * 13-18 university. Anything else, or none, opens no stage.
+ */
+export function stageForStudyYear(studyYear: number | null): Stage | null {
+  if (studyYear === null || !Number.isInteger(studyYear)) return null;
+  if (studyYear >= 1 && studyYear <= 6) return 'primary';
+  if (studyYear >= 7 && studyYear <= 9) return 'prep';
+  if (studyYear >= 10 && studyYear <= 12) return 'secondary';
+  if (studyYear >= 13 && studyYear <= 18) return 'university';
+  return null;
+}
+
 export type ProfileRole = 'self' | 'guardian';
 
 /** What other modules add to a profile in the picker (stage and program, features). */

@@ -10,6 +10,7 @@ import { CHURCH_SETTINGS, ChurchSettingsReader } from '../../../platform/ports/c
 import { type Day, dateToDay, dayToDate } from '../../../platform/time/day';
 import { LinkRequested, ProfileLinked } from '../events';
 import { decideJoin } from '../domain/join';
+import { normalizePhone } from '../domain/normalize';
 import { evaluate, evaluateInCohort } from '../domain/matching';
 import { matchWithTwins } from '../domain/twins';
 import { AccountRepository } from '../infra/account.repository';
@@ -31,6 +32,16 @@ export interface JoinEntry {
   invite?: string;
   /** "self": the child's own account (S-073), only from the church's minimum study year. */
   role?: 'self' | 'guardian';
+  /**
+   * A profile the person writes from a class link (S-080): sent with `invite`, it always waits
+   * for the class servant, who links it to a suggested person or makes a new profile.
+   */
+  written?: {
+    gender: 'male' | 'female';
+    studyYear: number;
+    fatherPhone?: string;
+    motherPhone?: string;
+  };
 }
 
 /** The purpose a class invite token is signed for. */
@@ -86,6 +97,7 @@ export class JoinService {
         fields: [{ field: 'phone', problems: ['phone must be an Egyptian mobile number'] }],
       });
     }
+    const written = entry.written ? this.writtenOf(entry, invite) : null;
     this.limiter.consume(`join:ip:${ip}`, this.config.rateLimits.join_per_ip_per_day, DAY_MS);
 
     return this.system.forTenantInRequest(tenantId, 'profiles.join', async () => {
@@ -117,13 +129,14 @@ export class JoinService {
         invite ? evaluateInCohort : evaluate,
       );
       const byRef = new Map(rows.map((r) => [r.personRef, r]));
-      const role = entry.role ?? 'guardian';
+      // A written profile is the person's own unless they say a guardian fills it.
+      const role = entry.role ?? (written ? 'self' : 'guardian');
       if (role === 'self') {
         const min = await this.settings.get(tenantId, 'min_independent_study_year');
-        const young = result.candidates.some((c) => {
-          const year = byRef.get(c.personRef)?.studyYear;
-          return year !== null && year !== undefined && year < min;
-        });
+        const years = written
+          ? [written.studyYear]
+          : result.candidates.map((c) => byRef.get(c.personRef)?.studyYear);
+        const young = years.some((year) => year !== null && year !== undefined && year < min);
         if (young) {
           throw new CoreError(
             'validation_failed',
@@ -135,6 +148,33 @@ export class JoinService {
         }
       }
       const target = result.candidate ? byRef.get(result.candidate.personRef)! : null;
+      if (written) {
+        // Never linked at once: the class servant accepts it. A likely person from Church
+        // Admin (twins included) is only suggested to the servant.
+        const request = await this.requests.create({
+          tenantId,
+          accountId,
+          opId: entry.opId,
+          profileId: null,
+          candidateIds: result.candidates.map((c) => byRef.get(c.personRef)!.profileId),
+          tier: result.tier,
+          state: 'pending',
+          twin: result.twin,
+          source: 'written',
+          role,
+          typedName: entry.name.trim(),
+          typedBirthDate: dayToDate(entry.birthDate),
+          phoneHash,
+          linkedAt: null,
+          written,
+        });
+        await this.outbox.publish(LinkRequested, {
+          request_id: request.id,
+          profile_ids: request.candidateIds,
+          cohort_ids: [written.cohortId],
+        });
+        return this.resultOf(request);
+      }
       const state = result.question
         ? ('question' as const)
         : decideJoin(
@@ -177,6 +217,38 @@ export class JoinService {
       }
       return this.resultOf(request);
     });
+  }
+
+  /** The written profile, checked: it is sent from a class link, with valid numbers. */
+  private writtenOf(entry: JoinEntry, invite: { cohortId: string } | null) {
+    const w = entry.written!;
+    if (!invite) {
+      throw new CoreError('validation_failed', 'A written profile is sent from a class link', {
+        fields: [{ field: 'invite', problems: ['invite is required with gender and study_year'] }],
+      });
+    }
+    const problems: { field: string; problems: string[] }[] = [];
+    const number = (field: string, raw: string | undefined): string | null => {
+      if (raw === undefined || raw.trim() === '') return null;
+      const normalized = normalizePhone(raw);
+      if (!normalized)
+        problems.push({ field, problems: [`${field} must be an Egyptian mobile number`] });
+      return normalized;
+    };
+    const phone = number('phone', entry.phone);
+    const fatherPhone = number('father_phone', w.fatherPhone);
+    const motherPhone = number('mother_phone', w.motherPhone);
+    if (problems.length > 0 || !phone) {
+      throw new CoreError('validation_failed', 'Not a mobile number', { fields: problems });
+    }
+    return {
+      cohortId: invite.cohortId,
+      gender: w.gender,
+      studyYear: w.studyYear,
+      phone,
+      fatherPhone,
+      motherPhone,
+    };
   }
 
   private readInvite(token: string, now: Date): { tenantId: string; cohortId: string } {

@@ -136,6 +136,7 @@ describe('S-065 servants follow-up', () => {
     expect(Object.keys(res.body).sort()).toEqual([
       'complete_days_30d',
       'complete_days_7d',
+      'contact',
       'last_communion',
       'last_confession',
       'level',

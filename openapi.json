@@ -236,6 +236,52 @@
         ]
       }
     },
+    "/v1/profiles/join-requests": {
+      "get": {
+        "operationId": "Join_myRequests",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinRequestListDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profiles"
+        ]
+      }
+    },
     "/v1/profiles/join": {
       "post": {
         "operationId": "Join_join",
@@ -3753,6 +3799,79 @@
           "next_cursor"
         ]
       },
+      "JoinRequestDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "provisional",
+              "approved",
+              "rejected"
+            ],
+            "example": "pending",
+            "description": "pending: waits for the servant. approved: open profile_id. rejected: ask your servant"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "join",
+              "sibling",
+              "written"
+            ],
+            "example": "written"
+          },
+          "profile_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "The profile, once approved"
+          },
+          "name": {
+            "type": "string",
+            "example": "كاترين فادي لطيف"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "decided_at": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "source",
+          "profile_id",
+          "name",
+          "created_at",
+          "decided_at"
+        ]
+      },
+      "JoinRequestListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JoinRequestDto"
+            }
+          },
+          "next_cursor": {
+            "type": "object",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
       "JoinDto": {
         "type": "object",
         "properties": {
@@ -3791,6 +3910,29 @@
             ],
             "example": "guardian",
             "description": "self: the child's own account (his own phone). Only from the church's minimum study year (min_independent_study_year); below it, 422 and a guardian links him."
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "male",
+              "female"
+            ],
+            "description": "A profile written from a class link (with invite and study_year): it waits for the class servant, who links it to a suggested person or makes a new profile. Default role: self"
+          },
+          "study_year": {
+            "type": "number",
+            "example": 8,
+            "description": "School year 1-18: 1-6 primary, 7-9 prep, 10-12 secondary, 13-18 university"
+          },
+          "father_phone": {
+            "type": "string",
+            "example": "01112223344",
+            "description": "Written profile: the father's mobile"
+          },
+          "mother_phone": {
+            "type": "string",
+            "example": "01001234567",
+            "description": "Written profile: the mother's mobile"
           }
         },
         "required": [
@@ -5249,6 +5391,51 @@
           "items"
         ]
       },
+      "WrittenDto": {
+        "type": "object",
+        "properties": {
+          "gender": {
+            "type": "string",
+            "enum": [
+              "male",
+              "female"
+            ],
+            "example": "female"
+          },
+          "study_year": {
+            "type": "number",
+            "example": 8,
+            "description": "School year 1-18"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+201012345678",
+            "description": "The person's own mobile"
+          },
+          "father_phone": {
+            "type": "string",
+            "nullable": true,
+            "example": "+201112223344"
+          },
+          "mother_phone": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "cohort_id": {
+            "type": "string",
+            "description": "The class the link was for"
+          }
+        },
+        "required": [
+          "gender",
+          "study_year",
+          "phone",
+          "father_phone",
+          "mother_phone",
+          "cohort_id"
+        ]
+      },
       "TypedDto": {
         "type": "object",
         "properties": {
@@ -5323,9 +5510,11 @@
             "type": "string",
             "enum": [
               "high",
-              "medium"
+              "medium",
+              "weak"
             ],
-            "example": "high"
+            "example": "high",
+            "description": "How well the suggested person matches; weak: no one suggested"
           },
           "twin": {
             "type": "boolean",
@@ -5336,10 +5525,21 @@
             "type": "string",
             "enum": [
               "join",
-              "sibling"
+              "sibling",
+              "written"
             ],
             "example": "join",
-            "description": "sibling: the guardian accepted a sibling suggestion (typed shows the held data)"
+            "description": "sibling: the guardian accepted a sibling suggestion (typed shows the held data). written: a profile the person wrote from the class link; held are only suggestions"
+          },
+          "written": {
+            "nullable": true,
+            "description": "source written only",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WrittenDto"
+              }
+            ]
           },
           "typed": {
             "description": "What the guardian typed",
@@ -5366,6 +5566,7 @@
           "tier",
           "twin",
           "source",
+          "written",
           "typed",
           "held",
           "created_at"
@@ -5444,6 +5645,11 @@
             "type": "string",
             "example": "5512",
             "description": "Which person, when the request proposes several"
+          },
+          "new_profile": {
+            "type": "boolean",
+            "example": true,
+            "description": "A profile written from the class link (source written): make it a new profile instead of linking a suggested person. It is enrolled in its school year's stage and joins the class"
           }
         },
         "required": [
@@ -5710,6 +5916,37 @@
           "thirst_level"
         ]
       },
+      "PersonContactDto": {
+        "type": "object",
+        "properties": {
+          "birth_date": {
+            "type": "string",
+            "nullable": true,
+            "example": "2013-06-18"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "example": "+201012345678"
+          },
+          "father_phone": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "mother_phone": {
+            "type": "string",
+            "nullable": true,
+            "example": "+201001234567"
+          }
+        },
+        "required": [
+          "birth_date",
+          "phone",
+          "father_phone",
+          "mother_phone"
+        ]
+      },
       "PersonSummaryDto": {
         "type": "object",
         "properties": {
@@ -5785,6 +6022,16 @@
             "type": "object",
             "nullable": true,
             "example": false
+          },
+          "contact": {
+            "nullable": true,
+            "description": "Optional: the birth date, and the numbers the person wrote when joining from the class link (Church Admin numbers are never kept). Null when not linked",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonContactDto"
+              }
+            ]
           }
         },
         "required": [
@@ -5801,7 +6048,8 @@
           "medals",
           "last_confession",
           "last_communion",
-          "needs_encouragement"
+          "needs_encouragement",
+          "contact"
         ]
       },
       "FollowerItemDto": {

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DevicesService } from './devices.service';
 import { LinkReviewService } from './link-review.service';
+import { ProfileContactRepository } from '../infra/profile-contact.repository';
 import { PeopleService } from './people.service';
 import { ProfilesService } from './profiles.service';
 import { ProvisioningService } from './provisioning.service';
@@ -20,6 +21,7 @@ export class IdentityService {
     private readonly provisioning: ProvisioningService,
     private readonly linkReview: LinkReviewService,
     private readonly devices: DevicesService,
+    private readonly contacts: ProfileContactRepository,
   ) {}
 
   // Profiles, and what other modules attach to them.
@@ -115,6 +117,16 @@ export class IdentityService {
 
   linkRequestProfiles(...args: Args<LinkReviewService, 'profilesOf'>) {
     return this.linkReview.profilesOf(...args);
+  }
+
+  /** The class a written request was sent to from its link (S-080). */
+  linkRequestCohort(...args: Args<LinkReviewService, 'cohortOf'>) {
+    return this.linkReview.cohortOf(...args);
+  }
+
+  /** Birth date and the numbers a person wrote when joining (S-080), for the servant. */
+  contactOf(profileId: string) {
+    return this.contacts.card(profileId);
   }
 
   approveLink(...args: Args<LinkReviewService, 'approve'>) {

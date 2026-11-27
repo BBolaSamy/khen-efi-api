@@ -69,7 +69,9 @@ export class LinkRequestsController {
     @Param('id') id: string,
     @Body() body: ApproveDto,
   ): Promise<LinkRequestDto> {
-    return toLinkRequestDto(await this.requests.approve(req.auth!.accountId, id, body.person_ref));
+    return toLinkRequestDto(
+      await this.requests.approve(req.auth!.accountId, id, body.person_ref, body.new_profile),
+    );
   }
 
   /** Rejects: a provisional link is removed and the marks made during it are deleted. */

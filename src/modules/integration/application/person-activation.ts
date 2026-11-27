@@ -1,5 +1,5 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
-import { IdentityService, LinkRejected, ProfileLinked } from '../../identity';
+import { CORE_REF_PREFIX, IdentityService, LinkRejected, ProfileLinked } from '../../identity';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { CoreEventsService } from './core-events.service';
 
@@ -7,7 +7,8 @@ import { CoreEventsService } from './core-events.service';
  * integration listens to profile.linked and tells Church Admin (design section 5, "Who
  * listens to what"; section 12, Part A step 6: `coreEvents` marks the person "activated").
  * When a servant rejects the only link of a profile, the person is no longer activated.
- * Only the person_ref travels: no name, no account.
+ * Only the person_ref travels: no name, no account. A profile written in the app (S-080,
+ * person_ref `core:…`) has no Church Admin record, so nothing is sent for it.
  */
 @Injectable()
 export class PersonActivation implements OnModuleInit {
@@ -19,14 +20,16 @@ export class PersonActivation implements OnModuleInit {
 
   onModuleInit(): void {
     this.outbox.on(ProfileLinked, 'integration.person-linked', async ({ tenantId, payload }) => {
-      if (!tenantId || !payload.person_ref) return;
+      if (!tenantId || !payload.person_ref || payload.person_ref.startsWith(CORE_REF_PREFIX))
+        return;
       await this.events.send(tenantId, 'person.linked', { person_ref: payload.person_ref });
     });
 
     this.outbox.on(LinkRejected, 'integration.person-unlinked', async ({ tenantId, payload }) => {
       if (!tenantId) return;
       const personRef = await this.identity.personRefOf(payload.profile_id);
-      if (!personRef) return; // not a Church Admin person (a development profile)
+      // Not a Church Admin person: a development profile or one written in the app.
+      if (!personRef || personRef.startsWith(CORE_REF_PREFIX)) return;
       const [facts] = await this.identity.memberFacts([payload.profile_id]);
       if (facts?.linked) return; // another account still opens the profile
       await this.events.send(tenantId, 'person.unlinked', { person_ref: personRef });

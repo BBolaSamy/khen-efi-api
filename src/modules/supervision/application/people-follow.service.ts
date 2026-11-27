@@ -14,7 +14,7 @@ import {
   NOTEBOOK_RULES,
   NotebookRules,
 } from '../../../platform/ports/notebook-rules';
-import { addDays, cairoToday } from '../../../platform/time/day';
+import { addDays, cairoToday, dateToDay } from '../../../platform/time/day';
 import { completeDaysIn, needsEncouragement, SummaryDay } from '../domain/encouragement';
 import { Action, mayFollow } from '../domain/follow';
 import { AccessLogRepository } from '../infra/access-log.repository';
@@ -38,6 +38,13 @@ export interface PersonSummary {
   lastConfession: string | null;
   lastCommunion: string | null;
   needsEncouragement: boolean | null;
+  /** Optional ways to reach the person (owner, 27 November 2026); null when not linked. */
+  contact: {
+    birthDate: string | null;
+    phone: string | null;
+    fatherPhone: string | null;
+    motherPhone: string | null;
+  } | null;
 }
 
 /** The rule as the Rule screen shows it: who set it, by name. */
@@ -71,10 +78,11 @@ export class PeopleFollowService {
       await this.logRead(servant, profileId, 'summary');
       if (!linked) return unlinked(personRef);
       const today = cairoToday(now);
-      const [days, progress, sacraments] = await Promise.all([
+      const [days, progress, sacraments, card] = await Promise.all([
         this.summaries.since([profileId], addDays(today, -29)),
         this.progress.summaries([profileId], now),
         this.notebook().lastSacraments(profileId),
+        this.identity.contactOf(profileId),
       ]);
       const history: SummaryDay[] = days.get(profileId) ?? [];
       const p = progress.get(profileId)!;
@@ -101,6 +109,12 @@ export class PeopleFollowService {
           { linked: true, days: history, treeThirsty: p.tree.thirsty },
           today,
         ),
+        contact: card && {
+          birthDate: card.birthDate ? dateToDay(card.birthDate) : null,
+          phone: card.phone,
+          fatherPhone: card.fatherPhone,
+          motherPhone: card.motherPhone,
+        },
       };
     });
   }
@@ -266,5 +280,6 @@ function unlinked(personRef: string): PersonSummary {
     lastConfession: null,
     lastCommunion: null,
     needsEncouragement: null,
+    contact: null,
   };
 }

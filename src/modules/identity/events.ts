@@ -15,8 +15,12 @@ export const LinkRejected = defineEvent<
   { profile_id: string; account_id: string; since: string }
 >('link.rejected');
 
-/** A link request now waits for a servant (S-061 tells the cohort's servants). Ids only. */
+/**
+ * A link request now waits for a servant (S-061 tells the cohort's servants). Ids only.
+ * cohort_ids: the class a written profile was sent to from its link (S-080), so its servants
+ * hear of it even when no person matched.
+ */
 export const LinkRequested = defineEvent<
   'link.requested',
-  { request_id: string; profile_ids: string[] }
+  { request_id: string; profile_ids: string[]; cohort_ids?: string[] }
 >('link.requested');

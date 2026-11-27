@@ -26,6 +26,15 @@ export class SummaryTreeDto {
   thirst_level!: number;
 }
 
+/** Optional ways for the servant to reach the person (owner, 27 November 2026). */
+export class PersonContactDto {
+  @ApiProperty({ type: String, nullable: true, example: '2013-06-18' }) birth_date!: string | null;
+  @ApiProperty({ type: String, nullable: true, example: '+201012345678' }) phone!: string | null;
+  @ApiProperty({ type: String, nullable: true, example: null }) father_phone!: string | null;
+  @ApiProperty({ type: String, nullable: true, example: '+201001234567' })
+  mother_phone!: string | null;
+}
+
 /** Design section 11, "the makhdoum summary, as a follower sees it". Progress only. */
 export class PersonSummaryDto {
   @ApiProperty({ example: '5512' }) person_ref!: string;
@@ -43,6 +52,14 @@ export class PersonSummaryDto {
   @ApiProperty({ nullable: true, example: '2026-10-30' }) last_confession!: string | null;
   @ApiProperty({ nullable: true, example: '2026-11-15' }) last_communion!: string | null;
   @ApiProperty({ nullable: true, example: false }) needs_encouragement!: boolean | null;
+  @ApiProperty({
+    type: PersonContactDto,
+    nullable: true,
+    description:
+      'Optional: the birth date, and the numbers the person wrote when joining from the class ' +
+      'link (Church Admin numbers are never kept). Null when not linked',
+  })
+  contact!: PersonContactDto | null;
 }
 
 export class FollowerItemDto {
@@ -121,6 +138,12 @@ export function toPersonSummaryDto(s: PersonSummary): PersonSummaryDto {
     last_confession: s.lastConfession,
     last_communion: s.lastCommunion,
     needs_encouragement: s.needsEncouragement,
+    contact: s.contact && {
+      birth_date: s.contact.birthDate,
+      phone: s.contact.phone,
+      father_phone: s.contact.fatherPhone,
+      mother_phone: s.contact.motherPhone,
+    },
   };
 }
 

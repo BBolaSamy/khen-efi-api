@@ -78,6 +78,11 @@ export class ProfilesService implements ProfileAccess {
     return name?.trim().split(/\s+/)[0] ?? '';
   }
 
+  /** Tells every module a profile was made (programs enrolls it in its stage). */
+  async announceCreated(profile: ProfileRef & { stage: Stage }): Promise<void> {
+    for (const hook of this.createdHooks.values()) await hook(profile);
+  }
+
   registerFacet(name: string, provider: FacetProvider): void {
     this.facets.set(name, provider);
   }

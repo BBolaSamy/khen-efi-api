@@ -30,6 +30,7 @@ import { ClaimCodeRepository } from './infra/claim-code.repository';
 import { DeviceRepository } from './infra/device.repository';
 import { FirebaseVerifier } from './infra/firebase-verifier';
 import { LinkRequestRepository } from './infra/link-request.repository';
+import { ProfileContactRepository } from './infra/profile-contact.repository';
 import { PersonRepository } from './infra/person.repository';
 import { ProfileRepository } from './infra/profile.repository';
 import { SessionRepository } from './infra/session.repository';
@@ -69,6 +70,7 @@ function controllers(): Type[] {
     LinksService,
     LinkReviewService,
     LinkRequestRepository,
+    ProfileContactRepository,
     PinService,
     DevicesService,
     DeviceRepository,

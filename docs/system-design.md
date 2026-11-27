@@ -1,6 +1,6 @@
 # Spiritual Core: System Design
 
-Version 1.5, 27 November 2026 (section 8: the owner's tree rules, see "The tree" below). Version 1.4, 26 November 2026 (sections 4, 15, 19 and 20: CI and deploy run as scripts on the owner's machine, with no hosted CI and no registry; the secrets' one source is an encrypted file per environment). Version 1.3, 26 November 2026 (sections 4, 13 and 19: every reminder is a push and the Flutter client is generated; section 15: secrets). Version 1.2, 22 November 2026: the monthly restore drill runs by itself. This is the reference for every repository of the project.
+Version 1.6, 27 November 2026 (section 7: a profile written from the class link, accepted by the class servant; section 9: the servant may see the person's birth date and numbers). Version 1.5, 27 November 2026 (section 8: the owner's tree rules, see "The tree" below). Version 1.4, 26 November 2026 (sections 4, 15, 19 and 20: CI and deploy run as scripts on the owner's machine, with no hosted CI and no registry; the secrets' one source is an encrypted file per environment). Version 1.3, 26 November 2026 (sections 4, 13 and 19: every reminder is a push and the Flutter client is generated; section 15: secrets). Version 1.2, 22 November 2026: the monthly restore drill runs by itself. This is the reference for every repository of the project.
 Read the section you need; do not load the whole file for a small task.
 "Spiritual Core" is a working name. The Arabic original lives in the team's design doc.
 
@@ -330,6 +330,16 @@ The phone and the birth date decide; the name confirms. So one misspelt name out
 - **Class link, optional:** if the guardian opens the app from a class link or QR code, the search is limited to that class and the score rises.
 - **Protection:** rate limit on matching, a limited number of attempts per account, and the response never shows names other than what was typed, except in the twin question.
 - **Before launch:** matching is tested on a copy of Church Admin's real names: how many people share a name and birth date, and how many lack a phone or a birth date.
+
+### A profile written from the class link (the owner, 27 November 2026)
+
+The app's join form lets the person write their own profile, the way the design of the app shows it: full name, boy or girl, birth date, school year, their own mobile, and optionally the father's and the mother's. It is sent from the class link only, and **always waits for the class servant**; nothing opens before.
+
+1. The person signs in (Google or Apple), opens the class link and fills the form. Guardians are optional: a person with their own phone joins alone (below the church's minimum school year, a guardian fills it).
+2. The Core still searches Church Admin's people of that class, as above. A likely person is only **suggested** to the servant, never linked at once.
+3. The servant sees the written profile next to the suggestions and chooses: link it to the suggested person, or make it a **new profile** (enrolled on its school year's stage, a member of the class). Or reject it.
+4. The person sees where the request stands (`GET /v1/profiles/join-requests`); once accepted, the profile opens and a notification follows.
+5. A new profile has no Church Admin record: its `person_ref` is the Core's own (`core:…`), so every follow-up route works, and nothing is sent to Church Admin about it. The numbers it wrote are kept for its servants as optional contact details (the owner); Church Admin's numbers stay HMAC only.
 
 ### Basic data and where it comes from
 

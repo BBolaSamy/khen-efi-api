@@ -87,6 +87,14 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
 6. **Siblings:** after a link, `GET /v1/profiles/suggestions` lists unlinked brothers and
    sisters by first name ("is this also your child?"). `POST .../suggestions/{id}/accept`
    answers like a join.
+5b. **A profile the person writes (the app's join form):** from the class link, send the join
+   with `invite`, `gender` (`male`/`female`), `study_year` (1-18: 1-6 primary, 7-9 prep,
+   10-12 secondary, 13-18 university), their own `phone`, and optionally `father_phone` and
+   `mother_phone`. The answer is always `pending`: the class servant accepts it, linking it to
+   a person Church Admin holds or making a new profile. Show where it stands with
+   `GET /v1/profiles/join-requests` (`pending`, `approved` with `profile_id`, `rejected`); once
+   approved it is also in `GET /v1/profiles`. Half a profile (gender without study_year),
+   no class link, or a number that is not an Egyptian mobile: 422 with the field.
 7. **"I have a code":** a servant who is also a parent opens his servant notebook here with the
    code Church Admin shows him: `POST /v1/profiles/claim`. A wrong, used or expired code is 422.
 8. **Leave a profile:** `DELETE /v1/profiles/{id}/links/{account_id}` with your own
@@ -95,7 +103,10 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
 ### Church Admin: link requests, invites and codes
 
 - `GET /v1/cohorts/{id}/link-requests`: what the guardian typed next to what Church Admin holds
-  (`phone_matches`: whose number), the `tier`, `twin`, and `source` (`join` or `sibling`).
+  (`phone_matches`: whose number), the `tier`, `twin`, and `source` (`join`, `sibling` or
+  `written`). A `written` request carries `written` (gender, school year, the numbers, the
+  class) and its `held` are only suggestions: approve with `person_ref` to link one, or with
+  `new_profile: true` to make a new profile in the class.
   Only a servant assigned to the cohort (or the priest) may call it; others get 403.
 - `POST /v1/link-requests/{id}/approve` (send `person_ref` when `held` proposes several),
   `.../reject` (removes a provisional link and deletes its marks), and
