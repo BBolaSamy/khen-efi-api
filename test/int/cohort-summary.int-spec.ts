@@ -162,6 +162,8 @@ describe('S-056 cohorts and class summary', () => {
         level: 1,
         part: 1,
         needs_encouragement: false,
+        tree_thirst_state: 'none',
+        last_communion: null,
       },
       {
         person_ref: '5513',
@@ -172,6 +174,8 @@ describe('S-056 cohorts and class summary', () => {
         level: 1,
         part: 1,
         needs_encouragement: false,
+        tree_thirst_state: 'none',
+        last_communion: null,
       },
     ]);
   });

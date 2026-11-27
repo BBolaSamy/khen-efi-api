@@ -467,6 +467,20 @@ describe('M1 end to end', () => {
       expect(res.body).toEqual(day.body.progress);
     });
 
+    it('reads the week strip and the account screen', async () => {
+      const week = await api.call('readDays', {
+        example: 'The last seven days: complete, marked or neither',
+        params: { profile_id: mina.id, week_start: addDays(today, -6), today },
+      });
+      expect(week.body.items).toHaveLength(7);
+      expect(week.body.items[6]).toEqual({ day: today, complete: true, marked: true });
+      const about = await api.call('about', {
+        example: 'About her profile (a development profile: no class yet)',
+        params: { profile_id: mina.id },
+      });
+      expect(about.body).toMatchObject({ classes: [], servants: [] });
+    });
+
     it('earns medals a few seconds after the marks that reach them', async () => {
       // Nine complete days before today, then today completed through the API.
       const child = await api.call('createDevProfile', {
@@ -1212,6 +1226,18 @@ describe('M1 end to end', () => {
         bearer: servantBearer,
       });
       expect(day.body).toMatchObject({ day: today, editable: false });
+      const days = await api.call('personDays', {
+        example: 'His last seven days',
+        params: { person_ref: '5512', week_start: addDays(today, -6), today },
+        bearer: servantBearer,
+      });
+      expect(days.body.items).toHaveLength(7);
+      const medals = await api.call('personMedals', {
+        example: 'His medals: earned, and how far he is from the others',
+        params: { person_ref: '5512' },
+        bearer: servantBearer,
+      });
+      expect(medals.body).toMatchObject({ earned: expect.any(Array), locked: expect.any(Array) });
       const followers = await api.call('followers', {
         example: 'His servant, and when he last looked',
         params: { profile_id: minaLinked },

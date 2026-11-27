@@ -26,6 +26,14 @@ export class PersonRepository {
     await this.db.client.tenant.upsert({ where: { id }, update: {}, create: { id, name } });
   }
 
+  async tenantName(tenantId: string): Promise<string | null> {
+    const row = await this.db.client.tenant.findUnique({
+      where: { id: tenantId },
+      select: { name: true },
+    });
+    return row?.name ?? null;
+  }
+
   async findByRef(tenantId: string, personRef: string): Promise<PersonRow | null> {
     const row = await this.db.client.profile.findUnique({
       where: { tenantId_personRef: { tenantId, personRef } },

@@ -1,4 +1,13 @@
-import { addDays, cairoDayStart, cairoHour, cairoToday, daysBetween, isDay } from './day';
+import {
+  addDays,
+  cairoDayStart,
+  cairoHour,
+  cairoToday,
+  daysBetween,
+  isDay,
+  nayrouzOn,
+  nextNayrouz,
+} from './day';
 
 describe('day', () => {
   it("is Cairo's calendar date, not UTC's", () => {
@@ -33,7 +42,7 @@ describe('cairoHour', () => {
 });
 
 describe('cairoDayStart', () => {
-  it("is the instant a Cairo day begins, winter (UTC+2) and summer (UTC+3)", () => {
+  it('is the instant a Cairo day begins, winter (UTC+2) and summer (UTC+3)', () => {
     expect(cairoDayStart('2026-11-22').toISOString()).toBe('2026-11-21T22:00:00.000Z');
     expect(cairoDayStart('2026-07-01').toISOString()).toBe('2026-06-30T21:00:00.000Z');
   });
@@ -43,5 +52,19 @@ describe('cairoDayStart', () => {
     const start = cairoDayStart('2026-04-24');
     expect(cairoToday(start)).toBe('2026-04-24');
     expect(cairoToday(new Date(start.getTime() - 1))).toBe('2026-04-23');
+  });
+});
+
+describe('Nayrouz', () => {
+  it('is 11 September, or 12 September before a Gregorian leap year', () => {
+    expect(nayrouzOn(2026)).toBe('2026-09-11');
+    expect(nayrouzOn(2027)).toBe('2027-09-12'); // 2028 is a leap year
+    expect(nayrouzOn(2023)).toBe('2023-09-12');
+  });
+
+  it('the next one after today', () => {
+    expect(nextNayrouz('2026-11-27')).toBe('2027-09-12');
+    expect(nextNayrouz('2026-09-10')).toBe('2026-09-11');
+    expect(nextNayrouz('2026-09-11')).toBe('2027-09-12');
   });
 });

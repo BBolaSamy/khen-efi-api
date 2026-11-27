@@ -155,6 +155,8 @@ describe('S-022 medals', () => {
         category,
         grade,
         condition: { type: 'tree_stage', at_least: atLeast },
+        // How far the profile is (a seed on stage 1).
+        progress: { value: 1, goal: atLeast },
       });
     }
     expect(res.body.locked).toContainEqual({
@@ -162,6 +164,7 @@ describe('S-022 medals', () => {
       category: 'streak',
       grade: 'silver',
       condition: { type: 'longest_streak', at_least: 30 },
+      progress: { value: 7, goal: 30 },
     });
     expect(res.body.earned.length + res.body.locked.length).toBe(14);
   });

@@ -74,6 +74,10 @@ export class IdentityService {
     return this.people.personRefOf(...args);
   }
 
+  tenantName(...args: Args<PeopleService, 'tenantName'>) {
+    return this.people.tenantName(...args);
+  }
+
   personFacts(...args: Args<PeopleService, 'facts'>) {
     return this.people.facts(...args);
   }

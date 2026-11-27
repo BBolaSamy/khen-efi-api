@@ -1,18 +1,21 @@
-import { Body, Controller, Get, Param, Put, Req } from '@nestjs/common';
+import { Body, Controller, Get, Param, Put, Query, Req } from '@nestjs/common';
 import { CoreError } from '../../../platform/errors/core-error';
-import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOkResponse, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { AuthRequest } from '../../../platform/auth/auth-request';
 import { ReadsOthersData, RequireScopes } from '../../../platform/auth/decorators';
 import { NoTransaction } from '../../../platform/database/transaction.interceptor';
 import { PeopleFollowService } from '../application/people-follow.service';
 import {
   FollowerDayDto,
+  FollowerDayStatusListDto,
+  FollowerMedalsDto,
   FollowerRuleDto,
   LevelDto,
   PersonSummaryDto,
   SetLevelDto,
   SetRuleDto,
   toFollowerDayDto,
+  toFollowerMedalsDto,
   toFollowerRuleDto,
   toPersonSummaryDto,
 } from './people.dto';
@@ -38,6 +41,34 @@ export class PeopleController {
     @Param('personRef') personRef: string,
   ): Promise<PersonSummaryDto> {
     return toPersonSummaryDto(await this.people.summary(req.auth!.accountId, personRef));
+  }
+
+  /** Every day of a range: complete, marked or neither («آخر ٧ أيام»). At most 93 days. */
+  @Get('days')
+  @ApiQuery({ name: 'from', example: '2026-11-21' })
+  @ApiQuery({ name: 'to', example: '2026-11-27' })
+  @ApiOkResponse({ type: FollowerDayStatusListDto })
+  @ReadsOthersData()
+  async days(
+    @Req() req: AuthRequest,
+    @Param('personRef') personRef: string,
+    @Query('from') from: string,
+    @Query('to') to: string,
+  ): Promise<FollowerDayStatusListDto> {
+    return {
+      items: await this.people.days(req.auth!.accountId, personRef, from ?? '', to ?? ''),
+    };
+  }
+
+  /** The person's medals: earned with their date, locked with their progress. */
+  @Get('medals')
+  @ApiOkResponse({ type: FollowerMedalsDto })
+  @ReadsOthersData()
+  async medals(
+    @Req() req: AuthRequest,
+    @Param('personRef') personRef: string,
+  ): Promise<FollowerMedalsDto> {
+    return toFollowerMedalsDto(await this.people.medals(req.auth!.accountId, personRef));
   }
 
   /** One day, read-only. */

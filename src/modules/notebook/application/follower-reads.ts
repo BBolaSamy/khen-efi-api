@@ -61,6 +61,14 @@ export class FollowerReads implements NotebookReader, NotebookRules {
     };
   }
 
+  daysForFollower(profileId: string, from: string, to: string) {
+    return this.notebook.dayStatuses(profileId, from, to);
+  }
+
+  lastCommunions(profileIds: string[]): Promise<Map<string, string>> {
+    return this.sacraments.latestMany(profileIds, 'communion');
+  }
+
   async dayForFollower(profileId: string, day: string, now: Date): Promise<FollowerDay> {
     const view = await this.notebook.readDay(profileId, day, now);
     const p = view.progress;

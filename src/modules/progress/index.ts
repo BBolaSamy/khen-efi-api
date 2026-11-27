@@ -14,3 +14,4 @@ export type { StreakState } from './domain/streak';
 export type { LevelConfig, LevelPosition } from './domain/levels';
 export { DayClosed, LevelUp, MedalAwarded } from './events';
 export type { ClosedDays, LevelChange, ProgressSummary } from './application/progress.service';
+export type { MedalView } from './application/medals.service';

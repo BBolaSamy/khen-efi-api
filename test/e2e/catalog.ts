@@ -185,6 +185,31 @@ export const ENDPOINTS = {
       'of the rule in force with their values, complete, editable, and the progress block. A day ' +
       'with no marks returns every item at 0. A future day is 422.',
   },
+  readDays: {
+    key: 'readDays',
+    folder: '5. Notebook',
+    name: 'Days of a range (week strip, day map)',
+    method: 'GET',
+    path: '/v1/profiles/:profile_id/days?from=:week_start&to=:today',
+    target: 'api',
+    auth: true,
+    description:
+      'Every day from `from` to `to` (both included, at most 93): complete (the tree drank), ' +
+      'marked (at least one item) or neither. No items: open a day with Read a day.',
+  },
+  about: {
+    key: 'about',
+    folder: '3. Profiles',
+    name: 'About a profile (account screen)',
+    method: 'GET',
+    path: '/v1/profiles/:profile_id/about',
+    target: 'api',
+    auth: true,
+    description:
+      "The profile's facts for the account screen («بياناتي»): gender (for the app's wording), " +
+      'school year and the next one with its Nayrouz date, the church, its classes and their ' +
+      'servants by name.',
+  },
   mark: {
     key: 'mark',
     folder: '5. Notebook',
@@ -748,6 +773,30 @@ export const ENDPOINTS = {
     auth: true,
     bearerVariable: servant,
     description: 'The day shape, always editable: false. A servant never marks for anyone.',
+  },
+  personDays: {
+    key: 'personDays',
+    folder: '11. Church Admin: follow-up',
+    name: "A makhdoum's days of a range",
+    method: 'GET',
+    path: '/v1/people/:person_ref/days?from=:week_start&to=:today',
+    target: 'api',
+    auth: true,
+    bearerVariable: servant,
+    description: 'Complete, marked or neither for each day («آخر ٧ أيام»). Logged in access_log.',
+  },
+  personMedals: {
+    key: 'personMedals',
+    folder: '11. Church Admin: follow-up',
+    name: "A makhdoum's medals",
+    method: 'GET',
+    path: '/v1/people/:person_ref/medals',
+    target: 'api',
+    auth: true,
+    bearerVariable: servant,
+    description:
+      'Earned with their date, locked with what earns them and how far he is. Logged in ' +
+      'access_log.',
   },
   personRule: {
     key: 'personRule',

@@ -26,6 +26,7 @@ import {
   TreeState,
 } from '../domain/tree';
 import { MedalRepository } from '../infra/medal.repository';
+import { MedalsService, MedalView } from './medals.service';
 import { ProgressRepository } from '../infra/progress.repository';
 
 type Marks = Record<string, number>;
@@ -156,7 +157,13 @@ export class ProgressService {
     private readonly programs: ProgramsService,
     private readonly outbox: Outbox,
     private readonly medals: MedalRepository,
+    private readonly medalList: MedalsService,
   ) {}
+
+  /** Every medal of the profile with its date or its progress (a follower's view, S-057). */
+  async medalsOf(profileId: string): Promise<MedalView[]> {
+    return this.medalList.list(profileId);
+  }
 
   async read(profileId: string, now: Date, rules: ProgressRules): Promise<ProgressSnapshot> {
     const state = await this.progress.find(profileId);

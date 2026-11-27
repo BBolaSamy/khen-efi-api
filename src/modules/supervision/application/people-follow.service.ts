@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { IdentityService } from '../../identity';
-import { LevelChange, ProgressService } from '../../progress';
+import { LevelChange, MedalView, ProgressService } from '../../progress';
 import { CoreError } from '../../../platform/errors/core-error';
 import { FEATURE_GATE, FeatureGate } from '../../../platform/ports/feature-gate';
 import {
@@ -130,6 +130,26 @@ export class PeopleFollowService {
       const { profileId } = await this.target(servant, personRef, 'view');
       const result = await this.notebook().dayForFollower(profileId, day, now);
       await this.logRead(servant, profileId, 'day', day);
+      return result;
+    });
+  }
+
+  /** Complete, marked or neither for every day of a range («آخر ٧ أيام»). Logged. */
+  async days(accountId: string, personRef: string, from: string, to: string) {
+    return this.access.run(accountId, 'people.days', async (servant) => {
+      const { profileId } = await this.target(servant, personRef, 'view');
+      const result = await this.notebook().daysForFollower(profileId, from, to);
+      await this.logRead(servant, profileId, 'days', `${from}..${to}`);
+      return result;
+    });
+  }
+
+  /** The person's medals: earned with their date, locked with progress («أوسمة يوسف»). Logged. */
+  async medals(accountId: string, personRef: string): Promise<MedalView[]> {
+    return this.access.run(accountId, 'people.medals', async (servant) => {
+      const { profileId } = await this.target(servant, personRef, 'view');
+      const result = await this.progress.medalsOf(profileId);
+      await this.logRead(servant, profileId, 'medals');
       return result;
     });
   }

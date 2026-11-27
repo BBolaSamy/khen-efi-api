@@ -59,6 +59,23 @@ export function cairoDayStart(day: Day): Date {
   throw new Error(`no start found for ${day}`);
 }
 
+/**
+ * Nayrouz, the Coptic new year, in a Gregorian year: 11 September, or 12 September in the
+ * year before a Gregorian leap year. School years move up then (Church Admin rolls them).
+ */
+export function nayrouzOn(year: number): Day {
+  const next = year + 1;
+  const nextIsLeap = (next % 4 === 0 && next % 100 !== 0) || next % 400 === 0;
+  return `${year}-09-${nextIsLeap ? '12' : '11'}`;
+}
+
+/** The next Nayrouz after `today` (today's own counts as already past). */
+export function nextNayrouz(today: Day): Day {
+  const year = Number(today.slice(0, 4));
+  const thisYear = nayrouzOn(year);
+  return today < thisYear ? thisYear : nayrouzOn(year + 1);
+}
+
 /** The day the nightly close handles at this instant: yesterday in Cairo. */
 export function dayToClose(now: Date = new Date()): Day {
   return addDays(cairoToday(now), -1);
