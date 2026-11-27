@@ -1,4 +1,3 @@
-
 /**
  * A record is applied only when it is newer than the last one accepted. The same
  * updated_at again (a retry) changes nothing, and an older one arrived late.

@@ -507,8 +507,9 @@ export const ENDPOINTS = {
       'class invite, send its token as invite. The answer never shows a name except the twin ' +
       'choices. Five attempts per account per day. A profile the person writes themselves ' +
       '(the join form of the app): send invite with gender, study_year (1-18) and optionally ' +
-      'father_phone and mother_phone; it is always pending until the class servant accepts it, ' +
-      'and GET /v1/profiles/join-requests shows where it stands.',
+      'father_phone and mother_phone. It opens at once (outcome linked): the class link is the ' +
+      "servant's approval. It continues the person Church Admin holds on a safe strong match, " +
+      "otherwise it is a new profile on its school year's stage, in the class.",
     postmanBody: {
       op_id: '{{$guid}}',
       name: 'مينا عادل فهيم',
@@ -585,8 +586,8 @@ export const ENDPOINTS = {
     auth: true,
     description:
       "The account's own requests, newest first: pending (waits for the servant), approved " +
-      '(open profile_id, also in GET /v1/profiles) or rejected (talk to your servant or send ' +
-      'a new request from the class link).',
+      '(open profile_id, also in GET /v1/profiles) or rejected (talk to your servant). A ' +
+      'profile written from the class link is approved at once.',
   },
   linkRequests: {
     key: 'linkRequests',
@@ -618,9 +619,7 @@ export const ENDPOINTS = {
     bearerVariable: servant,
     description:
       'Confirms a provisional link, or links a pending request. When it proposes several ' +
-      'people, send person_ref to choose. A profile written from the class link (source ' +
-      'written): person_ref links it to a suggested person, or new_profile: true makes it a ' +
-      "new profile on its school year's stage, in the class.",
+      'people, send person_ref to choose.',
     postmanBody: { op_id: '{{$guid}}' },
   },
   rejectLink: {

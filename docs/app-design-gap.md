@@ -38,9 +38,9 @@ answers, and the prototype goes another way.
 
 So M3 (points and ranking) and M4 (attendance) are dropped, P7 stays data, and M5 waits.
 
-**Done:** D1 and D9 as story S-080 (a profile written from the class link, the servant
-accepts it as new or as a person suggested from Church Admin; the servant's summary carries
-the optional contact details).
+**Done:** D1 and D9 as story S-080 (a profile written from the class link opens at once,
+since the servant gave the link; it continues a safe Church Admin match or is a new profile;
+the servant's summary carries the optional contact details).
 
 ## 2. Served by the API today
 

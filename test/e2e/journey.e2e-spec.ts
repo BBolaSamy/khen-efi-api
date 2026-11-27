@@ -1102,7 +1102,7 @@ describe('M1 end to end', () => {
       expect(bad.status).toBe(422);
     });
 
-    it('a person writes their own profile from the class link; the servant accepts it', async () => {
+    it('a person writes their own profile from the class link; it opens at once', async () => {
       const signIn = await api.call('emulatorSignIn', {
         example: 'A girl with her own phone, on the emulator',
         body: { returnSecureToken: true },
@@ -1119,7 +1119,7 @@ describe('M1 end to end', () => {
         bearer: servantBearer,
       });
       const written = await api.call('join', {
-        example: 'Her own profile from the class link: waits for the servant',
+        example: 'Her own profile from the class link: it opens at once',
         body: {
           op_id: randomUUID(),
           name: 'كاترين فادي لطيف',
@@ -1132,38 +1132,15 @@ describe('M1 end to end', () => {
         },
         bearer: katrine,
       });
-      expect(written.body).toMatchObject({ outcome: 'pending', profile_id: null });
-      const waiting = await api.call('myJoinRequests', {
-        example: 'Her request reached the servant',
+      expect(written.body).toMatchObject({ outcome: 'linked', profile_id: expect.any(String) });
+      const mine = await api.call('myJoinRequests', {
+        example: 'Her request: opened from the class link',
         bearer: katrine,
       });
-      expect(waiting.body.items[0]).toMatchObject({ state: 'pending', source: 'written' });
-
-      const list = await api.call('linkRequests', {
-        example: 'A written profile next to the people suggested from Church Admin',
-        params: { cohort_id: cohortId },
-        bearer: servantBearer,
-      });
-      const request = (list.body.items as { id: string; source: string }[]).find(
-        (i) => i.source === 'written',
-      )!;
-      expect(request).toMatchObject({
-        written: expect.objectContaining({ gender: 'female', study_year: 8, cohort_id: cohortId }),
-      });
-      const accepted = await api.call('approveLink', {
-        example: 'Written profile accepted as a new profile in the class',
-        params: { link_request_id: request.id },
-        body: { op_id: randomUUID(), new_profile: true },
-        bearer: servantBearer,
-      });
-      expect(accepted.body.state).toBe('approved');
-      const opened = await api.call('myJoinRequests', {
-        example: 'Accepted: her notebook opens',
-        bearer: katrine,
-      });
-      expect(opened.body.items[0]).toMatchObject({
+      expect(mine.body.items[0]).toMatchObject({
         state: 'approved',
-        profile_id: expect.any(String),
+        source: 'written',
+        profile_id: written.body.profile_id,
       });
     });
 

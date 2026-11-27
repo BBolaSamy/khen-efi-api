@@ -9,13 +9,14 @@ import { RateLimiter } from '../../../platform/rate-limit/rate-limiter';
 import { CHURCH_SETTINGS, ChurchSettingsReader } from '../../../platform/ports/church-settings';
 import { type Day, dateToDay, dayToDate } from '../../../platform/time/day';
 import { LinkRequested, ProfileLinked } from '../events';
-import { decideJoin } from '../domain/join';
+import { decideJoin, writtenOpensExisting } from '../domain/join';
 import { normalizePhone } from '../domain/normalize';
 import { evaluate, evaluateInCohort } from '../domain/matching';
 import { matchWithTwins } from '../domain/twins';
 import { AccountRepository } from '../infra/account.repository';
 import { LinkRequestRepository, LinkRequestRow } from '../infra/link-request.repository';
 import { PersonRepository } from '../infra/person.repository';
+import { LinkReviewService } from './link-review.service';
 import { PhoneHasher } from './phone-hasher';
 import { ProfilesService } from './profiles.service';
 
@@ -75,6 +76,7 @@ export class JoinService {
     private readonly outbox: Outbox,
     private readonly tokens: SignedTokens,
     private readonly moduleRef: ModuleRef,
+    private readonly reviews: LinkReviewService,
   ) {}
 
   /** The church's settings are features' (design section 10), read through their port. */
@@ -149,8 +151,16 @@ export class JoinService {
       }
       const target = result.candidate ? byRef.get(result.candidate.personRef)! : null;
       if (written) {
-        // Never linked at once: the class servant accepts it. A likely person from Church
-        // Admin (twins included) is only suggested to the servant.
+        // The servant gave the link: it opens at once (owner, 27 November 2026). It continues
+        // the person Church Admin holds only when that is safe on an unverified number.
+        const existing =
+          target &&
+          writtenOpensExisting(result, {
+            linked: target.linked,
+            hasData: await this.profiles.hasSpiritualData(target.profileId),
+          })
+            ? target.profileId
+            : null;
         const request = await this.requests.create({
           tenantId,
           accountId,
@@ -168,12 +178,8 @@ export class JoinService {
           linkedAt: null,
           written,
         });
-        await this.outbox.publish(LinkRequested, {
-          request_id: request.id,
-          profile_ids: request.candidateIds,
-          cohort_ids: [written.cohortId],
-        });
-        return this.resultOf(request);
+        await this.reviews.openWritten(request, written, existing, now);
+        return this.resultOf((await this.requests.find(request.id))!);
       }
       const state = result.question
         ? ('question' as const)

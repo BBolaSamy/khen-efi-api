@@ -20,3 +20,22 @@ export function decideJoin(result: MatchResult, target: TargetState | null): Joi
   if (result.tier === 'medium' || target === null) return 'pending';
   return target.linked || target.hasData ? 'pending' : 'provisional';
 }
+
+/**
+ * A profile written from the class link opens at once: the servant gave the link (owner,
+ * 27 November 2026). It continues the person Church Admin holds only on a high match whose
+ * profile nobody opens and holds no data yet (the number was never verified); anything else
+ * opens a new profile.
+ */
+export function writtenOpensExisting(
+  result: MatchResult & { question?: string[] | null },
+  target: TargetState | null,
+): boolean {
+  return (
+    result.tier === 'high' &&
+    !result.question &&
+    target !== null &&
+    !target.linked &&
+    !target.hasData
+  );
+}

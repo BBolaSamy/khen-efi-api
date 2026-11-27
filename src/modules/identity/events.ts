@@ -16,11 +16,16 @@ export const LinkRejected = defineEvent<
 >('link.rejected');
 
 /**
- * A link request now waits for a servant (S-061 tells the cohort's servants). Ids only.
- * cohort_ids: the class a written profile was sent to from its link (S-080), so its servants
- * hear of it even when no person matched.
+ * A profile written from a class link opened (S-080): supervision makes it a member of that
+ * class. Ids only.
  */
+export const ProfileJoinedClass = defineEvent<
+  'profile.joined_class',
+  { profile_id: string; cohort_id: string; request_id: string }
+>('profile.joined_class');
+
+/** A link request now waits for a servant (S-061 tells the cohort's servants). Ids only. */
 export const LinkRequested = defineEvent<
   'link.requested',
-  { request_id: string; profile_ids: string[]; cohort_ids?: string[] }
+  { request_id: string; profile_ids: string[] }
 >('link.requested');

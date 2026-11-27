@@ -19,10 +19,11 @@ export class ApproveDto extends DecisionDto {
   person_ref?: string;
 
   @ApiPropertyOptional({
-    example: true,
+    example: false,
+    deprecated: true,
     description:
-      'A profile written from the class link (source written): make it a new profile instead ' +
-      "of linking a suggested person. It is enrolled in its school year's stage and joins the class",
+      'Deprecated: a profile written from the class link opens at once (owner, 27 November ' +
+      '2026), so nothing waits to become a new profile. true answers 422',
   })
   @IsOptional()
   @IsBoolean()
@@ -80,7 +81,7 @@ export class LinkRequestDto {
     example: 'join',
     description:
       'sibling: the guardian accepted a sibling suggestion (typed shows the held data). ' +
-      'written: a profile the person wrote from the class link; held are only suggestions',
+      'written: a profile the person wrote from the class link (opened at once)',
   })
   source!: string;
   @ApiProperty({ type: WrittenDto, nullable: true, description: 'source written only' })
