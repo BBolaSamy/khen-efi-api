@@ -3283,6 +3283,286 @@
         ]
       }
     },
+    "/v1/library/books": {
+      "get": {
+        "operationId": "LibraryAdmin_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBooksDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "library"
+        ]
+      },
+      "post": {
+        "description": "The priest only (403 for a servant). The Core keeps the link and the details, never the file. 422 for a link that is not one Drive file, or an unknown stage.",
+        "operationId": "LibraryAdmin_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddBookDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBookDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The priest adds a book (a Google Drive link)",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/v1/library/books/{bookId}": {
+      "delete": {
+        "operationId": "LibraryAdmin_remove",
+        "parameters": [
+          {
+            "name": "bookId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/v1/profiles/{profileId}/library": {
+      "get": {
+        "operationId": "Shelf_shelf",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShelfDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/v1/profiles/{profileId}/library/{bookId}/reading": {
+      "post": {
+        "description": "The first call marks the book opened. page and finished change only when sent. 404 for a book that is not on this profile’s shelf.",
+        "operationId": "Shelf_read",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bookId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadBookDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShelfBookDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Opened, reached a page, or finished a book",
+        "tags": [
+          "library"
+        ]
+      }
+    },
     "/v1/integration/people/{ref}": {
       "put": {
         "operationId": "Integration_putPerson",
@@ -5485,7 +5765,8 @@
               "level_changed",
               "communion_reminder",
               "confession_reminder",
-              "item_reminder"
+              "item_reminder",
+              "library"
             ],
             "example": "medal"
           },
@@ -5574,7 +5855,8 @@
               "level_changed",
               "communion_reminder",
               "confession_reminder",
-              "item_reminder"
+              "item_reminder",
+              "library"
             ],
             "example": "tree_reminder"
           },
@@ -7353,6 +7635,299 @@
         "required": [
           "op_id",
           "value"
+        ]
+      },
+      "AdminBookDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "example": "بستان الرهبان"
+          },
+          "author": {
+            "type": "string",
+            "nullable": true,
+            "example": "آباء البرية"
+          },
+          "category": {
+            "type": "string",
+            "nullable": true,
+            "example": "سير القديسين"
+          },
+          "pages": {
+            "type": "number",
+            "nullable": true,
+            "example": 240
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "example": "اقرأوا فصل كل يوم"
+          },
+          "drive_url": {
+            "type": "string",
+            "example": "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view"
+          },
+          "drive_file_id": {
+            "type": "string",
+            "example": "1AbCdEfGhIjKlMnOpQrStUvWxYz"
+          },
+          "stages": {
+            "example": [],
+            "description": "Empty: the whole church",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "added_at": {
+            "type": "string",
+            "example": "2026-11-27T10:00:00.000Z"
+          },
+          "opened_count": {
+            "type": "number",
+            "example": 12,
+            "description": "Profiles that opened it"
+          },
+          "finished_count": {
+            "type": "number",
+            "example": 3,
+            "description": "Profiles that finished it"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "author",
+          "category",
+          "pages",
+          "note",
+          "drive_url",
+          "drive_file_id",
+          "stages",
+          "added_at",
+          "opened_count",
+          "finished_count"
+        ]
+      },
+      "AdminBooksDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminBookDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "AddBookDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "description": "Client-made UUID; repeating it adds nothing more"
+          },
+          "title": {
+            "type": "string",
+            "example": "بستان الرهبان",
+            "maxLength": 200
+          },
+          "author": {
+            "type": "string",
+            "nullable": true,
+            "example": "آباء البرية",
+            "maxLength": 200
+          },
+          "category": {
+            "type": "string",
+            "nullable": true,
+            "example": "سير القديسين",
+            "maxLength": 100
+          },
+          "pages": {
+            "type": "number",
+            "nullable": true,
+            "example": 240,
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "example": "اقرأوا فصل كل يوم",
+            "maxLength": 500,
+            "description": "The priest's note to the readers"
+          },
+          "drive_url": {
+            "type": "string",
+            "example": "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing",
+            "description": "A link to one Google Drive file (drive.google.com/file/d/…, open?id=, uc?id=, or docs.google.com/…/d/…), over https. Its sharing must let the readers open it."
+          },
+          "stages": {
+            "example": [
+              "prep",
+              "secondary"
+            ],
+            "description": "Empty or absent: the whole church. Otherwise the stages that see it",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notify": {
+            "type": "boolean",
+            "example": true,
+            "description": "Push «كتاب جديد في المكتبة» to its readers (default false)"
+          }
+        },
+        "required": [
+          "op_id",
+          "title",
+          "drive_url"
+        ]
+      },
+      "ShelfBookDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "example": "بستان الرهبان"
+          },
+          "author": {
+            "type": "string",
+            "nullable": true,
+            "example": "آباء البرية"
+          },
+          "category": {
+            "type": "string",
+            "nullable": true,
+            "example": "سير القديسين"
+          },
+          "pages": {
+            "type": "number",
+            "nullable": true,
+            "example": 240
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "example": "اقرأوا فصل كل يوم"
+          },
+          "drive_url": {
+            "type": "string",
+            "example": "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view"
+          },
+          "drive_file_id": {
+            "type": "string",
+            "example": "1AbCdEfGhIjKlMnOpQrStUvWxYz"
+          },
+          "stages": {
+            "example": [],
+            "description": "Empty: the whole church",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "added_at": {
+            "type": "string",
+            "example": "2026-11-27T10:00:00.000Z"
+          },
+          "fresh": {
+            "type": "boolean",
+            "example": true,
+            "description": "«جديد»: added in the last 7 days, not opened yet"
+          },
+          "opened": {
+            "type": "boolean",
+            "example": false
+          },
+          "finished": {
+            "type": "boolean",
+            "example": false
+          },
+          "page": {
+            "type": "number",
+            "nullable": true,
+            "example": null
+          },
+          "opened_at": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "finished_at": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "author",
+          "category",
+          "pages",
+          "note",
+          "drive_url",
+          "drive_file_id",
+          "stages",
+          "added_at",
+          "fresh",
+          "opened",
+          "finished",
+          "page",
+          "opened_at",
+          "finished_at"
+        ]
+      },
+      "ShelfDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShelfBookDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "ReadBookDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "description": "Client-made UUID; repeating it changes nothing"
+          },
+          "page": {
+            "type": "number",
+            "nullable": true,
+            "example": 42,
+            "description": "The page reached; absent keeps it, null clears it"
+          },
+          "finished": {
+            "type": "boolean",
+            "example": true,
+            "description": "Absent keeps it"
+          }
+        },
+        "required": [
+          "op_id"
         ]
       },
       "PhonesDto": {

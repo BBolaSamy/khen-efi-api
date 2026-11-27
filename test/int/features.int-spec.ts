@@ -65,20 +65,21 @@ describe('S-070 feature catalog and settings', () => {
   it('the seed: the notebook for the church, and the servant stage limited to it', async () => {
     await expect(owner.feature.findMany({ orderBy: { key: 'asc' } })).resolves.toEqual([
       expect.objectContaining({ key: 'competitions' }),
+      expect.objectContaining({ key: 'library', minAppVersion: null }),
       expect.objectContaining({ key: 'notebook', minAppVersion: null }),
     ]);
-    expect(await features('7001')).toEqual(['notebook']);
+    expect(await features('7001')).toEqual(['library', 'notebook']);
     await setting('church', '', 'competitions', true);
-    expect(await features('7001')).toEqual(['competitions', 'notebook']);
-    expect(await features('900')).toEqual(['notebook']); // the servant stage keeps the notebook only
+    expect(await features('7001')).toEqual(['competitions', 'library', 'notebook']);
+    expect(await features('900')).toEqual(['library', 'notebook']); // the servant stage keeps the notebook (and the church's library)
   });
 
   it('the service of the profile (through his class) beats his stage and the church', async () => {
     await setting('church', '', 'competitions', true);
     await setting('stage', 'prep', 'competitions', false);
-    expect(await features('7001')).toEqual(['notebook']);
+    expect(await features('7001')).toEqual(['library', 'notebook']);
     await setting('service', ids['svc-prep']!, 'competitions', true);
-    expect(await features('7001')).toEqual(['competitions', 'notebook']);
+    expect(await features('7001')).toEqual(['competitions', 'library', 'notebook']);
   });
 
   it('feature_setting holds no personal data and only the system writes it', async () => {

@@ -1,6 +1,7 @@
 import { Module, Type } from '@nestjs/common';
 import { ExampleModule } from './modules/example';
 import { FeaturesModule } from './modules/features';
+import { LibraryModule } from './modules/library';
 import { IdentityModule } from './modules/identity';
 import { IntegrationModule } from './modules/integration';
 import { NotebookModule } from './modules/notebook';
@@ -24,6 +25,7 @@ const TEMPLATE: Type[] = process.env.ENVIRONMENT === 'production' ? [] : [Exampl
     NotificationsModule,
     SupervisionModule,
     FeaturesModule,
+    LibraryModule,
     IntegrationModule,
     ...TEMPLATE,
   ],

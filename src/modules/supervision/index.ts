@@ -3,6 +3,7 @@
 export { SupervisionModule } from './supervision.module';
 export { SupervisionService } from './application/supervision.service';
 export type {
+  ChurchAdminCaller,
   CohortKind,
   CohortRecord,
   ServantAssignment,

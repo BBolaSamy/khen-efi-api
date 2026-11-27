@@ -1,4 +1,5 @@
 import { FollowUpService } from './follow-up.service';
+import { ServantAccess } from './servant-access';
 import { Injectable } from '@nestjs/common';
 import { IdentityService } from '../../identity';
 import { Action, Grant, mayFollow, Permission, PRIEST_PERMISSIONS } from '../domain/follow';
@@ -24,6 +25,13 @@ export interface ServantAssignment {
   permissions: Permission[];
 }
 
+/** Who calls from Church Admin: his profile, his church, and the priest's role. */
+export interface ChurchAdminCaller {
+  profileId: string;
+  tenantId: string;
+  priest: boolean;
+}
+
 /**
  * Cohorts, memberships and who follows whom (design section 9). Written by the sync only
  * (system mode); the follow-up screens (S-056, S-057) ask mayFollow before every read.
@@ -34,7 +42,27 @@ export class SupervisionService {
     private readonly repo: SupervisionRepository,
     private readonly identity: IdentityService,
     private readonly followUp: FollowUpService,
+    private readonly access: ServantAccess,
   ) {}
+
+  /**
+   * Runs as system work for the church of the servant (or priest) behind a Church Admin
+   * session, with his profile and whether he holds the priest's role. 403 for anyone else.
+   * For modules with Church Admin routes of their own (the library, S-082).
+   */
+  async asChurchAdmin<T>(
+    accountId: string,
+    reason: string,
+    fn: (who: ChurchAdminCaller) => Promise<T>,
+  ): Promise<T> {
+    return this.access.run(accountId, reason, (servant) =>
+      fn({
+        profileId: servant.profileId,
+        tenantId: servant.tenantId,
+        priest: servant.grants.some((g) => g.scope === 'tenant'),
+      }),
+    );
+  }
 
   // For integration's servant pushes (S-061): who to tell, and about whom.
 

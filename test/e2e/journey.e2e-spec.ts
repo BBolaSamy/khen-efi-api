@@ -163,7 +163,11 @@ describe('M1 end to end', () => {
         },
       });
       expect(first.status).toBe(201);
-      expect(first.body).toMatchObject({ id: minaOp, stage: 'primary', features: ['notebook'] });
+      expect(first.body).toMatchObject({
+        id: minaOp,
+        stage: 'primary',
+        features: ['library', 'notebook'],
+      });
       mina = { id: first.body.id, programId: first.body.program_id };
 
       const again = await api.call('createDevProfile', {
@@ -1337,6 +1341,84 @@ describe('M1 end to end', () => {
       });
     });
 
+    it('the priest adds a book to the library; the child opens and finishes it', async () => {
+      const servantAdds = await api.call('libraryAdd', {
+        example: '403 a servant who is not the priest',
+        body: {
+          op_id: randomUUID(),
+          title: 'بستان الرهبان',
+          drive_url: 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view',
+        },
+        bearer: servantBearer,
+      });
+      expect(servantAdds.status).toBe(403);
+      // For this step he also holds the priest's role; it is removed at the end.
+      await sync(
+        'integrationAssignment',
+        "The priest's role",
+        { assignment_ref: 'a-900-priest' },
+        { kind: 'priest', person_ref: '900' },
+      );
+      const book = await api.call('libraryAdd', {
+        example: 'A book for the whole church, with a push',
+        body: {
+          op_id: randomUUID(),
+          title: 'بستان الرهبان',
+          author: 'آباء البرية',
+          category: 'سير القديسين',
+          pages: 240,
+          note: 'اقرأوا فصل كل يوم',
+          drive_url: 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing',
+          stages: [],
+          notify: true,
+        },
+        bearer: servantBearer,
+      });
+      expect(book.body).toMatchObject({ drive_file_id: '1AbCdEfGhIjKlMnOpQrStUvWxYz' });
+      const badLink = await api.call('libraryAdd', {
+        example: '422 not a Google Drive file',
+        body: { op_id: randomUUID(), title: 'كتاب', drive_url: 'https://example.com/book.pdf' },
+        bearer: servantBearer,
+      });
+      expect(badLink.status).toBe(422);
+      const shelf = await api.call('shelf', {
+        example: 'One new book',
+        params: { profile_id: minaLinked },
+      });
+      expect(shelf.body.items).toEqual([
+        expect.objectContaining({ id: book.body.id, fresh: true, opened: false }),
+      ]);
+      const opened = await api.call('readBook', {
+        example: 'Opened, at page 42',
+        params: { profile_id: minaLinked, book_id: book.body.id },
+        body: { op_id: randomUUID(), page: 42 },
+      });
+      expect(opened.body).toMatchObject({ opened: true, page: 42, finished: false });
+      const finished = await api.call('readBook', {
+        example: 'Finished',
+        params: { profile_id: minaLinked, book_id: book.body.id },
+        body: { op_id: randomUUID(), finished: true },
+      });
+      expect(finished.body).toMatchObject({ finished: true, page: 42 });
+      const list = await api.call('libraryList', {
+        example: 'One book: opened by one, finished by one',
+        bearer: servantBearer,
+      });
+      expect(list.body.items[0]).toMatchObject({ opened_count: 1, finished_count: 1 });
+      const removed = await api.call('libraryRemove', {
+        example: 'Removed from every shelf',
+        params: { book_id: book.body.id },
+        bearer: servantBearer,
+      });
+      expect(removed.status).toBe(204);
+      await sync(
+        'integrationAssignment',
+        "The priest's role removed",
+        { assignment_ref: 'a-900-priest' },
+        { kind: 'priest', person_ref: '900', deleted: true },
+      );
+    });
+
     it('the dashboard switches features and settings, and checks integrity', async () => {
       await person('admin-1', {
         name: 'القس يوحنا فايز',
@@ -1375,6 +1457,7 @@ describe('M1 end to end', () => {
       });
       expect(table.body.features.map((f: { key: string }) => f.key)).toEqual([
         'competitions',
+        'library',
         'notebook',
       ]);
       const service = (

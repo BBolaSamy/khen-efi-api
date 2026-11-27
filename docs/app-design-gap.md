@@ -40,7 +40,9 @@ So M3 (points and ranking) and M4 (attendance) are dropped, P7 stays data, and M
 
 **Done:** D1 and D9 as story S-080 (a profile written from the class link opens at once,
 since the servant gave the link; it continues a safe Church Admin match or is a new profile;
-the servant's summary carries the optional contact details). P1 to P6 as story S-081.
+the servant's summary carries the optional contact details). P1 to P6 as story S-081. M2 (the
+library) as story S-082: the priest adds Drive links from Church Admin for the whole church or
+chosen stages; no file is kept.
 
 ## 2. Served by the API today
 
