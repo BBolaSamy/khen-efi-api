@@ -85,6 +85,20 @@ export class AddBookDto {
   @IsOptional()
   @IsBoolean()
   notify?: boolean;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    example: 'كتاب جميل للصوم، اقروه سوا',
+    maxLength: 200,
+    description:
+      'What the push says, as the priest writes it (after the reader’s first name). ' +
+      'Absent: «في كتاب جديد في المكتبة»',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  notify_text?: string | null;
 }
 
 export class ReadBookDto {
@@ -144,6 +158,13 @@ export class ShelfDto {
 export class AdminBookDto extends BookFieldsDto {
   @ApiProperty({ example: 12, description: 'Profiles that opened it' }) opened_count!: number;
   @ApiProperty({ example: 3, description: 'Profiles that finished it' }) finished_count!: number;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'كتاب جميل للصوم، اقروه سوا',
+    description: 'What its push said; null: the generic text',
+  })
+  notify_text!: string | null;
 }
 
 export class AdminBooksDto {
@@ -178,5 +199,10 @@ export function toShelfBookDto(b: ShelfBook): ShelfBookDto {
 }
 
 export function toAdminBookDto(b: AdminBook): AdminBookDto {
-  return { ...fields(b), opened_count: b.openedCount, finished_count: b.finishedCount };
+  return {
+    ...fields(b),
+    opened_count: b.openedCount,
+    finished_count: b.finishedCount,
+    notify_text: b.notifyText,
+  };
 }

@@ -888,6 +888,7 @@ model LibraryBook {
   note        String?
   driveUrl    String    @map("drive_url")
   driveFileId String    @map("drive_file_id")
+  notifyText  String?   @map("notify_text")
   stages      String[]  @default([])
   addedBy     String    @map("added_by") @db.Uuid
   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)

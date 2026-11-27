@@ -1029,7 +1029,8 @@ export const ENDPOINTS = {
     bearerVariable: servant,
     description:
       'Church Admin, the priest only. The Core keeps the link and the details, never the file. ' +
-      'stages empty: the whole church. notify: push «كتاب جديد» to its readers.',
+      'stages empty: the whole church. notify: push to its readers, with notify_text as the ' +
+      'priest writes it (absent: «في كتاب جديد في المكتبة»).',
     postmanBody: {
       op_id: '{{$guid}}',
       title: 'بستان الرهبان',
@@ -1040,6 +1041,7 @@ export const ENDPOINTS = {
       drive_url: 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing',
       stages: [],
       notify: true,
+      notify_text: 'كتاب جميل للصوم، اقروه سوا',
     },
     postmanScript: [
       "if (pm.response.code === 200) pm.environment.set('book_id', pm.response.json().id);",

@@ -110,8 +110,8 @@ export class EventNotices implements OnModuleInit {
     // The servant decided an edit request (S-083): the person is told either way.
     this.outbox.on(EditDecidedNotice, 'notifications.edit', async ({ tenantId, payload }) => {
       if (!tenantId) return;
-      const template = payload.state === 'approved' ? 'edit_approved' : 'edit_rejected';
-      const text = await this.texts().compose(payload.profile_id, template);
+      // One generic text either way (owner): the app shows the decision.
+      const text = await this.texts().compose(payload.profile_id, 'edit_decided');
       await this.notifications.deliver(tenantId, {
         profile_id: payload.profile_id,
         kind: 'edit_request',

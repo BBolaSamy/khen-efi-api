@@ -10,6 +10,7 @@ export interface BookRecord {
   note: string | null;
   driveUrl: string;
   driveFileId: string;
+  notifyText: string | null;
   stages: string[];
   addedBy: string;
   createdAt: Date;
@@ -24,6 +25,7 @@ export interface NewBook {
   note: string | null;
   driveUrl: string;
   driveFileId: string;
+  notifyText: string | null;
   stages: string[];
   addedBy: string;
 }
@@ -45,6 +47,7 @@ const BOOK = {
   note: true,
   driveUrl: true,
   driveFileId: true,
+  notifyText: true,
   stages: true,
   addedBy: true,
   createdAt: true,

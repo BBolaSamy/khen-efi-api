@@ -77,7 +77,8 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
   («جديد»), and the profile's own `opened`, `page`, `finished`. Call
   `POST /v1/profiles/{id}/library/{book_id}/reading` with `op_id` when it opens the book (the
   first call), and with `page` or `finished` when they change. The Core keeps no file.
-  Church Admin: the priest adds with `POST /v1/library/books` (403 for a servant) and removes
+  Church Admin: the priest adds with `POST /v1/library/books` (403 for a servant; with
+  `notify`, the push says his `notify_text`, or a generic text) and removes
   with `DELETE /v1/library/books/{id}`; every servant lists them with `opened_count` and
   `finished_count` at `GET /v1/library/books`.
 - Every notebook call names the profile in the path: `/v1/profiles/{profile_id}/...`.

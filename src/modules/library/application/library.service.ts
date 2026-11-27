@@ -9,6 +9,8 @@ import { BookAdded } from '../events';
 import { BookRecord, LibraryRepository } from '../infra/library.repository';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** The push when the priest writes nothing: generic, no title or name in it. */
+export const GENERIC_BOOK_TEXT = 'في كتاب جديد في المكتبة';
 /** Profiles told per page when a book is added. */
 const BATCH = 200;
 
@@ -23,6 +25,8 @@ export interface BookInput {
   /** Empty or absent: the whole church. */
   stages?: string[];
   notify?: boolean;
+  /** What the push says, written by the priest; absent: a generic text. */
+  notifyText?: string | null;
 }
 
 /** A book as the app shows it to one profile. */
@@ -97,6 +101,7 @@ export class LibraryService implements OnModuleInit {
         note: clean(input.note),
         driveUrl: input.driveUrl.trim(),
         driveFileId: fileId,
+        notifyText: clean(input.notifyText),
         stages,
         addedBy: who.profileId,
       });
@@ -202,7 +207,7 @@ export class LibraryService implements OnModuleInit {
           profileId,
           kind: 'library',
           template: 'library_book',
-          params: { title: book.title },
+          params: { message: book.notifyText ?? GENERIC_BOOK_TEXT },
           data: { book_id: book.id },
           dedupeKey: `library:${book.id}`,
         });

@@ -27,4 +27,4 @@ sync brings it back.
 - [x] Edit requests and library readings go with the profile's data.
 ## Notes
 - Church Admin must handle `person.update_requested` (`docs/church-admin-events.md`).
-- Notification texts are placeholders until the owner gives his.
+- The decision's push has one generic text (S-085); the app shows the decision.
