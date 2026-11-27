@@ -29,6 +29,7 @@ const VARIABLES = [
   'profile_id',
   'program_id',
   'today',
+  'week_start',
   'device_id',
   'inbox_item_id',
   'servant_access_token',
@@ -67,7 +68,7 @@ function url(endpoint: Endpoint, path: string) {
 
 /** /v1/profiles/:profile_id -> /v1/profiles/{{profile_id}} */
 function templatePath(path: string): string {
-  return path.replace(/\/:([a-z_]+)/g, '/{{$1}}');
+  return path.replace(/([/=]):([a-z_]+)/g, '$1{{$2}}');
 }
 
 function body(value: unknown) {
@@ -160,6 +161,7 @@ function main(): void {
           exec: [
             '// A day is a calendar date in Africa/Cairo.',
             "pm.environment.set('today', new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }));",
+            "pm.environment.set('week_start', new Date(Date.now() - 6 * 86400000).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }));",
           ],
         },
       },

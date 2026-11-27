@@ -1,4 +1,4 @@
-import { isMet, MedalDefinition, MedalFacts, newlyEarned } from './medals';
+import { isMet, MedalDefinition, MedalFacts, newlyEarned, progressToward } from './medals';
 
 const def = (
   key: string,
@@ -42,5 +42,23 @@ describe('medal conditions (data, not E3traf)', () => {
     expect(newlyEarned(defs, new Set(['streak_7']), facts).map((d) => d.key)).toEqual([
       'complete_10',
     ]);
+  });
+});
+
+describe('progressToward', () => {
+  const facts = { longestStreak: 12, completeDays: 47, treeStage: 9, fruits: 0, level: 2 };
+
+  it('is the value now against the goal ("47 of 60")', () => {
+    expect(progressToward({ type: 'complete_days', at_least: 60 }, facts)).toEqual({
+      value: 47,
+      goal: 60,
+    });
+  });
+
+  it('never goes past the goal', () => {
+    expect(progressToward({ type: 'longest_streak', at_least: 7 }, facts)).toEqual({
+      value: 7,
+      goal: 7,
+    });
   });
 });

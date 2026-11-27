@@ -113,6 +113,24 @@ export class DayLogRepository {
     return (await this.db.client.dayLog.count({ where: { profileId }, take: 1 })) > 0;
   }
 
+  /** The written days between two days (both included): whether complete, and any mark. */
+  async range(
+    profileId: string,
+    from: Day,
+    to: Day,
+  ): Promise<{ day: Day; complete: boolean; marked: boolean }[]> {
+    const rows = await this.db.client.dayLog.findMany({
+      where: { profileId, day: { gte: dayToDate(from), lte: dayToDate(to) } },
+      select: { day: true, complete: true, marks: true },
+      orderBy: { day: 'asc' },
+    });
+    return rows.map((r) => ({
+      day: dateToDay(r.day),
+      complete: r.complete,
+      marked: Object.values(r.marks as Marks).some((v) => v > 0),
+    }));
+  }
+
   /** Every day of the profile, oldest first: the history progress rebuilds from. */
   async allDays(profileId: string): Promise<DayLogRecord[]> {
     const rows = await this.db.client.dayLog.findMany({

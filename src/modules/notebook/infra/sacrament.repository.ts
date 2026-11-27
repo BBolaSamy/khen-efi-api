@@ -8,6 +8,19 @@ import type { SacramentKind } from '../domain/sacraments';
 export class SacramentRepository {
   constructor(private readonly db: Db) {}
 
+  /** The latest date of one kind for several profiles, in one query (system mode). */
+  async latestMany(profileIds: string[], kind: SacramentKind): Promise<Map<string, Day>> {
+    if (profileIds.length === 0) return new Map();
+    const rows = await this.db.client.sacramentEvent.groupBy({
+      by: ['profileId'],
+      where: { profileId: { in: profileIds }, kind },
+      _max: { date: true },
+    });
+    return new Map(
+      rows.flatMap((r) => (r._max.date ? [[r.profileId, dateToDay(r._max.date)] as const] : [])),
+    );
+  }
+
   async dates(profileId: string): Promise<{ kind: SacramentKind; date: Day }[]> {
     const rows = await this.db.client.sacramentEvent.findMany({
       where: { profileId },

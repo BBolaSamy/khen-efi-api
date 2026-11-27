@@ -25,6 +25,11 @@ export class PeopleService {
     await this.people.ensureTenant(tenantId, name);
   }
 
+  /** The church's name (the tenant table holds no personal data). */
+  async tenantName(tenantId: string): Promise<string | null> {
+    return this.people.tenantName(tenantId);
+  }
+
   async profileIdOf(tenantId: string, personRef: string): Promise<string | null> {
     return (await this.people.findByRef(tenantId, personRef))?.profileId ?? null;
   }

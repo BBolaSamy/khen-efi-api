@@ -1,4 +1,6 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
+import { NOTEBOOK_READER, NotebookReader } from '../../../platform/ports/notebook-reader';
 import { APP_CONFIG, AppConfig } from '../../../platform/config/config';
 import { IdentityService } from '../../identity';
 import { DayClosed, ProgressService } from '../../progress';
@@ -55,6 +57,10 @@ export interface MemberSummary {
   level: number | null;
   part: number | null;
   needsEncouragement: boolean;
+  /** The tree's thirst state now: «آخر يوم لشجرته», «شجرته عطشانة» in the class list. */
+  treeThirstState: string;
+  /** The latest communion, for «ماتناولتش من ٥ أسابيع». */
+  lastCommunion: string | null;
 }
 
 /**
@@ -73,7 +79,14 @@ export class FollowUpService implements OnModuleInit {
     private readonly log: AccessLogRepository,
     private readonly limiter: RateLimiter,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
+    private readonly moduleRef: ModuleRef,
   ) {}
+
+  private reader?: NotebookReader;
+  private notebook(): NotebookReader {
+    this.reader ??= this.moduleRef.get<NotebookReader>(NOTEBOOK_READER, { strict: false });
+    return this.reader;
+  }
 
   onModuleInit(): void {
     this.outbox.on(DayMarkedNotice, 'supervision.daily-summary', async ({ tenantId, payload }) => {
@@ -307,9 +320,10 @@ export class FollowUpService implements OnModuleInit {
   ): Promise<MemberSummary[]> {
     const today = cairoToday(now);
     const ids = members.map((m) => m.profileId);
-    const [days, progress] = await Promise.all([
+    const [days, progress, communions] = await Promise.all([
       this.summaries.since(ids, addDays(today, -6)),
       this.progress.summaries(ids, now),
+      this.notebook().lastCommunions(ids),
     ]);
     return members
       .map((m) => {
@@ -327,6 +341,8 @@ export class FollowUpService implements OnModuleInit {
             { linked: m.linked, days: history, treeThirsty: p.tree.thirsty },
             today,
           ),
+          treeThirstState: p.tree.thirst.state,
+          lastCommunion: communions.get(m.profileId) ?? null,
         };
       })
       .sort((a, b) => a.personRef.localeCompare(b.personRef));

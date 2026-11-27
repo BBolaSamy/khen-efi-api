@@ -34,6 +34,16 @@ const FACT: Record<ConditionType, keyof MedalFacts> = {
   level: 'level',
 };
 
+/** How far the profile is toward a condition: its value now, capped at the goal. */
+export function progressToward(
+  condition: MedalCondition,
+  facts: MedalFacts,
+): { value: number; goal: number } | null {
+  const fact = FACT[condition.type];
+  if (fact === undefined) return null;
+  return { value: Math.min(facts[fact], condition.at_least), goal: condition.at_least };
+}
+
 export function isMet(condition: MedalCondition, facts: MedalFacts): boolean {
   const fact = FACT[condition.type];
   return fact !== undefined && facts[fact] >= condition.at_least;

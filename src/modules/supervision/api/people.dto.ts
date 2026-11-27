@@ -13,6 +13,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import type { FollowerDay } from '../../../platform/ports/notebook-reader';
+import type { MedalView } from '../../progress';
 import type { PersonSummary, RuleForFollower } from '../application/people-follow.service';
 
 const THIRST_STATES = ['none', 'watered', 'thirsty', 'wilting', 'last_day', 'dead'] as const;
@@ -24,6 +25,66 @@ export class SummaryTreeDto {
   @ApiProperty({ enum: THIRST_STATES, example: 'watered' }) thirst_state!: string;
   @ApiProperty({ example: 1, description: '0 with no tree, 1 watered, up to 15 (dead)' })
   thirst_level!: number;
+}
+
+/** A day of a followed person's range: how it went, no items. */
+export class FollowerDayStatusDto {
+  @ApiProperty({ example: '2026-11-24' }) day!: string;
+  @ApiProperty({ example: true }) complete!: boolean;
+  @ApiProperty({ example: true }) marked!: boolean;
+}
+
+export class FollowerDayStatusListDto {
+  @ApiProperty({ type: [FollowerDayStatusDto] }) items!: FollowerDayStatusDto[];
+}
+
+export class FollowerMedalConditionDto {
+  @ApiProperty({ example: 'complete_days' }) type!: string;
+  @ApiProperty({ example: 60 }) at_least!: number;
+}
+
+export class FollowerMedalProgressDto {
+  @ApiProperty({ example: 47 }) value!: number;
+  @ApiProperty({ example: 60 }) goal!: number;
+}
+
+export class FollowerEarnedMedalDto {
+  @ApiProperty({ example: 'streak_7' }) key!: string;
+  @ApiProperty({ example: 'streak' }) category!: string;
+  @ApiProperty({ example: 'bronze' }) grade!: string;
+  @ApiProperty({ example: '2026-11-21' }) awarded_on!: string;
+}
+
+export class FollowerLockedMedalDto {
+  @ApiProperty({ example: 'complete_10' }) key!: string;
+  @ApiProperty({ example: 'complete_days' }) category!: string;
+  @ApiProperty({ example: 'bronze' }) grade!: string;
+  @ApiProperty({ type: FollowerMedalConditionDto }) condition!: FollowerMedalConditionDto;
+  @ApiProperty({ type: FollowerMedalProgressDto, nullable: true })
+  progress!: FollowerMedalProgressDto | null;
+}
+
+/** The person's medals as a follower sees them (no sharing). */
+export class FollowerMedalsDto {
+  @ApiProperty({ type: [FollowerEarnedMedalDto] }) earned!: FollowerEarnedMedalDto[];
+  @ApiProperty({ type: [FollowerLockedMedalDto] }) locked!: FollowerLockedMedalDto[];
+}
+
+export function toFollowerMedalsDto(medals: MedalView[]): FollowerMedalsDto {
+  return {
+    earned: medals
+      .filter((m) => m.awardedOn !== null)
+      .map((m) => ({ key: m.key, category: m.category, grade: m.grade, awarded_on: m.awardedOn! })),
+    locked: medals
+      .filter((m) => m.awardedOn === null)
+      .map((m) => ({
+        key: m.key,
+        category: m.category,
+        grade: m.grade,
+        condition: { type: m.condition.type, at_least: m.condition.at_least },
+        progress: m.progress,
+      })),
+  };
 }
 
 /** Optional ways for the servant to reach the person (owner, 27 November 2026). */

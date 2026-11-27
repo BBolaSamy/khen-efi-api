@@ -11,6 +11,19 @@ export class DayItemDto {
   @ApiProperty({ example: true }) core!: boolean;
 }
 
+/** A day of a range: no items, only how it went. */
+export class DayStatusDto {
+  @ApiProperty({ example: '2026-11-24' }) day!: string;
+  @ApiProperty({ example: true, description: 'A complete day (the tree drank)' })
+  complete!: boolean;
+  @ApiProperty({ example: true, description: 'At least one item was marked' }) marked!: boolean;
+}
+
+export class DayStatusListDto {
+  @ApiProperty({ type: [DayStatusDto], description: 'Every day from `from` to `to`, in order' })
+  items!: DayStatusDto[];
+}
+
 export const THIRST_STATES = ['none', 'watered', 'thirsty', 'wilting', 'last_day', 'dead'] as const;
 
 /** The tree's thirst, counted by the hour from the close of the first missed day. */

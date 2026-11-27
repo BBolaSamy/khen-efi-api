@@ -115,4 +115,5 @@ when green; they are listed here so a person reads them afterwards.
 | S-077 | done | local | Script, seed, local results and query fixes done; the k6 run waits for the first staging release (#147) |
 | S-078 | done | local | Integrity report per church (#148); docs/restore.md: monthly drill on the production server (core-infra job), never on staging (design 16) |
 | S-079 | done | local | Webhook on client_app (#149); same sender, target per delivery |
+| S-081 | done | local | Days range, about, medal progress, a child's medals and days for the servant, thirst and last communion in the class list |
 | S-080 | done | local | Written profile from the class link opens at once (owner: the link is the approval); continues a safe Church Admin match or a new profile (#161-166); design 1.6 |

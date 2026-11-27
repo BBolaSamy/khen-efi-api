@@ -50,6 +50,14 @@ export interface FollowerDay {
 export interface NotebookReader {
   /** One day of the profile, read-only. Runs in system mode for the profile's church. */
   dayForFollower(profileId: string, day: string, now: Date): Promise<FollowerDay>;
+  /** Complete, marked or neither, for every day of a range (at most 93 days). */
+  daysForFollower(
+    profileId: string,
+    from: string,
+    to: string,
+  ): Promise<{ day: string; complete: boolean; marked: boolean }[]>;
+  /** The latest communion of several profiles, in one query (a class list). */
+  lastCommunions(profileIds: string[]): Promise<Map<string, string>>;
   /** The latest confession and communion dates, from any source. */
   lastSacraments(
     profileId: string,

@@ -127,6 +127,8 @@ describe('S-065 servants follow-up', () => {
       level: 1,
       part: 1,
       needs_encouragement: true,
+      tree_thirst_state: 'none',
+      last_communion: null,
     });
     await get('902', `/v1/cohorts/${servantsCohort()}/summary`).expect(200);
   });

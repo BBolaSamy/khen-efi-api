@@ -51,11 +51,12 @@ function redact(value: unknown): unknown {
 }
 
 function fillPath(path: string, params: Record<string, string> = {}): string {
-  // A parameter is a whole path segment: /:name (not the ":signUp" of a Google API path).
-  return path.replace(/\/:([a-z_]+)/g, (_, name: string) => {
+  // A parameter is a whole path segment (/:name) or a query value (=:name), never the
+  // ":signUp" of a Google API path.
+  return path.replace(/([/=]):([a-z_]+)/g, (_, before: string, name: string) => {
     const value = params[name];
     if (value === undefined) throw new Error(`missing path parameter ${name}`);
-    return `/${encodeURIComponent(value)}`;
+    return `${before}${encodeURIComponent(value)}`;
   });
 }
 

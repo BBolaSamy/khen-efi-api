@@ -1058,6 +1058,81 @@
         ]
       }
     },
+    "/v1/profiles/{profileId}/days": {
+      "get": {
+        "operationId": "Days_range",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "First day, YYYY-MM-DD Cairo",
+            "schema": {
+              "example": "2026-11-21",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "Last day; at most 93 days",
+            "schema": {
+              "example": "2026-11-27",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayStatusListDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "notebook"
+        ]
+      }
+    },
     "/v1/profiles/{profileId}/days/{day}": {
       "get": {
         "operationId": "Days_read",
@@ -2349,6 +2424,134 @@
         ]
       }
     },
+    "/v1/people/{personRef}/days": {
+      "get": {
+        "operationId": "People_days",
+        "parameters": [
+          {
+            "name": "personRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2026-11-21",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2026-11-27",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowerDayStatusListDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "supervision"
+        ]
+      }
+    },
+    "/v1/people/{personRef}/medals": {
+      "get": {
+        "operationId": "People_medals",
+        "parameters": [
+          {
+            "name": "personRef",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowerMedalsDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "supervision"
+        ]
+      }
+    },
     "/v1/people/{personRef}/days/{day}": {
       "get": {
         "operationId": "People_day",
@@ -2615,6 +2818,61 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FollowerListDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profiles"
+        ]
+      }
+    },
+    "/v1/profiles/{profileId}/about": {
+      "get": {
+        "operationId": "ProfileAbout_read",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileAboutDto"
                 }
               }
             }
@@ -4562,6 +4820,45 @@
           "streak"
         ]
       },
+      "DayStatusDto": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "example": "2026-11-24"
+          },
+          "complete": {
+            "type": "boolean",
+            "example": true,
+            "description": "A complete day (the tree drank)"
+          },
+          "marked": {
+            "type": "boolean",
+            "example": true,
+            "description": "At least one item was marked"
+          }
+        },
+        "required": [
+          "day",
+          "complete",
+          "marked"
+        ]
+      },
+      "DayStatusListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Every day from `from` to `to`, in order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayStatusDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
       "DayItemDto": {
         "type": "object",
         "properties": {
@@ -5083,6 +5380,24 @@
           "at_least"
         ]
       },
+      "MedalProgressDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "example": 47,
+            "description": "Where the profile is now, capped at the goal"
+          },
+          "goal": {
+            "type": "number",
+            "example": 60
+          }
+        },
+        "required": [
+          "value",
+          "goal"
+        ]
+      },
       "LockedMedalDto": {
         "type": "object",
         "properties": {
@@ -5111,13 +5426,24 @@
                 "$ref": "#/components/schemas/MedalConditionDto"
               }
             ]
+          },
+          "progress": {
+            "nullable": true,
+            "description": "How far the profile is: «لحد دلوقتي ٤٧ من ٦٠»",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MedalProgressDto"
+              }
+            ]
           }
         },
         "required": [
           "key",
           "category",
           "grade",
-          "condition"
+          "condition",
+          "progress"
         ]
       },
       "MedalsDto": {
@@ -5759,6 +6085,24 @@
           "needs_encouragement": {
             "type": "boolean",
             "example": false
+          },
+          "tree_thirst_state": {
+            "type": "string",
+            "enum": [
+              "none",
+              "watered",
+              "thirsty",
+              "wilting",
+              "last_day",
+              "dead"
+            ],
+            "example": "thirsty",
+            "description": "The tree now: last_day is «النهارده آخر يوم لشجرته»"
+          },
+          "last_communion": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-11-15"
           }
         },
         "required": [
@@ -5769,7 +6113,9 @@
           "streak",
           "level",
           "part",
-          "needs_encouragement"
+          "needs_encouragement",
+          "tree_thirst_state",
+          "last_communion"
         ]
       },
       "CohortSummaryDto": {
@@ -6051,6 +6397,160 @@
           "last_communion",
           "needs_encouragement",
           "contact"
+        ]
+      },
+      "FollowerDayStatusDto": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "example": "2026-11-24"
+          },
+          "complete": {
+            "type": "boolean",
+            "example": true
+          },
+          "marked": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "day",
+          "complete",
+          "marked"
+        ]
+      },
+      "FollowerDayStatusListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowerDayStatusDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "FollowerEarnedMedalDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "streak_7"
+          },
+          "category": {
+            "type": "string",
+            "example": "streak"
+          },
+          "grade": {
+            "type": "string",
+            "example": "bronze"
+          },
+          "awarded_on": {
+            "type": "string",
+            "example": "2026-11-21"
+          }
+        },
+        "required": [
+          "key",
+          "category",
+          "grade",
+          "awarded_on"
+        ]
+      },
+      "FollowerMedalConditionDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "complete_days"
+          },
+          "at_least": {
+            "type": "number",
+            "example": 60
+          }
+        },
+        "required": [
+          "type",
+          "at_least"
+        ]
+      },
+      "FollowerMedalProgressDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "example": 47
+          },
+          "goal": {
+            "type": "number",
+            "example": 60
+          }
+        },
+        "required": [
+          "value",
+          "goal"
+        ]
+      },
+      "FollowerLockedMedalDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "complete_10"
+          },
+          "category": {
+            "type": "string",
+            "example": "complete_days"
+          },
+          "grade": {
+            "type": "string",
+            "example": "bronze"
+          },
+          "condition": {
+            "$ref": "#/components/schemas/FollowerMedalConditionDto"
+          },
+          "progress": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FollowerMedalProgressDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "category",
+          "grade",
+          "condition",
+          "progress"
+        ]
+      },
+      "FollowerMedalsDto": {
+        "type": "object",
+        "properties": {
+          "earned": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowerEarnedMedalDto"
+            }
+          },
+          "locked": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowerLockedMedalDto"
+            }
+          }
+        },
+        "required": [
+          "earned",
+          "locked"
         ]
       },
       "FollowerItemDto": {
@@ -6582,6 +7082,91 @@
         "required": [
           "items",
           "next_cursor"
+        ]
+      },
+      "ProfileClassDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "فصل مار مرقس"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "ProfileAboutDto": {
+        "type": "object",
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "nullable": true,
+            "example": "كاترين فادي لطيف"
+          },
+          "gender": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "male",
+              "female"
+            ],
+            "example": "female",
+            "description": "For the app's wording (كمّلت / كمّلتي)"
+          },
+          "study_year": {
+            "type": "number",
+            "nullable": true,
+            "example": 8,
+            "description": "1-6 primary, 7-9 prep, 10-12 secondary, 13-18 university"
+          },
+          "next_study_year": {
+            "type": "number",
+            "nullable": true,
+            "example": 9,
+            "description": "After the next Nayrouz"
+          },
+          "moves_up_on": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-09-12",
+            "description": "The next Nayrouz, when school years move up («هتطلع … في عيد النيروز»)"
+          },
+          "church": {
+            "type": "string",
+            "nullable": true,
+            "example": "كنيسة السيدة العذراء"
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileClassDto"
+            }
+          },
+          "servants": {
+            "example": [
+              "مينا سامح"
+            ],
+            "description": "Its servants («خادمك»)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "display_name",
+          "gender",
+          "study_year",
+          "next_study_year",
+          "moves_up_on",
+          "church",
+          "classes",
+          "servants"
         ]
       },
       "FeatureCellDto": {

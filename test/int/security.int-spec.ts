@@ -119,7 +119,9 @@ describe('S-076 rate limits and a security pass', () => {
     expect(marked).toEqual([
       'GET /v1/cohorts/:cohortId/link-requests',
       'GET /v1/cohorts/:cohortId/summary',
+      'GET /v1/people/:personRef/days',
       'GET /v1/people/:personRef/days/:day',
+      'GET /v1/people/:personRef/medals',
       'GET /v1/people/:personRef/rule',
       'GET /v1/people/:personRef/summary',
     ]);

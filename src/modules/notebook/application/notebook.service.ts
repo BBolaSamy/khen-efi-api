@@ -4,7 +4,14 @@ import { APP_CONFIG, AppConfig } from '../../../platform/config/config';
 import { logger } from '../../../platform/logging/logger';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { CoreError } from '../../../platform/errors/core-error';
-import { cairoToday, dateToDay, Day, isDay } from '../../../platform/time/day';
+import {
+  addDays,
+  cairoToday,
+  dateToDay,
+  Day,
+  daysBetween,
+  isDay,
+} from '../../../platform/time/day';
 import { CurrentEnrollment, ProgramsService } from '../../programs';
 import {
   HistoryDay,
@@ -76,6 +83,9 @@ export interface MarkInput {
 }
 
 /** The daily notebook. Runs in the request's unit of work, scoped to one profile. */
+/** The longest range of days one read returns: about three months, for the day map. */
+const MAX_RANGE_DAYS = 93;
+
 @Injectable()
 export class NotebookService {
   constructor(
@@ -160,6 +170,36 @@ export class NotebookService {
   /** Any mark or sacrament date: the profile is no longer empty. */
   async hasData(profileId: string): Promise<boolean> {
     return (await this.days.hasAny(profileId)) || (await this.sacraments.hasAny(profileId));
+  }
+
+  /**
+   * Every calendar day between two days (both included, at most 93): complete, marked, or
+   * neither. For the week strip, the day map and a follower's last days; no items.
+   */
+  async dayStatuses(
+    profileId: string,
+    from: string,
+    to: string,
+  ): Promise<{ day: Day; complete: boolean; marked: boolean }[]> {
+    const problems: { field: string; problems: string[] }[] = [];
+    if (!isDay(from)) problems.push({ field: 'from', problems: ['from must be YYYY-MM-DD'] });
+    if (!isDay(to)) problems.push({ field: 'to', problems: ['to must be YYYY-MM-DD'] });
+    if (problems.length === 0 && to < from) {
+      problems.push({ field: 'to', problems: ['to must not be before from'] });
+    }
+    if (problems.length === 0 && daysBetween(from, to) > MAX_RANGE_DAYS - 1) {
+      problems.push({ field: 'to', problems: [`at most ${MAX_RANGE_DAYS} days at a time`] });
+    }
+    if (problems.length > 0) {
+      throw new CoreError('validation_failed', 'Not a range of days', { fields: problems });
+    }
+    const written = new Map((await this.days.range(profileId, from, to)).map((d) => [d.day, d]));
+    const out: { day: Day; complete: boolean; marked: boolean }[] = [];
+    for (let d = from; d <= to; d = addDays(d, 1)) {
+      const w = written.get(d);
+      out.push({ day: d, complete: w?.complete ?? false, marked: w?.marked ?? false });
+    }
+    return out;
   }
 
   async readDay(profileId: string, day: string, now = new Date()): Promise<DayView> {

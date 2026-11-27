@@ -61,6 +61,10 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
 - A feature that is off answers its routes with **403 `feature_disabled`**: hide the tab.
 - **Delete a profile's data** (settings screen): `DELETE /v1/profiles/{id}/data` with the
   profile's first name typed by the user as `confirm`. It is final; show what will go.
+- **Account screen («بياناتي»):** `GET /v1/profiles/{id}/about`: `gender` (for the app's
+  wording, كمّلت / كمّلتي), `study_year` and `next_study_year` with `moves_up_on` (the next
+  Nayrouz: «هتطلع … في عيد النيروز»), `church`, `classes` and their `servants` by name
+  («خادمك»). Any of them may be null or empty: show what is there.
 - Every notebook call names the profile in the path: `/v1/profiles/{profile_id}/...`.
   A profile the account may not open answers **403 `forbidden`**.
 - `POST /v1/dev/profiles` (local and staging only) still creates a test profile linked to you,
@@ -118,9 +122,13 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
   people of these. A leader with `follow_servants` and the priest also get `kind: servants`
   (the servants of a service): the same summary and person screens work on them.
 - `GET /v1/cohorts/{id}/summary`: one row per member (`person_ref`, linked, marked today,
-  complete days of the last 7, streak, level, `needs_encouragement`). Join on `person_ref`
-  with the names Church Admin already has.
-- `GET /v1/people/{ref}/summary` and `.../days/{day}`: read-only, progress only.
+  complete days of the last 7, streak, level, `needs_encouragement`, `tree_thirst_state`
+  (`last_day`: «النهارده آخر يوم لشجرته») and `last_communion`). Join on `person_ref` with the
+  names Church Admin already has.
+- `GET /v1/people/{ref}/summary` and `.../days/{day}`: read-only, progress only. The summary's
+  `contact` (birth date, numbers the person wrote) is optional: show what is there.
+- `GET /v1/people/{ref}/days?from=&to=` («آخر ٧ أيام») and `GET /v1/people/{ref}/medals`
+  (his medals, with progress; no sharing).
   `404 person_not_synced` → "still being prepared"; `linked: false` → "has not activated the
   app yet".
 - `GET` / `PUT /v1/people/{ref}/rule` (Rule screen; PUT needs `set_rule`), and
@@ -196,6 +204,9 @@ Messages from the Core to Church Admin (`coreEvents`): `docs/church-admin-events
     state. A complete day waters it at once.
   - `thirsty` is true while `thirst.state` is thirsty, wilting or last_day. `dead`: the next
     complete day plants a new seed. `fruits` and `branches` are always 0 (fruit is a stage).
+- **Week strip and day map:** `GET /v1/profiles/{id}/days?from=YYYY-MM-DD&to=YYYY-MM-DD`
+  (at most 93 days): every day with `complete` (the tree drank) and `marked`. Days to come are
+  `false`; fast days are the app's own calendar. Open one with `GET .../days/{day}`.
 - `progress.complete_days` counts toward the current `part` of the `level`, out of `days_needed`.
   Levels move at midnight; `level.up` reaches the app as a notification (milestone 3).
 
@@ -215,7 +226,8 @@ Messages from the Core to Church Admin (`coreEvents`): `docs/church-admin-events
 ### Progress and medals
 
 - `GET /v1/profiles/{id}/progress` is the home screen: the same block as the day response.
-- `GET /v1/profiles/{id}/medals`: `earned` with dates, `locked` with what earns them. Medals
+- `GET /v1/profiles/{id}/medals`: `earned` with dates, `locked` with what earns them and
+  `progress` (`value` of `goal`: «لحد دلوقتي ٤٧ من ٦٠»). Medals
   arrive a few seconds after the mark that earns them, so refresh the medals screen when it
   opens rather than expecting them in the mark's answer. A medal is never taken back.
 

@@ -44,6 +44,14 @@ export class MemberSummaryDto {
   @ApiProperty({ nullable: true, example: 1 }) level!: number | null;
   @ApiProperty({ nullable: true, example: 2 }) part!: number | null;
   @ApiProperty({ example: false }) needs_encouragement!: boolean;
+  @ApiProperty({
+    enum: ['none', 'watered', 'thirsty', 'wilting', 'last_day', 'dead'],
+    example: 'thirsty',
+    description: 'The tree now: last_day is «النهارده آخر يوم لشجرته»',
+  })
+  tree_thirst_state!: string;
+  @ApiProperty({ type: String, nullable: true, example: '2026-11-15' })
+  last_communion!: string | null;
 }
 
 export class CohortSummaryDto {
@@ -73,6 +81,8 @@ export function toMemberSummaryDto(m: MemberSummary): MemberSummaryDto {
     level: m.level,
     part: m.part,
     needs_encouragement: m.needsEncouragement,
+    tree_thirst_state: m.treeThirstState,
+    last_communion: m.lastCommunion,
   };
 }
 
