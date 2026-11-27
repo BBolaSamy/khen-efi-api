@@ -38,7 +38,7 @@ db/                 # Prisma schema and migrations (RLS policies are SQL in migr
 ```
 
 Modules: `identity`, `programs`, `notebook`, `progress`, `supervision`, `notifications`,
-`features`, `integration`. Allowed dependencies are the "Depends on" column in section 5 of
+`features`, `library`, `integration`. Allowed dependencies are the "Depends on" column in section 5 of
 the design. `platform` depends on no module.
 
 ## Rules that are not negotiable

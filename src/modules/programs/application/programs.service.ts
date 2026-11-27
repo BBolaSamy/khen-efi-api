@@ -112,6 +112,12 @@ export class ProgramsService implements OnModuleInit {
     return current ? (current.stage as Stage) : null;
   }
 
+  /** The stage each profile follows now; a profile with no program is left out. */
+  async stagesOf(profileIds: string[]): Promise<Map<string, string>> {
+    const current = await this.enrollments.currentFor(profileIds);
+    return new Map([...current].map(([id, e]) => [id, e.stage]));
+  }
+
   /** What the profile follows today: its version (with the rules) and its level. */
   async currentEnrollment(profileId: string): Promise<CurrentEnrollment> {
     const current = (await this.enrollments.currentFor([profileId])).get(profileId);

@@ -14,6 +14,8 @@ export const KINDS = {
   confession_reminder: { time: '12:00' },
   /** All the item reminders at once; each item's time is set apart (item-reminders.ts). */
   item_reminder: { time: null },
+  /** A new book in the library (S-082). */
+  library: { time: null },
 } as const satisfies Record<string, { time: string | null }>;
 
 export type Kind = keyof typeof KINDS;
@@ -46,8 +48,9 @@ export function effectivePrefs(stored: Preference[]): Preference[] {
 
 /**
  * The feature each kind belongs to: a kind whose feature is off for the profile is not sent
- * (design section 10). `link` belongs to none: it is always sent.
+ * (design section 10). `link` belongs to none: it is always sent. `library` is the library's.
  */
 export function featureOfKind(kind: string): string | null {
-  return kind === 'link' ? null : 'notebook';
+  if (kind === 'link') return null;
+  return kind === 'library' ? 'library' : 'notebook';
 }

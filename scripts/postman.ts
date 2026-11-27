@@ -48,6 +48,7 @@ const VARIABLES = [
   'feature_key',
   'stage',
   'setting_key',
+  'book_id',
 ];
 
 function url(endpoint: Endpoint, path: string) {

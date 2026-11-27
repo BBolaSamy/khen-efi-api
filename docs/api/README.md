@@ -65,6 +65,14 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
   wording, كمّلت / كمّلتي), `study_year` and `next_study_year` with `moves_up_on` (the next
   Nayrouz: «هتطلع … في عيد النيروز»), `church`, `classes` and their `servants` by name
   («خادمك»). Any of them may be null or empty: show what is there.
+- **Library («المكتبة»):** `GET /v1/profiles/{id}/library` lists the books for the profile's
+  stage, newest first, each with `drive_url` (open it in the browser or Drive app), `fresh`
+  («جديد»), and the profile's own `opened`, `page`, `finished`. Call
+  `POST /v1/profiles/{id}/library/{book_id}/reading` with `op_id` when it opens the book (the
+  first call), and with `page` or `finished` when they change. The Core keeps no file.
+  Church Admin: the priest adds with `POST /v1/library/books` (403 for a servant) and removes
+  with `DELETE /v1/library/books/{id}`; every servant lists them with `opened_count` and
+  `finished_count` at `GET /v1/library/books`.
 - Every notebook call names the profile in the path: `/v1/profiles/{profile_id}/...`.
   A profile the account may not open answers **403 `forbidden`**.
 - `POST /v1/dev/profiles` (local and staging only) still creates a test profile linked to you,

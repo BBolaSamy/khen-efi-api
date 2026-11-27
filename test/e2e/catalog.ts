@@ -49,6 +49,7 @@ export const FOLDERS = [
   '10. Integration (Church Admin backend)',
   '11. Church Admin: follow-up',
   '12. Dashboard (core-admin)',
+  '13. Library',
 ] as const;
 
 export const ENDPOINTS = {
@@ -1016,6 +1017,78 @@ export const ENDPOINTS = {
     bearerVariable: admin,
     description:
       "Row counts per table for the admin's church, the last migration and the latest marked day: compare before and after a restore (docs/restore.md).",
+  },
+  libraryAdd: {
+    key: 'libraryAdd',
+    folder: '13. Library',
+    name: 'The priest adds a book (a Google Drive link)',
+    method: 'POST',
+    path: '/v1/library/books',
+    target: 'api',
+    auth: true,
+    bearerVariable: servant,
+    description:
+      'Church Admin, the priest only. The Core keeps the link and the details, never the file. ' +
+      'stages empty: the whole church. notify: push «كتاب جديد» to its readers.',
+    postmanBody: {
+      op_id: '{{$guid}}',
+      title: 'بستان الرهبان',
+      author: 'آباء البرية',
+      category: 'سير القديسين',
+      pages: 240,
+      note: 'اقرأوا فصل كل يوم',
+      drive_url: 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing',
+      stages: [],
+      notify: true,
+    },
+    postmanScript: [
+      "if (pm.response.code === 200) pm.environment.set('book_id', pm.response.json().id);",
+    ],
+  },
+  libraryList: {
+    key: 'libraryList',
+    folder: '13. Library',
+    name: "The church's books, with how many opened and finished each",
+    method: 'GET',
+    path: '/v1/library/books',
+    target: 'api',
+    auth: true,
+    bearerVariable: servant,
+    description: 'Any servant or the priest. Counts only, never who read what.',
+  },
+  libraryRemove: {
+    key: 'libraryRemove',
+    folder: '13. Library',
+    name: 'The priest removes a book',
+    method: 'DELETE',
+    path: '/v1/library/books/:book_id',
+    target: 'api',
+    auth: true,
+    bearerVariable: servant,
+    description: 'It leaves every shelf. Removing it again: 204, nothing changes.',
+  },
+  shelf: {
+    key: 'shelf',
+    folder: '13. Library',
+    name: "The profile's library",
+    method: 'GET',
+    path: '/v1/profiles/:profile_id/library',
+    target: 'api',
+    auth: true,
+    description:
+      "The books for the profile's stage, newest first, with «جديد» and its own reading " +
+      '(opened, page, finished). 403 feature_disabled when the church turned the library off.',
+  },
+  readBook: {
+    key: 'readBook',
+    folder: '13. Library',
+    name: 'Opened, reached a page, or finished a book',
+    method: 'POST',
+    path: '/v1/profiles/:profile_id/library/:book_id/reading',
+    target: 'api',
+    auth: true,
+    description: 'The first call opens it. page and finished change only when sent.',
+    postmanBody: { op_id: '{{$guid}}', page: 42 },
   },
 } satisfies Record<string, Endpoint>;
 

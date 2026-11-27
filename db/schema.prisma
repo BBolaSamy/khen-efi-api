@@ -49,6 +49,8 @@ model Tenant {
   supervisions      Supervision[]
   linkRequests      LinkRequest[]
   profileContacts   ProfileContact[]
+  libraryBooks      LibraryBook[]
+  libraryReadings   LibraryReading[]
   claimCodes        ClaimCode[]
 
   @@map("tenant")
@@ -163,6 +165,7 @@ model Profile {
   inboxItems        InboxItem[]
   notificationPrefs NotificationPref[]
   contact           ProfileContact?
+  libraryReadings   LibraryReading[]
   profileUnlocks    ProfileUnlock[]
   phones            PersonPhone[]
   memberships       CohortMember[]
@@ -869,4 +872,48 @@ model ChurchSetting {
 
   @@id([tenantId, key])
   @@map("church_setting")
+}
+
+model LibraryBook {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  opId        String    @map("op_id") @db.Uuid
+  title       String
+  author      String?
+  category    String?
+  pages       Int?
+  note        String?
+  driveUrl    String    @map("drive_url")
+  driveFileId String    @map("drive_file_id")
+  stages      String[]  @default([])
+  addedBy     String    @map("added_by") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  removedAt   DateTime? @map("removed_at") @db.Timestamptz(6)
+  removedBy   String?   @map("removed_by") @db.Uuid
+
+  tenant   Tenant           @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  readings LibraryReading[]
+
+  @@unique([tenantId, opId], map: "library_book_tenant_id_op_id_key")
+  @@index([tenantId, createdAt])
+  @@map("library_book")
+}
+
+model LibraryReading {
+  tenantId   String    @map("tenant_id") @db.Uuid
+  profileId  String    @map("profile_id") @db.Uuid
+  bookId     String    @map("book_id") @db.Uuid
+  openedAt   DateTime  @default(now()) @map("opened_at") @db.Timestamptz(6)
+  page       Int?
+  finishedAt DateTime? @map("finished_at") @db.Timestamptz(6)
+  lastOpId   String    @map("last_op_id") @db.Uuid
+  updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant  Tenant      @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  book    LibraryBook @relation(fields: [bookId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  profile Profile     @relation(fields: [profileId, tenantId], references: [id, tenantId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([profileId, bookId])
+  @@index([bookId])
+  @@map("library_reading")
 }

@@ -124,3 +124,4 @@ From checking the app's design against the API (`docs/app-design-gap.md`).
 | --- | --- | --- |
 | [S-080](M6-app-design/S-080-written-join.md) | A profile written from the class link | S-032, S-033, S-035 |
 | [S-081](M6-app-design/S-081-design-additions.md) | What the app's screens need | S-080 |
+| [S-082](M6-app-design/S-082-library.md) | The church library (Drive links) | S-081 |

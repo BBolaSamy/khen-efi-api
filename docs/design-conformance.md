@@ -14,7 +14,7 @@ src/
   platform/     # transaction + RLS, auth guard, outbox, jobs, logging, ports, time
   modules/
     identity/  programs/  notebook/  progress/
-    supervision/  notifications/  features/  integration/
+    supervision/  notifications/  features/  library/  integration/
     example/   # the template to copy (S-002); loaded outside production only
 db/             # schema.prisma + migrations (RLS policies are SQL in migrations)
 ```
@@ -47,6 +47,7 @@ Every module has `<name>.module.ts`, `index.ts`, `events.ts`, `api/`, `applicati
 | `supervision` | identity, progress | `cohort`, `cohort_member`, `supervision`, `daily_summary`, `access_log` | |
 | `notifications` | identity | `notification_pref`, `inbox_item` | |
 | `features` | programs, supervision | `feature`, `feature_setting`, `feature_change_log` | `feature_default` (reference data), `church_setting` (general settings, 10) |
+| `library` | programs, supervision | `library_book`, `library_reading` (added with the module, owner 27 November 2026) | |
 | `integration` | all of the above | `sync_state`, `webhook_delivery` | `webhook_attempt` (each attempt, 12), `pending_record` (held until the person arrives, 12), `reconcile_run`, `reconcile_seen` (nightly reconciliation, 12) |
 | `platform` (not a module) | none | `client_app`, `outbox` | |
 
@@ -70,7 +71,7 @@ forbids.
 | `ports/notebook-stats` (`NOTEBOOK_STATS`) | notebook | platform's integrity report (16) |
 | `ports/notification-texts` (`NOTIFICATION_TEXTS`) | programs | notifications (texts and default item reminder times are stage data, 13 and 14) |
 | `ports/item-reminders` (`OPEN_ITEMS`) | notebook | notifications (today's unfinished items, for the item reminders, 13) |
-| `ports/notification-request` (event `notification.requested`) | published by programs for notebook and progress reminders | notifications |
+| `ports/notification-request` (event `notification.requested`) | published by programs for notebook, progress and library notifications | notifications |
 
 ## Events (section 5)
 
@@ -83,6 +84,7 @@ forbids.
 | supervision | none | `encouragement.requested` | `day.marked`, `day.closed` (summaries) |
 | notifications | none | `notification.push` (the push after the inbox commit) | `level.up`, `medal.awarded`, `profile.linked`, `encouragement.requested`, `notification.requested` |
 | features | `feature.changed` | | |
+| library | `library.book_added` | | `library.book_added` (asks programs for a notification to each reader) |
 | integration | none | | `sacrament.recorded`, `profile.linked`, `link.rejected`, `link.requested`, `level.up`, `medal.awarded`, `notification.push` |
 
 A listener in a module that may not import the emitter declares the event's type string and
@@ -96,6 +98,7 @@ the fields it reads locally (the "notice" pattern); the type string is the contr
 | 8 Engine: mark path, rule versions, streak, tree, levels, medals, sacraments, stage change | `notebook`, `progress`, `programs`; thresholds are data in `program_version` (assumptions list what is not E3traf's) |
 | 9 Follow-up, permissions, privacy, set rule, access log | `supervision`; `@ReadsOthersData` and `docs/routes.md` |
 | 10 Features and settings | `features` (catalog, settings, guard registered globally; `@FeatureKey` is platform's) |
+| The library (owner, 27 November 2026) | `library`; feature key `library`, on for the church by default |
 | 11 API | `docs/routes.md` (generated), `openapi.json`, `docs/api/` (Postman) |
 | 12 Church Admin integration, `coreEvents` | `integration`; `docs/church-admin-sync.md`, `docs/church-admin-events.md` |
 | 13 Notifications and jobs (every hour item reminders, 00:00, 20:00, Sunday 12:00 Cairo); every reminder a push | `notifications` (`application/item-reminders.ts`); jobs in `notebook`, `progress`, `integration` with `@CairoCron` |
