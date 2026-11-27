@@ -14,8 +14,7 @@ export interface NotificationTexts {
       | 'encouragement'
       | 'link'
       | 'item_reminder'
-      | 'edit_approved'
-      | 'edit_rejected'
+      | 'edit_decided'
       | 'fast_weekly'
       | 'fast_eve'
       | 'fast_station',

@@ -174,7 +174,10 @@ describe('S-083 edit requests', () => {
       tx.inboxItem.findMany({ where: { profileId: k.profileId, kind: 'edit_request' } }),
     );
     expect(inbox).toHaveLength(1);
-    expect(inbox[0]?.body).toBe('كاترين، خادمك وافق على تعديل بياناتك');
+    expect(inbox[0]).toMatchObject({
+      body: 'كاترين، في رد على طلب تعديل بياناتك',
+      data: { request_id: asked.body.id, state: 'approved' },
+    });
     // The class servants were told of the request in Church Admin.
     await expect(
       asSystem(owner, CHURCH_ID, (tx) =>

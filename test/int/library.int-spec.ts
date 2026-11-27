@@ -247,16 +247,25 @@ describe('S-082 the library', () => {
   it('with notify, tells the readers of its stages once, by push', async () => {
     const m = await mina();
     await add(priest, { title: 'كتاب الثانوي', stages: ['secondary'], notify: true }).expect(200);
-    const book = await add(priest, { title: 'بستان الرهبان', notify: true }).expect(200);
+    const book = await add(priest, {
+      title: 'بستان الرهبان',
+      notify: true,
+      notify_text: 'كتاب جميل للصوم، اقروه سوا',
+    }).expect(200);
+    expect(book.body.notify_text).toBe('كتاب جميل للصوم، اقروه سوا');
+    const plain = await add(priest, { title: 'كتاب تاني', notify: true }).expect(200);
+    expect(plain.body.notify_text).toBeNull();
     await add(priest, { title: 'من غير إشعار' }).expect(200);
     await app.get(OutboxWorker).drain(200);
     const items = await asSystem(owner, CHURCH_ID, (tx) =>
       tx.inboxItem.findMany({ where: { profileId: m.profileId, kind: 'library' } }),
     );
-    expect(items).toHaveLength(1);
-    expect(items[0]).toMatchObject({
-      body: 'مينا، في كتاب جديد في المكتبة: بستان الرهبان',
-      data: { book_id: book.body.id },
-    });
+    expect(items.map((i) => [i.data, i.body])).toEqual(
+      expect.arrayContaining([
+        [{ book_id: book.body.id }, 'مينا، كتاب جميل للصوم، اقروه سوا'],
+        [{ book_id: plain.body.id }, 'مينا، في كتاب جديد في المكتبة'],
+      ]),
+    );
+    expect(items).toHaveLength(2);
   });
 });

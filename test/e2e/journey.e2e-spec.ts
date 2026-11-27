@@ -1371,6 +1371,7 @@ describe('M1 end to end', () => {
           drive_url: 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing',
           stages: [],
           notify: true,
+          notify_text: 'كتاب جميل للصوم، اقروه سوا',
         },
         bearer: servantBearer,
       });

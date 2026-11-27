@@ -56,6 +56,7 @@ export class LibraryAdminController {
       driveUrl: body.drive_url,
       stages: body.stages,
       notify: body.notify,
+      notifyText: body.notify_text,
     });
     return toAdminBookDto(book);
   }

@@ -28,4 +28,4 @@ priest only adds books; each book is for the whole church or the stages chosen; 
       when it is off.
 ## Notes
 - The Core never opens the link, so it cannot check that the file is shared (assumption 167).
-- The notification text is a placeholder until the owner gives his.
+- The push says what the priest writes (`notify_text`, S-085), or a generic text.

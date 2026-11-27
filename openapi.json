@@ -8433,6 +8433,12 @@
             "type": "number",
             "example": 3,
             "description": "Profiles that finished it"
+          },
+          "notify_text": {
+            "type": "string",
+            "nullable": true,
+            "example": "كتاب جميل للصوم، اقروه سوا",
+            "description": "What its push said; null: the generic text"
           }
         },
         "required": [
@@ -8447,7 +8453,8 @@
           "stages",
           "added_at",
           "opened_count",
-          "finished_count"
+          "finished_count",
+          "notify_text"
         ]
       },
       "AdminBooksDto": {
@@ -8523,6 +8530,13 @@
             "type": "boolean",
             "example": true,
             "description": "Push «كتاب جديد في المكتبة» to its readers (default false)"
+          },
+          "notify_text": {
+            "type": "string",
+            "nullable": true,
+            "example": "كتاب جميل للصوم، اقروه سوا",
+            "maxLength": 200,
+            "description": "What the push says, as the priest writes it (after the reader’s first name). Absent: «في كتاب جديد في المكتبة»"
           }
         },
         "required": [
