@@ -1,6 +1,6 @@
 # Spiritual Core: System Design
 
-Version 1.4, 26 November 2026 (sections 4, 15, 19 and 20: CI and deploy run as scripts on the owner's machine, with no hosted CI and no registry; the secrets' one source is an encrypted file per environment). Version 1.3, 26 November 2026 (sections 4, 13 and 19: every reminder is a push and the Flutter client is generated; section 15: secrets). Version 1.2, 22 November 2026: the monthly restore drill runs by itself. This is the reference for every repository of the project.
+Version 1.5, 27 November 2026 (section 8: the owner's tree rules, see "The tree" below). Version 1.4, 26 November 2026 (sections 4, 15, 19 and 20: CI and deploy run as scripts on the owner's machine, with no hosted CI and no registry; the secrets' one source is an encrypted file per environment). Version 1.3, 26 November 2026 (sections 4, 13 and 19: every reminder is a push and the Flutter client is generated; section 15: secrets). Version 1.2, 22 November 2026: the monthly restore drill runs by itself. This is the reference for every repository of the project.
 Read the section you need; do not load the whole file for a small task.
 "Spiritual Core" is a working name. The Arabic original lives in the team's design doc.
 
@@ -372,9 +372,16 @@ There is one engine for all stages. The stage decides the items and the numbers;
 | Rule | Versions with an effective date; a day takes the latest version before it. The class servant or the priest may set a personal rule | Default items and targets | Agpeya prayers, Bible reading, the Jesus Prayer, metanoias, fasts |
 | Levels | Automatic promotion after a number of complete days; a follower may change it by hand | Level names and the items of each level. The number of levels is the same in every stage, so the level survives a stage change | 8 levels, each with 3 parts of 120 complete days |
 | Streak | Marked days in a row | Which items count, and the celebration milestones | Milestones at day 5, 15, 25, then every 10 days |
-| Tree | Growth stages, thirst, fruit, branch, death and replanting | Thresholds and artwork | 6 stages from "seed" to "big tree" at day 100; a fruit after 7 complete days in a row |
+| Tree | Growth stages, thirst by the hour, death and replanting; the stage changes only at the nightly close | Stages, days each lasts without water, thirst levels, artwork | The owner's rules of 27 November 2026 (replace the assumed ones): 30 stages in 8 shapes from "seed" (day 1) to "perennial tree" (day 730), each lasting 7 to 4 days without water; 15 thirst levels. Fruit is a stage, not a count |
 | Medals | Only the server awards; a medal is never taken back | The list, conditions, names and artwork | About 140 medals in 4 grades |
 | Complete day | One definition, on the server | Which items are "core" | All required prayers of the day plus Bible reading |
+
+### The tree (the owner's rules, 27 November 2026)
+
+- **Stages.** Thirty stages in eight shapes: seed (2 steps), sprout (3), seedling (3), young tree (3), leafy tree (4), big tree (5), fruiting tree (5), perennial tree (5). Each starts from a number of complete days on the current tree (1, 2, 3, 5, 7, 10 ... 730) and lasts a number of days without water: 7 for the first five, 6, then 5, then 4 from stage 12 on. The stage follows the complete days whose day has closed: it changes only at the nightly close, 00:00 Cairo. The first complete day plants a seed (stage 1) at once; a tree that died starts again on stage 1.
+- **Thirst.** It starts when a day closes without being complete and is counted in hours. Level = floor(hours / (days it lasts x 24) x 14) + 1, from 1 (watered) to 15 (dead). It dies when the hours reach days it lasts x 24, which is always a midnight: the close of the missed day after its last day. The state's name goes by time: thirsty in the first 24 hours, "today is its last day" in the 24 hours before death, wilting in between. A complete day waters it at once, whatever the level.
+- **The server decides.** Each response carries the stage, its shape and step, the days it lasts, the thirst level, state and hours, when thirst started and when it dies. The app draws them and never calculates.
+- **Fruit and branches** are no more: fruit is a stage (fruiting tree). Their counts stay in the contract as 0. Tree medals moved to the same number of complete days (stages 9 and 16); the two fruit medals became stage medals (21 and 30).
 
 ### Fixes compared with E3traf's current behaviour
 

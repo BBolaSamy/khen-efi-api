@@ -149,14 +149,14 @@ describe('S-025 late marks', () => {
       (await stored((tx) => tx.medalAward.findMany({ orderBy: { medalKey: 'asc' } }))).map(
         (a) => a.medalKey,
       );
-    expect(await awardedKeys()).toEqual(['fruit_1', 'streak_7']);
+    expect(await awardedKeys()).toEqual(['streak_7']);
 
-    // Undo yesterday: the streak and the fruit are gone from progress, not the medals.
+    // Undo yesterday: the streak and the complete day are gone from progress, not the medal.
     for (const item of Object.keys(COMPLETE)) await mark(app, c, yesterday, item, 0).expect(200);
     await app.get(OutboxWorker).drain(500);
     const now = await inSystem(() => app.get(ProgressService).stored(c.profileId));
     expect(now.streak.longest).toBe(6);
-    expect(now.tree.fruits).toBe(0);
-    expect(await awardedKeys()).toEqual(['fruit_1', 'streak_7']);
+    expect(now.tree.completeDays).toBe(6);
+    expect(await awardedKeys()).toEqual(['streak_7']);
   });
 });

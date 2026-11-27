@@ -6,7 +6,7 @@ import { defineEvent } from '../../../platform/outbox/event';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { RateLimiter } from '../../../platform/rate-limit/rate-limiter';
 import { EncouragementRequested } from '../events';
-import { addDays, cairoToday, Day } from '../../../platform/time/day';
+import { addDays, cairoToday } from '../../../platform/time/day';
 import { completeDaysIn, needsEncouragement } from '../domain/encouragement';
 import { mayFollow } from '../domain/follow';
 import { AccessLogRepository } from '../infra/access-log.repository';
@@ -130,7 +130,7 @@ export class FollowUpService implements OnModuleInit {
           'view',
         ),
       );
-      const result = await this.summarize(visible, cairoToday(now));
+      const result = await this.summarize(visible, now);
       await this.log.record(
         visible.map((m) => ({
           tenantId: servant.tenantId,
@@ -169,7 +169,7 @@ export class FollowUpService implements OnModuleInit {
           'view',
         ),
       );
-      const result = await this.summarize(visible, cairoToday(now));
+      const result = await this.summarize(visible, now);
       await this.log.record(
         visible.map((m) => ({
           tenantId: servant.tenantId,
@@ -222,7 +222,7 @@ export class FollowUpService implements OnModuleInit {
       const skipped: EncourageResult['skipped'] = [];
       let targets: typeof visible;
       if (input.personRefs === 'all_needing') {
-        const summaries = await this.summarize(visible, cairoToday(now));
+        const summaries = await this.summarize(visible, now);
         const needing = new Set(
           summaries.filter((m) => m.needsEncouragement).map((m) => m.personRef),
         );
@@ -270,7 +270,6 @@ export class FollowUpService implements OnModuleInit {
    * follows need encouragement. System mode, one church.
    */
   async encouragementCounts(now = new Date()): Promise<Map<string, number>> {
-    const today = cairoToday(now);
     const servants = new Set(
       (await this.repo.allGrants())
         .filter((r) => r.scope === 'cohort' && r.permissions.includes('view'))
@@ -296,7 +295,7 @@ export class FollowUpService implements OnModuleInit {
           'view',
         ),
       );
-      const summaries = await this.summarize(visible, today);
+      const summaries = await this.summarize(visible, now);
       counts.set(profileId, summaries.filter((m) => m.needsEncouragement).length);
     }
     return counts;
@@ -304,12 +303,13 @@ export class FollowUpService implements OnModuleInit {
 
   private async summarize(
     members: { profileId: string; personRef: string | null; linked: boolean }[],
-    today: Day,
+    now: Date,
   ): Promise<MemberSummary[]> {
+    const today = cairoToday(now);
     const ids = members.map((m) => m.profileId);
     const [days, progress] = await Promise.all([
       this.summaries.since(ids, addDays(today, -6)),
-      this.progress.summaries(ids, today),
+      this.progress.summaries(ids, now),
     ]);
     return members
       .map((m) => {

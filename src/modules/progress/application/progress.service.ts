@@ -14,7 +14,17 @@ import {
   reachedMilestone,
   rebuildStreak,
 } from '../domain/streak';
-import { applyTreeChange, isThirsty, onDayClosed, rebuildTree, TreeConfig } from '../domain/tree';
+import {
+  applyTreeChange,
+  isThirsty,
+  onDayClosed,
+  rebuildTree,
+  stageRule,
+  Thirst,
+  thirstOf,
+  TreeConfig,
+  TreeState,
+} from '../domain/tree';
 import { MedalRepository } from '../infra/medal.repository';
 import { ProgressRepository } from '../infra/progress.repository';
 
@@ -47,7 +57,7 @@ export interface ProgressSummary {
   part: number | null;
   stage: string | null;
   medals: number;
-  tree: { stage: number; thirsty: boolean; dead: boolean };
+  tree: { stage: number; thirsty: boolean; dead: boolean; thirst: Thirst };
 }
 
 export interface ProgressRules {
@@ -60,6 +70,8 @@ export interface MarkedDay {
   profileId: string;
   day: Day;
   today: Day;
+  /** The instant of the mark: the tree's thirst is counted in hours up to it. */
+  now: Date;
   /** Start of the current part: complete days from here count toward it. */
   levelSince: Day;
   countedItems: string[];
@@ -75,11 +87,50 @@ export interface ClosedDays {
 
 export interface TreeView {
   stage: number;
+  /** The shape the app draws (seed, sprout ...) and its step within it; null with no tree. */
+  shape: string | null;
+  shapePart: number | null;
+  shapeParts: number | null;
+  /** Days the current stage lasts without water. */
+  enduresDays: number | null;
+  /** Closed complete days of this tree (the stage follows them). */
+  daysOnTree: number;
+  /** Closed complete days the next stage starts from; null on the last stage or with no tree. */
+  nextStageFrom: number | null;
   thirsty: boolean;
+  thirst: Thirst;
+  /** Always 0 since the owner's tree rules of 27 November 2026 (kept for the contract). */
   fruits: number;
   branches: number;
   dead: boolean;
   plantedOn: Day | null;
+}
+
+/** What the app shows of a tree at an instant: the server decides, the app draws. */
+export function treeView(
+  tree: TreeState,
+  closedThrough: Day | null,
+  now: Date,
+  config: TreeConfig,
+): TreeView {
+  const rule = stageRule(tree, config);
+  const next = rule ? config.stages[rule.stage] : undefined;
+  const thirst = thirstOf(tree, closedThrough, now, config);
+  return {
+    stage: tree.stage,
+    shape: rule?.name ?? null,
+    shapePart: rule?.part ?? null,
+    shapeParts: rule?.parts ?? null,
+    enduresDays: rule?.endures_days ?? null,
+    daysOnTree: tree.stageDays,
+    nextStageFrom: rule && next ? next.from_complete_days : null,
+    thirsty: isThirsty(thirst),
+    thirst,
+    fruits: tree.fruits,
+    branches: tree.branches,
+    dead: thirst.state === 'dead',
+    plantedOn: tree.plantedOn,
+  };
 }
 
 export interface ProgressSnapshot {
@@ -107,9 +158,9 @@ export class ProgressService {
     private readonly medals: MedalRepository,
   ) {}
 
-  async read(profileId: string, today: Day, rules: ProgressRules): Promise<ProgressSnapshot> {
+  async read(profileId: string, now: Date, rules: ProgressRules): Promise<ProgressSnapshot> {
     const state = await this.progress.find(profileId);
-    return this.snapshot(state, today, rules, null);
+    return this.snapshot(state, now, rules, null);
   }
 
   async applyMark(
@@ -151,7 +202,7 @@ export class ProgressService {
     const shownAfter = displayedStreak(after.streak, input.today);
     return this.snapshot(
       after,
-      input.today,
+      input.now,
       input.rules,
       reachedMilestone(shownBefore, shownAfter, input.rules.milestones),
     );
@@ -175,7 +226,7 @@ export class ProgressService {
    * What a follower sees of each profile (S-056): streak, level, tree. A fixed number of
    * queries whatever the number of profiles. System mode.
    */
-  async summaries(profileIds: string[], today: Day): Promise<Map<string, ProgressSummary>> {
+  async summaries(profileIds: string[], now: Date): Promise<Map<string, ProgressSummary>> {
     const [states, enrollments, medals] = await Promise.all([
       this.progress.findMany(profileIds),
       this.programs.currentMany(profileIds),
@@ -192,6 +243,9 @@ export class ProgressService {
       const state = states.get(id) ?? structuredClone(EMPTY_PROGRESS);
       const enrollment = enrollments.get(id);
       const version = enrollment && versions.get(enrollment.programVersionId);
+      const tree = version
+        ? treeView(state.tree, state.closedThrough, now, version.definition.tree)
+        : null;
       out.set(id, {
         streak: state.streak.current,
         longestStreak: state.streak.longest,
@@ -202,8 +256,15 @@ export class ProgressService {
         medals: medals.get(id) ?? 0,
         tree: {
           stage: state.tree.stage,
-          thirsty: version ? isThirsty(state.tree, today, version.definition.tree) : false,
-          dead: state.tree.dead,
+          thirsty: tree?.thirsty ?? false,
+          dead: tree?.dead ?? state.tree.dead,
+          thirst: tree?.thirst ?? {
+            level: 0,
+            state: 'none',
+            hours: null,
+            since: null,
+            diesAt: null,
+          },
         },
       });
     }
@@ -415,25 +476,18 @@ export class ProgressService {
 
   private snapshot(
     state: ProgressState,
-    today: Day,
+    now: Date,
     rules: ProgressRules,
     milestone: number | null,
   ): ProgressSnapshot {
-    const { tree } = state;
+    const today = cairoToday(now);
     return {
       streak: displayedStreak(state.streak, today),
       longestStreak: state.streak.longest,
       completeDays: state.streak.completeDays,
       partCompleteDays: state.partCompleteDays,
       milestone,
-      tree: {
-        stage: tree.stage,
-        thirsty: isThirsty(tree, today, rules.tree),
-        fruits: tree.fruits,
-        branches: tree.branches,
-        dead: tree.dead,
-        plantedOn: tree.plantedOn,
-      },
+      tree: treeView(state.tree, state.closedThrough, now, rules.tree),
     };
   }
 }

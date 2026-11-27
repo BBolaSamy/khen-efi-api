@@ -1,4 +1,5 @@
 import { parseDefinition, ProgramDefinition } from './definition';
+import { TREE_V5 } from './tree-rules';
 
 function sampleDefinition(): ProgramDefinition {
   return {
@@ -10,13 +11,14 @@ function sampleDefinition(): ProgramDefinition {
     levels: { count: 2, parts_per_level: 3, days_per_part: 120, names: ['أ', 'ب'] },
     tree: {
       stages: [
-        { stage: 1, name: 'seed', from_complete_days: 0 },
-        { stage: 2, name: 'sprout', from_complete_days: 10 },
+        { stage: 1, name: 'seed', part: 1, parts: 1, from_complete_days: 1, endures_days: 7 },
+        { stage: 2, name: 'sprout', part: 1, parts: 1, from_complete_days: 3, endures_days: 5 },
       ],
-      fruit_after_streak: 7,
-      branch_every_complete_days: 30,
+      thirst_levels: 15,
+      fruit_after_streak: 0,
+      branch_every_complete_days: 0,
       thirsty_after_missed_days: 1,
-      dies_after_missed_days: 7,
+      dies_after_missed_days: 8,
     },
     streak: { counted_items: ['prayer_prime', 'bible'], milestones: { first: [5, 15], every: 10 } },
     notifications: { medal: 'مبروك!' },
@@ -25,22 +27,65 @@ function sampleDefinition(): ProgramDefinition {
 }
 
 describe('parseDefinition', () => {
-  it('reads a version 1 tree, published without the version 2 thresholds, with their values', () => {
-    const v1 = sampleDefinition() as unknown as { tree: Record<string, unknown> };
-    delete v1.tree.branch_every_complete_days;
-    delete v1.tree.thirsty_after_missed_days;
-    delete v1.tree.dies_after_missed_days;
-    expect(parseDefinition(v1).tree).toMatchObject({
-      branch_every_complete_days: 30,
-      thirsty_after_missed_days: 1,
-      dies_after_missed_days: 7,
+  it("reads a version 1 to 4 tree (the six assumed stages) as the owner's tree of version 5", () => {
+    const v4 = sampleDefinition() as unknown as { tree: Record<string, unknown> };
+    v4.tree = {
+      stages: [{ stage: 1, name: 'seed', from_complete_days: 0 }],
+      fruit_after_streak: 7,
+    };
+    const tree = parseDefinition(v4).tree;
+    expect(tree.stages).toEqual(TREE_V5.stages);
+    expect(tree.thirst_levels).toBe(15);
+  });
+
+  it("has the thirty stages of the owner's table", () => {
+    const { stages } = TREE_V5;
+    expect(stages).toHaveLength(30);
+    expect(stages[0]).toEqual({
+      stage: 1,
+      name: 'seed',
+      part: 1,
+      parts: 2,
+      from_complete_days: 1,
+      endures_days: 7,
+    });
+    expect(stages[5]).toMatchObject({
+      name: 'seedling',
+      part: 1,
+      parts: 3,
+      from_complete_days: 10,
+      endures_days: 6,
+    });
+    expect(stages[8]).toMatchObject({
+      name: 'young_tree',
+      from_complete_days: 25,
+      endures_days: 5,
+    });
+    expect(stages[11]).toMatchObject({
+      name: 'leafy_tree',
+      part: 1,
+      parts: 4,
+      from_complete_days: 50,
+      endures_days: 4,
+    });
+    expect(stages[20]).toMatchObject({ name: 'fruiting_tree', from_complete_days: 208 });
+    expect(stages[29]).toEqual({
+      stage: 30,
+      name: 'perennial_tree',
+      part: 5,
+      parts: 5,
+      from_complete_days: 730,
+      endures_days: 4,
     });
   });
 
-  it('refuses a tree that dies before it is thirsty', () => {
-    const d = sampleDefinition();
-    d.tree.dies_after_missed_days = 1;
-    expect(() => parseDefinition(d)).toThrow(/thirsty before it dies/);
+  it("works out the contract's older tree fields from the stages", () => {
+    expect(parseDefinition(sampleDefinition()).tree).toMatchObject({
+      fruit_after_streak: 0,
+      branch_every_complete_days: 0,
+      thirsty_after_missed_days: 1,
+      dies_after_missed_days: 8,
+    });
   });
 
   it('accepts a complete definition', () => {
@@ -61,7 +106,14 @@ describe('parseDefinition', () => {
     ['a check with target 2', (d) => (d.items[0]!.target = 2), /target 1/],
     ['no core item', (d) => d.items.forEach((i) => (i.core = false)), /core/],
     ['a level without a name', (d) => d.levels.names.pop(), /one name per level/],
-    ['falling tree thresholds', (d) => (d.tree.stages[1]!.from_complete_days = 0), /rise/],
+    ['falling tree thresholds', (d) => (d.tree.stages[1]!.from_complete_days = 1), /rise/],
+    ['a first stage after day 1', (d) => (d.tree.stages[0]!.from_complete_days = 2), /starts at 1/],
+    [
+      'a stage with no days without water',
+      (d) => (d.tree.stages[1]!.endures_days = 0),
+      /endures_days/,
+    ],
+    ['one thirst level', (d) => (d.tree.thirst_levels = 1), /thirst_levels/],
     ['a streak on an unknown item', (d) => d.streak.counted_items.push('x'), /unknown x/],
     ['no milestone step', (d) => (d.streak.milestones.every = 0), /milestones/],
   ])('refuses %s', (_label, breakIt, message) => {

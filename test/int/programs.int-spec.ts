@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { createApp } from '../../src/bootstrap';
 import { DEV_TENANT_ID } from '../../src/modules/identity';
 import { parseDefinition } from '../../src/modules/programs/domain/definition';
+import { TREE_V5 } from '../../src/modules/programs/domain/tree-rules';
 import { signedInAccount } from './auth';
 import { asSystem, ownerClient, resetDatabase } from './db';
 import { http } from './http';
@@ -27,7 +28,7 @@ describe('S-013 program of a stage', () => {
 
   const programOf = (stage: string) => owner.program.findUniqueOrThrow({ where: { stage } });
 
-  it('seeds one program per stage, each with valid versions 1 to 4', async () => {
+  it('seeds one program per stage, each with valid versions 1 to 5', async () => {
     const programs = await owner.program.findMany({ include: { versions: true } });
     expect(programs.map((p) => p.stage).sort()).toEqual([
       'prep',
@@ -38,17 +39,30 @@ describe('S-013 program of a stage', () => {
     ]);
     for (const program of programs) {
       // Version 4 (26 November 2026): a push reminder time per item (design section 13).
-      expect(program.versions.map((v) => v.version).sort()).toEqual([1, 2, 3, 4]);
-      program.versions.forEach((v) => parseDefinition(v.definition));
+      expect(program.versions.map((v) => v.version).sort()).toEqual([1, 2, 3, 4, 5]);
+      program.versions.forEach((v) => parseDefinition(structuredClone(v.definition)));
       const v4 = parseDefinition(program.versions.find((v) => v.version === 4)?.definition);
       expect(v4.items.find((i) => i.key === 'prayer_prime')?.reminder_time).toBe('06:00');
       expect(v4.items.find((i) => i.key === 'metanoia')?.reminder_time).toBeNull();
       expect(v4.notifications?.item_reminder).toBeTruthy();
+      // Version 5 (27 November 2026): the owner's tree, published exactly as the code holds it.
+      const v5 = program.versions.find((v) => v.version === 5)?.definition as {
+        tree: unknown;
+        items: unknown;
+      };
+      expect(v5.tree).toEqual(TREE_V5);
+      expect(v5.items).toEqual(
+        (program.versions.find((v) => v.version === 4)?.definition as { items: unknown }).items,
+      );
+      // Older versions are read with the same tree.
       const definition = parseDefinition(program.versions.find((v) => v.version === 2)?.definition);
+      expect(definition.tree.stages).toEqual(TREE_V5.stages);
       expect(definition.tree).toMatchObject({
-        branch_every_complete_days: 30,
+        thirst_levels: 15,
+        fruit_after_streak: 0,
+        branch_every_complete_days: 0,
         thirsty_after_missed_days: 1,
-        dies_after_missed_days: 7,
+        dies_after_missed_days: 8,
       });
       expect(definition.items.map((i) => i.key)).toEqual(
         expect.arrayContaining(['prayer_prime', 'prayer_compline', 'bible', 'metanoia']),
@@ -78,8 +92,18 @@ describe('S-013 program of a stage', () => {
       id: program.id,
       stage: 'primary',
       skin: 'skin_primary',
-      version: 4,
+      version: 5,
     });
+    expect(res.body.tree.stages).toHaveLength(30);
+    expect(res.body.tree.stages[29]).toEqual({
+      stage: 30,
+      name: 'perennial_tree',
+      part: 5,
+      parts: 5,
+      from_complete_days: 730,
+      endures_days: 4,
+    });
+    expect(res.body.tree.thirst_levels).toBe(15);
     expect(res.body.items[0]).toEqual({
       key: 'prayer_prime',
       type: 'check',

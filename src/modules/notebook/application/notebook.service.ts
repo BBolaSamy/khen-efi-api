@@ -173,7 +173,7 @@ export class NotebookService {
       : enrollment.version;
     const ruleId = log ? log.ruleVersionId : await this.ruleIdFor(profileId, day);
     const items = await this.itemsOf(day, version.definition.items, ruleId);
-    const progress = await this.progress.read(profileId, today, this.rulesOf(enrollment));
+    const progress = await this.progress.read(profileId, now, this.rulesOf(enrollment));
     return this.view(
       day,
       this.isOpen(day, now),
@@ -234,6 +234,7 @@ export class NotebookService {
         profileId,
         day,
         today,
+        now,
         levelSince: dateToDay(enrollment.levelSince),
         countedItems: version.definition.streak.counted_items,
         rules: this.rulesOf(enrollment),
@@ -311,7 +312,7 @@ export class NotebookService {
   /** The profile's progress today: equal to the progress block of today's day response. */
   async readProgress(profileId: string, now = new Date()): Promise<ProgressBlock> {
     const enrollment = await this.programs.currentEnrollment(profileId);
-    const progress = await this.progress.read(profileId, cairoToday(now), this.rulesOf(enrollment));
+    const progress = await this.progress.read(profileId, now, this.rulesOf(enrollment));
     return this.progressBlock(enrollment, progress);
   }
 

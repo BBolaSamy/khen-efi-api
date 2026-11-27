@@ -81,14 +81,7 @@ export class FollowerReads implements NotebookReader, NotebookRules {
         part: p.part,
         completeDays: p.completeDays,
         daysNeeded: p.daysNeeded,
-        tree: {
-          stage: p.tree.stage,
-          thirsty: p.tree.thirsty,
-          fruits: p.tree.fruits,
-          branches: p.tree.branches,
-          dead: p.tree.dead,
-          plantedOn: p.tree.plantedOn,
-        },
+        tree: { ...p.tree },
       },
     };
   }

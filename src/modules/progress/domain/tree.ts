@@ -1,27 +1,44 @@
-import { addDays, Day, daysBetween } from '../../../platform/time/day';
+import { addDays, cairoDayStart, Day } from '../../../platform/time/day';
 
 /**
- * The tree (design section 8): grows with complete days, gives fruit and branches, gets
- * thirsty, dies after too many missed days, and is planted again by the next complete day.
- * NOT E3traf's tree.ts (its source is missing): rules assumed from section 8 and listed in
- * docs/assumptions.md. Every threshold comes from the program version.
+ * The tree, by the owner's rules of 27 November 2026 ("قواعد الشجرة الجديدة"):
+ *
+ * - Thirty growth stages. The stage follows the complete days of the current tree and changes
+ *   only when a day closes (00:00 Cairo). The first complete day plants a seed on stage 1 at
+ *   once (owner); a tree that died starts again on stage 1.
+ * - Thirst starts when a day closes without being complete and is counted in hours. Each stage
+ *   lasts some days without water; the level is floor(hours / (days x 24) x (levels - 1)) + 1,
+ *   and the tree dies when the hours reach days x 24. The state's name goes by time: thirsty in
+ *   the first 24 hours (from hour 0, owner), its last day in the 24 hours before death, wilting
+ *   in between. A complete day waters it at once, whatever the level.
+ *
+ * Fruit and branches are no more (fruit is a stage); their counts stay 0 for the contract.
+ * Every number comes from the program version (programs' tree-rules.ts).
  */
 export interface TreeConfig {
-  stages: { stage: number; from_complete_days: number }[];
-  fruit_after_streak: number;
-  branch_every_complete_days: number;
-  thirsty_after_missed_days: number;
-  dies_after_missed_days: number;
+  stages: {
+    stage: number;
+    name: string;
+    part: number;
+    parts: number;
+    from_complete_days: number;
+    endures_days: number;
+  }[];
+  thirst_levels: number;
 }
 
 export interface TreeState {
   plantedOn: Day | null;
   /** 0 before the first planting. */
   stage: number;
+  /** Complete days on this tree, today's included. */
   completeDays: number;
+  /** Complete days on this tree whose day has closed: the stage follows them. */
+  stageDays: number;
   /** Complete days in a row up to lastCompleteDay. */
   run: number;
   lastCompleteDay: Day | null;
+  /** Always 0 since the owner's rules of 27 November 2026; kept for the contract. */
   fruits: number;
   branches: number;
   /** Closed days in a row without completion. */
@@ -34,6 +51,7 @@ export const NO_TREE: TreeState = {
   plantedOn: null,
   stage: 0,
   completeDays: 0,
+  stageDays: 0,
   run: 0,
   lastCompleteDay: null,
   fruits: 0,
@@ -43,34 +61,55 @@ export const NO_TREE: TreeState = {
   treesPlanted: 0,
 };
 
+export type ThirstState = 'none' | 'watered' | 'thirsty' | 'wilting' | 'last_day' | 'dead';
+
+export interface Thirst {
+  /** 0 with no tree, 1 watered, up to `thirst_levels` (dead). */
+  level: number;
+  state: ThirstState;
+  /** Whole hours since thirst started; 0 when watered, null with no tree or a dead one. */
+  hours: number | null;
+  since: Date | null;
+  diesAt: Date | null;
+}
+
+type StageRule = TreeConfig['stages'][number];
+
+const HOUR = 3_600_000;
+
+/** The stage of a tree with this many closed complete days (a planted tree is on 1 at least). */
 export function stageFor(completeDays: number, config: TreeConfig): number {
-  let stage = 0;
+  let stage = 1;
   for (const s of config.stages) if (completeDays >= s.from_complete_days) stage = s.stage;
   return stage;
 }
 
-/** A complete day: plants the tree if there is none or it died, then grows it. */
-export function onCompleteDay(state: TreeState, day: Day, config: TreeConfig): TreeState {
+/** The rule of the tree's current stage, or null with no tree. */
+export function stageRule(state: TreeState, config: TreeConfig): StageRule | null {
+  return state.stage > 0 ? (config.stages[state.stage - 1] ?? null) : null;
+}
+
+/** A complete day: plants a seed if there is no tree or it died, and waters it at once. */
+export function onCompleteDay(state: TreeState, day: Day, _config: TreeConfig): TreeState {
   const planted =
     state.plantedOn === null || state.dead
-      ? { ...NO_TREE, plantedOn: day, treesPlanted: state.treesPlanted + 1 }
+      ? { ...NO_TREE, plantedOn: day, stage: 1, treesPlanted: state.treesPlanted + 1 }
       : state;
   const continues = planted.lastCompleteDay !== null && addDays(planted.lastCompleteDay, 1) === day;
-  const run = continues ? planted.run + 1 : 1;
-  const completeDays = planted.completeDays + 1;
   return {
     ...planted,
-    stage: stageFor(completeDays, config),
-    completeDays,
-    run,
+    completeDays: planted.completeDays + 1,
+    run: continues ? planted.run + 1 : 1,
     lastCompleteDay: day,
-    fruits: planted.fruits + (run % config.fruit_after_streak === 0 ? 1 : 0),
-    branches: planted.branches + (completeDays % config.branch_every_complete_days === 0 ? 1 : 0),
     missedInRow: 0,
   };
 }
 
-/** The end of a day (nightly close): a missed day counts toward thirst and death. */
+/**
+ * The end of a day (nightly close): a complete day grows the tree to the stage of its closed
+ * complete days; a missed one adds a day of thirst, and the tree dies when the thirst that
+ * started at the first missed day's close reaches the days its stage lasts.
+ */
 export function onDayClosed(
   state: TreeState,
   day: Day,
@@ -78,21 +117,57 @@ export function onDayClosed(
   config: TreeConfig,
 ): TreeState {
   if (state.plantedOn === null || state.dead || day < state.plantedOn) return state;
-  if (complete) return { ...state, missedInRow: 0 };
+  if (complete) {
+    const stageDays = state.stageDays + 1;
+    return { ...state, stageDays, stage: stageFor(stageDays, config), missedInRow: 0 };
+  }
   const missedInRow = state.missedInRow + 1;
-  return { ...state, missedInRow, dead: missedInRow >= config.dies_after_missed_days };
+  const lasts = stageRule(state, config)?.endures_days ?? Infinity;
+  // Thirst starts at the close of the first missed day; `lasts` days later is the close of
+  // missed day number lasts + 1.
+  return { ...state, missedInRow, dead: missedInRow >= lasts + 1 };
 }
 
-/** Thirsty when the days missed since the last complete one reach the threshold. Today is still open. */
-export function isThirsty(state: TreeState, today: Day, config: TreeConfig): boolean {
-  if (state.plantedOn === null || state.dead || state.lastCompleteDay === null) return false;
-  const missed = daysBetween(state.lastCompleteDay, today) - 1;
-  return missed >= config.thirsty_after_missed_days;
+/**
+ * The thirst at an instant, from the stored tree and the last closed day. The thirst started
+ * at the start of the day after the first missed one: closedThrough - missedInRow + 2.
+ */
+export function thirstOf(
+  state: TreeState,
+  closedThrough: Day | null,
+  now: Date,
+  config: TreeConfig,
+): Thirst {
+  const levels = config.thirst_levels;
+  if (state.plantedOn === null) {
+    return { level: 0, state: 'none', hours: null, since: null, diesAt: null };
+  }
+  if (state.dead) return { level: levels, state: 'dead', hours: null, since: null, diesAt: null };
+  if (state.missedInRow === 0 || closedThrough === null) {
+    return { level: 1, state: 'watered', hours: 0, since: null, diesAt: null };
+  }
+  const lastsHours = (stageRule(state, config)?.endures_days ?? 0) * 24;
+  const since = cairoDayStart(addDays(closedThrough, 2 - state.missedInRow));
+  const diesAt = new Date(since.getTime() + lastsHours * HOUR);
+  const hours = Math.max(0, (now.getTime() - since.getTime()) / HOUR);
+  if (hours >= lastsHours) {
+    return { level: levels, state: 'dead', hours: Math.floor(hours), since, diesAt };
+  }
+  const level = Math.floor((hours / lastsHours) * (levels - 1)) + 1;
+  const named: ThirstState =
+    hours < 24 ? 'thirsty' : hours >= lastsHours - 24 ? 'last_day' : 'wilting';
+  return { level, state: named, hours: Math.floor(hours), since, diesAt };
+}
+
+/** Thirsty in any of its named states before death. */
+export function isThirsty(thirst: Thirst): boolean {
+  return thirst.state === 'thirsty' || thirst.state === 'wilting' || thirst.state === 'last_day';
 }
 
 /**
  * The whole tree from history: every calendar day from the first known one, a complete day
- * grows it, and each day up to `closedThrough` is closed. The reference the fast path matches.
+ * waters or plants it, and each day up to `closedThrough` is closed. The reference the fast
+ * path matches.
  */
 export function rebuildTree(
   facts: { day: Day; complete: boolean }[],
@@ -117,8 +192,8 @@ export function rebuildTree(
 
 /**
  * The fast path for a mark: a day that just became complete and is newer than every other
- * complete day grows the tree; nothing else changes it until the day closes. Anything else
- * (a day that stops being complete, an older day) needs a rebuild.
+ * complete day waters (or plants) the tree; it grows when the day closes. Anything else (a
+ * day that stops being complete, an older day) needs a rebuild.
  */
 export function applyTreeChange(
   state: TreeState,

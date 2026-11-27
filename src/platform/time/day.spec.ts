@@ -1,4 +1,4 @@
-import { addDays, cairoHour, cairoToday, daysBetween, isDay } from './day';
+import { addDays, cairoDayStart, cairoHour, cairoToday, daysBetween, isDay } from './day';
 
 describe('day', () => {
   it("is Cairo's calendar date, not UTC's", () => {
@@ -29,5 +29,19 @@ describe('cairoHour', () => {
     expect(cairoHour(new Date('2026-11-21T18:10:00Z'))).toBe('20:00'); // UTC+2
     expect(cairoHour(new Date('2026-07-01T17:10:00Z'))).toBe('20:00'); // UTC+3
     expect(cairoHour(new Date('2026-11-21T22:30:00Z'))).toBe('00:00');
+  });
+});
+
+describe('cairoDayStart', () => {
+  it("is the instant a Cairo day begins, winter (UTC+2) and summer (UTC+3)", () => {
+    expect(cairoDayStart('2026-11-22').toISOString()).toBe('2026-11-21T22:00:00.000Z');
+    expect(cairoDayStart('2026-07-01').toISOString()).toBe('2026-06-30T21:00:00.000Z');
+  });
+
+  it('is the first hour of the day when summer time skips midnight', () => {
+    // Egypt moved its clocks from 00:00 to 01:00 on Friday 24 April 2026.
+    const start = cairoDayStart('2026-04-24');
+    expect(cairoToday(start)).toBe('2026-04-24');
+    expect(cairoToday(new Date(start.getTime() - 1))).toBe('2026-04-23');
   });
 });

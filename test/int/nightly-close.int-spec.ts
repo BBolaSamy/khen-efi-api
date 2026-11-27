@@ -101,7 +101,7 @@ describe('S-021 nightly close', () => {
     expect(await closedEvents()).toHaveLength(3);
   });
 
-  it('applies the end-of-day tree rules: thirst counts, and the tree dies after 7 missed days', async () => {
+  it('applies the end-of-day tree rules: thirst counts, and a 7-day tree dies at its 8th missed day', async () => {
     const thirsty = await child(5, [5, 4]);
     const dying = await child(10, [10, 9]);
     await closeThrough();
@@ -109,8 +109,9 @@ describe('S-021 nightly close', () => {
       missedInRow: 3,
       dead: false,
     });
-    // A dead tree stops counting: 7 missed days killed it.
-    expect((await progressOf(dying.profileId)).tree).toMatchObject({ missedInRow: 7, dead: true });
+    // Thirst started at the close of the first missed day; 7 days later (the close of the 8th
+    // missed day) its days without water ran out. A dead tree stops counting.
+    expect((await progressOf(dying.profileId)).tree).toMatchObject({ missedInRow: 8, dead: true });
 
     const day = await http(app)
       .get(`/v1/profiles/${dying.profileId}/days/${today}`)

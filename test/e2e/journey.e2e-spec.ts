@@ -5,8 +5,9 @@ import { AddressInfo } from 'node:net';
 import { createApp } from '../../src/bootstrap';
 import { DEV_TENANT_ID } from '../../src/modules/identity';
 import { NotebookService } from '../../src/modules/notebook';
+import { NightlyClose } from '../../src/modules/notebook/application/nightly-close';
 import { SystemWork } from '../../src/platform/database/system-work';
-import { addDays, cairoToday, dayToDate } from '../../src/platform/time/day';
+import { addDays, cairoDayStart, cairoToday, dayToDate } from '../../src/platform/time/day';
 import { asSystem, ownerClient, resetDatabase } from '../int/db';
 import {
   CHURCH_ADMIN_PROJECT,
@@ -262,6 +263,16 @@ describe('M1 end to end', () => {
       });
       expect(done.body.complete).toBe(true);
       expect(done.body.progress.complete_days).toBe(1);
+      // The first complete day plants a seed at once (the owner's tree rules, 27 November 2026).
+      expect(done.body.progress.tree).toMatchObject({
+        stage: 1,
+        shape: 'seed',
+        shape_part: 1,
+        shape_parts: 2,
+        endures_days: 7,
+        thirst: { level: 1, state: 'watered' },
+        planted_on: today,
+      });
 
       const read = await day('Day after marks');
       expect(read.body).toEqual(done.body);
@@ -457,7 +468,7 @@ describe('M1 end to end', () => {
     });
 
     it('earns medals a few seconds after the marks that reach them', async () => {
-      // Six complete days before today, then today completed through the API.
+      // Nine complete days before today, then today completed through the API.
       const child = await api.call('createDevProfile', {
         example: 'Created',
         body: {
@@ -473,7 +484,7 @@ describe('M1 end to end', () => {
       );
       await asSystem(owner, DEV_TENANT_ID, (tx) =>
         tx.dayLog.createMany({
-          data: [6, 5, 4, 3, 2, 1].map((n) => ({
+          data: [9, 8, 7, 6, 5, 4, 3, 2, 1].map((n) => ({
             tenantId: DEV_TENANT_ID,
             profileId: child.body.id,
             day: dayToDate(addDays(today, -n)),
@@ -514,8 +525,95 @@ describe('M1 end to end', () => {
         example: 'Earned and locked medals',
         params: { profile_id: child.body.id },
       });
-      expect(res.body.earned.map((m: { key: string }) => m.key)).toEqual(['streak_7', 'fruit_1']);
+      expect(res.body.earned.map((m: { key: string }) => m.key)).toEqual([
+        'streak_7',
+        'complete_10',
+      ]);
       expect(res.body.locked.length).toBeGreaterThan(0);
+    });
+
+    it('grows the tree at the nightly close and counts its thirst by the hour', async () => {
+      const child = await api.call('createDevProfile', {
+        example: 'Created',
+        body: {
+          op_id: randomUUID(),
+          display_name: 'بيشوي ماهر',
+          stage: 'primary',
+          role: 'guardian',
+        },
+      });
+      const id = child.body.id as string;
+      const since = dayToDate(addDays(today, -3));
+      const { programVersionId } = await asSystem(owner, DEV_TENANT_ID, async (tx) => {
+        await tx.enrollment.updateMany({
+          where: { profileId: id },
+          data: { levelSince: since, startedAt: since },
+        });
+        return tx.enrollment.findFirstOrThrow({ where: { profileId: id } });
+      });
+      // Complete 3 and 2 days ago; yesterday missed. The nightly close then runs.
+      await asSystem(owner, DEV_TENANT_ID, (tx) =>
+        tx.dayLog.createMany({
+          data: [3, 2].map((n) => ({
+            tenantId: DEV_TENANT_ID,
+            profileId: id,
+            day: dayToDate(addDays(today, -n)),
+            programVersionId,
+            marks: { prayer_prime: 1, prayer_compline: 1, bible: 2 },
+            complete: true,
+          })),
+        }),
+      );
+      await app
+        .get(SystemWork)
+        .forTenant(DEV_TENANT_ID, () =>
+          app.get(NotebookService).rebuildProgress(DEV_TENANT_ID, id),
+        );
+      await app.get(NightlyClose).closeThrough(addDays(today, -1));
+
+      const thirsty = await api.call('readProgress', {
+        example: 'A thirsty tree: yesterday was missed, thirst counted by the hour',
+        params: { profile_id: id },
+      });
+      const startedAt = cairoDayStart(today);
+      expect(thirsty.body.tree).toMatchObject({
+        stage: 2,
+        shape: 'seed',
+        shape_part: 2,
+        days_on_tree: 2,
+        next_stage_from: 3,
+        endures_days: 7,
+        thirsty: true,
+        dead: false,
+        thirst: {
+          state: 'thirsty',
+          since: startedAt.toISOString(),
+          dies_at: new Date(startedAt.getTime() + 7 * 24 * 3_600_000).toISOString(),
+        },
+      });
+      const { hours, level } = thirsty.body.tree.thirst as { hours: number; level: number };
+      expect(level).toBe(Math.floor(hours / 12) + 1); // 7 days: a level every 12 hours
+
+      let watered: { body: { progress: { tree: unknown } } } | undefined;
+      for (const [item, value] of [
+        ['prayer_prime', 1],
+        ['prayer_compline', 1],
+        ['bible', 2],
+      ] as const) {
+        watered = await api.call('mark', {
+          example:
+            item === 'bible'
+              ? 'Marked: the day is complete, the tree is watered at once'
+              : 'Marked',
+          params: { profile_id: id, today },
+          body: { op_id: randomUUID(), item, value },
+        });
+      }
+      expect(watered!.body.progress.tree).toMatchObject({
+        stage: 2,
+        thirsty: false,
+        thirst: { level: 1, state: 'watered', hours: 0, since: null, dies_at: null },
+      });
     });
   });
 

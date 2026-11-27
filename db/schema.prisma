@@ -337,6 +337,7 @@ model Progress {
   treePlantedOn       DateTime? @map("tree_planted_on") @db.Date
   treeStage           Int       @default(0) @map("tree_stage")
   treeCompleteDays    Int       @default(0) @map("tree_complete_days")
+  treeStageDays       Int       @default(0) @map("tree_stage_days")
   treeRun             Int       @default(0) @map("tree_run")
   treeLastCompleteDay DateTime? @map("tree_last_complete_day") @db.Date
   treeFruits          Int       @default(0) @map("tree_fruits")

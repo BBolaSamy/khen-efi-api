@@ -21,6 +21,7 @@ when green; they are listed here so a person reads them afterwards.
 
 | PR | Story | Why |
 | --- | --- | --- |
+| local (design 1.5) | tree rules | The owner's tree (27 Nov 2026): progress keeps tree_stage_days; thirst worked out at each read from the instant; programs v5; medal conditions moved |
 | local (design 1.4) | S-009 | Release path: scripts/release.sh, core-infra compose/release/release.sh (migrations, switch, health, rollback) |
 | local (design 1.3) | item reminders | Item reminders by push (design 13, 26 Nov 2026): an hourly job across every profile of each church in system mode; ports OPEN_ITEMS and NOTIFICATION_TEXTS.reminderTimes |
 | local (design 1.2) | conformance | One service per module, ports CHURCH_SETTINGS, NOTEBOOK_STATS, NOTIFICATION_TEXTS; src layout check |

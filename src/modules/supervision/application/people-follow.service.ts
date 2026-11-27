@@ -31,7 +31,7 @@ export interface PersonSummary {
   part: number | null;
   streak: number | null;
   longestStreak: number | null;
-  tree: { stage: number; thirsty: boolean } | null;
+  tree: { stage: number; thirsty: boolean; thirstState: string; thirstLevel: number } | null;
   completeDays7d: number | null;
   completeDays30d: number | null;
   medals: number | null;
@@ -73,7 +73,7 @@ export class PeopleFollowService {
       const today = cairoToday(now);
       const [days, progress, sacraments] = await Promise.all([
         this.summaries.since([profileId], addDays(today, -29)),
-        this.progress.summaries([profileId], today),
+        this.progress.summaries([profileId], now),
         this.notebook().lastSacraments(profileId),
       ]);
       const history: SummaryDay[] = days.get(profileId) ?? [];
@@ -86,7 +86,12 @@ export class PeopleFollowService {
         part: p.part,
         streak: p.streak,
         longestStreak: p.longestStreak,
-        tree: { stage: p.tree.stage, thirsty: p.tree.thirsty },
+        tree: {
+          stage: p.tree.stage,
+          thirsty: p.tree.thirsty,
+          thirstState: p.tree.thirst.state,
+          thirstLevel: p.tree.thirst.level,
+        },
         completeDays7d: completeDaysIn(history, today),
         completeDays30d: history.filter((d) => d.complete).length,
         medals: p.medals,

@@ -45,6 +45,20 @@ export function dateToDay(date: Date): Day {
   return date.toISOString().slice(0, 10);
 }
 
+/**
+ * The first instant of a day in Cairo: its 00:00, or the first hour that exists when summer
+ * time starts at midnight. Cairo's offsets are whole hours, so the hours around UTC midnight
+ * are enough to find it.
+ */
+export function cairoDayStart(day: Day): Date {
+  const utcMidnight = Date.parse(`${day}T00:00:00Z`);
+  for (let hoursBefore = 4; hoursBefore >= -4; hoursBefore--) {
+    const t = new Date(utcMidnight - hoursBefore * 3_600_000);
+    if (cairoToday(t) === day) return t;
+  }
+  throw new Error(`no start found for ${day}`);
+}
+
 /** The day the nightly close handles at this instant: yesterday in Cairo. */
 export function dayToClose(now: Date = new Date()): Day {
   return addDays(cairoToday(now), -1);

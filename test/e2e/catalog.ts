@@ -238,7 +238,9 @@ export const ENDPOINTS = {
     auth: true,
     description:
       'Streak, level, part, complete days in the part, days needed and the tree: the same block ' +
-      "as today's day response, for the home screen.",
+      "as today's day response, for the home screen. The tree: stage 1-30 with its shape, " +
+      'thirst level 1-15, state and hours since it started, and when it dies; draw it, never ' +
+      'calculate it.',
   },
   listMedals: {
     key: 'listMedals',
