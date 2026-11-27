@@ -115,3 +115,11 @@
 | [S-077](M5-features-hardening/S-077-load-test.md) | Load test | S-009 |
 | [S-078](M5-features-hardening/S-078-restore-check.md) | Restore check | S-009 |
 | [S-079](M5-features-hardening/S-079-external-webhooks.md) | Events for external projects | S-059 |
+
+### Milestone 6: The app's design (27 November 2026)
+
+From checking the app's design against the API (`docs/app-design-gap.md`).
+
+| Story | Title | Depends on |
+| --- | --- | --- |
+| [S-080](M6-app-design/S-080-written-join.md) | A profile written from the class link | S-032, S-033, S-035 |

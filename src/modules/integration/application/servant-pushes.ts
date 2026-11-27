@@ -37,7 +37,9 @@ export class ServantPushes implements OnModuleInit {
       LinkRequested,
       'integration.link-request-push',
       async ({ tenantId, payload }) => {
-        if (tenantId) await this.linkRequested(tenantId, payload.profile_ids);
+        if (tenantId) {
+          await this.linkRequested(tenantId, payload.profile_ids, payload.cohort_ids ?? []);
+        }
       },
     );
     this.outbox.on(PushRequested, 'integration.servant-own-push', async ({ tenantId, payload }) => {
@@ -79,8 +81,17 @@ export class ServantPushes implements OnModuleInit {
   }
 
   /** A new request waits: the servants of each cohort concerned, at most once an hour. */
-  private async linkRequested(tenantId: string, profileIds: string[], now = new Date()) {
-    for (const cohortId of await this.supervision.cohortsOfProfiles(profileIds)) {
+  private async linkRequested(
+    tenantId: string,
+    profileIds: string[],
+    cohortIds: string[],
+    now = new Date(),
+  ) {
+    const cohorts = new Set([
+      ...(await this.supervision.cohortsOfProfiles(profileIds)),
+      ...cohortIds,
+    ]);
+    for (const cohortId of cohorts) {
       const since = new Date(now.getTime() - LINK_REQUEST_QUIET_MS);
       if (await this.deliveries.recentPush('coreLinkRequest', cohortId, since)) continue;
       const uids = [

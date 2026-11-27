@@ -4,7 +4,17 @@ import type { Tier } from '../domain/matching';
 
 export type LinkState =
   'provisional' | 'pending' | 'approved' | 'rejected' | 'not_found' | 'question';
-export type LinkSource = 'join' | 'sibling';
+export type LinkSource = 'join' | 'sibling' | 'written';
+
+/** What the person wrote when joining from a class link (S-080). */
+export interface WrittenProfile {
+  cohortId: string;
+  gender: 'male' | 'female';
+  studyYear: number;
+  phone: string;
+  fatherPhone: string | null;
+  motherPhone: string | null;
+}
 
 export interface LinkRequestRow {
   id: string;
@@ -22,6 +32,9 @@ export interface LinkRequestRow {
   phoneHash: string;
   linkedAt: Date | null;
   createdAt: Date;
+  decidedAt: Date | null;
+  /** written requests only. */
+  written: WrittenProfile | null;
 }
 
 /** link_request. */
@@ -45,12 +58,29 @@ export class LinkRequestRepository {
     return row ? toRow(row) : null;
   }
 
-  /** Open requests (provisional or pending) that point to any of these profiles. */
-  async openFor(profileIds: string[]): Promise<LinkRequestRow[]> {
+  /** The account's own requests, newest first (its "waiting for approval" screen). */
+  async ofAccount(accountId: string): Promise<LinkRequestRow[]> {
+    const rows = await this.db.client.linkRequest.findMany({
+      where: { accountId, state: { in: ['pending', 'provisional', 'approved', 'rejected'] } },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: 20,
+    });
+    return rows.map(toRow);
+  }
+
+  /**
+   * Open requests (provisional or pending) that point to any of these profiles, or that were
+   * sent to any of these cohorts from a class link (written profiles, S-080).
+   */
+  async openFor(profileIds: string[], cohortIds: string[] = []): Promise<LinkRequestRow[]> {
     const rows = await this.db.client.linkRequest.findMany({
       where: {
         state: { in: ['provisional', 'pending'] },
-        OR: [{ profileId: { in: profileIds } }, { candidateIds: { hasSome: profileIds } }],
+        OR: [
+          { profileId: { in: profileIds } },
+          { candidateIds: { hasSome: profileIds } },
+          { cohortId: { in: cohortIds } },
+        ],
       },
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     });
@@ -85,8 +115,14 @@ export class LinkRequestRepository {
     typedBirthDate: Date;
     phoneHash: string;
     linkedAt: Date | null;
+    written?: WrittenProfile | null;
   }): Promise<LinkRequestRow> {
-    return toRow(await this.db.client.linkRequest.create({ data: input }));
+    const { written, ...rest } = input;
+    return toRow(
+      await this.db.client.linkRequest.create({
+        data: { ...rest, ...(written ?? {}) },
+      }),
+    );
   }
 }
 
@@ -106,6 +142,13 @@ function toRow(r: {
   phoneHash: string;
   linkedAt: Date | null;
   createdAt: Date;
+  decidedAt: Date | null;
+  cohortId: string | null;
+  gender: string | null;
+  studyYear: number | null;
+  phone: string | null;
+  fatherPhone: string | null;
+  motherPhone: string | null;
 }): LinkRequestRow {
   return {
     id: r.id,
@@ -123,5 +166,17 @@ function toRow(r: {
     phoneHash: r.phoneHash,
     linkedAt: r.linkedAt,
     createdAt: r.createdAt,
+    decidedAt: r.decidedAt,
+    written:
+      r.source === 'written' && r.cohortId && r.studyYear !== null && r.phone
+        ? {
+            cohortId: r.cohortId,
+            gender: r.gender as 'male' | 'female',
+            studyYear: r.studyYear,
+            phone: r.phone,
+            fatherPhone: r.fatherPhone,
+            motherPhone: r.motherPhone,
+          }
+        : null,
   };
 }

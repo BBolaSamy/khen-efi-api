@@ -1102,6 +1102,71 @@ describe('M1 end to end', () => {
       expect(bad.status).toBe(422);
     });
 
+    it('a person writes their own profile from the class link; the servant accepts it', async () => {
+      const signIn = await api.call('emulatorSignIn', {
+        example: 'A girl with her own phone, on the emulator',
+        body: { returnSecureToken: true },
+      });
+      const session = await api.call('exchange', {
+        example: 'Makhdoum app: her own account',
+        body: { id_token: signIn.body.idToken, client_app: 'makhdoum-app' },
+      });
+      const katrine = session.body.access_token as string;
+      const invite = await api.call('invite', {
+        example: 'Invite token for the class',
+        params: { cohort_id: cohortId },
+        body: { op_id: randomUUID() },
+        bearer: servantBearer,
+      });
+      const written = await api.call('join', {
+        example: 'Her own profile from the class link: waits for the servant',
+        body: {
+          op_id: randomUUID(),
+          name: 'كاترين فادي لطيف',
+          birth_date: '2013-03-03',
+          phone: '01223456789',
+          gender: 'female',
+          study_year: 8,
+          mother_phone: '01009876543',
+          invite: invite.body.token,
+        },
+        bearer: katrine,
+      });
+      expect(written.body).toMatchObject({ outcome: 'pending', profile_id: null });
+      const waiting = await api.call('myJoinRequests', {
+        example: 'Her request reached the servant',
+        bearer: katrine,
+      });
+      expect(waiting.body.items[0]).toMatchObject({ state: 'pending', source: 'written' });
+
+      const list = await api.call('linkRequests', {
+        example: 'A written profile next to the people suggested from Church Admin',
+        params: { cohort_id: cohortId },
+        bearer: servantBearer,
+      });
+      const request = (list.body.items as { id: string; source: string }[]).find(
+        (i) => i.source === 'written',
+      )!;
+      expect(request).toMatchObject({
+        written: expect.objectContaining({ gender: 'female', study_year: 8, cohort_id: cohortId }),
+      });
+      const accepted = await api.call('approveLink', {
+        example: 'Written profile accepted as a new profile in the class',
+        params: { link_request_id: request.id },
+        body: { op_id: randomUUID(), new_profile: true },
+        bearer: servantBearer,
+      });
+      expect(accepted.body.state).toBe('approved');
+      const opened = await api.call('myJoinRequests', {
+        example: 'Accepted: her notebook opens',
+        bearer: katrine,
+      });
+      expect(opened.body.items[0]).toMatchObject({
+        state: 'approved',
+        profile_id: expect.any(String),
+      });
+    });
+
     it('the servant opens his notebook from the makhdoum app with a code', async () => {
       const code = await api.call('claimCode', {
         example: 'A code for 10 minutes',

@@ -43,11 +43,15 @@ export class LinkRequestsService {
   async list(accountId: string, cohortId: string): Promise<LinkRequestView[]> {
     return this.access.run(accountId, 'link-requests.list', async (servant) => {
       const cohorts = await this.access.cohortSubtree(servant, cohortId);
-      return this.identity.openLinkRequests(await this.repo.membersOf(cohorts));
+      return this.identity.openLinkRequests(await this.repo.membersOf(cohorts), cohorts);
     });
   }
 
-  async approve(accountId: string, requestId: string, personRef?: string) {
+  /**
+   * Links the request to the chosen person, or (a profile written from the class link, S-080)
+   * makes it a new profile. A written profile joins the class it was sent to.
+   */
+  async approve(accountId: string, requestId: string, personRef?: string, newProfile = false) {
     return this.access.run(accountId, 'link-requests.approve', async (servant) => {
       await this.assertMayReviewRequest(servant, requestId);
       let chosen: string | undefined;
@@ -55,7 +59,17 @@ export class LinkRequestsService {
         chosen = (await this.identity.profileIdOf(servant.tenantId, personRef)) ?? undefined;
         if (!chosen) throw new CoreError('person_not_synced');
       }
-      return this.identity.approveLink(requestId, accountId, chosen);
+      const view = await this.identity.approveLink(requestId, accountId, chosen, newProfile);
+      const linked = view.held[0]?.profileId;
+      if (view.written && linked) {
+        await this.repo.setMembership(
+          servant.tenantId,
+          `app-join:${view.id}`,
+          view.written.cohortId,
+          linked,
+        );
+      }
+      return view;
     });
   }
 
@@ -81,7 +95,8 @@ export class LinkRequestsService {
     if (!profiles) throw new CoreError('not_found', 'Unknown link request');
     const reach = this.access.reach(servant);
     if (reach.all) return;
-    const cohorts = await this.repo.cohortsOf(profiles);
+    const sentTo = await this.identity.linkRequestCohort(requestId);
+    const cohorts = [...(await this.repo.cohortsOf(profiles)), ...(sentTo ? [sentTo] : [])];
     if (!cohorts.some((c) => reach.cohortIds.has(c))) {
       throw new CoreError('forbidden', 'This request is not in your cohorts');
     }

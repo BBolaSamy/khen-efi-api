@@ -505,7 +505,10 @@ export const ENDPOINTS = {
       'confirms later); pending: waiting for your servant; not_found: talk to your servant; ' +
       'which_one: twins, send again with choice (one of choices) and a new op_id. With a ' +
       'class invite, send its token as invite. The answer never shows a name except the twin ' +
-      'choices. Five attempts per account per day.',
+      'choices. Five attempts per account per day. A profile the person writes themselves ' +
+      '(the join form of the app): send invite with gender, study_year (1-18) and optionally ' +
+      'father_phone and mother_phone; it is always pending until the class servant accepts it, ' +
+      'and GET /v1/profiles/join-requests shows where it stands.',
     postmanBody: {
       op_id: '{{$guid}}',
       name: 'مينا عادل فهيم',
@@ -572,6 +575,19 @@ export const ENDPOINTS = {
       'A guardian leaves a profile: only his own link (account_id is his own), never the last ' +
       'link of the profile (409).',
   },
+  myJoinRequests: {
+    key: 'myJoinRequests',
+    folder: '8. Linking (makhdoum app)',
+    name: 'My join requests',
+    method: 'GET',
+    path: '/v1/profiles/join-requests',
+    target: 'api',
+    auth: true,
+    description:
+      "The account's own requests, newest first: pending (waits for the servant), approved " +
+      '(open profile_id, also in GET /v1/profiles) or rejected (talk to your servant or send ' +
+      'a new request from the class link).',
+  },
   linkRequests: {
     key: 'linkRequests',
     folder: '9. Church Admin: links and invites',
@@ -602,7 +618,9 @@ export const ENDPOINTS = {
     bearerVariable: servant,
     description:
       'Confirms a provisional link, or links a pending request. When it proposes several ' +
-      'people, send person_ref to choose.',
+      'people, send person_ref to choose. A profile written from the class link (source ' +
+      'written): person_ref links it to a suggested person, or new_profile: true makes it a ' +
+      "new profile on its school year's stage, in the class.",
     postmanBody: { op_id: '{{$guid}}' },
   },
   rejectLink: {

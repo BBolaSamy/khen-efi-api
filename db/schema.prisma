@@ -48,6 +48,7 @@ model Tenant {
   cohortMembers     CohortMember[]
   supervisions      Supervision[]
   linkRequests      LinkRequest[]
+  profileContacts   ProfileContact[]
   claimCodes        ClaimCode[]
 
   @@map("tenant")
@@ -101,16 +102,16 @@ model Account {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  identities   AccountIdentity[]
-  profiles     AccountProfile[]
-  sessions     Session[]
-  ruleVersions RuleVersion[]
-  devices      Device[]
-  linkRequests LinkRequest[] @relation("requester")
-  decisions    LinkRequest[] @relation("decider")
-  claimsMade   ClaimCode[]   @relation("claim_creator")
-  claimsUsed   ClaimCode[]   @relation("claim_user")
-  featureChanges FeatureChangeLog[]
+  identities      AccountIdentity[]
+  profiles        AccountProfile[]
+  sessions        Session[]
+  ruleVersions    RuleVersion[]
+  devices         Device[]
+  linkRequests    LinkRequest[]      @relation("requester")
+  decisions       LinkRequest[]      @relation("decider")
+  claimsMade      ClaimCode[]        @relation("claim_creator")
+  claimsUsed      ClaimCode[]        @relation("claim_user")
+  featureChanges  FeatureChangeLog[]
   settingsChanged ChurchSetting[]
 
   @@map("account")
@@ -161,6 +162,7 @@ model Profile {
   sacraments        SacramentEvent[]
   inboxItems        InboxItem[]
   notificationPrefs NotificationPref[]
+  contact           ProfileContact?
   profileUnlocks    ProfileUnlock[]
   phones            PersonPhone[]
   memberships       CohortMember[]
@@ -260,16 +262,16 @@ model ProgramVersion {
 
 /// A profile in a program version, with its level. The latest started one is current.
 model Enrollment {
-  id               String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  tenantId         String   @map("tenant_id") @db.Uuid
-  profileId        String   @map("profile_id") @db.Uuid
-  programVersionId String   @map("program_version_id") @db.Uuid
-  level            Int      @default(1)
-  part             Int      @default(1)
-  levelSince       DateTime @map("level_since") @db.Date
+  id               String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  tenantId         String    @map("tenant_id") @db.Uuid
+  profileId        String    @map("profile_id") @db.Uuid
+  programVersionId String    @map("program_version_id") @db.Uuid
+  level            Int       @default(1)
+  part             Int       @default(1)
+  levelSince       DateTime  @map("level_since") @db.Date
   /// The op_id of the last level set by hand (S-063).
-  levelOpId        String?  @map("level_op_id") @db.Uuid
-  startedAt        DateTime @default(now()) @map("started_at") @db.Timestamptz(6)
+  levelOpId        String?   @map("level_op_id") @db.Uuid
+  startedAt        DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
   /// When a move to another stage closed it (S-074); null for the current one.
   endedAt          DateTime? @map("ended_at") @db.Timestamptz(6)
 
@@ -605,6 +607,22 @@ model Supervision {
 }
 
 /// A guardian's attempt to link a child by matching, and its review (S-032, S-033).
+/// A profile's contact numbers from the person's own form (S-080); servants read them.
+model ProfileContact {
+  tenantId    String   @map("tenant_id") @db.Uuid
+  profileId   String   @id @map("profile_id") @db.Uuid
+  phone       String?
+  fatherPhone String?  @map("father_phone")
+  motherPhone String?  @map("mother_phone")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  profile Profile @relation(fields: [profileId, tenantId], references: [id, tenantId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([profileId, tenantId], map: "profile_contact_profile_id_tenant_id_key")
+  @@map("profile_contact")
+}
+
 model LinkRequest {
   id             String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
   tenantId       String    @map("tenant_id") @db.Uuid
@@ -623,6 +641,13 @@ model LinkRequest {
   typedBirthDate DateTime  @map("typed_birth_date") @db.Date
   phoneHash      String    @map("phone_hash")
   linkedAt       DateTime? @map("linked_at") @db.Timestamptz(6)
+  /// written (S-080): the class the request was sent to, and the profile the person wrote.
+  cohortId       String?   @map("cohort_id") @db.Uuid
+  gender         String?
+  studyYear      Int?      @map("study_year")
+  phone          String?
+  fatherPhone    String?   @map("father_phone")
+  motherPhone    String?   @map("mother_phone")
   decidedAt      DateTime? @map("decided_at") @db.Timestamptz(6)
   decidedBy      String?   @map("decided_by") @db.Uuid
   createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -634,6 +659,7 @@ model LinkRequest {
 
   @@unique([accountId, opId])
   @@index([tenantId, state])
+  @@index([cohortId, state], map: "link_request_cohort_id_state_idx")
   @@index([profileId])
   @@index([accountId, createdAt])
   @@map("link_request")
@@ -742,8 +768,8 @@ model WebhookDelivery {
   deliveredAt DateTime? @map("delivered_at") @db.Timestamptz(6)
   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  tenant       Tenant           @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  attemptsLog  WebhookAttempt[]
+  tenant      Tenant           @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  attemptsLog WebhookAttempt[]
 
   @@index([tenantId, status])
   @@map("webhook_delivery")

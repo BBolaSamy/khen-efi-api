@@ -3,9 +3,17 @@ import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { AuthRequest } from '../../../platform/auth/auth-request';
 import { RequireScopes } from '../../../platform/auth/decorators';
 import { NoTransaction } from '../../../platform/database/transaction.interceptor';
+import { CoreError } from '../../../platform/errors/core-error';
 import { JoinResult, JoinService } from '../application/join.service';
+import { LinkReviewService } from '../application/link-review.service';
 import { SiblingsService } from '../application/siblings.service';
-import { AcceptSuggestionDto, JoinDto, JoinResultDto, SuggestionListDto } from './join.dto';
+import {
+  AcceptSuggestionDto,
+  JoinDto,
+  JoinRequestListDto,
+  JoinResultDto,
+  SuggestionListDto,
+} from './join.dto';
 
 @ApiTags('profiles')
 @ApiBearerAuth()
@@ -14,7 +22,28 @@ export class JoinController {
   constructor(
     private readonly joins: JoinService,
     private readonly siblings: SiblingsService,
+    private readonly reviews: LinkReviewService,
   ) {}
+
+  /** The account's own join requests, newest first: "your request reached your servant". */
+  @Get('join-requests')
+  @RequireScopes('profiles')
+  @ApiOkResponse({ type: JoinRequestListDto })
+  async myRequests(@Req() req: AuthRequest): Promise<JoinRequestListDto> {
+    const rows = await this.reviews.ofAccount(req.auth!.accountId);
+    return {
+      items: rows.map((r) => ({
+        id: r.id,
+        state: r.state,
+        source: r.source,
+        profile_id: r.state === 'approved' || r.state === 'provisional' ? r.profileId : null,
+        name: r.typedName,
+        created_at: r.createdAt.toISOString(),
+        decided_at: r.decidedAt?.toISOString() ?? null,
+      })),
+      next_cursor: null,
+    };
+  }
 
   /**
    * Links a child by the data the guardian types once: name, birth date and one phone. The
@@ -34,6 +63,7 @@ export class JoinController {
       choice: body.choice,
       invite: body.invite,
       role: body.role,
+      written: writtenOf(body),
     });
     return toJoinResultDto(result);
   }
@@ -64,6 +94,34 @@ export class JoinController {
   ): Promise<JoinResultDto> {
     return toJoinResultDto(await this.siblings.accept(req.auth!.accountId, id, body.op_id));
   }
+}
+
+/** gender and study_year make the join a written profile (S-080); one without the other: 422. */
+function writtenOf(body: JoinDto) {
+  if (body.gender === undefined && body.study_year === undefined) {
+    if (body.father_phone || body.mother_phone) {
+      throw new CoreError('validation_failed', "Parents' numbers come with a written profile", {
+        fields: [{ field: 'gender', problems: ['gender and study_year are required with them'] }],
+      });
+    }
+    return undefined;
+  }
+  if (body.gender === undefined || body.study_year === undefined) {
+    throw new CoreError('validation_failed', 'A written profile needs gender and study_year', {
+      fields: [
+        {
+          field: body.gender === undefined ? 'gender' : 'study_year',
+          problems: ['gender and study_year go together'],
+        },
+      ],
+    });
+  }
+  return {
+    gender: body.gender,
+    studyYear: body.study_year,
+    fatherPhone: body.father_phone,
+    motherPhone: body.mother_phone,
+  };
 }
 
 function toJoinResultDto(result: JoinResult): JoinResultDto {

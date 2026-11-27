@@ -21,6 +21,7 @@ when green; they are listed here so a person reads them afterwards.
 
 | PR | Story | Why |
 | --- | --- | --- |
+| local (design 1.6) | S-080 | Written join: profile_contact (numbers kept as written, RLS), new profiles with person_ref core:…, servant reach checked by the request's cohort |
 | local (design 1.5) | tree rules | The owner's tree (27 Nov 2026): progress keeps tree_stage_days; thirst worked out at each read from the instant; programs v5; medal conditions moved |
 | local (design 1.4) | S-009 | Release path: scripts/release.sh, core-infra compose/release/release.sh (migrations, switch, health, rollback) |
 | local (design 1.3) | item reminders | Item reminders by push (design 13, 26 Nov 2026): an hourly job across every profile of each church in system mode; ports OPEN_ITEMS and NOTIFICATION_TEXTS.reminderTimes |
@@ -114,3 +115,4 @@ when green; they are listed here so a person reads them afterwards.
 | S-077 | done | local | Script, seed, local results and query fixes done; the k6 run waits for the first staging release (#147) |
 | S-078 | done | local | Integrity report per church (#148); docs/restore.md: monthly drill on the production server (core-infra job), never on staging (design 16) |
 | S-079 | done | local | Webhook on client_app (#149); same sender, target per delivery |
+| S-080 | done | local | Written profile from the class link, servant accepts as new or as the suggested person (#161-166); design 1.6 |

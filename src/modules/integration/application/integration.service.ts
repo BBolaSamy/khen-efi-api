@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { PersonRecord, IdentityService } from '../../identity';
+import { PersonRecord, IdentityService, stageForStudyYear } from '../../identity';
 import { ProgramsService } from '../../programs';
 import { CohortRecord, Permission, SupervisionService } from '../../supervision';
 import { CoreError } from '../../../platform/errors/core-error';
-import { isNewer, stageForStudyYear } from '../domain/sync';
+import { isNewer } from '../domain/sync';
 import { PendingRepository } from '../infra/pending.repository';
 import { SyncStateRepository } from '../infra/sync-state.repository';
 

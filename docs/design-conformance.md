@@ -1,7 +1,7 @@
 # Design conformance
 
 How `core-api` maps to `docs/system-design.md`, section by section, and what keeps it that way.
-Checked against design version 1.5 on 27 November 2026. When the design changes, update this
+Checked against design version 1.6 on 27 November 2026. When the design changes, update this
 page in the same pull request as the code.
 
 ## Shape: a modular monolith (sections 3, 4, 5, 19)
@@ -40,7 +40,7 @@ Every module has `<name>.module.ts`, `index.ts`, `events.ts`, `api/`, `applicati
 
 | Module | Depends on | Tables in the design | Also owns (added by stories) |
 | --- | --- | --- | --- |
-| `identity` | nothing | `account`, `account_identity`, `device`, `profile`, `account_profile`, `link_request` | `session`, `refresh_token` (the Core session, 7), `person_phone` (phones as HMAC, 7), `claim_code` (servant's code, 7), `profile_unlock` (PIN, 7), `tenant` (the church, 17) |
+| `identity` | nothing | `account`, `account_identity`, `device`, `profile`, `account_profile`, `link_request` | `session`, `refresh_token` (the Core session, 7), `person_phone` (phones as HMAC, 7), `profile_contact` (numbers a person wrote, S-080), `claim_code` (servant's code, 7), `profile_unlock` (PIN, 7), `tenant` (the church, 17) |
 | `programs` | identity | `program`, `program_version`, `enrollment` | |
 | `notebook` | identity, programs, progress | `rule_version`, `day_log`, `mark_event`, `sacrament_event` | |
 | `progress` | programs | `progress`, `medal_def`, `medal_award` | |

@@ -18,6 +18,12 @@ const AT = '2026-11-21T09:00:00Z';
 const SUMMARY_KEYS = [
   'complete_days_30d',
   'complete_days_7d',
+  // Optional ways to reach the person (owner, 27 November 2026): never their writings.
+  'contact',
+  'contact.birth_date',
+  'contact.father_phone',
+  'contact.mother_phone',
+  'contact.phone',
   'last_communion',
   'last_confession',
   'level',
@@ -203,6 +209,8 @@ describe('S-057 a makhdoum summary and days, for a follower', () => {
       last_confession: null,
       last_communion: addDays(today, -2),
       needs_encouragement: false,
+      // Church Admin keeps only HMACs of numbers: none to show for a synced person.
+      contact: { birth_date: '2015-03-14', phone: null, father_phone: null, mother_phone: null },
     });
     expect(keyPaths(res.body).sort()).toEqual(SUMMARY_KEYS);
   });

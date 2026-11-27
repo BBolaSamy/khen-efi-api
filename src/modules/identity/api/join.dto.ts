@@ -1,5 +1,15 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsDateString, IsIn, IsOptional, IsString, IsUUID, Length } from 'class-validator';
+import {
+  IsDateString,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Length,
+  Max,
+  Min,
+} from 'class-validator';
 import { IsArabicName } from './arabic-name.validator';
 
 export class JoinDto {
@@ -49,6 +59,67 @@ export class JoinDto {
   @IsOptional()
   @IsIn(['guardian', 'self'])
   role?: 'guardian' | 'self';
+
+  @ApiPropertyOptional({
+    enum: ['male', 'female'],
+    description:
+      'A profile written from a class link (with invite and study_year): it waits for the class ' +
+      'servant, who links it to a suggested person or makes a new profile. Default role: self',
+  })
+  @IsOptional()
+  @IsIn(['male', 'female'])
+  gender?: 'male' | 'female';
+
+  @ApiPropertyOptional({
+    example: 8,
+    description: 'School year 1-18: 1-6 primary, 7-9 prep, 10-12 secondary, 13-18 university',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(18)
+  study_year?: number;
+
+  @ApiPropertyOptional({
+    example: '01112223344',
+    description: "Written profile: the father's mobile",
+  })
+  @IsOptional()
+  @IsString()
+  @Length(0, 20)
+  father_phone?: string;
+
+  @ApiPropertyOptional({
+    example: '01001234567',
+    description: "Written profile: the mother's mobile",
+  })
+  @IsOptional()
+  @IsString()
+  @Length(0, 20)
+  mother_phone?: string;
+}
+
+/** One of the account's own join requests: where it stands. */
+export class JoinRequestDto {
+  @ApiProperty() id!: string;
+  @ApiProperty({
+    enum: ['pending', 'provisional', 'approved', 'rejected'],
+    example: 'pending',
+    description:
+      'pending: waits for the servant. approved: open profile_id. rejected: ask your servant',
+  })
+  state!: string;
+  @ApiProperty({ enum: ['join', 'sibling', 'written'], example: 'written' }) source!: string;
+  @ApiProperty({ type: String, nullable: true, description: 'The profile, once approved' })
+  profile_id!: string | null;
+  @ApiProperty({ example: 'كاترين فادي لطيف' }) name!: string;
+  @ApiProperty() created_at!: string;
+  @ApiProperty({ type: String, nullable: true }) decided_at!: string | null;
+}
+
+export class JoinRequestListDto {
+  @ApiProperty({ type: [JoinRequestDto] }) items!: JoinRequestDto[];
+  @ApiProperty({ nullable: true, example: null }) next_cursor!: string | null;
 }
 
 export class JoinResultDto {
