@@ -1725,6 +1725,7 @@
             "name": "cursor",
             "required": false,
             "in": "query",
+            "description": "The next_cursor of the previous page; anything else is 422 validation_failed",
             "schema": {
               "type": "string"
             }
@@ -3355,6 +3356,7 @@
     },
     "/v1/leaderboard": {
       "get": {
+        "description": "The years of the people he follows, within his assignment's scope; person_ref only on their rows. Only people who have the leaderboard feature are on it; a year where none of the people he follows has it (the board switched off) is 403 feature_disabled.",
         "operationId": "ServantLeaderboard_read",
         "parameters": [
           {
@@ -3416,6 +3418,7 @@
             "bearer": []
           }
         ],
+        "summary": "A school year's board, for a servant or the priest",
         "tags": [
           "supervision"
         ]
@@ -3798,6 +3801,7 @@
     },
     "/v1/library/books": {
       "get": {
+        "description": "A library that is off (feature library) everywhere the servant serves, or in the whole church for the priest, is 403 feature_disabled: it is not shown to the servants either.",
         "operationId": "LibraryAdmin_list",
         "parameters": [],
         "responses": {
@@ -3837,6 +3841,7 @@
             "bearer": []
           }
         ],
+        "summary": "Every book with its counts, for a servant or the priest",
         "tags": [
           "library"
         ]
@@ -4933,11 +4938,12 @@
           "name": {
             "type": "string",
             "example": "مينا عادل فهيم",
-            "description": "The child's three or four names"
+            "description": "The child's three or four names. A written profile (gender and study_year) needs two to six words in Arabic letters, or 422 with field name"
           },
           "birth_date": {
             "type": "string",
-            "example": "2015-03-14"
+            "example": "2015-03-14",
+            "description": "A day that has passed (Cairo), from 1900-01-01; otherwise 422 with field birth_date"
           },
           "phone": {
             "type": "string",

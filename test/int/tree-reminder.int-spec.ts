@@ -73,16 +73,28 @@ describe('S-042 tree reminder', () => {
         })),
       });
     });
-    await app
-      .get(SystemWork)
-      .forTenant(DEV_TENANT_ID, () =>
-        app.get(NotebookService).rebuildProgress(DEV_TENANT_ID, profileId),
-      );
+    const rebuild = () =>
+      app
+        .get(SystemWork)
+        .forTenant(DEV_TENANT_ID, () =>
+          app.get(NotebookService).rebuildProgress(DEV_TENANT_ID, profileId),
+        );
+    await rebuild();
+    // Every day before today has closed, as after last night's close: the thirst counts.
+    await stored((tx) =>
+      tx.progress.update({
+        where: { profileId },
+        data: { closedThrough: dayToDate(addDays(today, -1)) },
+      }),
+    );
+    await rebuild();
     return { ...me, profileId };
   }
 
-  it('reminds a profile whose tree is at risk today, at 20:00, once a day', async () => {
-    const c = await child([2, 1]);
+  // The tree's last day (owner's tree rules of 27 November 2026, design sections 8 and 13): a
+  // seed lasts 7 days, so a last complete day 8 days ago makes today its last day.
+  it('reminds a profile whose tree is on its last day, at 20:00, once a day', async () => {
+    const c = await child([8]);
     await remindAt('20:00');
     const sent = await reminders(c.profileId);
     expect(sent).toHaveLength(1);
@@ -105,9 +117,16 @@ describe('S-042 tree reminder', () => {
     for (const c of [done, noTree, dead]) expect(await reminders(c.profileId)).toEqual([]);
   });
 
+  it('sends nothing to a tree that drank yesterday or is wilting, days before its last day', async () => {
+    const watered = await child([2, 1]);
+    const wilting = await child([4]);
+    await remindAt('20:00');
+    for (const c of [watered, wilting]) expect(await reminders(c.profileId)).toEqual([]);
+  });
+
   it('respects the preferences: off, or at another hour', async () => {
-    const off = await child([1]);
-    const later = await child([1]);
+    const off = await child([8]);
+    const later = await child([8]);
     const prefs = (c: { bearer: string; profileId: string }, item: object) =>
       http(app)
         .put(`/v1/profiles/${c.profileId}/notification-prefs`)

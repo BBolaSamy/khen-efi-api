@@ -64,11 +64,14 @@ export class ReconcileRepository {
     return new Map(rows.map((r) => [r.ref, r.updatedAt]));
   }
 
-  /** Refs the Core accepted that this run was never sent. */
+  /**
+   * Refs the Core holds live that this run was never sent. A record Church Admin deleted with
+   * deleted: true is not extra: Church Admin no longer holds it either.
+   */
   async extra(tenantId: string, kind: SyncKind, runId: string): Promise<string[]> {
     const rows = await this.db.client.$queryRaw<{ ref: string }[]>`
       SELECT s.ref FROM sync_state s
-       WHERE s.tenant_id = ${tenantId}::uuid AND s.kind = ${kind}
+       WHERE s.tenant_id = ${tenantId}::uuid AND s.kind = ${kind} AND NOT s.deleted
          AND NOT EXISTS (SELECT 1 FROM reconcile_seen r WHERE r.run_id = ${runId}::uuid AND r.ref = s.ref)
        ORDER BY s.ref`;
     return rows.map((r) => r.ref);

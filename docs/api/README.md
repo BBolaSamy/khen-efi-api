@@ -64,29 +64,37 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
 - **Account screen («بياناتي»):** `GET /v1/profiles/{id}/about`: `gender` (for the app's
   wording, كمّلت / كمّلتي), `study_year` and `next_study_year` with `moves_up_on` (the next
   Nayrouz: «هتطلع … في عيد النيروز»), `church`, `classes` and their `servants` by name
-  («خادمك»). Any of them may be null or empty: show what is there.
+  («خادمك»: only the servants whose assignment covers this person, as a boys' or girls'
+  servant of the class). Any of them may be null or empty: show what is there.
 - **Points and the board («النقط والترتيب»):** `GET /v1/profiles/{id}/leaderboard?period=year`
   (or `month`): everyone of the profile's school year who uses the app, highest first, each with
   `rank` (equal points share it), `name`, `points` and `parts` (where they come from), `me` on
   the profile's own row, and `rules` (what each thing is worth). No attendance yet. Church
   Admin: `GET /v1/leaderboard?study_year=&period=` gives the years of the people the servant
-  follows (`study_years`); their rows carry `person_ref`.
+  follows within his assignment's scope (`study_years`); their rows carry `person_ref`. Only
+  people who have the board (feature `leaderboard`) are on it; a board switched off for the
+  people he follows is **403 `feature_disabled`** there too.
 - **Edit requests («اطلب تعديل بياناتك»):** `POST /v1/profiles/{id}/edit-requests` with
   `changes` (any of `name`, `birth_date`, `gender`, `study_year`, `phone`, `father_phone`,
   `mother_phone`) and an optional `note`. Only what differs is kept; one request waits at a
   time (409). `GET` lists them with `state`; `approved` with `applied_in: church_admin` means
   Church Admin changes the record and the next sync shows it. `POST …/{request_id}/withdraw`
-  withdraws a waiting one. Church Admin: `GET /v1/cohorts/{id}/edit-requests`, then
-  `POST /v1/edit-requests/{id}/approve` or `/reject` (with an optional `reason`).
+  withdraws a waiting one. Church Admin: `GET /v1/cohorts/{id}/edit-requests` (the people the
+  servant follows, within his assignment's scope: a boys' servant does not see a girl's), then
+  `POST /v1/edit-requests/{id}/approve` or `/reject` (with an optional `reason`; 403 outside
+  his scope).
 - **Library («المكتبة»):** `GET /v1/profiles/{id}/library` lists the books for the profile's
   stage, newest first, each with `drive_url` (open it in the browser or Drive app), `fresh`
   («جديد»), and the profile's own `opened`, `page`, `finished`. Call
   `POST /v1/profiles/{id}/library/{book_id}/reading` with `op_id` when it opens the book (the
-  first call), and with `page` or `finished` when they change. The Core keeps no file.
+  first call), and with `page` or `finished` when they change. The Core keeps no file. Every
+  `op_id` is kept: an older one resent after a newer one answers its first result and changes
+  nothing.
   Church Admin: the priest adds with `POST /v1/library/books` (403 for a servant; with
   `notify`, the push says his `notify_text`, or a generic text) and removes
   with `DELETE /v1/library/books/{id}`; every servant lists them with `opened_count` and
-  `finished_count` at `GET /v1/library/books`.
+  `finished_count` at `GET /v1/library/books` (**403 `feature_disabled`** when the library is
+  off everywhere he serves, or in the whole church for the priest).
 - Every notebook call names the profile in the path: `/v1/profiles/{profile_id}/...`.
   A profile the account may not open answers **403 `forbidden`**.
 - `POST /v1/dev/profiles` (local and staging only) still creates a test profile linked to you,
@@ -96,6 +104,9 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
 
 1. **Join form:** the child's three or four names (Arabic letters only), birth date, and one
    phone (the child's, the father's or the mother's). `POST /v1/profiles/join` with an `op_id`.
+   A birth date that has not passed (or before 1900) is 422 with field `birth_date`. When
+   only one person matches the phone, the birth date and the names, a brother or sister who
+   shares the parents' number does not stop the link.
 2. Switch on `outcome`:
    - `linked`: open `profile_id` now (reload `GET /v1/profiles`). The class servant confirms
      later; if he rejects, the profile leaves the picker.
@@ -120,7 +131,8 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
    the servant's approval. It continues the person Church Admin holds when that is safe, or is
    a new profile on its school year's stage, in the class. `GET /v1/profiles/join-requests`
    lists the account's requests (`pending`, `approved` with `profile_id`, `rejected`). Half a profile (gender without study_year),
-   no class link, or a number that is not an Egyptian mobile: 422 with the field.
+   no class link, a name of fewer than two words (or more than six), or a number that is not
+   an Egyptian mobile: 422 with the field.
 7. **"I have a code":** a servant who is also a parent opens his servant notebook here with the
    code Church Admin shows him: `POST /v1/profiles/claim`. A wrong, used or expired code is 422.
 8. **Leave a profile:** `DELETE /v1/profiles/{id}/links/{account_id}` with your own
@@ -131,10 +143,13 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
 - `GET /v1/cohorts/{id}/link-requests`: what the guardian typed next to what Church Admin holds
   (`phone_matches`: whose number), the `tier`, `twin`, and `source` (`join`, `sibling` or
   `written`; a written profile opens at once, so it is not waiting here).
-  Only a servant assigned to the cohort (or the priest) may call it; others get 403.
-- `POST /v1/link-requests/{id}/approve` (send `person_ref` when `held` proposes several),
-  `.../reject` (removes a provisional link and deletes its marks), and
-  `POST /v1/cohorts/{id}/link-requests/approve-all` (every high-tier provisional link).
+  Only a servant assigned to the cohort (or the priest) may call it; others get 403. It lists
+  the requests of the people within his assignment's scope (boys, girls, study year).
+- `POST /v1/link-requests/{id}/approve` (send `person_ref` when `held` proposes several; the
+  person linked must be one he follows, or 403), `.../reject` (removes a provisional link and
+  deletes its marks, from the class list too), and
+  `POST /v1/cohorts/{id}/link-requests/approve-all` (every high-tier provisional link of the
+  people he follows).
 - `POST /v1/cohorts/{id}/invite`: a token for a class link or QR code (30 days).
 - `POST /v1/profiles/{id}/claim-code` on the servant's own profile: a code for 10 minutes.
 
@@ -145,8 +160,9 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
   (the servants of a service): the same summary and person screens work on them.
 - `GET /v1/cohorts/{id}/summary`: one row per member (`person_ref`, linked, marked today,
   complete days of the last 7, streak, level, `needs_encouragement`, `tree_thirst_state`
-  (`last_day`: «النهارده آخر يوم لشجرته») and `last_communion`). Join on `person_ref` with the
-  names Church Admin already has.
+  (`last_day`: «النهارده آخر يوم لشجرته») and `last_communion`). `marked_today` agrees with the
+  notebook: a mark taken back to 0 is not a mark. Join on `person_ref` with the names Church
+  Admin already has.
 - `GET /v1/people/{ref}/summary` and `.../days/{day}`: read-only, progress only. The summary's
   `contact` (birth date, numbers the person wrote) is optional: show what is there.
 - `GET /v1/people/{ref}/days?from=&to=` («آخر ٧ أيام») and `GET /v1/people/{ref}/medals`
@@ -156,7 +172,8 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
 - `GET` / `PUT /v1/people/{ref}/rule` (Rule screen; PUT needs `set_rule`), and
   `PUT /v1/people/{ref}/level`.
 - `POST /v1/cohorts/{id}/encourage`: named people or `all_needing`, your words or the
-  template. Unlinked people are reported back in `skipped`.
+  template. Unlinked people are reported back in `skipped`. The same `op_id` again answers
+  the first result, sends nothing and does not count against the 5 a day.
 - Every read of someone else's data is logged; the makhdoum sees his followers with
   `GET /v1/profiles/{id}/followers`.
 
@@ -257,7 +274,8 @@ Messages from the Core to Church Admin (`coreEvents`): `docs/church-admin-events
 
 - Make a new `op_id` (UUID) per mark and store it **with** the mark in the offline queue.
 - Send the queue in order when the connection returns, each with its **original** `op_id`. A
-  mark the server already has answers 200 with the first result; nothing is applied twice.
+  mark the server already has answers 200 with the first result, whatever the tree's thirst
+  was then; nothing is applied twice.
 - Today and yesterday are editable (yesterday for 24 hours after it ends); the day response
   says so in `editable`. An older day answers **409 `conflict`**: drop that mark from the
   queue and reload the day.
@@ -269,9 +287,13 @@ Messages from the Core to Church Admin (`coreEvents`): `docs/church-admin-events
 - A push carries `data.profile_id` (open the app on that profile), `data.kind` and
   `data.inbox_item_id`. Its title is the profile owner's first name.
 - Every notification is also in `GET .../inbox` (newest first, cursor paging), even when the
-  push never arrived. `POST .../inbox/{item}/read` marks it read.
+  push never arrived. `POST .../inbox/{item}/read` marks it read. Send back only the
+  `next_cursor` the inbox gave: anything else is 422 with field `cursor` (reload from the
+  first page). A profile no account opens yet gets no notifications, so a guardian who links
+  later does not find old reminders.
 - `GET` and `PUT .../notification-prefs`: each kind on or off; timed kinds have a Cairo hour
-  (`HH:00`). Server reminders: `tree_reminder` (default 20:00), and on Sunday
+  (`HH:00`). Server reminders: `tree_reminder` (default 20:00, only when the tree is on its
+  last day, `thirst.state: last_day`), and on Sunday
   `communion_reminder` and `confession_reminder` (default 12:00), `fast_reminder` (default
   07:00: «تذكيرات الصوم» on a Wednesday or Friday fast, the eve of each big fast with
   `data.fast`, and Lent's stations with `data.station`). `item_reminder` turns every item

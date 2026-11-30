@@ -3,7 +3,7 @@ import { IdentityService } from '../../identity';
 import { SystemWork } from '../../../platform/database/system-work';
 import { UnitOfWork } from '../../../platform/database/unit-of-work';
 import { CoreError } from '../../../platform/errors/core-error';
-import type { Grant, Permission } from '../domain/follow';
+import { type Action, type Grant, mayFollow, type Permission } from '../domain/follow';
 import { SupervisionRepository } from '../infra/supervision.repository';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -64,6 +64,41 @@ export class ServantAccess {
     const ids = new Set<string>();
     for (const g of grants) for (const id of g.cohortIds) ids.add(id);
     return { all: false, cohortIds: ids };
+  }
+
+  /**
+   * Of these profiles, the ones the servant follows (as a makhdoum) with this action: a member
+   * of a cohort he reaches, within his assignment's scope (boys, girls, study year), as the
+   * person routes decide (design section 9). `alsoIn` is a cohort each counts as a member of
+   * too (a request sent from a class link, before the membership is written).
+   */
+  async followed(
+    servant: Servant,
+    profileIds: string[],
+    action: Action = 'view',
+    alsoIn: string[] = [],
+  ): Promise<Set<string>> {
+    if (profileIds.length === 0) return new Set();
+    if (this.reach(servant, action).all) return new Set(profileIds);
+    const [facts, memberships] = await Promise.all([
+      this.identity.memberFacts(profileIds),
+      this.repo.membershipsOf(profileIds),
+    ]);
+    const byId = new Map(facts.map((f) => [f.profileId, f]));
+    return new Set(
+      profileIds.filter((id) =>
+        mayFollow(
+          servant.grants,
+          {
+            gender: byId.get(id)?.gender ?? null,
+            studyYear: byId.get(id)?.studyYear ?? null,
+            memberOf: [...(memberships.get(id) ?? []), ...alsoIn],
+            servesIn: [],
+          },
+          action,
+        ),
+      ),
+    );
   }
 
   /** The cohort and the cohorts under it, if the servant reaches it; 404 or 403 otherwise. */

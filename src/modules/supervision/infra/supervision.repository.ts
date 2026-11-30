@@ -168,6 +168,16 @@ export class SupervisionRepository {
     return rows.map((r) => r.profileId);
   }
 
+  /** Each membership in these cohorts: who, and in which cohort. */
+  async memberships(cohortIds: string[]): Promise<{ profileId: string; cohortId: string }[]> {
+    if (cohortIds.length === 0) return [];
+    return this.db.client.cohortMember.findMany({
+      where: { cohortId: { in: cohortIds } },
+      select: { profileId: true, cohortId: true },
+      orderBy: [{ cohortId: 'asc' }, { profileId: 'asc' }],
+    });
+  }
+
   /** Cohorts these profiles are members of. */
   async cohortsOf(profileIds: string[]): Promise<string[]> {
     const rows = await this.db.client.cohortMember.findMany({
@@ -228,6 +238,24 @@ export class SupervisionRepository {
       distinct: ['profileId'],
     });
     return rows.map((r) => r.profileId);
+  }
+
+  /** The cohort assignments on these cohorts, with their scope (boys, girls, study year). */
+  async assignmentsOn(cohortIds: string[]): Promise<SupervisionRow[]> {
+    if (cohortIds.length === 0) return [];
+    const rows = await this.db.client.supervision.findMany({
+      where: { scope: 'cohort', cohortId: { in: cohortIds } },
+      orderBy: { assignmentRef: 'asc' },
+    });
+    return rows.map((r) => ({
+      assignmentRef: r.assignmentRef,
+      profileId: r.profileId,
+      scope: r.scope as SupervisionRow['scope'],
+      cohortId: r.cohortId,
+      gender: r.gender as SupervisionRow['gender'],
+      studyYear: r.studyYear,
+      permissions: r.permissions as Permission[],
+    }));
   }
 
   /** For each profile, the cohorts it serves in (one query). */

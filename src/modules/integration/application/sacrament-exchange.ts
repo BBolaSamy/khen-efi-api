@@ -1,5 +1,5 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
-import { IdentityService } from '../../identity';
+import { CORE_REF_PREFIX, IdentityService } from '../../identity';
 import { SacramentRecorded, NotebookService } from '../../notebook';
 import { CoreError } from '../../../platform/errors/core-error';
 import { Outbox } from '../../../platform/outbox/outbox';
@@ -26,7 +26,9 @@ export class SacramentExchange implements OnModuleInit {
       async ({ tenantId, payload }) => {
         if (payload.source !== 'self' || !tenantId) return;
         const personRef = await this.identity.personRefOf(payload.profile_id);
-        if (!personRef) return; // not a Church Admin person (a development profile)
+        // Not a Church Admin person: a development profile, or one written in the app (core:),
+        // about which nothing is sent to Church Admin (design section 7).
+        if (!personRef || personRef.startsWith(CORE_REF_PREFIX)) return;
         await this.events.send(tenantId, 'sacrament.recorded', {
           person_ref: personRef,
           kind: payload.kind,

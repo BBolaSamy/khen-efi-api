@@ -17,7 +17,8 @@ const BATCH = 200;
  * «تذكيرات الصوم» (S-084): on a Wednesday or Friday fast, the eve of each big fast and the
  * stations of Great Lent, one push at the hour the profile chose (07:00 by default). The
  * Coptic calendar is calculated on the server (platform/time/coptic.ts). Every hour: nothing
- * to do on a day without a reminder; otherwise only the profiles whose hour it is.
+ * to do on a day without a reminder; otherwise only the profiles whose hour it is. A profile
+ * nobody opens is not reminded (assumption 193).
  */
 @Injectable()
 export class FastReminders {
@@ -49,8 +50,10 @@ export class FastReminders {
       for (;;) {
         const ids: string[] = await this.system.forTenant(tenantId, async () => {
           const page = await texts.enrolledProfileIds(after, BATCH);
+          const opened = await this.notifications.addressable(page);
           const chosen = await this.prefs.kindPrefs(page, 'fast_reminder');
           for (const profileId of page) {
+            if (!opened.has(profileId)) continue;
             const pref = chosen.get(profileId);
             if (pref && !pref.enabled) continue;
             if ((pref?.time ?? KINDS.fast_reminder.time) !== hour) continue;

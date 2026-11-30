@@ -1,5 +1,5 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
-import { IdentityService } from '../../identity';
+import { CORE_REF_PREFIX, IdentityService } from '../../identity';
 import { LevelUp, MedalAwarded } from '../../progress';
 import { ClientApps } from '../../../platform/auth/client-apps';
 import { Outbox } from '../../../platform/outbox/outbox';
@@ -44,7 +44,9 @@ export class ExternalEvents implements OnModuleInit {
     const targets = await this.clientApps.subscribedTo(type);
     if (targets.length === 0) return;
     const personRef = await this.identity.personRefOf(profileId);
-    if (!personRef) return; // not a Church Admin person (a development profile)
+    // Only people synced from Church Admin: not a development profile, nor one written in the
+    // app (core:), which no other project can know (church-admin-events.md).
+    if (!personRef || personRef.startsWith(CORE_REF_PREFIX)) return;
     for (const app of targets) {
       await this.events.send(
         tenantId,

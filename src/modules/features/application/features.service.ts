@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ProgramsService } from '../../programs';
 import { SupervisionService } from '../../supervision';
-import { featureOn, resolveFeatures, versionAtLeast } from '../domain/resolve';
+import { featureOn, onForServices, resolveFeatures, versionAtLeast } from '../domain/resolve';
 import { FeatureRepository } from '../infra/feature.repository';
 import type { FeatureGate } from '../../../platform/ports/feature-gate';
 
@@ -45,6 +45,19 @@ export class FeaturesService implements FeatureGate {
         }),
       ]),
     );
+  }
+
+  /** A Church Admin screen of the feature: on for some place in these services (null: any). */
+  async isOnForServices(
+    tenantId: string,
+    key: string,
+    serviceIds: string[] | null,
+  ): Promise<boolean> {
+    const [rules, stages] = await Promise.all([
+      this.repo.rules([tenantId]),
+      this.programs.stages(),
+    ]);
+    return onForServices(key, rules.get(tenantId) ?? [], stages, serviceIds);
   }
 
   /** One feature for one profile: the guard's question, without reading the catalog. */

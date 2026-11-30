@@ -1,5 +1,10 @@
 import { addDays } from '../../../platform/time/day';
-import { completeDaysIn, needsEncouragement, SummaryDay } from './encouragement';
+import {
+  completeDaysIn,
+  needsEncouragement,
+  pastSacramentPeriod,
+  SummaryDay,
+} from './encouragement';
 
 const TODAY = '2026-11-21';
 const day = (back: number, over: Partial<SummaryDay> = {}): SummaryDay => ({
@@ -45,5 +50,23 @@ describe('needsEncouragement', () => {
 
   it('counts complete days in the last 7 only', () => {
     expect(completeDaysIn([...week(), day(7), day(10)], TODAY)).toBe(7);
+  });
+});
+
+describe('past 30 days without communion or confession (the servant digest)', () => {
+  const last = (communion: number | null, confession: number | null) => ({
+    communion: communion === null ? null : addDays(TODAY, -communion),
+    confession: confession === null ? null : addDays(TODAY, -confession),
+  });
+
+  it('counts a communion or a confession more than 30 days old', () => {
+    expect(pastSacramentPeriod(last(31, 2), TODAY)).toBe(true);
+    expect(pastSacramentPeriod(last(2, 31), TODAY)).toBe(true);
+    expect(pastSacramentPeriod(last(30, 30), TODAY)).toBe(false);
+  });
+
+  it('does not count a person with no date recorded', () => {
+    expect(pastSacramentPeriod(last(null, null), TODAY)).toBe(false);
+    expect(pastSacramentPeriod(last(null, 40), TODAY)).toBe(true);
   });
 });

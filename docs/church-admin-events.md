@@ -61,7 +61,8 @@ function verified(req, secret) {
 ### `sacrament.recorded`
 
 A makhdoum or servant recorded a confession or communion in the app (dates that came from
-Church Admin are never sent back).
+Church Admin are never sent back). Only for a person you hold: nothing is sent about a profile
+written in the app (`core:…`).
 
 ```json
 { "person_ref": "5512", "kind": "confession", "date": "2026-11-20" }
@@ -73,8 +74,9 @@ The existing weekly confession reminder then covers it.
 ### `person.linked` and `person.unlinked`
 
 The makhdoum activated the app: a guardian (or the makhdoum himself) linked an account to this
-person's profile (design section 12, Part A step 6). `person.unlinked` follows when a servant
-rejects the only link of the profile, so the person is no longer activated.
+person's profile (design section 12, Part A step 6). `person.unlinked` follows when no
+account opens the profile any more, so the person is no longer activated: a servant rejected
+its only link, or the profile's data was deleted from the app (every link goes).
 
 ```json
 { "person_ref": "5512" }
@@ -117,6 +119,10 @@ A notification for servants or the priest in the Church Admin app.
 }
 ```
 
+The Sunday digest (`coreFollowUp`) has `params.count` (people who need encouragement) and,
+when some are, `params.sacraments_count`: the people he follows whose last communion or last
+confession is more than 30 days old (design section 8). It is sent when either is above 0.
+
 - `recipients` has `uids` (Firebase uids) or `permission` (a permission name such as
   `follow_servants`, meaning every user who holds it); send to their tokens in
   `users_fcm_tokens`.
@@ -142,4 +148,4 @@ in `client_app` (no code change). Types offered today, with all their data:
 | `medal.awarded` | `{ "person_ref": "5512", "medal_key": "streak_7", "awarded_on": "2026-11-21" }` |
 
 Nothing else personal is sent: no name, no marks. Only people synced from Church Admin
-(with a `person_ref`) produce these events.
+(with a `person_ref`) produce these events; a profile written in the app (`core:…`) does not.

@@ -44,10 +44,10 @@ Every module has `<name>.module.ts`, `index.ts`, `events.ts`, `api/`, `applicati
 | `programs` | identity | `program`, `program_version`, `enrollment` | |
 | `notebook` | identity, programs, progress | `rule_version`, `day_log`, `mark_event`, `sacrament_event` | |
 | `progress` | programs | `progress`, `medal_def`, `medal_award` | |
-| `supervision` | identity, progress | `cohort`, `cohort_member`, `supervision`, `daily_summary`, `access_log` | |
+| `supervision` | identity, progress | `cohort`, `cohort_member`, `supervision`, `daily_summary`, `access_log` | `encouragement_op` (each encouragement's op_id and first answer, QA 30 November 2026) |
 | `notifications` | identity | `notification_pref`, `inbox_item` | |
 | `features` | programs, supervision | `feature`, `feature_setting`, `feature_change_log` | `feature_default` (reference data), `church_setting` (general settings, 10) |
-| `library` | identity, programs, supervision | `library_book`, `library_reading` (added with the module, owner 27 November 2026) | |
+| `library` | identity, programs, supervision | `library_book`, `library_reading` (added with the module, owner 27 November 2026) | `library_reading_op` (each reading write's op_id and first answer, QA 30 November 2026) |
 | `integration` | all of the above | `sync_state`, `webhook_delivery` | `webhook_attempt` (each attempt, 12), `pending_record` (held until the person arrives, 12), `reconcile_run`, `reconcile_seen` (nightly reconciliation, 12) |
 | `platform` (not a module) | none | `client_app`, `outbox` | |
 
@@ -65,9 +65,9 @@ forbids.
 | --- | --- | --- |
 | `auth/profile-access` (`PROFILE_ACCESS`) | identity | the auth guard |
 | `auth/admin-access` (`ADMIN_ACCESS`) | identity | platform's integrity report, features |
-| `ports/feature-gate` (`FEATURE_GATE`) | features | identity (the picker), notifications (section 10) |
+| `ports/feature-gate` (`FEATURE_GATE`) | features | identity (the picker), notifications, supervision (a servant's person routes and board), library (the servants' list): section 10 |
 | `ports/church-settings` (`CHURCH_SETTINGS`) | features | identity (minimum study year, 7) |
-| `ports/notebook-reader`, `ports/notebook-rules` | notebook | supervision (follower reads, set rule, 9; the points of the board, S-086) |
+| `ports/notebook-reader`, `ports/notebook-rules` | notebook | supervision (follower reads, set rule, 9; the points of the board, S-086; "marked" after a mark taken back, and the digest's sacrament dates) |
 | `ports/library-reader` (`LIBRARY_READER`) | library | supervision (finished books on the points board, S-086) |
 | `ports/notebook-stats` (`NOTEBOOK_STATS`) | notebook | platform's integrity report (16) |
 | `ports/notification-texts` (`NOTIFICATION_TEXTS`) | programs | notifications (texts and default item reminder times are stage data, 13 and 14; the enrolled profiles, for the fasting reminders) |
@@ -78,15 +78,15 @@ forbids.
 
 | Module | Emits (design) | Also emits | Listens to |
 | --- | --- | --- | --- |
-| identity | `profile.linked` | `link.requested`, `link.rejected`, `profile.joined_class`, `edit.requested`, `edit.decided` | |
+| identity | `profile.linked` | `link.requested`, `link.rejected`, `profile.joined_class`, `edit.requested`, `edit.decided`, `profile.unlinked` (the data was deleted) | |
 | programs | `enrollment.changed` | `notification.requested` (a reminder written from the stage's texts) | |
-| notebook | `day.marked`, `sacrament.recorded` | | `enrollment.changed`, `link.rejected` |
+| notebook | `day.marked`, `sacrament.recorded` | `days.forgotten` (a rejected link's days were deleted) | `enrollment.changed`, `link.rejected` |
 | progress | `day.closed`, `level.up`, `medal.awarded` | | `day.marked`, `day.closed` (medals) |
-| supervision | none | `encouragement.requested` | `day.marked`, `day.closed` (summaries) |
+| supervision | none | `encouragement.requested` | `day.marked`, `day.closed`, `days.forgotten` (summaries) |
 | notifications | none | `notification.push` (the push after the inbox commit) | `level.up`, `medal.awarded`, `profile.linked`, `encouragement.requested`, `notification.requested`, `edit.decided` |
 | features | `feature.changed` | | |
 | library | `library.book_added` | | `library.book_added` (asks programs for a notification to each reader) |
-| integration | none | | `sacrament.recorded`, `profile.linked`, `link.rejected`, `link.requested`, `edit.requested`, `edit.decided`, `level.up`, `medal.awarded`, `notification.push` |
+| integration | none | | `sacrament.recorded`, `profile.linked`, `link.rejected`, `profile.unlinked`, `link.requested`, `edit.requested`, `edit.decided`, `level.up`, `medal.awarded`, `notification.push` |
 
 A listener in a module that may not import the emitter declares the event's type string and
 the fields it reads locally (the "notice" pattern); the type string is the contract.

@@ -7,9 +7,10 @@ import { CoreError } from '../../../platform/errors/core-error';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { RateLimiter } from '../../../platform/rate-limit/rate-limiter';
 import { CHURCH_SETTINGS, ChurchSettingsReader } from '../../../platform/ports/church-settings';
-import { type Day, dateToDay, dayToDate } from '../../../platform/time/day';
+import { type Day, cairoToday, dateToDay, dayToDate } from '../../../platform/time/day';
 import { LinkRequested, ProfileLinked } from '../events';
 import { decideJoin, writtenOpensExisting } from '../domain/join';
+import { FULL_NAME_PROBLEM, isFullName, isPastDay, PAST_DAY_PROBLEM } from '../domain/form-fields';
 import { normalizePhone } from '../domain/normalize';
 import { evaluate, evaluateInCohort } from '../domain/matching';
 import { matchWithTwins } from '../domain/twins';
@@ -97,6 +98,12 @@ export class JoinService {
     if (!phoneHash) {
       throw new CoreError('validation_failed', 'Not a mobile number', {
         fields: [{ field: 'phone', problems: ['phone must be an Egyptian mobile number'] }],
+      });
+    }
+    // A birth date that has not come is impossible on any join, as on the edit form.
+    if (!isPastDay(entry.birthDate, cairoToday(now))) {
+      throw new CoreError('validation_failed', 'Not a birth date', {
+        fields: [{ field: 'birth_date', problems: [PAST_DAY_PROBLEM] }],
       });
     }
     const written = entry.written ? this.writtenOf(entry, invite) : null;
@@ -234,6 +241,8 @@ export class JoinService {
       });
     }
     const problems: { field: string; problems: string[] }[] = [];
+    // No Church Admin record will correct it: the full name is taken at the form.
+    if (!isFullName(entry.name)) problems.push({ field: 'name', problems: [FULL_NAME_PROBLEM] });
     const number = (field: string, raw: string | undefined): string | null => {
       if (raw === undefined || raw.trim() === '') return null;
       const normalized = normalizePhone(raw);
@@ -245,7 +254,9 @@ export class JoinService {
     const fatherPhone = number('father_phone', w.fatherPhone);
     const motherPhone = number('mother_phone', w.motherPhone);
     if (problems.length > 0 || !phone) {
-      throw new CoreError('validation_failed', 'Not a mobile number', { fields: problems });
+      throw new CoreError('validation_failed', 'The written profile is not valid', {
+        fields: problems,
+      });
     }
     return {
       cohortId: invite.cohortId,

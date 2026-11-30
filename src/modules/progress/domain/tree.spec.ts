@@ -152,6 +152,48 @@ describe('the thirst: fifteen levels by the hour', () => {
     expect(thirstyAt(50, 96)).toMatchObject({ state: 'dead', level: 15 });
   });
 
+  describe('when Egypt changes the clock, the thirst still keeps to midnights', () => {
+    /** A seed (7 days) whose last complete day is `last`, closed through `closedThrough`. */
+    const seed = (last: string, missedInRow: number): TreeState => ({
+      ...NO_TREE,
+      plantedOn: last,
+      stage: 1,
+      completeDays: 1,
+      stageDays: 1,
+      run: 1,
+      lastCompleteDay: last,
+      missedInRow,
+      treesPlanted: 1,
+    });
+
+    it('a 25-hour day in October: its last day lasts until the midnight that ends it', () => {
+      // Missed 25 October 2027; 28 October has 25 hours (summer time ends).
+      const s = seed('2027-10-24', 7);
+      const at = (iso: string) => thirstOf(s, '2027-10-31', new Date(iso), config);
+      expect(at('2027-10-31T21:30:00Z').state).toBe('wilting'); // 23:30 on 31 October
+      expect(at('2027-10-31T22:00:00Z').state).toBe('last_day'); // 00:00 on 1 November
+      expect(at('2027-11-01T21:30:00Z')).toMatchObject({
+        state: 'last_day', // 23:30 on 1 November
+        level: 14,
+        since: cairoDayStart('2027-10-26'),
+        diesAt: cairoDayStart('2027-11-02'),
+      });
+      expect(at('2027-11-01T22:00:00Z')).toMatchObject({ state: 'dead', level: 15 });
+    });
+
+    it('a 23-hour day in April: it dies at the midnight, not an hour into the next day', () => {
+      // Missed 26 April 2027; 30 April has 23 hours (summer time starts).
+      const s = seed('2027-04-25', 7);
+      const at = (iso: string) => thirstOf(s, '2027-05-02', new Date(iso), config);
+      expect(at('2027-05-02T21:00:00Z').state).toBe('last_day'); // 00:00 on 3 May
+      expect(at('2027-05-03T20:59:00Z').state).toBe('last_day');
+      expect(at('2027-05-03T21:00:00Z')).toMatchObject({
+        state: 'dead', // 00:00 on 4 May
+        diesAt: cairoDayStart('2027-05-04'),
+      });
+    });
+  });
+
   it('is watered again the moment a day is complete, whatever the level', () => {
     let s = missing(grown(3), 3, 4);
     s = onCompleteDay(s, day(7), config);

@@ -17,6 +17,7 @@ export {
   LinkRequested,
   ProfileJoinedClass,
   ProfileLinked,
+  ProfileUnlinked,
 } from './events';
 export type { EditRequestView } from './application/edit-requests.service';
 export type { EditValues } from './domain/edit-request';

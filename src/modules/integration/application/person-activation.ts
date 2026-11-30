@@ -5,6 +5,7 @@ import {
   IdentityService,
   LinkRejected,
   ProfileLinked,
+  ProfileUnlinked,
 } from '../../identity';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { CoreEventsService } from './core-events.service';
@@ -12,7 +13,8 @@ import { CoreEventsService } from './core-events.service';
 /**
  * integration listens to profile.linked and tells Church Admin (design section 5, "Who
  * listens to what"; section 12, Part A step 6: `coreEvents` marks the person "activated").
- * When a servant rejects the only link of a profile, the person is no longer activated.
+ * When a servant rejects the only link of a profile, or the profile's data is deleted (every
+ * link goes), the person is no longer activated.
  * Only the person_ref travels: no name, no account. A profile written in the app (S-080,
  * person_ref `core:…`) has no Church Admin record, so nothing is sent for it. An approved
  * edit request of a Church Admin person is sent as `person.update_requested` (S-083).
@@ -33,14 +35,16 @@ export class PersonActivation implements OnModuleInit {
     });
 
     this.outbox.on(LinkRejected, 'integration.person-unlinked', async ({ tenantId, payload }) => {
-      if (!tenantId) return;
-      const personRef = await this.identity.personRefOf(payload.profile_id);
-      // Not a Church Admin person: a development profile or one written in the app.
-      if (!personRef || personRef.startsWith(CORE_REF_PREFIX)) return;
-      const [facts] = await this.identity.memberFacts([payload.profile_id]);
-      if (facts?.linked) return; // another account still opens the profile
-      await this.events.send(tenantId, 'person.unlinked', { person_ref: personRef });
+      await this.unlinked(tenantId, payload.profile_id);
     });
+    // Deleting the profile's data removes every link (S-075): no longer activated either.
+    this.outbox.on(
+      ProfileUnlinked,
+      'integration.person-unlinked-data',
+      async ({ tenantId, payload }) => {
+        await this.unlinked(tenantId, payload.profile_id);
+      },
+    );
 
     // S-083: an approved edit of a Church Admin person is Church Admin's to make; its sync
     // then brings the change back. The values travel because Church Admin owns them.
@@ -54,5 +58,16 @@ export class PersonActivation implements OnModuleInit {
         changes: approved.changes,
       });
     });
+  }
+
+  /** person.unlinked when no account opens the profile any more. */
+  private async unlinked(tenantId: string | null, profileId: string): Promise<void> {
+    if (!tenantId) return;
+    const personRef = await this.identity.personRefOf(profileId);
+    // Not a Church Admin person: a development profile or one written in the app.
+    if (!personRef || personRef.startsWith(CORE_REF_PREFIX)) return;
+    const [facts] = await this.identity.memberFacts([profileId]);
+    if (facts?.linked) return; // another account still opens the profile
+    await this.events.send(tenantId, 'person.unlinked', { person_ref: personRef });
   }
 }

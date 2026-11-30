@@ -70,6 +70,8 @@ export interface NotebookReader {
   pointsBetween(profileIds: string[], from: string, to: string): Promise<Map<string, DayPoints>>;
   /** The latest communion of several profiles, in one query (a class list). */
   lastCommunions(profileIds: string[]): Promise<Map<string, string>>;
+  /** The latest confession of several profiles, in one query (the servant's digest). */
+  lastConfessions(profileIds: string[]): Promise<Map<string, string>>;
   /** The latest confession and communion dates, from any source. */
   lastSacraments(
     profileId: string,

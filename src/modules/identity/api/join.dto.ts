@@ -17,13 +17,22 @@ export class JoinDto {
   @IsUUID()
   op_id!: string;
 
-  @ApiProperty({ example: 'مينا عادل فهيم', description: "The child's three or four names" })
+  @ApiProperty({
+    example: 'مينا عادل فهيم',
+    description:
+      "The child's three or four names. A written profile (gender and study_year) needs two to " +
+      'six words in Arabic letters, or 422 with field name',
+  })
   @IsString()
   @Length(3, 120)
   @IsArabicName()
   name!: string;
 
-  @ApiProperty({ example: '2015-03-14' })
+  @ApiProperty({
+    example: '2015-03-14',
+    description:
+      'A day that has passed (Cairo), from 1900-01-01; otherwise 422 with field birth_date',
+  })
   @IsDateString({ strict: true })
   @Length(10, 10)
   birth_date!: string;

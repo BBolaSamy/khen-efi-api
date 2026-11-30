@@ -16,11 +16,21 @@ export class SyncStateRepository {
     return row?.updatedAt ?? null;
   }
 
-  async accept(tenantId: string, kind: SyncKind, ref: string, updatedAt: Date): Promise<void> {
+  /**
+   * Accepts a record's version. A deletion (deleted: true) keeps its row, so an older PUT is
+   * still refused, and remembers it was a deletion; a newer live version clears that.
+   */
+  async accept(
+    tenantId: string,
+    kind: SyncKind,
+    ref: string,
+    updatedAt: Date,
+    deleted = false,
+  ): Promise<void> {
     await this.db.client.syncState.upsert({
       where: { tenantId_kind_ref: { tenantId, kind, ref } },
-      update: { updatedAt, receivedAt: new Date() },
-      create: { tenantId, kind, ref, updatedAt },
+      update: { updatedAt, receivedAt: new Date(), deleted },
+      create: { tenantId, kind, ref, updatedAt, deleted },
     });
   }
 }
