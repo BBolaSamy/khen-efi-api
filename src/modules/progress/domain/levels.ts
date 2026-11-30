@@ -15,6 +15,20 @@ export interface LevelPosition {
 }
 
 /** The next position when the current part is full; null when not yet, or at the top. */
+/**
+ * The day the current part became full: its `daysPerPart`-th complete day since the part began,
+ * or null. A late mark can make a day the close already passed that day (S-088, owner 30
+ * November 2026): the part then moves as if the mark had come on time.
+ */
+export function partFullOn(
+  completeDays: string[],
+  levelSince: string,
+  daysPerPart: number,
+): string | null {
+  const inPart = completeDays.filter((d) => d >= levelSince).sort();
+  return inPart[daysPerPart - 1] ?? null;
+}
+
 export function promotion(
   position: LevelPosition,
   partCompleteDays: number,

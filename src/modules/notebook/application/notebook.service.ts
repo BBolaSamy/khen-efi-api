@@ -387,7 +387,11 @@ export class NotebookService {
       longestStreak: progress.longestStreak,
       level: enrollment.level,
       part: enrollment.part,
-      completeDays: progress.partCompleteDays,
+      // A full part waits for the night's close to move on: never more than the part needs (S-088).
+      completeDays: Math.min(
+        progress.partCompleteDays,
+        enrollment.version.definition.levels.days_per_part,
+      ),
       daysNeeded: enrollment.version.definition.levels.days_per_part,
       streakMilestone: progress.milestone,
       tree: progress.tree,

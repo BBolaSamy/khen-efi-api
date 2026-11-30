@@ -3,7 +3,7 @@ import { CoreError } from '../../../platform/errors/core-error';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { addDays, cairoToday, dateToDay, Day, dayToDate } from '../../../platform/time/day';
 import { ProgramsService } from '../../programs';
-import { LevelConfig, LevelPosition, promotion } from '../domain/levels';
+import { LevelConfig, LevelPosition, partFullOn, promotion } from '../domain/levels';
 import { DayClosed, LevelUp } from '../events';
 import { EMPTY_PROGRESS, ProgressState } from '../domain/progress-state';
 import {
@@ -443,13 +443,28 @@ export class ProgressService {
   ): Promise<{ position: LevelPosition; partCompleteDays: number } | null> {
     const enrollment = await this.programs.currentEnrollment(profileId);
     const levelSince = dateToDay(enrollment.levelSince);
-    const completeAfter = later.filter(
-      (f) => f.complete && f.day > closedDay && f.day >= levelSince,
-    ).length;
     const from = { level: enrollment.level, part: enrollment.part };
-    const next = promotion(from, state.partCompleteDays - completeAfter, levels);
+    let next: LevelPosition | null;
+    let since: Day;
+    let completeAfter: number;
+    const known = later.filter((f) => f.complete).map((f) => f.day);
+    const fullOn = known.length > 0 ? partFullOn(known, levelSince, levels.days_per_part) : null;
+    if (fullOn !== null) {
+      // With the days known: the part moves from the day after the one that filled it, even
+      // when a late mark filled a day already closed, and the complete days after it are the
+      // new part's (S-088). On time, that day is `closedDay` itself.
+      if (fullOn > closedDay) return null;
+      next = promotion(from, levels.days_per_part, levels);
+      since = addDays(fullOn, 1);
+      completeAfter = known.filter((d) => d > fullOn && d >= levelSince).length;
+    } else {
+      completeAfter = later.filter(
+        (f) => f.complete && f.day > closedDay && f.day >= levelSince,
+      ).length;
+      next = promotion(from, state.partCompleteDays - completeAfter, levels);
+      since = addDays(closedDay, 1);
+    }
     if (!next) return null;
-    const since = addDays(closedDay, 1);
     await this.programs.setLevel(profileId, next.level, next.part, dayToDate(since));
     await this.outbox.publish(LevelUp, {
       profile_id: profileId,

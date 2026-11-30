@@ -48,7 +48,7 @@ each finding was not an issue, and the proven ones were fixed. The tests stay as
 Built afterwards as S-087 (owner, 30 November 2026): account deletion (A-M2), the upcoming
 rule (A3, A-M4), the person's facts and photo (A-M3), sacrament dates waiting for their person
 (C20); sign-out (A-M1) and the bell's counter (A-M5) too. The owner answered C2 (counts keep
-deleted records) and A-M6 (guardian flows are not a priority). A4 is still open.
+deleted records) and A-M6 (guardian flows are not a priority). A4 was answered too (as if on time) and built as S-088.
 
 | # | What | Proposal |
 | --- | --- | --- |
@@ -109,7 +109,7 @@ deleted records) and A-M6 (guardian flows are not a priority). A4 is still open.
 | progress | A complete day on the tree's last day saves it at any thirst level; it grows at the next close | works | qa-makhdoum-3 |
 | progress | The week Egypt leaves summer time: the tree dies at a midnight and its last day lasts until then | fixed | Reads dead at 23:00 on its last day, dies_at 23:00. A7 |
 | progress | Levels: part moves at the close of the 120th complete day (not at the mark), complete_days restarts at 0; part 3, then level 2 after 360; level_up notifications 1-2, 1-3, 2-1; level_2 medal dated that day | works | qa-makhdoum-3 |
-| progress | The 120th complete day marked late in the grace window moves the part as if on time | for the owner | The next day's complete day is lost: completeDays 0 instead of 1. A4 |
+| progress | The 120th complete day marked late in the grace window moves the part as if on time | fixed (S-088) | The next day's complete day is lost: completeDays 0 instead of 1. A4 |
 | medals | Earned medals dated the day that earned them (streak_7, complete_10, tree_seedling at the close, streak_30); locked progress values (complete_50 30/50, streak_100 30/100, tree_big 9/16, fruit_1 9/21, level_2 1/2); never taken back after the tree died | works | qa-makhdoum-3 |
 | medals | Medal notifications after the outbox: one per day; two medals of one day are one inbox item with the group text and one push | works | qa-makhdoum-3, qa-makhdoum-4 |
 | sacraments | Communion within 90 days (90 ok, 91 and tomorrow 422), confession today only; last dates; the day, streak and tree unchanged | works | qa-makhdoum-3 |

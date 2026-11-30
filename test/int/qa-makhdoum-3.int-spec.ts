@@ -412,7 +412,7 @@ describe('QA makhdoum app: weeks and months of use', () => {
     expect(m.earned.find((e) => e.key === 'level_2')?.awarded_on).toBe(day(359));
   });
 
-  it("the 120th complete day moves the part at the close (the late case is the owner's question)", async () => {
+  it('the 120th complete day moves the part at the close, marked late or on time alike', async () => {
     // Two brothers with the same 119 complete days. Day 119 is the 120th complete day: Mina
     // marks it that evening, Bishoy the next morning (no network the night before).
     const s = '2025-01-06';
@@ -483,12 +483,16 @@ describe('QA makhdoum app: weeks and months of use', () => {
     }
     await complete(p, day(120));
     await complete(b, day(120));
+    // Before the close, the late part shows full, never more than it needs.
+    expect(await progressAt(b, at(day(120), 21))).toMatchObject({ part: 1, completeDays: 120 });
     await midnight(day(120));
 
     const onTime = await progressAt(p, at(day(121), 9));
     expect(onTime).toMatchObject({ level: 1, part: 2, completeDays: 1 });
-    // Bishoy's step (the late 120th day promoting as if on time) waits for the owner:
-    // assumption 45 (owner) promotes only at the nightly close, from the next day with 0.
+    // Bishoy's 120th day came late: the part moves as if it had come on time (owner, 30
+    // November 2026, S-088), so his next complete day is the new part's first.
+    const late = await progressAt(b, at(day(121), 9));
+    expect(late).toMatchObject({ level: 1, part: 2, completeDays: 1 });
   });
 
   it('confession and communion: dates only, they never touch the day, the streak or the tree', async () => {
