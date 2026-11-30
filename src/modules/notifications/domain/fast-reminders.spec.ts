@@ -13,13 +13,31 @@ describe('the fasting reminder of a day', () => {
     expect(fastReminderOn('2026-01-17')).toBeNull();
   });
 
-  it('then Palm Sunday, Covenant Thursday and Easter, then Wednesday and Friday', () => {
+  it('then the stations of the Great Fast, then Wednesday and Friday', () => {
     expect(fastReminderOn('2026-04-05')).toEqual({
       template: 'fast_station',
       params: { station: 'أحد الشعانين' },
       data: { station: 'palmSunday' },
     });
     expect(fastReminderOn('2026-04-09')?.data).toEqual({ station: 'covenantThursday' });
+    expect(fastReminderOn('2026-04-10')).toEqual({
+      template: 'fast_station',
+      params: { station: 'الجمعة العظيمة' },
+      data: { station: 'goodFriday' },
+    });
+    // The Sundays of the Great Fast of 2026: from 22 February to Palm Sunday.
+    expect(
+      ['2026-02-22', '2026-03-01', '2026-03-08', '2026-03-15', '2026-03-22', '2026-03-29'].map(
+        (d) => fastReminderOn(d)?.params,
+      ),
+    ).toEqual([
+      { station: 'أحد الكنوز' },
+      { station: 'أحد التجربة' },
+      { station: 'أحد الابن الضال' },
+      { station: 'أحد السامرية' },
+      { station: 'أحد المخلع' },
+      { station: 'أحد المولود أعمى' },
+    ]);
     expect(fastReminderOn('2026-04-12')?.data).toEqual({ station: 'easter' });
     expect(fastReminderOn('2026-10-02')?.template).toBe('fast_weekly');
     expect(fastReminderOn('2026-10-01')).toBeNull();

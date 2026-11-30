@@ -319,8 +319,10 @@ Messages from the Core to Church Admin (`coreEvents`): `docs/church-admin-events
   `communion_reminder` and `confession_reminder` (default 12:00), `fast_reminder` (default
   07:00: «تذكيرات الصوم» on a Wednesday or Friday fast, the eve of each season fast with
   `data.fast` (E3traf's keys: `Epiphany`, `Jonah`, `Lent`, `Apostles`, `SaintMaryFast`,
-  `Christmas`), and Palm Sunday, Covenant Thursday and Easter with `data.station`
-  (`palmSunday`, `covenantThursday`, `easter`)). `item_reminder` turns every item
+  `Christmas`), and the stations of the Great Fast with `data.station` (its Sundays
+  `kanuzSunday`, `temptationSunday`, `prodigalSonSunday`, `samaritanSunday`,
+  `paralyticSunday`, `blindManSunday`, then `palmSunday`, `covenantThursday`, `goodFriday`,
+  `easter`)). `item_reminder` turns every item
   reminder on or off at once. Other kinds: `library` (a new book), `edit_request` (the
   servant's decision).
 - **Every reminder is a push; schedule nothing on the phone** (design section 13). Each item of

@@ -403,15 +403,18 @@ describe('QA makhdoum app: notifications', () => {
     ]);
     expect(await fastOn('2027-02-24')).toEqual([]); // inside Jonah's fast
     expect(await fastOn('2027-03-07')).toEqual([expect.objectContaining({ fast: 'Lent' })]);
-    // A Sunday of Lent is not a station: E3traf names Palm Sunday, Covenant Thursday, Easter.
-    expect(await fastOn('2027-03-14')).toEqual([]);
+    expect(await fastOn('2027-03-14')).toEqual([
+      expect.objectContaining({ station: 'kanuzSunday' }),
+    ]);
     expect(await fastOn('2027-04-25')).toEqual([
       expect.objectContaining({ station: 'palmSunday' }),
     ]);
     expect(await fastOn('2027-04-29')).toEqual([
       expect.objectContaining({ station: 'covenantThursday' }),
     ]);
-    expect(await fastOn('2027-04-30')).toEqual([]); // inside the Great Fast, not named by E3traf
+    expect(await fastOn('2027-04-30')).toEqual([
+      expect.objectContaining({ station: 'goodFriday' }),
+    ]);
     expect(await fastOn('2027-05-02')).toEqual([expect.objectContaining({ station: 'easter' })]);
     expect(await fastOn('2027-05-05')).toEqual([]); // the fifty days: no Wednesday fast
     expect(await fastOn('2027-06-20')).toEqual([expect.objectContaining({ fast: 'Apostles' })]);
