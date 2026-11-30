@@ -23,4 +23,6 @@ people who use the app, attendance left out for now. This reverses D8 of 27 Nove
       follows (all for the priest); his people's rows carry `person_ref` and are logged.
 - [x] Servants and the priest are on no board; feature `leaderboard`, off for the servant stage.
 ## Notes
-- Attendance points wait for something that records attendance.
+- Every item of the day's rule counts, not only the design's four (owner, 30 November 2026).
+- Attendance is not on the board until Church Admin sends it (owner); then it is a new part
+  and a new value, nothing else changes.

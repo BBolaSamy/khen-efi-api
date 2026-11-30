@@ -38,7 +38,8 @@ answers, and the prototype goes another way.
 
 So M3 (points and ranking) and M4 (attendance) are dropped, P7 stays data, and M5 waits.
 On 30 November 2026 the owner brought M3 back as story S-086 (one board per school year of the
-church); attendance (M4) stays out until something records it.
+church); attendance (M4) stays out until Church Admin sends it (owner). Every item of the
+day's rule counts as a mark, not only the design's four.
 
 **Done:** D1 and D9 as story S-080 (a profile written from the class link opens at once,
 since the servant gave the link; it continues a safe Church Admin match or is a new profile;
