@@ -38,7 +38,22 @@ export interface ProgramDefinition {
   notifications?: Record<string, string>;
   /** Days without a sacrament after which the Sunday reminder goes out (version 3). */
   reminders: { communion_days: number; confession_days: number };
+  /**
+   * What each thing is worth on the points board (S-086): each item of a day's rule that
+   * reached its target, a complete day on top, and a finished book. Absent: the design's
+   * values. Attendance is not counted yet.
+   */
+  points: PointValues;
 }
+
+export interface PointValues {
+  mark: number;
+  complete_day: number;
+  finished_book: number;
+}
+
+/** The app design's values (27 November 2026): 1 a mark, 2 a complete day, 10 a book. */
+export const POINT_DEFAULTS: PointValues = { mark: 1, complete_day: 2, finished_book: 10 };
 
 const KEY = /^[a-z][a-z0-9_]{0,40}$/;
 /** A reminder time: a whole hour in Cairo, as every timed notification (design section 13). */
@@ -109,6 +124,7 @@ export function parseDefinition(raw: unknown): ProgramDefinition {
   // Versions before 3 have no reminders: they read version 3's values. Missing templates are
   // left missing: the composer falls back to a default and logs it.
   d.reminders = { ...REMINDER_DEFAULTS, ...(d.reminders ?? {}) };
+  d.points = { ...POINT_DEFAULTS, ...(d.points ?? {}) };
   const { levels, streak } = d;
   if (!levels || !positiveInt(levels.count) || !positiveInt(levels.parts_per_level)) {
     fail('levels need count and parts_per_level');
@@ -126,6 +142,10 @@ export function parseDefinition(raw: unknown): ProgramDefinition {
   }
   if (!positiveInt(d.reminders.communion_days) || !positiveInt(d.reminders.confession_days)) {
     fail('reminders need communion_days and confession_days');
+  }
+  const nonNegative = (v: unknown) => Number.isInteger(v) && (v as number) >= 0;
+  if (![d.points.mark, d.points.complete_day, d.points.finished_book].every(nonNegative)) {
+    fail('points need whole numbers, 0 or more');
   }
   const { first, every } = streak.milestones ?? {};
   if (!Array.isArray(first) || !first.every(positiveInt) || !positiveInt(every)) {

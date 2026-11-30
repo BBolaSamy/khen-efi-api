@@ -127,3 +127,4 @@ From checking the app's design against the API (`docs/app-design-gap.md`).
 | [S-082](M6-app-design/S-082-library.md) | The church library (Drive links) | S-081 |
 | [S-083](M6-app-design/S-083-edit-requests.md) | Edit requests | S-080 |
 | [S-084](M6-app-design/S-084-fasting-reminders.md) | Fasting reminders | S-040 |
+| [S-086](M6-app-design/S-086-points-board.md) | Points and the board of each school year | S-082 |

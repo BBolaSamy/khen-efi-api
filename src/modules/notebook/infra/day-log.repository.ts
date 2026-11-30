@@ -10,6 +10,8 @@ export interface DayLogRecord {
   ruleVersionId: string | null;
   marks: Marks;
   complete: boolean;
+  /** Items of the day's rule that reached their target (S-086). */
+  itemsDone: number;
 }
 
 /** day_log. One profile at a time under row-level security. */
@@ -46,6 +48,7 @@ export class DayLogRepository {
       ruleVersionId: row.ruleVersionId,
       marks: row.marks as Marks,
       complete: row.complete,
+      itemsDone: row.itemsDone,
     };
   }
 
@@ -72,9 +75,10 @@ export class DayLogRepository {
         rule_version_id: string | null;
         marks: Marks;
         complete: boolean;
+        items_done: number;
       }[]
     >`
-      SELECT program_version_id, rule_version_id, marks, complete FROM day_log
+      SELECT program_version_id, rule_version_id, marks, complete, items_done FROM day_log
        WHERE profile_id = ${input.profileId}::uuid AND day = ${day}::date
          FOR UPDATE`;
     if (!row) throw new Error('day_log row vanished under its lock');
@@ -84,14 +88,54 @@ export class DayLogRepository {
       ruleVersionId: row.rule_version_id,
       marks: row.marks,
       complete: row.complete,
+      itemsDone: row.items_done,
     };
   }
 
-  async save(profileId: string, day: Day, marks: Marks, complete: boolean): Promise<void> {
+  async save(
+    profileId: string,
+    day: Day,
+    marks: Marks,
+    complete: boolean,
+    itemsDone: number,
+  ): Promise<void> {
     await this.db.client.dayLog.update({
       where: { profileId_day: { profileId, day: dayToDate(day) } },
-      data: { marks: marks, complete },
+      data: { marks: marks, complete, itemsDone },
     });
+  }
+
+  /** Sets the items reached of one day (progress:rebuild, for days written before S-086). */
+  async setItemsDone(profileId: string, day: Day, itemsDone: number): Promise<void> {
+    await this.db.client.dayLog.update({
+      where: { profileId_day: { profileId, day: dayToDate(day) } },
+      data: { itemsDone },
+    });
+  }
+
+  /** Items reached and complete days of each profile between two days, both included. */
+  async pointsBetween(
+    profileIds: string[],
+    from: Day,
+    to: Day,
+  ): Promise<Map<string, { itemsDone: number; completeDays: number }>> {
+    if (profileIds.length === 0) return new Map();
+    const rows = await this.db.client.$queryRaw<
+      { profile_id: string; items_done: bigint; complete_days: bigint }[]
+    >`
+      SELECT profile_id,
+             coalesce(sum(items_done), 0) AS items_done,
+             count(*) FILTER (WHERE complete) AS complete_days
+        FROM day_log
+       WHERE profile_id = ANY(${profileIds}::uuid[])
+         AND day BETWEEN ${dayToDate(from)} AND ${dayToDate(to)}
+       GROUP BY profile_id`;
+    return new Map(
+      rows.map((r) => [
+        r.profile_id,
+        { itemsDone: Number(r.items_done), completeDays: Number(r.complete_days) },
+      ]),
+    );
   }
 
   /** Days first written at or after `since`, with their marks: a rejected link's data. */
@@ -143,6 +187,7 @@ export class DayLogRepository {
       ruleVersionId: r.ruleVersionId,
       marks: r.marks as Marks,
       complete: r.complete,
+      itemsDone: r.itemsDone,
     }));
   }
 

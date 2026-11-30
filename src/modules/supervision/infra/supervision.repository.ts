@@ -135,6 +135,17 @@ export class SupervisionRepository {
   }
 
   /** Cohorts the profile serves in: those of its cohort-scoped supervision rows. */
+  /** Which of these profiles hold any assignment as servant or priest. */
+  async withGrants(profileIds: string[]): Promise<Set<string>> {
+    if (profileIds.length === 0) return new Set();
+    const rows = await this.db.client.supervision.findMany({
+      where: { profileId: { in: profileIds } },
+      select: { profileId: true },
+      distinct: ['profileId'],
+    });
+    return new Set(rows.map((r) => r.profileId));
+  }
+
   async servesIn(profileId: string): Promise<string[]> {
     const rows = await this.db.client.supervision.findMany({
       where: { profileId, scope: 'cohort' },

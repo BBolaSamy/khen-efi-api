@@ -83,6 +83,7 @@ describe('S-072 admin endpoints and change log', () => {
     const res = await http(app).get('/v1/admin/features').set('Authorization', admin).expect(200);
     expect(res.body.features.map((f: { key: string }) => f.key)).toEqual([
       'competitions',
+      'leaderboard',
       'library',
       'notebook',
     ]);

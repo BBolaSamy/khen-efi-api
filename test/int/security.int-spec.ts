@@ -120,6 +120,7 @@ describe('S-076 rate limits and a security pass', () => {
       'GET /v1/cohorts/:cohortId/edit-requests',
       'GET /v1/cohorts/:cohortId/link-requests',
       'GET /v1/cohorts/:cohortId/summary',
+      'GET /v1/leaderboard',
       'GET /v1/people/:personRef/days',
       'GET /v1/people/:personRef/days/:day',
       'GET /v1/people/:personRef/medals',

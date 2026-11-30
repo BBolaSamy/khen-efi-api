@@ -23,6 +23,7 @@ function sampleDefinition(): ProgramDefinition {
     streak: { counted_items: ['prayer_prime', 'bible'], milestones: { first: [5, 15], every: 10 } },
     notifications: { medal: 'مبروك!' },
     reminders: { communion_days: 7, confession_days: 30 },
+    points: { mark: 1, complete_day: 2, finished_book: 10 },
   };
 }
 
@@ -92,6 +93,17 @@ describe('parseDefinition', () => {
     const parsed = parseDefinition(sampleDefinition());
     expect(parsed.notifications).toEqual({ medal: 'مبروك!' });
     expect(parsed.reminders).toEqual({ communion_days: 7, confession_days: 30 });
+  });
+
+  it('takes the design point values when a version has none, and refuses negative ones', () => {
+    const d = sampleDefinition() as Partial<ReturnType<typeof sampleDefinition>>;
+    delete d.points;
+    expect(parseDefinition(d).points).toEqual({ mark: 1, complete_day: 2, finished_book: 10 });
+    const custom = sampleDefinition();
+    custom.points = { mark: 2, complete_day: 0, finished_book: 5 };
+    expect(parseDefinition(custom).points).toEqual({ mark: 2, complete_day: 0, finished_book: 5 });
+    custom.points = { mark: -1, complete_day: 2, finished_book: 10 };
+    expect(() => parseDefinition(custom)).toThrow(/points/);
   });
 
   it('refuses an empty template', () => {

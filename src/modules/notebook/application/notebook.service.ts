@@ -30,6 +30,7 @@ import {
   earliestEditable,
   isEditable,
   ItemRule,
+  itemsDone,
   Marks,
 } from '../domain/day';
 import {
@@ -265,7 +266,13 @@ export class NotebookService {
         fields: [{ field: 'item', problems: [`${input.item} is not an item of ${day}`] }],
       });
     }
-    await this.days.save(profileId, day, applied.marks, applied.complete);
+    await this.days.save(
+      profileId,
+      day,
+      applied.marks,
+      applied.complete,
+      itemsDone(items, applied.marks),
+    );
 
     // Streak in the same transaction as the mark (design section 8, step 4).
     const progress = await this.progress.applyMark(
@@ -455,6 +462,29 @@ export class NotebookService {
       this.rulesOf(enrollment),
       dateToDay(enrollment.levelSince),
     );
+  }
+
+  /**
+   * Recounts the items reached of every day of the profile from its marks and that day's rule
+   * (progress:rebuild: days written before points existed, S-086). Returns the days changed.
+   */
+  async rebuildPoints(profileId: string): Promise<number> {
+    let changed = 0;
+    for (const d of await this.days.allDays(profileId)) {
+      const version = await this.programs.versionById(d.programVersionId);
+      const items = await this.itemsOf(d.day, version.definition.items, d.ruleVersionId);
+      const done = itemsDone(items, d.marks);
+      if (done !== d.itemsDone) {
+        await this.days.setItemsDone(profileId, d.day, done);
+        changed++;
+      }
+    }
+    return changed;
+  }
+
+  /** Items reached and complete days of each profile in a range (the points board, S-086). */
+  pointsBetween(profileIds: string[], from: Day, to: Day) {
+    return this.days.pointsBetween(profileIds, from, to);
   }
 
   /**

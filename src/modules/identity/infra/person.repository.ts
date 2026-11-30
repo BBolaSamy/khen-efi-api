@@ -54,6 +54,32 @@ export class PersonRepository {
     await this.db.client.profile.update({ where: { id: profileId }, data: fields });
   }
 
+  /**
+   * Active profiles opened in the app (linked to an account) with a school year, of these
+   * years or of all: the points board (S-086). System work for one church.
+   */
+  async boardMembers(
+    years: number[] | 'all',
+  ): Promise<
+    { profileId: string; displayName: string; studyYear: number; personRef: string | null }[]
+  > {
+    const rows = await this.db.client.profile.findMany({
+      where: {
+        state: 'active',
+        studyYear: years === 'all' ? { not: null } : { in: years },
+        accounts: { some: {} },
+      },
+      select: { id: true, displayName: true, studyYear: true, personRef: true },
+      orderBy: { id: 'asc' },
+    });
+    return rows.map((r) => ({
+      profileId: r.id,
+      displayName: r.displayName,
+      studyYear: r.studyYear!,
+      personRef: r.personRef,
+    }));
+  }
+
   /** What a person may ask to change, as the profile holds it (S-083). */
   async editable(profileId: string): Promise<{
     personRef: string | null;

@@ -67,7 +67,8 @@ forbids.
 | `auth/admin-access` (`ADMIN_ACCESS`) | identity | platform's integrity report, features |
 | `ports/feature-gate` (`FEATURE_GATE`) | features | identity (the picker), notifications (section 10) |
 | `ports/church-settings` (`CHURCH_SETTINGS`) | features | identity (minimum study year, 7) |
-| `ports/notebook-reader`, `ports/notebook-rules` | notebook | supervision (follower reads, set rule, 9) |
+| `ports/notebook-reader`, `ports/notebook-rules` | notebook | supervision (follower reads, set rule, 9; the points of the board, S-086) |
+| `ports/library-reader` (`LIBRARY_READER`) | library | supervision (finished books on the points board, S-086) |
 | `ports/notebook-stats` (`NOTEBOOK_STATS`) | notebook | platform's integrity report (16) |
 | `ports/notification-texts` (`NOTIFICATION_TEXTS`) | programs | notifications (texts and default item reminder times are stage data, 13 and 14; the enrolled profiles, for the fasting reminders) |
 | `ports/item-reminders` (`OPEN_ITEMS`) | notebook | notifications (today's unfinished items, for the item reminders, 13) |
@@ -99,6 +100,7 @@ the fields it reads locally (the "notice" pattern); the type string is the contr
 | 9 Follow-up, permissions, privacy, set rule, access log | `supervision`; `@ReadsOthersData` and `docs/routes.md` |
 | 10 Features and settings | `features` (catalog, settings, guard registered globally; `@FeatureKey` is platform's) |
 | The library (owner, 27 November 2026) | `library`; feature key `library`, on for the church by default |
+| Points and the board of each school year (owner, 30 November 2026) | `day_log.items_done` written by `notebook`, values in the program version (`points`), the board in `supervision` (`application/leaderboard.service.ts`); feature key `leaderboard`, off for the servant stage |
 | 11 API | `docs/routes.md` (generated), `openapi.json`, `docs/api/` (Postman) |
 | 12 Church Admin integration, `coreEvents` | `integration`; `docs/church-admin-sync.md`, `docs/church-admin-events.md` |
 | 13 Notifications and jobs (every hour item reminders, 00:00, 20:00, Sunday 12:00 Cairo); every reminder a push | `notifications` (`application/item-reminders.ts`, `application/fast-reminders.ts` with the calendar in `platform/time/coptic.ts`); jobs in `notebook`, `progress`, `integration` with `@CairoCron` |

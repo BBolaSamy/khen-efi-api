@@ -1172,6 +1172,31 @@ export const ENDPOINTS = {
     description: 'With an optional reason the person sees. The person is told.',
     postmanBody: { op_id: '{{$guid}}', reason: 'كلمني الأول' },
   },
+  leaderboard: {
+    key: 'leaderboard',
+    folder: '6. Progress',
+    name: "The board of the profile's school year («النقط والترتيب»)",
+    method: 'GET',
+    path: '/v1/profiles/:profile_id/leaderboard?period=year',
+    target: 'api',
+    auth: true,
+    description:
+      'Everyone of the school year who uses the app, highest first, with names, points and ' +
+      'where they come from; me is the profile. period: year (since the Nayrouz) or month.',
+  },
+  servantLeaderboard: {
+    key: 'servantLeaderboard',
+    folder: '11. Church Admin: follow-up',
+    name: 'A school year’s board («ترتيب الفصل»)',
+    method: 'GET',
+    path: '/v1/leaderboard?study_year=:study_year&period=year',
+    target: 'api',
+    auth: true,
+    bearerVariable: servant,
+    description:
+      'The years of the people you follow (study_years); study_year picks one. Your people ' +
+      'carry person_ref. Logged in access_log.',
+  },
 } satisfies Record<string, Endpoint>;
 
 export type EndpointKey = keyof typeof ENDPOINTS;

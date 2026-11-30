@@ -50,6 +50,7 @@ const VARIABLES = [
   'setting_key',
   'book_id',
   'edit_request_id',
+  'study_year',
 ];
 
 function url(endpoint: Endpoint, path: string) {

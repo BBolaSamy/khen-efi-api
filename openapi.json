@@ -3286,6 +3286,141 @@
         ]
       }
     },
+    "/v1/profiles/{profileId}/leaderboard": {
+      "get": {
+        "operationId": "ProfileLeaderboard_read",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "period",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "year",
+                "month"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderboardDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profiles"
+        ]
+      }
+    },
+    "/v1/leaderboard": {
+      "get": {
+        "operationId": "ServantLeaderboard_read",
+        "parameters": [
+          {
+            "name": "study_year",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 11,
+              "type": "string"
+            }
+          },
+          {
+            "name": "period",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "year",
+                "month"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServantLeaderboardDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "supervision"
+        ]
+      }
+    },
     "/v1/admin/features": {
       "get": {
         "operationId": "AdminFeatures_table",
@@ -8186,6 +8321,283 @@
         },
         "required": [
           "op_id"
+        ]
+      },
+      "BoardRulesDto": {
+        "type": "object",
+        "properties": {
+          "mark": {
+            "type": "number",
+            "example": 1,
+            "description": "Each item of a day that reached its target"
+          },
+          "complete_day": {
+            "type": "number",
+            "example": 2,
+            "description": "A complete day, on top of its marks"
+          },
+          "finished_book": {
+            "type": "number",
+            "example": 10,
+            "description": "A finished book of the library"
+          }
+        },
+        "required": [
+          "mark",
+          "complete_day",
+          "finished_book"
+        ]
+      },
+      "BoardPartsDto": {
+        "type": "object",
+        "properties": {
+          "items_done": {
+            "type": "number",
+            "example": 40
+          },
+          "items_points": {
+            "type": "number",
+            "example": 40
+          },
+          "complete_days": {
+            "type": "number",
+            "example": 12
+          },
+          "complete_days_points": {
+            "type": "number",
+            "example": 24
+          },
+          "books": {
+            "type": "number",
+            "example": 1
+          },
+          "books_points": {
+            "type": "number",
+            "example": 10
+          }
+        },
+        "required": [
+          "items_done",
+          "items_points",
+          "complete_days",
+          "complete_days_points",
+          "books",
+          "books_points"
+        ]
+      },
+      "BoardRowDto": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "number",
+            "example": 1,
+            "description": "Equal points share a place (1, 2, 2, 4)"
+          },
+          "name": {
+            "type": "string",
+            "example": "مينا عادل",
+            "description": "The first two names"
+          },
+          "points": {
+            "type": "number",
+            "example": 74
+          },
+          "me": {
+            "type": "boolean",
+            "example": false,
+            "description": "The asking profile's own row"
+          },
+          "parts": {
+            "$ref": "#/components/schemas/BoardPartsDto"
+          }
+        },
+        "required": [
+          "rank",
+          "name",
+          "points",
+          "me",
+          "parts"
+        ]
+      },
+      "BoardMeDto": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "number",
+            "example": 4
+          },
+          "points": {
+            "type": "number",
+            "example": 61
+          },
+          "of": {
+            "type": "number",
+            "example": 12,
+            "description": "How many are on the board"
+          }
+        },
+        "required": [
+          "rank",
+          "points",
+          "of"
+        ]
+      },
+      "LeaderboardDto": {
+        "type": "object",
+        "properties": {
+          "study_year": {
+            "type": "number",
+            "nullable": true,
+            "example": 11,
+            "description": "1-18; null: no board"
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "year",
+              "month"
+            ],
+            "example": "year"
+          },
+          "from": {
+            "type": "string",
+            "example": "2026-09-11",
+            "description": "The last Nayrouz, or the 1st of the month"
+          },
+          "to": {
+            "type": "string",
+            "example": "2026-11-30"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/BoardRulesDto"
+          },
+          "items": {
+            "description": "Highest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BoardRowDto"
+            }
+          },
+          "me": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BoardMeDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "study_year",
+          "period",
+          "from",
+          "to",
+          "rules",
+          "items",
+          "me"
+        ]
+      },
+      "ServantBoardRowDto": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "number",
+            "example": 1,
+            "description": "Equal points share a place (1, 2, 2, 4)"
+          },
+          "name": {
+            "type": "string",
+            "example": "مينا عادل",
+            "description": "The first two names"
+          },
+          "points": {
+            "type": "number",
+            "example": 74
+          },
+          "me": {
+            "type": "boolean",
+            "example": false,
+            "description": "The asking profile's own row"
+          },
+          "parts": {
+            "$ref": "#/components/schemas/BoardPartsDto"
+          },
+          "person_ref": {
+            "type": "string",
+            "nullable": true,
+            "example": "5512",
+            "description": "For someone you follow: opens «صفحة المخدوم»; null for the others"
+          }
+        },
+        "required": [
+          "rank",
+          "name",
+          "points",
+          "me",
+          "parts",
+          "person_ref"
+        ]
+      },
+      "ServantLeaderboardDto": {
+        "type": "object",
+        "properties": {
+          "study_years": {
+            "example": [
+              10,
+              11,
+              12
+            ],
+            "description": "The years you may open",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "study_year": {
+            "type": "number",
+            "nullable": true,
+            "example": 11
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "year",
+              "month"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "example": "2026-09-11"
+          },
+          "to": {
+            "type": "string",
+            "example": "2026-11-30"
+          },
+          "rules": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BoardRulesDto"
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServantBoardRowDto"
+            }
+          }
+        },
+        "required": [
+          "study_years",
+          "study_year",
+          "period",
+          "from",
+          "to",
+          "rules",
+          "items"
         ]
       },
       "FeatureCellDto": {

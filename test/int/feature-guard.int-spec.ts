@@ -107,25 +107,39 @@ describe('S-071 feature guard', () => {
   });
 
   it('GET /v1/profiles returns the real features, filtered by the app version', async () => {
-    expect((await profiles()).body.items[0].features).toEqual(['library', 'notebook']);
+    expect((await profiles()).body.items[0].features).toEqual([
+      'leaderboard',
+      'library',
+      'notebook',
+    ]);
     await setting('church', '', 'competitions', true);
     await owner.feature.update({
       where: { key: 'competitions' },
       data: { minAppVersion: '2.0.0' },
     });
-    expect((await profiles('1.9.3')).body.items[0].features).toEqual(['library', 'notebook']);
+    expect((await profiles('1.9.3')).body.items[0].features).toEqual([
+      'leaderboard',
+      'library',
+      'notebook',
+    ]);
     expect((await profiles('2.0.0')).body.items[0].features).toEqual([
       'competitions',
+      'leaderboard',
       'library',
       'notebook',
     ]);
     expect((await profiles()).body.items[0].features).toEqual([
       'competitions',
+      'leaderboard',
       'library',
       'notebook',
     ]);
     await setting('service', service, 'notebook', false);
-    expect((await profiles('2.0.0')).body.items[0].features).toEqual(['competitions', 'library']);
+    expect((await profiles('2.0.0')).body.items[0].features).toEqual([
+      'competitions',
+      'leaderboard',
+      'library',
+    ]);
   });
 
   it('a feature that is off sends no notifications', async () => {

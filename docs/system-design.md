@@ -437,12 +437,12 @@ Follow-up is an explicit relation stored in the Core: who follows whom, with whi
 
 | Who | Sees | Does not see |
 | --- | --- | --- |
-| The profile's owner | All his data | Any other profile's data |
+| The profile's owner | All his data, and the points board of his school year: first two names, points and where they come from, of everyone of that year who uses the app (owner, 30 November 2026) | Any other profile's data |
 | The guardian on the same account | The child's profile in full | A profile protected by a PIN |
 | A follower (servant, leader, priest) | Daily marks, level, streak, tree, medals, 7-day and monthly summary, last confession and communion dates | Personal writings, and anything kept on the device |
 | An external project | What its scopes allow | Everything else |
 
-A follower sees progress only. Personal writings belong to the makhdoum alone. This differs from E3traf, where the confession father reads the penitent's writings.
+A follower sees progress only, and the points boards of the school years of the people he follows (servants and the priest are on no board). Personal writings belong to the makhdoum alone. This differs from E3traf, where the confession father reads the penitent's writings.
 
 - A servant's assignment on a service or class in Church Admin, with its scope (boys, girls, study year), becomes a `supervision` row in the Core on the same members.
 - When the assignment is removed in Church Admin, the permission is removed in the Core at the next sync.

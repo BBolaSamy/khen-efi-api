@@ -32,11 +32,13 @@ answers, and the prototype goes another way.
 | D2 | Sign-in stays (Google, Apple); its screens are the app's, outside this prototype |
 | D3 | Guardians are optional: a person with their own phone joins alone, reported to their servant. Guardian accounts stay possible, never required |
 | D4–D7 | The owner's documents of 26 and 27 November win over the prototype: 3 core items, no fruit or branches, the 14 medals, the levels as program data. Everything the app shows comes from the server and may be absent: the app must cope with a missing field, medal or name |
-| D8 | No ranking and no points between children: a child sees nothing of classmates |
+| D8 | No ranking and no points between children: a child sees nothing of classmates. **Changed on 30 November 2026:** a board per school year, with names and points (S-086) |
 | D9 | The servant may see the person's birth date and phones as optional fields, when they exist |
 | D10 | Thirst levels 1 to 15, as the owner's tree document says |
 
 So M3 (points and ranking) and M4 (attendance) are dropped, P7 stays data, and M5 waits.
+On 30 November 2026 the owner brought M3 back as story S-086 (one board per school year of the
+church); attendance (M4) stays out until something records it.
 
 **Done:** D1 and D9 as story S-080 (a profile written from the class link opens at once,
 since the servant gave the link; it continues a safe Church Admin match or is a new profile;

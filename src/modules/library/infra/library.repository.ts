@@ -127,6 +127,17 @@ export class LibraryRepository {
     });
   }
 
+  /** Books each profile finished in [from, to) (system work: every profile's row). */
+  async finishedBetween(profileIds: string[], from: Date, to: Date): Promise<Map<string, number>> {
+    if (profileIds.length === 0) return new Map();
+    const rows = await this.db.client.libraryReading.groupBy({
+      by: ['profileId'],
+      where: { profileId: { in: profileIds }, finishedAt: { gte: from, lt: to } },
+      _count: { _all: true },
+    });
+    return new Map(rows.map((r) => [r.profileId, r._count._all]));
+  }
+
   async eraseReadings(profileId: string): Promise<number> {
     return (await this.db.client.libraryReading.deleteMany({ where: { profileId } })).count;
   }
