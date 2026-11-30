@@ -18,7 +18,8 @@ November 2026: calculate exactly as it does.
 - [x] E3traf's day-by-day results of 2026 and 2027 are a fixture: every day matches (fast,
       abstinence, occasion, feasts, the fasts and their kept days). The Nayrouz is 1 Tout every
       year of 1900-2099.
-- [x] Fasting reminders use it: the paramoun's eve, E3traf's named days of Holy Week.
+- [x] Fasting reminders use it: the paramoun's eve; the stations of the Great Fast (its
+      Sundays, Palm Sunday, Covenant Thursday, Good Friday, Easter, owner S-090).
 - [x] A day's notebook leaves out the metanoias on Saturdays and Sundays and the fast on days the
       church does not fast and keep, whatever the rule sets (`calendar` on program items).
 ## Notes
