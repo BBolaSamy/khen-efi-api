@@ -166,7 +166,7 @@ describe('M1 end to end', () => {
       expect(first.body).toMatchObject({
         id: minaOp,
         stage: 'primary',
-        features: ['library', 'notebook'],
+        features: ['leaderboard', 'library', 'notebook'],
       });
       mina = { id: first.body.id, programId: first.body.program_id };
 
@@ -1487,6 +1487,27 @@ describe('M1 end to end', () => {
       ]);
     });
 
+    it('the child sees his school year’s board; the servant sees his people’s', async () => {
+      const own = await api.call('leaderboard', {
+        example: 'His school year, this school year',
+        params: { profile_id: minaLinked },
+      });
+      expect(own.body).toMatchObject({
+        study_year: 4,
+        period: 'year',
+        rules: { mark: 1, complete_day: 2, finished_book: 10 },
+        me: expect.objectContaining({ rank: expect.any(Number) }),
+      });
+      const followed = await api.call('servantLeaderboard', {
+        example: 'School year 4, one of the years of his class',
+        params: { study_year: '4' },
+        bearer: servantBearer,
+      });
+      expect(followed.body.study_years).toContain(4);
+      expect(followed.body.study_year).toBe(4);
+      expect(followed.body.items).toContainEqual(expect.objectContaining({ person_ref: '5512' }));
+    });
+
     it('the dashboard switches features and settings, and checks integrity', async () => {
       await person('admin-1', {
         name: 'القس يوحنا فايز',
@@ -1525,6 +1546,7 @@ describe('M1 end to end', () => {
       });
       expect(table.body.features.map((f: { key: string }) => f.key)).toEqual([
         'competitions',
+        'leaderboard',
         'library',
         'notebook',
       ]);

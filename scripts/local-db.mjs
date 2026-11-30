@@ -45,7 +45,12 @@ if (fresh) {
     for (const block of heredocs(readFileSync(join(initDir, file), 'utf8'))) {
       const client = pg.getPgClient(block.database, 'localhost');
       await client.connect();
-      await client.query(block.sql);
+      // psql runs each statement alone; one multi-statement query is one transaction, which
+      // CREATE DATABASE refuses. Those blocks go statement by statement.
+      const statements = /CREATE DATABASE/i.test(block.sql)
+        ? block.sql.split(/;\s*$/m).filter((sql) => sql.trim() !== '')
+        : [block.sql];
+      for (const sql of statements) await client.query(sql);
       await client.end();
     }
     console.log(`applied ${file}`);

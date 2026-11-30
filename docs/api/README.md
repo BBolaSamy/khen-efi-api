@@ -65,6 +65,12 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
   wording, كمّلت / كمّلتي), `study_year` and `next_study_year` with `moves_up_on` (the next
   Nayrouz: «هتطلع … في عيد النيروز»), `church`, `classes` and their `servants` by name
   («خادمك»). Any of them may be null or empty: show what is there.
+- **Points and the board («النقط والترتيب»):** `GET /v1/profiles/{id}/leaderboard?period=year`
+  (or `month`): everyone of the profile's school year who uses the app, highest first, each with
+  `rank` (equal points share it), `name`, `points` and `parts` (where they come from), `me` on
+  the profile's own row, and `rules` (what each thing is worth). No attendance yet. Church
+  Admin: `GET /v1/leaderboard?study_year=&period=` gives the years of the people the servant
+  follows (`study_years`); their rows carry `person_ref`.
 - **Edit requests («اطلب تعديل بياناتك»):** `POST /v1/profiles/{id}/edit-requests` with
   `changes` (any of `name`, `birth_date`, `gender`, `study_year`, `phone`, `father_phone`,
   `mother_phone`) and an optional `note`. Only what differs is kept; one request waits at a

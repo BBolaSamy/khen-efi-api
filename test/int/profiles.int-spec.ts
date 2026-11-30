@@ -85,7 +85,7 @@ describe('S-012 profiles and the active profile', () => {
         stage: null,
         role: 'guardian',
         program_id: null,
-        features: ['library', 'notebook'],
+        features: ['leaderboard', 'library', 'notebook'],
         pin_protected: false,
       },
       {
@@ -94,7 +94,7 @@ describe('S-012 profiles and the active profile', () => {
         stage: null,
         role: 'guardian',
         program_id: null,
-        features: ['library', 'notebook'],
+        features: ['leaderboard', 'library', 'notebook'],
         pin_protected: false,
       },
     ]);

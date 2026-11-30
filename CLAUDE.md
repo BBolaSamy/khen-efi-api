@@ -112,7 +112,7 @@ npm run test:e2e                  # the whole app journey over real HTTP (servic
 npm run postman:record            # rerun e2e, record examples, rebuild docs/api Postman files
 npm run db:migrate                # apply migrations as core_owner
 npm run db:seed                   # fake data for local work
-npm run progress:rebuild          # recalculate every profile's progress from day_log
+npm run progress:rebuild          # recount each day's items reached (points) and recalculate progress
 npm run openapi                   # write openapi.json
 npm run openapi:check             # fail if openapi.json is out of date
 npm run routes                    # write docs/routes.md (every route, its access and feature)

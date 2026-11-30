@@ -5,7 +5,7 @@ import { cairoToday, dayToDate } from '../../../platform/time/day';
 import { ProfileFacet, ProfileRef, Stage, IdentityService } from '../../identity';
 import { logger } from '../../../platform/logging/logger';
 import { NotificationRequested } from '../../../platform/ports/notification-request';
-import { parseDefinition, ProgramDefinition } from '../domain/definition';
+import { parseDefinition, PointValues, ProgramDefinition } from '../domain/definition';
 import { DEFAULT_TEMPLATES, render, TemplateKind } from '../domain/templates';
 import { EnrollmentRecord, EnrollmentRepository } from '../infra/enrollment.repository';
 import { ProgramRepository, ProgramVersionRecord } from '../infra/program.repository';
@@ -116,6 +116,23 @@ export class ProgramsService implements OnModuleInit {
   async stagesOf(profileIds: string[]): Promise<Map<string, string>> {
     const current = await this.enrollments.currentFor(profileIds);
     return new Map([...current].map(([id, e]) => [id, e.stage]));
+  }
+
+  /** What each thing is worth on the points board for each profile, by its current version. */
+  async pointValuesOf(profileIds: string[]): Promise<Map<string, PointValues>> {
+    const current = await this.enrollments.currentFor(profileIds);
+    const byVersion = new Map<string, PointValues>();
+    const out = new Map<string, PointValues>();
+    for (const [id, e] of current) {
+      if (!byVersion.has(e.programVersionId)) {
+        byVersion.set(
+          e.programVersionId,
+          (await this.versionById(e.programVersionId)).definition.points,
+        );
+      }
+      out.set(id, byVersion.get(e.programVersionId)!);
+    }
+    return out;
   }
 
   /** What the profile follows today: its version (with the rules) and its level. */

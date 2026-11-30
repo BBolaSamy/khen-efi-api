@@ -16,7 +16,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"31-NLCB6PSjF3jFhYCnX0UQ3GrmbZ8\"",
-          "x-request-id": "req_01M8EM62WCEPB3EDYV1ESWYQZ3"
+          "x-request-id": "req_01M8MZBCZCMG00QAHQDJW7FGN5"
         },
         "body": {
           "status": "ok",
@@ -46,7 +46,7 @@
         },
         "body": {
           "kind": "identitytoolkit#SignupNewUserResponse",
-          "localId": "AzOrgKsrQ0fNgK5nbUdkqbjkii7K",
+          "localId": "ZHD6PC9nHGLGzFcNRFmJNhlv4ciI",
           "idToken": "eyJhbGciOiJu…(example)",
           "refreshToken": "eyJfQXV0aEVt…(example)",
           "expiresIn": "3600"
@@ -72,15 +72,15 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"227-x1A93NwHzpJprUGHxKEgC85m8oc\"",
-          "x-request-id": "req_01M8EM62X1V78JPXWFGMQERJ3G"
+          "etag": "W/\"227-osOEmtCK+v7pfdRyX2jXG3g5Uig\"",
+          "x-request-id": "req_01M8MZBD02VJKWBFC1DH8VHK01"
         },
         "body": {
           "access_token": "eyJhbGciOiJI…(example)",
-          "refresh_token": "y8RbSkIHyPya…(example)",
+          "refresh_token": "D48B3IvZ1fYr…(example)",
           "token_type": "Bearer",
           "expires_in": 900,
-          "account_id": "01a21d43-0bb5-7aea-9a7e-07fe6cdd07d0"
+          "account_id": "01a229f5-b415-7382-808a-f5c9276e9004"
         }
       }
     },
@@ -103,8 +103,8 @@
         "status": 401,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"98-484TjrRmVUIiS1dEQex3pfTUPPQ\"",
-          "x-request-id": "req_01M8EM62Y235J6H5N5XGACENW2"
+          "etag": "W/\"98-xdbHwSLuz3mMBI8apBNHX/yiJCI\"",
+          "x-request-id": "req_01M8MZBD11NP28NDFXHR0D9FSS"
         },
         "body": {
           "error": {
@@ -112,7 +112,7 @@
             "message": "The Firebase token is not valid for this app",
             "details": {}
           },
-          "request_id": "req_01M8EM62Y235J6H5N5XGACENW2"
+          "request_id": "req_01M8MZBD11NP28NDFXHR0D9FSS"
         }
       }
     },
@@ -135,8 +135,8 @@
         "status": 403,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"a4-EjgKAeuuVbjp9Og6K254MV7t+WU\"",
-          "x-request-id": "req_01M8EM62Y93Z2WBZ0ADKRY14G3"
+          "etag": "W/\"a4-Oal/UXgJOFjAf8luqnl5RKKcdqA\"",
+          "x-request-id": "req_01M8MZBD18MT59TN97WFZK0XSA"
         },
         "body": {
           "error": {
@@ -144,7 +144,7 @@
             "message": "This user has not been synced from Church Admin yet",
             "details": {}
           },
-          "request_id": "req_01M8EM62Y93Z2WBZ0ADKRY14G3"
+          "request_id": "req_01M8MZBD18MT59TN97WFZK0XSA"
         }
       }
     },
@@ -167,15 +167,15 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"22c-6i1VmX2je/nkYbnq2NlIaWx3zKU\"",
-          "x-request-id": "req_01M8EM62YPNVYDPYKRT27QYMNC"
+          "etag": "W/\"22c-23g//vK53LbHWd47qIGhMdvavRg\"",
+          "x-request-id": "req_01M8MZBD1MF2RWD925PTY9T804"
         },
         "body": {
           "access_token": "eyJhbGciOiJI…(example)",
-          "refresh_token": "5zc9rn4pTpqc…(example)",
+          "refresh_token": "sSc6-sTyXSy6…(example)",
           "token_type": "Bearer",
           "expires_in": 900,
-          "account_id": "01a21d43-0bd3-77e5-a5aa-7a901eebb000"
+          "account_id": "01a229f5-b431-7db9-ae65-efbf0189e668"
         }
       }
     },
@@ -198,8 +198,8 @@
         "status": 422,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"cd-n0gJAvVXQXsLiuAXaxcKcQg2kaQ\"",
-          "x-request-id": "req_01M8EM62Z00Q1CWQ3DX67QN28R"
+          "etag": "W/\"cd-sCR1EryaT1/VgkNrF36ABLXIOO0\"",
+          "x-request-id": "req_01M8MZBD1Y3X61A2WMN5RFC23Y"
         },
         "body": {
           "error": {
@@ -216,7 +216,7 @@
               ]
             }
           },
-          "request_id": "req_01M8EM62Z00Q1CWQ3DX67QN28R"
+          "request_id": "req_01M8MZBD1Y3X61A2WMN5RFC23Y"
         }
       }
     },
@@ -236,7 +236,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"1f-Yz3JbSPaDvxamfQn56Ie7eUuOxg\"",
-          "x-request-id": "req_01M8EM62Z4RXJV1184NAX701MR"
+          "x-request-id": "req_01M8MZBD22KKQDJ9Q0MVMV87YA"
         },
         "body": {
           "items": [],
@@ -258,8 +258,8 @@
         "status": 401,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"7a-nMcf1TWcCW74jDEl+s4IjINyskY\"",
-          "x-request-id": "req_01M8EM62ZC040957QXWAQ2W3DD"
+          "etag": "W/\"7a-e6ke+BLHCixXTYYe7bxAgmOD6xc\"",
+          "x-request-id": "req_01M8MZBD2A8JH2CJ7W0YM14A8B"
         },
         "body": {
           "error": {
@@ -267,7 +267,7 @@
             "message": "No valid token",
             "details": {}
           },
-          "request_id": "req_01M8EM62ZC040957QXWAQ2W3DD"
+          "request_id": "req_01M8MZBD2A8JH2CJ7W0YM14A8B"
         }
       }
     },
@@ -283,7 +283,7 @@
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "5824a750-e2e1-4701-8c9a-1289ffcf3ee9",
+          "op_id": "d65693e8-5b08-442e-9e71-1072a009f27f",
           "display_name": "مينا عادل",
           "stage": "primary",
           "role": "guardian",
@@ -295,16 +295,17 @@
         "status": 201,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"e0-GVS1IoILMCw5C9GUFoF8dwPD2zk\"",
-          "x-request-id": "req_01M8EM62ZEQHTTAW564A8ABBK2"
+          "etag": "W/\"ee-aX/nIP2Ut+S4hrrmu/ehPKDM67c\"",
+          "x-request-id": "req_01M8MZBD2DAHWZH3W6RE3ZCKFQ"
         },
         "body": {
-          "id": "5824a750-e2e1-4701-8c9a-1289ffcf3ee9",
+          "id": "d65693e8-5b08-442e-9e71-1072a009f27f",
           "display_name": "مينا عادل",
           "stage": "primary",
           "role": "guardian",
           "program_id": "01937000-0000-7000-8000-000000001001",
           "features": [
+            "leaderboard",
             "library",
             "notebook"
           ],
@@ -324,7 +325,7 @@
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "5824a750-e2e1-4701-8c9a-1289ffcf3ee9",
+          "op_id": "d65693e8-5b08-442e-9e71-1072a009f27f",
           "display_name": "مينا عادل",
           "stage": "primary",
           "role": "guardian",
@@ -336,16 +337,17 @@
         "status": 201,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"e0-GVS1IoILMCw5C9GUFoF8dwPD2zk\"",
-          "x-request-id": "req_01M8EM6308H2S4T36XT9A1KAGG"
+          "etag": "W/\"ee-aX/nIP2Ut+S4hrrmu/ehPKDM67c\"",
+          "x-request-id": "req_01M8MZBD37RDDH11KB6DF3JNTH"
         },
         "body": {
-          "id": "5824a750-e2e1-4701-8c9a-1289ffcf3ee9",
+          "id": "d65693e8-5b08-442e-9e71-1072a009f27f",
           "display_name": "مينا عادل",
           "stage": "primary",
           "role": "guardian",
           "program_id": "01937000-0000-7000-8000-000000001001",
           "features": [
+            "leaderboard",
             "library",
             "notebook"
           ],
@@ -365,7 +367,7 @@
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "8445dff4-cdd2-4fb1-950b-27dacd3a962e",
+          "op_id": "65e0782e-157d-4436-ac5f-f2573c96d7a1",
           "display_name": "مريم عادل",
           "stage": "prep",
           "role": "guardian"
@@ -375,16 +377,17 @@
         "status": 201,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"dd-iPXQcKo+l3lmthfr0if4rLzlFN0\"",
-          "x-request-id": "req_01M8EM630PQ8AH0DPJBXPT583T"
+          "etag": "W/\"eb-Yf8y86sOxlHS5JQrflBYUVlvRyw\"",
+          "x-request-id": "req_01M8MZBD3KDNJB50HVFJJFEC50"
         },
         "body": {
-          "id": "8445dff4-cdd2-4fb1-950b-27dacd3a962e",
+          "id": "65e0782e-157d-4436-ac5f-f2573c96d7a1",
           "display_name": "مريم عادل",
           "stage": "prep",
           "role": "guardian",
           "program_id": "01937000-0000-7000-8000-000000001002",
           "features": [
+            "leaderboard",
             "library",
             "notebook"
           ],
@@ -414,8 +417,8 @@
         "status": 422,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"19c-1Eg3Ofj45imrNKOkxmgbovPucF0\"",
-          "x-request-id": "req_01M8EM6317GJZ1C9GB4Z00K8K6"
+          "etag": "W/\"19c-XDQSP0hIJ72CHQeAaCUSV2VwQck\"",
+          "x-request-id": "req_01M8MZBD44NBS0SH1MZN0ZZ2FS"
         },
         "body": {
           "error": {
@@ -444,7 +447,7 @@
               ]
             }
           },
-          "request_id": "req_01M8EM6317GJZ1C9GB4Z00K8K6"
+          "request_id": "req_01M8MZBD44NBS0SH1MZN0ZZ2FS"
         }
       }
     },
@@ -463,30 +466,32 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"1dd-1hUXhC3sJDldTueYc1tvCvfH+44\"",
-          "x-request-id": "req_01M8EM631AWMY1J419D0EPY38F"
+          "etag": "W/\"1f9-pG/A2i8jir9zbP1CagG3U9qYngQ\"",
+          "x-request-id": "req_01M8MZBD47F1XYJ6F9SA6JMFCM"
         },
         "body": {
           "items": [
             {
-              "id": "5824a750-e2e1-4701-8c9a-1289ffcf3ee9",
+              "id": "d65693e8-5b08-442e-9e71-1072a009f27f",
               "display_name": "مينا عادل",
               "stage": "primary",
               "role": "guardian",
               "program_id": "01937000-0000-7000-8000-000000001001",
               "features": [
+                "leaderboard",
                 "library",
                 "notebook"
               ],
               "pin_protected": false
             },
             {
-              "id": "8445dff4-cdd2-4fb1-950b-27dacd3a962e",
+              "id": "65e0782e-157d-4436-ac5f-f2573c96d7a1",
               "display_name": "مريم عادل",
               "stage": "prep",
               "role": "guardian",
               "program_id": "01937000-0000-7000-8000-000000001002",
               "features": [
+                "leaderboard",
                 "library",
                 "notebook"
               ],
@@ -512,8 +517,8 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "\"pv-01a21a5d-2f99-7d00-aaf4-0e2382061510\"",
-          "x-request-id": "req_01M8EM631JP3SZASPMPEK0P3E1",
+          "etag": "\"pv-01a229f1-c95f-70f0-8f84-32e00da848bb\"",
+          "x-request-id": "req_01M8MZBD4JY4127ACQ4F24J4ZY",
           "cache-control": "private, no-cache"
         },
         "body": {
@@ -521,7 +526,7 @@
           "stage": "primary",
           "skin": "skin_primary",
           "version": 5,
-          "version_id": "01a21a5d-2f99-7d00-aaf4-0e2382061510",
+          "version_id": "01a229f1-c95f-70f0-8f84-32e00da848bb",
           "items": [
             {
               "key": "prayer_prime",
@@ -891,15 +896,15 @@
         "path": "/v1/programs/01937000-0000-7000-8000-000000001001",
         "headers": {
           "Accept": "application/json",
-          "If-None-Match": "\"pv-01a21a5d-2f99-7d00-aaf4-0e2382061510\"",
+          "If-None-Match": "\"pv-01a229f1-c95f-70f0-8f84-32e00da848bb\"",
           "Authorization": "Bearer {{access_token}}"
         }
       },
       "response": {
         "status": 304,
         "headers": {
-          "etag": "\"pv-01a21a5d-2f99-7d00-aaf4-0e2382061510\"",
-          "x-request-id": "req_01M8EM631R11T5101BHTA1TZF7",
+          "etag": "\"pv-01a229f1-c95f-70f0-8f84-32e00da848bb\"",
+          "x-request-id": "req_01M8MZBD4RCTSZQ0BRYDP5PN12",
           "cache-control": "private, no-cache"
         },
         "body": null
@@ -910,7 +915,7 @@
       "example": "404 unknown program",
       "request": {
         "method": "GET",
-        "path": "/v1/programs/61c88572-3307-47b6-89be-66a55fbbf71f",
+        "path": "/v1/programs/01733691-b7a5-4646-b141-45327c4502b1",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -920,8 +925,8 @@
         "status": 404,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"75-ddDdKi05SNgYji1TmTQi42+lLOY\"",
-          "x-request-id": "req_01M8EM631XZ6C4553TQ3CMNMGB"
+          "etag": "W/\"75-Fz0i1hOdXrIhyGJ7fU/Yjq7bxnk\"",
+          "x-request-id": "req_01M8MZBD4WEGKW9WQ5DFM3GEZE"
         },
         "body": {
           "error": {
@@ -929,7 +934,7 @@
             "message": "Unknown program",
             "details": {}
           },
-          "request_id": "req_01M8EM631XZ6C4553TQ3CMNMGB"
+          "request_id": "req_01M8MZBD4WEGKW9WQ5DFM3GEZE"
         }
       }
     },
@@ -938,7 +943,7 @@
       "example": "Empty day",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/days/2026-11-27",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/days/2026-11-30",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -948,11 +953,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"4db-xzL4PwoBy36zsSWEGT1df8sr8iQ\"",
-          "x-request-id": "req_01M8EM632TKJCK9QQ1Y8HVT0HZ"
+          "etag": "W/\"4db-C6HQUtMtFQZ78Xy/YZOyDdVquXY\"",
+          "x-request-id": "req_01M8MZBD4ZXD2991FYJZ239ARY"
         },
         "body": {
-          "day": "2026-11-27",
+          "day": "2026-11-30",
           "editable": true,
           "items": [
             {
@@ -1072,14 +1077,14 @@
       "example": "Marked: streak starts at 1",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/days/2026-11-27/marks",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/days/2026-11-30/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "7731cb49-2847-42b7-b301-06cea5b92328",
+          "op_id": "e1d70ef8-67cc-48a4-9c75-3a11a44bd5e1",
           "item": "prayer_prime",
           "value": 1
         }
@@ -1088,11 +1093,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"4db-SJnQZGdl/WbOnEw/mW2o3sgZVLM\"",
-          "x-request-id": "req_01M8EM633EBNB92D48J7YXM52S"
+          "etag": "W/\"4db-/yXP//ewL1BElo8q/ICVUfl0Uy8\"",
+          "x-request-id": "req_01M8MZBD6AD9VVZ114CZWDKBV9"
         },
         "body": {
-          "day": "2026-11-27",
+          "day": "2026-11-30",
           "editable": true,
           "items": [
             {
@@ -1212,14 +1217,14 @@
       "example": "Marked",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/days/2026-11-27/marks",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/days/2026-11-30/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "28165e2d-9770-47ba-8452-286590aa07b3",
+          "op_id": "2561f84f-4c51-4154-ab0e-327366a37be3",
           "item": "prayer_compline",
           "value": 1
         }
@@ -1228,11 +1233,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"4db-tmjtwA03U9hITUNuekCxK1KS5oI\"",
-          "x-request-id": "req_01M8EM6345B9MBN6GFYRQGSW3X"
+          "etag": "W/\"4db-Z1fCNeomuk4DE7yyM4v6EpjL7RE\"",
+          "x-request-id": "req_01M8MZBD6Z8WRMJW0ZPEGKADZ9"
         },
         "body": {
-          "day": "2026-11-27",
+          "day": "2026-11-30",
           "editable": true,
           "items": [
             {
@@ -1352,14 +1357,14 @@
       "example": "Marked: the day is complete",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/days/2026-11-27/marks",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/days/2026-11-30/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "6822d900-1ec3-48e2-9b85-15f905ed0275",
+          "op_id": "68385715-a5a0-44fa-a791-99bc20f63209",
           "item": "bible",
           "value": 2
         }
@@ -1368,11 +1373,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"4d8-vxR7riHgG18ojc0L72x8WcCVreA\"",
-          "x-request-id": "req_01M8EM634PD3GP3X76HZTG8KN6"
+          "etag": "W/\"4d8-6zMFMTxJ7191oeGzaSV62SbjR1w\"",
+          "x-request-id": "req_01M8MZBD7F01DHPWPR24MRDS03"
         },
         "body": {
-          "day": "2026-11-27",
+          "day": "2026-11-30",
           "editable": true,
           "items": [
             {
@@ -1481,7 +1486,7 @@
               "fruits": 0,
               "branches": 0,
               "dead": false,
-              "planted_on": "2026-11-27"
+              "planted_on": "2026-11-30"
             }
           }
         }
@@ -1492,7 +1497,7 @@
       "example": "Day after marks",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/days/2026-11-27",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/days/2026-11-30",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -1502,11 +1507,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"4d8-vxR7riHgG18ojc0L72x8WcCVreA\"",
-          "x-request-id": "req_01M8EM6355DSB0HF0MPGBZGSDG"
+          "etag": "W/\"4d8-6zMFMTxJ7191oeGzaSV62SbjR1w\"",
+          "x-request-id": "req_01M8MZBD7YMTKE0M27G44J20MR"
         },
         "body": {
-          "day": "2026-11-27",
+          "day": "2026-11-30",
           "editable": true,
           "items": [
             {
@@ -1615,7 +1620,7 @@
               "fruits": 0,
               "branches": 0,
               "dead": false,
-              "planted_on": "2026-11-27"
+              "planted_on": "2026-11-30"
             }
           }
         }
@@ -1626,14 +1631,14 @@
       "example": "Marked",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/days/2026-11-27/marks",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/days/2026-11-30/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "1f5eacaa-06b9-46a6-bb31-fecdb47daf98",
+          "op_id": "17a61434-347a-4878-acb1-a3d5ef80fd62",
           "item": "metanoia",
           "value": 5
         }
@@ -1642,11 +1647,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"4d8-QYK5MrpDd18oQnnRl6dC+Ghc4Eo\"",
-          "x-request-id": "req_01M8EM635FAYMQMZGE898X2B55"
+          "etag": "W/\"4d8-7IrO8mCCI6kx0ZrEBr2QcJZoVRg\"",
+          "x-request-id": "req_01M8MZBD88RYVXWZ4013SSEZ7A"
         },
         "body": {
-          "day": "2026-11-27",
+          "day": "2026-11-30",
           "editable": true,
           "items": [
             {
@@ -1755,7 +1760,7 @@
               "fruits": 0,
               "branches": 0,
               "dead": false,
-              "planted_on": "2026-11-27"
+              "planted_on": "2026-11-30"
             }
           }
         }
@@ -1766,14 +1771,14 @@
       "example": "Same op_id again (offline retry): first answer, no change",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/days/2026-11-27/marks",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/days/2026-11-30/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "1f5eacaa-06b9-46a6-bb31-fecdb47daf98",
+          "op_id": "17a61434-347a-4878-acb1-a3d5ef80fd62",
           "item": "metanoia",
           "value": 5
         }
@@ -1782,11 +1787,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"4d8-QYK5MrpDd18oQnnRl6dC+Ghc4Eo\"",
-          "x-request-id": "req_01M8EM635Z3WGWXA9A7NAD9EGG"
+          "etag": "W/\"4d8-7IrO8mCCI6kx0ZrEBr2QcJZoVRg\"",
+          "x-request-id": "req_01M8MZBD8Q4X1JDTPXNTPFKFNC"
         },
         "body": {
-          "day": "2026-11-27",
+          "day": "2026-11-30",
           "editable": true,
           "items": [
             {
@@ -1895,7 +1900,7 @@
               "fruits": 0,
               "branches": 0,
               "dead": false,
-              "planted_on": "2026-11-27"
+              "planted_on": "2026-11-30"
             }
           }
         }
@@ -1906,14 +1911,14 @@
       "example": "Value above the target is capped",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/days/2026-11-27/marks",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/days/2026-11-30/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "e7c15434-5c4f-454f-a37f-47ca575af546",
+          "op_id": "34ed6db8-9c76-4ae9-8dea-dddf65b45c92",
           "item": "jesus_prayer",
           "value": 500
         }
@@ -1922,11 +1927,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"4d9-oJqEJ902LPdTJih3GopDO7FbKKw\"",
-          "x-request-id": "req_01M8EM6367TFQE5XB2M9VE4V7Z"
+          "etag": "W/\"4d9-zbll2tGQfQjjyaLRPgzw43N69QI\"",
+          "x-request-id": "req_01M8MZBD8YNQ33J638AQ4XCE6J"
         },
         "body": {
-          "day": "2026-11-27",
+          "day": "2026-11-30",
           "editable": true,
           "items": [
             {
@@ -2035,7 +2040,7 @@
               "fruits": 0,
               "branches": 0,
               "dead": false,
-              "planted_on": "2026-11-27"
+              "planted_on": "2026-11-30"
             }
           }
         }
@@ -2046,14 +2051,14 @@
       "example": "422 item not in that day",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/days/2026-11-27/marks",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/days/2026-11-30/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "c137ca72-4fc1-492b-8554-99099ba524c5",
+          "op_id": "1795e990-fb7d-47ba-8943-f6fb0cb9cb8b",
           "item": "psalm",
           "value": 1
         }
@@ -2062,8 +2067,8 @@
         "status": 422,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"e3-XwC70/7PMgtqNMx12A+mSIPnX+o\"",
-          "x-request-id": "req_01M8EM636QBZTX96NFFR4X2XAC"
+          "etag": "W/\"e3-geua6X+DusRdskk39qbST4U7KOo\"",
+          "x-request-id": "req_01M8MZBD9DQDQH2XXCG47EFGSN"
         },
         "body": {
           "error": {
@@ -2074,13 +2079,13 @@
                 {
                   "field": "item",
                   "problems": [
-                    "psalm is not an item of 2026-11-27"
+                    "psalm is not an item of 2026-11-30"
                   ]
                 }
               ]
             }
           },
-          "request_id": "req_01M8EM636QBZTX96NFFR4X2XAC"
+          "request_id": "req_01M8MZBD9DQDQH2XXCG47EFGSN"
         }
       }
     },
@@ -2089,14 +2094,14 @@
       "example": "422 negative value",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/days/2026-11-27/marks",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/days/2026-11-30/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "3c2a2d9c-7fd3-4fdf-a7e4-27255c497946",
+          "op_id": "6d157d38-c811-4d8b-970b-9e07d1c6c8f0",
           "item": "bible",
           "value": -1
         }
@@ -2105,8 +2110,8 @@
         "status": 422,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"c9-M3N7vT8jov+kDr5zPg7RDulFSzE\"",
-          "x-request-id": "req_01M8EM636ZE4FD4KHRD881RDQM"
+          "etag": "W/\"c9-+A8Be/m74cT1d8olvE1yWBCjuHY\"",
+          "x-request-id": "req_01M8MZBD9SRX04V9XBSDEVB7S0"
         },
         "body": {
           "error": {
@@ -2123,7 +2128,7 @@
               ]
             }
           },
-          "request_id": "req_01M8EM636ZE4FD4KHRD881RDQM"
+          "request_id": "req_01M8MZBD9SRX04V9XBSDEVB7S0"
         }
       }
     },
@@ -2132,14 +2137,14 @@
       "example": "409 day not editable (past the late-mark window)",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/days/2026-11-25/marks",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/days/2026-11-28/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "1c92aacc-e8da-4e95-841c-fe7e899b2ea9",
+          "op_id": "a912f660-7c1a-4a7c-9aed-151f6d7858f5",
           "item": "bible",
           "value": 1
         }
@@ -2148,8 +2153,8 @@
         "status": 409,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"85-IzO5lQCvxcGVpBD+AEX3nWwpu2M\"",
-          "x-request-id": "req_01M8EM6376R0S8B69K0QSCY90Y"
+          "etag": "W/\"85-lm8iyW2dQkiDkmkBYOCIJ+uKdU8\"",
+          "x-request-id": "req_01M8MZBDA0G23CB1DGCC29V9E1"
         },
         "body": {
           "error": {
@@ -2157,7 +2162,7 @@
             "message": "This day can no longer be marked",
             "details": {}
           },
-          "request_id": "req_01M8EM6376R0S8B69K0QSCY90Y"
+          "request_id": "req_01M8MZBDA0G23CB1DGCC29V9E1"
         }
       }
     },
@@ -2166,7 +2171,7 @@
       "example": "422 future day",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/days/2026-11-28",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/days/2026-12-01",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -2176,8 +2181,8 @@
         "status": 422,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"dd-/F5H2+PXmG2MTuBc1OzORaxprPk\"",
-          "x-request-id": "req_01M8EM637D8VDTJWWXG026YRBQ"
+          "etag": "W/\"dd-ui8iacITN3cuIPlHAmG1kIIO710\"",
+          "x-request-id": "req_01M8MZBDA59GQXN97H1THT3W01"
         },
         "body": {
           "error": {
@@ -2188,13 +2193,13 @@
                 {
                   "field": "day",
                   "problems": [
-                    "day is after today (2026-11-27) in Cairo"
+                    "day is after today (2026-11-30) in Cairo"
                   ]
                 }
               ]
             }
           },
-          "request_id": "req_01M8EM637D8VDTJWWXG026YRBQ"
+          "request_id": "req_01M8MZBDA59GQXN97H1THT3W01"
         }
       }
     },
@@ -2203,7 +2208,7 @@
       "example": "Another child's day: untouched",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/8445dff4-cdd2-4fb1-950b-27dacd3a962e/days/2026-11-27",
+        "path": "/v1/profiles/65e0782e-157d-4436-ac5f-f2573c96d7a1/days/2026-11-30",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -2213,11 +2218,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"4db-xzL4PwoBy36zsSWEGT1df8sr8iQ\"",
-          "x-request-id": "req_01M8EM637M0EV9HJKN6Q50YRYF"
+          "etag": "W/\"4db-C6HQUtMtFQZ78Xy/YZOyDdVquXY\"",
+          "x-request-id": "req_01M8MZBDABVJNZSN4DXZ1WK15W"
         },
         "body": {
-          "day": "2026-11-27",
+          "day": "2026-11-30",
           "editable": true,
           "items": [
             {
@@ -2337,7 +2342,7 @@
       "example": "403 another account's profile",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/17e0912c-efe5-4936-b6ef-2c63742f01b2/days/2026-11-27",
+        "path": "/v1/profiles/3a926a83-67a7-4fb8-9d6d-1593655a364d/days/2026-11-30",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -2347,8 +2352,8 @@
         "status": 403,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"8c-6weaRve2mOr/+PTkPNQ6U2Ck0/I\"",
-          "x-request-id": "req_01M8EM6385SCXCF5HACE3B7CKS"
+          "etag": "W/\"8c-aUrtUYxSjGYqqWUMQtfqo/PWIkk\"",
+          "x-request-id": "req_01M8MZBDAS2E1W878QDH7JJT1Y"
         },
         "body": {
           "error": {
@@ -2356,7 +2361,7 @@
             "message": "This account may not open this profile",
             "details": {}
           },
-          "request_id": "req_01M8EM6385SCXCF5HACE3B7CKS"
+          "request_id": "req_01M8MZBDAS2E1W878QDH7JJT1Y"
         }
       }
     },
@@ -2372,7 +2377,7 @@
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "b9152396-7496-4748-9ef7-1d7590357ec3",
+          "op_id": "a8d16d36-9a53-4601-9ec9-dc4536c87767",
           "display_name": "كيرلس نبيل",
           "stage": "primary",
           "role": "guardian"
@@ -2382,16 +2387,17 @@
         "status": 201,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"e2-vPRYZ+cqmton7CcSSIBTzj7QmrQ\"",
-          "x-request-id": "req_01M8EM63ENN6WXKP6DW3E9ST5K"
+          "etag": "W/\"f0-qIHroYLjuDhoqVXiTMyVmu4tdyA\"",
+          "x-request-id": "req_01M8MZBDHDWJ3V9JNPYRJQRSTN"
         },
         "body": {
-          "id": "b9152396-7496-4748-9ef7-1d7590357ec3",
+          "id": "a8d16d36-9a53-4601-9ec9-dc4536c87767",
           "display_name": "كيرلس نبيل",
           "stage": "primary",
           "role": "guardian",
           "program_id": "01937000-0000-7000-8000-000000001001",
           "features": [
+            "leaderboard",
             "library",
             "notebook"
           ],
@@ -2404,14 +2410,14 @@
       "example": "Marked: a streak milestone is reached (celebrate)",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/b9152396-7496-4748-9ef7-1d7590357ec3/days/2026-11-27/marks",
+        "path": "/v1/profiles/a8d16d36-9a53-4601-9ec9-dc4536c87767/days/2026-11-30/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "a33aa46a-4078-4d26-a13b-2ab92d732a5b",
+          "op_id": "6b93cad9-d51f-494a-9087-22b60ae0df3b",
           "item": "bible",
           "value": 1
         }
@@ -2420,11 +2426,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"4d8-ozW4mfs9WRLWsBuUak/aRATA2yU\"",
-          "x-request-id": "req_01M8EM63FRDNSFMXYEGCK06M81"
+          "etag": "W/\"4d8-ELhvQz8+Qh4T50pa21JvgmZdwCY\"",
+          "x-request-id": "req_01M8MZBDJDZCCPSK33BV64C3CA"
         },
         "body": {
-          "day": "2026-11-27",
+          "day": "2026-11-30",
           "editable": true,
           "items": [
             {
@@ -2544,7 +2550,7 @@
       "example": "The stage's default rule",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/rule",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/rule",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -2555,7 +2561,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"1366-py9QCyaumdKeYvCtPoXRMv0EPQE\"",
-          "x-request-id": "req_01M8EM63G6HD2T9DV0K17ZAMKT"
+          "x-request-id": "req_01M8MZBDJTXFKWE33FFB0KVGAN"
         },
         "body": {
           "source": "program",
@@ -3071,31 +3077,31 @@
       "example": "Communion recorded (any day in the last 90 days)",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/sacraments",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/sacraments",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "21e5223c-ecc1-4497-a24b-c18faf81fce3",
+          "op_id": "e422b5e9-0a44-4999-8d60-4295cd348b9b",
           "kind": "communion",
-          "date": "2026-11-21"
+          "date": "2026-11-24"
         }
       },
       "response": {
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"6d-J71Rzp581o4JFF1vD0yK4NNkz7o\"",
-          "x-request-id": "req_01M8EM63GE4EABVZ32CSQQSPRK"
+          "etag": "W/\"6d-rU5CfTM+7i6COaYUxWstuRoqZMM\"",
+          "x-request-id": "req_01M8MZBDK2GVYG9BAWM6VMEW18"
         },
         "body": {
           "kind": "communion",
-          "date": "2026-11-21",
+          "date": "2026-11-24",
           "source": "self",
           "last_confession": null,
-          "last_communion": "2026-11-21"
+          "last_communion": "2026-11-24"
         }
       }
     },
@@ -3104,31 +3110,31 @@
       "example": "Confession recorded (today only)",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/sacraments",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/sacraments",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "6ab76491-c600-4bed-a363-fe6930e5c659",
+          "op_id": "0855a0c0-4647-4629-924c-eeaa16410b63",
           "kind": "confession",
-          "date": "2026-11-27"
+          "date": "2026-11-30"
         }
       },
       "response": {
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"76-prM8ThcfA0rhXyw8taSxGs8fuoY\"",
-          "x-request-id": "req_01M8EM63GR1YXB0VSEQXT2F1AY"
+          "etag": "W/\"76-2wqdB7rFWalucejDVUBBpcCa0+8\"",
+          "x-request-id": "req_01M8MZBDKBBHRP7GXKSK2CHYNC"
         },
         "body": {
           "kind": "confession",
-          "date": "2026-11-27",
+          "date": "2026-11-30",
           "source": "self",
-          "last_confession": "2026-11-27",
-          "last_communion": "2026-11-21"
+          "last_confession": "2026-11-30",
+          "last_communion": "2026-11-24"
         }
       }
     },
@@ -3137,24 +3143,24 @@
       "example": "422 a confession is recorded on its day",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/sacraments",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/sacraments",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "29c2663a-e293-44a5-ab23-e61a66f11292",
+          "op_id": "1ec2f388-7438-4e5f-9a57-09c06d810cbe",
           "kind": "confession",
-          "date": "2026-11-26"
+          "date": "2026-11-29"
         }
       },
       "response": {
         "status": 422,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"df-CZpwP3+9vByK9eiNtH9MYPTtrOM\"",
-          "x-request-id": "req_01M8EM63H1Z94TAPYH56CFN80S"
+          "etag": "W/\"df-u3eWT+pgcw0L5nDNlc9NUX9bivI\"",
+          "x-request-id": "req_01M8MZBDKP779HFMSV5EXBC83A"
         },
         "body": {
           "error": {
@@ -3171,7 +3177,7 @@
               ]
             }
           },
-          "request_id": "req_01M8EM63H1Z94TAPYH56CFN80S"
+          "request_id": "req_01M8MZBDKP779HFMSV5EXBC83A"
         }
       }
     },
@@ -3180,14 +3186,14 @@
       "example": "Late mark on yesterday (within 24 hours of its end)",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/days/2026-11-26/marks",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/days/2026-11-29/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "b9e8186c-9633-49fd-a9b5-8e25f3a7e6b7",
+          "op_id": "c2e4c425-3895-4908-a390-9d206be4d617",
           "item": "bible",
           "value": 1
         }
@@ -3196,11 +3202,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"4d9-gQELW2iyDYbTmIDxZm/6izrRaG8\"",
-          "x-request-id": "req_01M8EM63H83CJZB63KH3GPA0P7"
+          "etag": "W/\"4d9-8Lfjf9v2jMBokpCpZm1HQDJCTRI\"",
+          "x-request-id": "req_01M8MZBDKX6KKN1T2Q79STQYT0"
         },
         "body": {
-          "day": "2026-11-26",
+          "day": "2026-11-29",
           "editable": true,
           "items": [
             {
@@ -3309,7 +3315,7 @@
               "fruits": 0,
               "branches": 0,
               "dead": false,
-              "planted_on": "2026-11-27"
+              "planted_on": "2026-11-30"
             }
           }
         }
@@ -3320,7 +3326,7 @@
       "example": "Progress for the home screen",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/progress",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/progress",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -3330,8 +3336,8 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"181-Ar2GBIroWdIgInkpbA3eM7LZxLc\"",
-          "x-request-id": "req_01M8EM63HQSQ2Z63PDD5V68151"
+          "etag": "W/\"181-cvncnAdKNpiPicN+uUkQsDw0UxY\"",
+          "x-request-id": "req_01M8MZBDMA1WMMV88Z5RNJY14J"
         },
         "body": {
           "streak": 2,
@@ -3360,7 +3366,7 @@
             "fruits": 0,
             "branches": 0,
             "dead": false,
-            "planted_on": "2026-11-27"
+            "planted_on": "2026-11-30"
           }
         }
       }
@@ -3370,7 +3376,7 @@
       "example": "Day after marks",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/days/2026-11-27",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/days/2026-11-30",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -3380,11 +3386,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"4d9-yYCVY02c/2UaBJznHorQ8gpF2Cw\"",
-          "x-request-id": "req_01M8EM63J1FPHFM9B0DC890099"
+          "etag": "W/\"4d9-LgKvs4ceffSDpzyVl+75o+pn0Yk\"",
+          "x-request-id": "req_01M8MZBDMHCHZM4DQ4PHADM3TC"
         },
         "body": {
-          "day": "2026-11-27",
+          "day": "2026-11-30",
           "editable": true,
           "items": [
             {
@@ -3493,7 +3499,7 @@
               "fruits": 0,
               "branches": 0,
               "dead": false,
-              "planted_on": "2026-11-27"
+              "planted_on": "2026-11-30"
             }
           }
         }
@@ -3504,7 +3510,7 @@
       "example": "The last seven days: complete, marked or neither",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/days?from=2026-11-21&to=2026-11-27",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/days?from=2026-11-24&to=2026-11-30",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -3514,26 +3520,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"17b-OLKUK7zLri2jWPk91bN0RkB6kzg\"",
-          "x-request-id": "req_01M8EM63J92FASKDRB5TPYM20T"
+          "etag": "W/\"17b-RZ6Bs9hUrXsc8CpkdoQb/kZRN8I\"",
+          "x-request-id": "req_01M8MZBDMRX667M928X8ZDTNXY"
         },
         "body": {
           "items": [
-            {
-              "day": "2026-11-21",
-              "complete": false,
-              "marked": false
-            },
-            {
-              "day": "2026-11-22",
-              "complete": false,
-              "marked": false
-            },
-            {
-              "day": "2026-11-23",
-              "complete": false,
-              "marked": false
-            },
             {
               "day": "2026-11-24",
               "complete": false,
@@ -3547,10 +3538,25 @@
             {
               "day": "2026-11-26",
               "complete": false,
-              "marked": true
+              "marked": false
             },
             {
               "day": "2026-11-27",
+              "complete": false,
+              "marked": false
+            },
+            {
+              "day": "2026-11-28",
+              "complete": false,
+              "marked": false
+            },
+            {
+              "day": "2026-11-29",
+              "complete": false,
+              "marked": true
+            },
+            {
+              "day": "2026-11-30",
               "complete": true,
               "marked": true
             }
@@ -3563,7 +3569,7 @@
       "example": "About her profile (a development profile: no class yet)",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/about",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/about",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -3574,7 +3580,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"b0-DkFh7nYp0Muw2AA8/ijM/Pq4uqY\"",
-          "x-request-id": "req_01M8EM63JHNFZYFV7FEXPKN054"
+          "x-request-id": "req_01M8MZBDN0ZP59VFHZ5HSHQCDY"
         },
         "body": {
           "display_name": "مينا عادل",
@@ -3600,7 +3606,7 @@
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "ad923455-9c87-473b-b5eb-57762aab8cef",
+          "op_id": "9df2ebfb-6e03-46e6-8148-620be3ad8aab",
           "display_name": "أبانوب سمير",
           "stage": "primary",
           "role": "guardian"
@@ -3610,16 +3616,17 @@
         "status": 201,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"e4-9pzZUvGOiCasvpB1rAXNCBFbbCo\"",
-          "x-request-id": "req_01M8EM63JV61XWGXQGAQWXEEBM"
+          "etag": "W/\"f2-POeS8V8Lja5LH00X7si35ELWuPE\"",
+          "x-request-id": "req_01M8MZBDNA9MT97Z6SFECPAYJJ"
         },
         "body": {
-          "id": "ad923455-9c87-473b-b5eb-57762aab8cef",
+          "id": "9df2ebfb-6e03-46e6-8148-620be3ad8aab",
           "display_name": "أبانوب سمير",
           "stage": "primary",
           "role": "guardian",
           "program_id": "01937000-0000-7000-8000-000000001001",
           "features": [
+            "leaderboard",
             "library",
             "notebook"
           ],
@@ -3632,14 +3639,14 @@
       "example": "Marked",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/ad923455-9c87-473b-b5eb-57762aab8cef/days/2026-11-27/marks",
+        "path": "/v1/profiles/9df2ebfb-6e03-46e6-8148-620be3ad8aab/days/2026-11-30/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "42a108ce-183e-4052-8cdd-0245b95689b1",
+          "op_id": "f365e9cc-aa7f-4267-8a59-c4cba899f5d3",
           "item": "prayer_prime",
           "value": 1
         }
@@ -3648,11 +3655,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"4db-gt6SPWR4eqO5nkfcPM/gtOu/o54\"",
-          "x-request-id": "req_01M8EM63KKR8CSE7B25YSQWYTS"
+          "etag": "W/\"4db-OpQ4/WbrGoUQUG+Do+8TG9z292A\"",
+          "x-request-id": "req_01M8MZBDP058A7CQNTP14MTPZD"
         },
         "body": {
-          "day": "2026-11-27",
+          "day": "2026-11-30",
           "editable": true,
           "items": [
             {
@@ -3761,7 +3768,7 @@
               "fruits": 0,
               "branches": 0,
               "dead": false,
-              "planted_on": "2026-11-18"
+              "planted_on": "2026-11-21"
             }
           }
         }
@@ -3772,14 +3779,14 @@
       "example": "Marked",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/ad923455-9c87-473b-b5eb-57762aab8cef/days/2026-11-27/marks",
+        "path": "/v1/profiles/9df2ebfb-6e03-46e6-8148-620be3ad8aab/days/2026-11-30/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "e08e4352-23ee-4510-ba23-a848b7862064",
+          "op_id": "37bbfe82-ecec-4781-b23c-3188d57e30d2",
           "item": "prayer_compline",
           "value": 1
         }
@@ -3788,11 +3795,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"4db-cgiQ1Uyh7xIlvJzjkYmaQ3xkTMk\"",
-          "x-request-id": "req_01M8EM63M1FAHZW509ZT3TXRSA"
+          "etag": "W/\"4db-Km7fVO4VDRzcukXUphqc5pcXMlU\"",
+          "x-request-id": "req_01M8MZBDPBXPQ52WKXEC18JZTP"
         },
         "body": {
-          "day": "2026-11-27",
+          "day": "2026-11-30",
           "editable": true,
           "items": [
             {
@@ -3901,7 +3908,7 @@
               "fruits": 0,
               "branches": 0,
               "dead": false,
-              "planted_on": "2026-11-18"
+              "planted_on": "2026-11-21"
             }
           }
         }
@@ -3912,14 +3919,14 @@
       "example": "Marked",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/ad923455-9c87-473b-b5eb-57762aab8cef/days/2026-11-27/marks",
+        "path": "/v1/profiles/9df2ebfb-6e03-46e6-8148-620be3ad8aab/days/2026-11-30/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "385c6cf7-2260-48ba-bb40-51cbe15603ac",
+          "op_id": "7f7fa39f-1800-4753-b2d4-7152da7b110b",
           "item": "bible",
           "value": 2
         }
@@ -3928,11 +3935,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"4da-cg6hqIf13BH6+GGjNelZHB5ASu0\"",
-          "x-request-id": "req_01M8EM63ME6HAY7CRHWQJ01TSR"
+          "etag": "W/\"4da-HcUueQGsZv0AXu2VCFYJIgdRBOQ\"",
+          "x-request-id": "req_01M8MZBDPQA6G21JZ0AMEY3BRV"
         },
         "body": {
-          "day": "2026-11-27",
+          "day": "2026-11-30",
           "editable": true,
           "items": [
             {
@@ -4041,7 +4048,7 @@
               "fruits": 0,
               "branches": 0,
               "dead": false,
-              "planted_on": "2026-11-18"
+              "planted_on": "2026-11-21"
             }
           }
         }
@@ -4052,7 +4059,7 @@
       "example": "Medals while the outbox catches up",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/ad923455-9c87-473b-b5eb-57762aab8cef/medals",
+        "path": "/v1/profiles/9df2ebfb-6e03-46e6-8148-620be3ad8aab/medals",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -4062,8 +4069,8 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"762-8ThBnE6bYsRy5OFoZV5uQmFEcGs\"",
-          "x-request-id": "req_01M8EM63WQA7ZKVKT4XJWE6H18"
+          "etag": "W/\"762-iNEJFZLhr9eSDgKGAeG/F3EFQhw\"",
+          "x-request-id": "req_01M8MZBDZ22E4ZV7F8KSRCZP0J"
         },
         "body": {
           "earned": [
@@ -4071,13 +4078,13 @@
               "key": "streak_7",
               "category": "streak",
               "grade": "bronze",
-              "awarded_on": "2026-11-27"
+              "awarded_on": "2026-11-30"
             },
             {
               "key": "complete_10",
               "category": "complete_days",
               "grade": "bronze",
-              "awarded_on": "2026-11-27"
+              "awarded_on": "2026-11-30"
             }
           ],
           "locked": [
@@ -4246,7 +4253,7 @@
       "example": "Earned and locked medals",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/ad923455-9c87-473b-b5eb-57762aab8cef/medals",
+        "path": "/v1/profiles/9df2ebfb-6e03-46e6-8148-620be3ad8aab/medals",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -4256,8 +4263,8 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"762-8ThBnE6bYsRy5OFoZV5uQmFEcGs\"",
-          "x-request-id": "req_01M8EM63X4JKQRS7PFCNTZ1WYM"
+          "etag": "W/\"762-iNEJFZLhr9eSDgKGAeG/F3EFQhw\"",
+          "x-request-id": "req_01M8MZBDZGP3SVMMZCEW344J6M"
         },
         "body": {
           "earned": [
@@ -4265,13 +4272,13 @@
               "key": "streak_7",
               "category": "streak",
               "grade": "bronze",
-              "awarded_on": "2026-11-27"
+              "awarded_on": "2026-11-30"
             },
             {
               "key": "complete_10",
               "category": "complete_days",
               "grade": "bronze",
-              "awarded_on": "2026-11-27"
+              "awarded_on": "2026-11-30"
             }
           ],
           "locked": [
@@ -4447,7 +4454,7 @@
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "425fcc2f-ec9f-4312-8d0f-50d3094db952",
+          "op_id": "4399a104-2eca-4955-b2f5-9eab8818edd9",
           "display_name": "بيشوي ماهر",
           "stage": "primary",
           "role": "guardian"
@@ -4457,16 +4464,17 @@
         "status": 201,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"e2-7u9zsCwi8gi2i1IFBhV07F2MTfA\"",
-          "x-request-id": "req_01M8EM63XEH8YSHGMTMZNTS9YA"
+          "etag": "W/\"f0-A/db6xh0AojApjSpQpstAv8J5W0\"",
+          "x-request-id": "req_01M8MZBDZTPV1TA7VXRFGGY4AE"
         },
         "body": {
-          "id": "425fcc2f-ec9f-4312-8d0f-50d3094db952",
+          "id": "4399a104-2eca-4955-b2f5-9eab8818edd9",
           "display_name": "بيشوي ماهر",
           "stage": "primary",
           "role": "guardian",
           "program_id": "01937000-0000-7000-8000-000000001001",
           "features": [
+            "leaderboard",
             "library",
             "notebook"
           ],
@@ -4479,7 +4487,7 @@
       "example": "A thirsty tree: yesterday was missed, thirst counted by the hour",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/425fcc2f-ec9f-4312-8d0f-50d3094db952/progress",
+        "path": "/v1/profiles/4399a104-2eca-4955-b2f5-9eab8818edd9/progress",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -4489,8 +4497,8 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"1ad-C56wSFMfI8605CP1WFoJCHq6rms\"",
-          "x-request-id": "req_01M8EM63ZJWSHXETAET0AAW0EH"
+          "etag": "W/\"1ac-y45PmUvXLz/PyDsP31NGcTzyS4M\"",
+          "x-request-id": "req_01M8MZBE1TAM67BP5DAN29WVBT"
         },
         "body": {
           "streak": 0,
@@ -4509,17 +4517,17 @@
             "days_on_tree": 2,
             "next_stage_from": 3,
             "thirst": {
-              "level": 2,
+              "level": 1,
               "state": "thirsty",
-              "hours": 15,
-              "since": "2026-11-26T22:00:00.000Z",
-              "dies_at": "2026-12-03T22:00:00.000Z"
+              "hours": 2,
+              "since": "2026-11-29T22:00:00.000Z",
+              "dies_at": "2026-12-06T22:00:00.000Z"
             },
             "thirsty": true,
             "fruits": 0,
             "branches": 0,
             "dead": false,
-            "planted_on": "2026-11-24"
+            "planted_on": "2026-11-27"
           }
         }
       }
@@ -4529,14 +4537,14 @@
       "example": "Marked",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/425fcc2f-ec9f-4312-8d0f-50d3094db952/days/2026-11-27/marks",
+        "path": "/v1/profiles/4399a104-2eca-4955-b2f5-9eab8818edd9/days/2026-11-30/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "7bf2d0e7-ef2b-4b40-bb18-87b3f362f901",
+          "op_id": "e1e49f91-65dd-40b9-a1d9-de1fac4af578",
           "item": "prayer_prime",
           "value": 1
         }
@@ -4545,11 +4553,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"505-FTGk1rjLc1Zrez/2+l59EeMSFC8\"",
-          "x-request-id": "req_01M8EM63ZSCT7Z1B3HKJ44N5GW"
+          "etag": "W/\"504-bgbK+XsITWSLJG92hs+Yb82qV90\"",
+          "x-request-id": "req_01M8MZBE21C40NZMRPHJ9N28N1"
         },
         "body": {
-          "day": "2026-11-27",
+          "day": "2026-11-30",
           "editable": true,
           "items": [
             {
@@ -4648,17 +4656,17 @@
               "days_on_tree": 2,
               "next_stage_from": 3,
               "thirst": {
-                "level": 2,
+                "level": 1,
                 "state": "thirsty",
-                "hours": 15,
-                "since": "2026-11-26T22:00:00.000Z",
-                "dies_at": "2026-12-03T22:00:00.000Z"
+                "hours": 2,
+                "since": "2026-11-29T22:00:00.000Z",
+                "dies_at": "2026-12-06T22:00:00.000Z"
               },
               "thirsty": true,
               "fruits": 0,
               "branches": 0,
               "dead": false,
-              "planted_on": "2026-11-24"
+              "planted_on": "2026-11-27"
             }
           }
         }
@@ -4669,14 +4677,14 @@
       "example": "Marked",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/425fcc2f-ec9f-4312-8d0f-50d3094db952/days/2026-11-27/marks",
+        "path": "/v1/profiles/4399a104-2eca-4955-b2f5-9eab8818edd9/days/2026-11-30/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "faa78d6a-93aa-4d7c-a78b-d2066727030e",
+          "op_id": "cb02aaa3-26eb-4dbc-b8c2-ed33ed5914e0",
           "item": "prayer_compline",
           "value": 1
         }
@@ -4685,11 +4693,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"505-fTamFpB9EKJaP6U0YFddDr00bLE\"",
-          "x-request-id": "req_01M8EM64094KM3X5201VPAN031"
+          "etag": "W/\"504-MzAAFu/7KwFE7VSWFePs1PHGYvk\"",
+          "x-request-id": "req_01M8MZBE2FAE2TFCKQS4MEN6ZH"
         },
         "body": {
-          "day": "2026-11-27",
+          "day": "2026-11-30",
           "editable": true,
           "items": [
             {
@@ -4788,17 +4796,17 @@
               "days_on_tree": 2,
               "next_stage_from": 3,
               "thirst": {
-                "level": 2,
+                "level": 1,
                 "state": "thirsty",
-                "hours": 15,
-                "since": "2026-11-26T22:00:00.000Z",
-                "dies_at": "2026-12-03T22:00:00.000Z"
+                "hours": 2,
+                "since": "2026-11-29T22:00:00.000Z",
+                "dies_at": "2026-12-06T22:00:00.000Z"
               },
               "thirsty": true,
               "fruits": 0,
               "branches": 0,
               "dead": false,
-              "planted_on": "2026-11-24"
+              "planted_on": "2026-11-27"
             }
           }
         }
@@ -4809,14 +4817,14 @@
       "example": "Marked: the day is complete, the tree is watered at once",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/425fcc2f-ec9f-4312-8d0f-50d3094db952/days/2026-11-27/marks",
+        "path": "/v1/profiles/4399a104-2eca-4955-b2f5-9eab8818edd9/days/2026-11-30/marks",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "49cf7034-1c66-4456-bbc4-cc9b4f19505e",
+          "op_id": "c2e824b9-ac35-40b9-8e80-e9d750f302c5",
           "item": "bible",
           "value": 2
         }
@@ -4825,11 +4833,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"4d8-r1JNcrAm9eRjUPbfLPGnUP1vedA\"",
-          "x-request-id": "req_01M8EM640QRVH5TVCNVNR4BJ1M"
+          "etag": "W/\"4d8-TQNOsf1KxOhDW9y6HO2dR5nGCu0\"",
+          "x-request-id": "req_01M8MZBE2YDBV85F3K9HXWP8DQ"
         },
         "body": {
-          "day": "2026-11-27",
+          "day": "2026-11-30",
           "editable": true,
           "items": [
             {
@@ -4938,7 +4946,7 @@
               "fruits": 0,
               "branches": 0,
               "dead": false,
-              "planted_on": "2026-11-24"
+              "planted_on": "2026-11-27"
             }
           }
         }
@@ -4949,14 +4957,14 @@
       "example": "PIN set (this session stays in)",
       "request": {
         "method": "PUT",
-        "path": "/v1/profiles/8445dff4-cdd2-4fb1-950b-27dacd3a962e/pin",
+        "path": "/v1/profiles/65e0782e-157d-4436-ac5f-f2573c96d7a1/pin",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "1dede89b-61f6-43df-b0ec-0a4523e9e801",
+          "op_id": "89838728-e109-4413-a2c7-50c5ee6f8bac",
           "pin": "2468"
         }
       },
@@ -4965,7 +4973,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"16-/WbjfU/5slK8jlblCrTL31XXobM\"",
-          "x-request-id": "req_01M8EM64142YA42HFK0Z3PQNTG"
+          "x-request-id": "req_01M8MZBE3BZS4KQDBE8JRCVREY"
         },
         "body": {
           "pin_protected": true
@@ -4991,15 +4999,15 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"227-2mXT+bnM000EtOnut/eaLAmX8lQ\"",
-          "x-request-id": "req_01M8EM642R8DAZBGFG5M4ZV703"
+          "etag": "W/\"227-KjK8B1JmW9Yl8T/EGY+ebgSCf8k\"",
+          "x-request-id": "req_01M8MZBE4WAVJ2BRG09P8F3174"
         },
         "body": {
           "access_token": "eyJhbGciOiJI…(example)",
-          "refresh_token": "ni0psB5QiV-5…(example)",
+          "refresh_token": "_ZseXH5whuBY…(example)",
           "token_type": "Bearer",
           "expires_in": 900,
-          "account_id": "01a21d43-0bb5-7aea-9a7e-07fe6cdd07d0"
+          "account_id": "01a229f5-b415-7382-808a-f5c9276e9004"
         }
       }
     },
@@ -5008,7 +5016,7 @@
       "example": "403 profile_locked: unlock with the PIN first",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/8445dff4-cdd2-4fb1-950b-27dacd3a962e/days/2026-11-27",
+        "path": "/v1/profiles/65e0782e-157d-4436-ac5f-f2573c96d7a1/days/2026-11-30",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -5018,8 +5026,8 @@
         "status": 403,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"92-7b/9zMDLZNXn93Dkjm/vtPUJ5Is\"",
-          "x-request-id": "req_01M8EM643584RWSBEBAM1MJSMT"
+          "etag": "W/\"92-6xt2dy4LGQ5N8+MQ2oSfCc7rfAo\"",
+          "x-request-id": "req_01M8MZBE55CFZTB8QDR9S5S3VK"
         },
         "body": {
           "error": {
@@ -5027,7 +5035,7 @@
             "message": "This profile has a PIN: unlock it first",
             "details": {}
           },
-          "request_id": "req_01M8EM643584RWSBEBAM1MJSMT"
+          "request_id": "req_01M8MZBE55CFZTB8QDR9S5S3VK"
         }
       }
     },
@@ -5036,7 +5044,7 @@
       "example": "403 wrong PIN (tries_before_lock)",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/8445dff4-cdd2-4fb1-950b-27dacd3a962e/unlock",
+        "path": "/v1/profiles/65e0782e-157d-4436-ac5f-f2573c96d7a1/unlock",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
@@ -5050,8 +5058,8 @@
         "status": 403,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"84-68BvDT7T9RiqprmEdzHoixezfcI\"",
-          "x-request-id": "req_01M8EM64397JW56RZG8ASDHABV"
+          "etag": "W/\"84-nSpTJjjFS8EEP5+h2a2OZsFwajI\"",
+          "x-request-id": "req_01M8MZBE58X434WC9R455RVVCW"
         },
         "body": {
           "error": {
@@ -5061,7 +5069,7 @@
               "tries_before_lock": 2
             }
           },
-          "request_id": "req_01M8EM64397JW56RZG8ASDHABV"
+          "request_id": "req_01M8MZBE58X434WC9R455RVVCW"
         }
       }
     },
@@ -5070,7 +5078,7 @@
       "example": "Unlocked for this session",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/8445dff4-cdd2-4fb1-950b-27dacd3a962e/unlock",
+        "path": "/v1/profiles/65e0782e-157d-4436-ac5f-f2573c96d7a1/unlock",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
@@ -5084,11 +5092,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"2d-2n/hwNPR45xabWCjsEfZoVztwbE\"",
-          "x-request-id": "req_01M8EM644T8EVB7VJ9HDBCHM4F"
+          "etag": "W/\"2d-gOCAS7S4Tqcq6zskuaAoC9xmo1A\"",
+          "x-request-id": "req_01M8MZBE6SQN7K3S2013NQ9CEH"
         },
         "body": {
-          "unlocked_until": "2026-11-27T14:17:44.156Z"
+          "unlocked_until": "2026-11-30T01:28:19.228Z"
         }
       }
     },
@@ -5097,14 +5105,14 @@
       "example": "PIN removed (pin: null)",
       "request": {
         "method": "PUT",
-        "path": "/v1/profiles/8445dff4-cdd2-4fb1-950b-27dacd3a962e/pin",
+        "path": "/v1/profiles/65e0782e-157d-4436-ac5f-f2573c96d7a1/pin",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "2d3222d6-bccf-44a6-89c9-fbe6be5613de",
+          "op_id": "cf714c20-78ef-4e7c-8171-940bfc6de01b",
           "pin": null
         }
       },
@@ -5113,7 +5121,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"17-e910AhlsyuoMMVPLujCnI3i24KE\"",
-          "x-request-id": "req_01M8EM646BRF72MVSD37H3PSEY"
+          "x-request-id": "req_01M8MZBE8ABXRGPWVQRBZD63QP"
         },
         "body": {
           "pin_protected": false
@@ -5132,7 +5140,7 @@
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "571f47fc-e478-4496-ac01-14a77370e40c",
+          "op_id": "34496559-0a73-4478-a844-6314a95d639e",
           "push_token": "fcm-token-e2ee2ee2ee2ee2ee2ee2ee2ee2ee2e",
           "platform": "android"
         }
@@ -5141,11 +5149,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"42-LrvnmX++t+ZBZroraGv4A9Xswic\"",
-          "x-request-id": "req_01M8EM646JJ1BXJMK16MR6NHQB"
+          "etag": "W/\"42-MLAaocco3ptgLBP8kUgU/cSQqzI\"",
+          "x-request-id": "req_01M8MZBE8HCB270WPDA79VC9W9"
         },
         "body": {
-          "id": "01a21d43-10d4-7548-b6c6-13f77fff6c37",
+          "id": "01a229f5-b913-7231-acc3-3a30958f9b3a",
           "platform": "android"
         }
       }
@@ -5155,7 +5163,7 @@
       "example": "Device removed (204)",
       "request": {
         "method": "DELETE",
-        "path": "/v1/devices/01a21d43-10d4-7548-b6c6-13f77fff6c37",
+        "path": "/v1/devices/01a229f5-b913-7231-acc3-3a30958f9b3a",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -5164,7 +5172,7 @@
       "response": {
         "status": 204,
         "headers": {
-          "x-request-id": "req_01M8EM646PH86W5R52H10ME3DB"
+          "x-request-id": "req_01M8MZBE8NCTQ67DFES4FED17R"
         },
         "body": null
       }
@@ -5174,7 +5182,7 @@
       "example": "Inbox while the outbox catches up",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/ad923455-9c87-473b-b5eb-57762aab8cef/inbox",
+        "path": "/v1/profiles/9df2ebfb-6e03-46e6-8148-620be3ad8aab/inbox",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -5184,20 +5192,20 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"132-lMwQrljeT7qcX4jR8Wjs8jILKqo\"",
-          "x-request-id": "req_01M8EM64EP0RDWWWFJ67ENZ051"
+          "etag": "W/\"132-UDdMmd7/SGz8NjiYF0f49DA7GEk\"",
+          "x-request-id": "req_01M8MZBEGQ8EYT0V8BP7QC5BH8"
         },
         "body": {
           "items": [
             {
-              "id": "01a21d43-0ebb-72ba-a8ea-0f03fba639b4",
+              "id": "01a229f5-b71e-7e5a-ab39-7673a04b9e01",
               "kind": "medal",
               "title": "أبانوب",
               "body": "أبانوب، مبروك! كسبت 2 ميداليات جديدة النهارده",
               "data": {
                 "medal_keys": "streak_7,complete_10"
               },
-              "created_at": "2026-11-27T13:47:43.667Z",
+              "created_at": "2026-11-30T00:58:18.775Z",
               "read_at": null
             }
           ],
@@ -5210,7 +5218,7 @@
       "example": "Inbox with the medals of the day (one notification)",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/ad923455-9c87-473b-b5eb-57762aab8cef/inbox",
+        "path": "/v1/profiles/9df2ebfb-6e03-46e6-8148-620be3ad8aab/inbox",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -5220,20 +5228,20 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"132-lMwQrljeT7qcX4jR8Wjs8jILKqo\"",
-          "x-request-id": "req_01M8EM64EZ2N40DGN6PQC1X8AE"
+          "etag": "W/\"132-UDdMmd7/SGz8NjiYF0f49DA7GEk\"",
+          "x-request-id": "req_01M8MZBEH0G7396F1EH8SJMNC1"
         },
         "body": {
           "items": [
             {
-              "id": "01a21d43-0ebb-72ba-a8ea-0f03fba639b4",
+              "id": "01a229f5-b71e-7e5a-ab39-7673a04b9e01",
               "kind": "medal",
               "title": "أبانوب",
               "body": "أبانوب، مبروك! كسبت 2 ميداليات جديدة النهارده",
               "data": {
                 "medal_keys": "streak_7,complete_10"
               },
-              "created_at": "2026-11-27T13:47:43.667Z",
+              "created_at": "2026-11-30T00:58:18.775Z",
               "read_at": null
             }
           ],
@@ -5246,33 +5254,33 @@
       "example": "Marked read",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/ad923455-9c87-473b-b5eb-57762aab8cef/inbox/01a21d43-0ebb-72ba-a8ea-0f03fba639b4/read",
+        "path": "/v1/profiles/9df2ebfb-6e03-46e6-8148-620be3ad8aab/inbox/01a229f5-b71e-7e5a-ab39-7673a04b9e01/read",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "999bd833-f0c9-481c-a34c-38b359bc5f29"
+          "op_id": "37d17af9-91c7-43de-b4e2-10f933734c4b"
         }
       },
       "response": {
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"129-GiK/jm+BQ8lJ17cpJC0yJ2xkQFs\"",
-          "x-request-id": "req_01M8EM64F6AHHKN7ZAWTSHQCMC"
+          "etag": "W/\"129-NCw9H4bs57eDgfv4+zUk5s9c8pw\"",
+          "x-request-id": "req_01M8MZBEH8VM8VHSMR7KMVG9JG"
         },
         "body": {
-          "id": "01a21d43-0ebb-72ba-a8ea-0f03fba639b4",
+          "id": "01a229f5-b71e-7e5a-ab39-7673a04b9e01",
           "kind": "medal",
           "title": "أبانوب",
           "body": "أبانوب، مبروك! كسبت 2 ميداليات جديدة النهارده",
           "data": {
             "medal_keys": "streak_7,complete_10"
           },
-          "created_at": "2026-11-27T13:47:43.667Z",
-          "read_at": "2026-11-27T13:47:44.490Z"
+          "created_at": "2026-11-30T00:58:18.775Z",
+          "read_at": "2026-11-30T00:58:19.564Z"
         }
       }
     },
@@ -5281,7 +5289,7 @@
       "example": "Every item at the stage's time",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/item-reminders",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/item-reminders",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -5292,7 +5300,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"333-3s5pJ70R1uLmcRN37dEku6LVxgc\"",
-          "x-request-id": "req_01M8EM64FGDPWXWK72Y6QTN5B4"
+          "x-request-id": "req_01M8MZBEHG5QJMGJATCNBVNFB6"
         },
         "body": {
           "items": [
@@ -5371,14 +5379,14 @@
       "example": "Bible at 07:00, sext off",
       "request": {
         "method": "PUT",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/item-reminders",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/item-reminders",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "16c310d3-a856-4d06-9903-52d5e280fc6b",
+          "op_id": "b0937ca3-984f-4562-aad5-be51d5724f4c",
           "items": [
             {
               "key": "bible",
@@ -5397,7 +5405,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"334-HmKuWD904YljA3dKVSkkIkzDLWg\"",
-          "x-request-id": "req_01M8EM64FR8B6H1JB7ENSE3TXX"
+          "x-request-id": "req_01M8MZBEHQV7DVHQYJ2R7YQFX7"
         },
         "body": {
           "items": [
@@ -5476,14 +5484,14 @@
       "example": "422 an item the stage does not offer",
       "request": {
         "method": "PUT",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/item-reminders",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/item-reminders",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "e2c9c031-fc85-44e6-88a5-3c8cc8038169",
+          "op_id": "e6ded95a-8135-437d-a643-d381228195df",
           "items": [
             {
               "key": "psalm",
@@ -5496,8 +5504,8 @@
         "status": 422,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"df-vyN4DFSE7ZhWyVPtUm4QPcl9TrU\"",
-          "x-request-id": "req_01M8EM64G5QJH7Y502E2SBR2JP"
+          "etag": "W/\"df-wGyswxVOUwTNiEV97jPDFB+UrOs\"",
+          "x-request-id": "req_01M8MZBEJ1JG4W0D3CXWWSEHGZ"
         },
         "body": {
           "error": {
@@ -5514,7 +5522,7 @@
               ]
             }
           },
-          "request_id": "req_01M8EM64G5QJH7Y502E2SBR2JP"
+          "request_id": "req_01M8MZBEJ1JG4W0D3CXWWSEHGZ"
         }
       }
     },
@@ -5523,7 +5531,7 @@
       "example": "Defaults: every kind on",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/notification-prefs",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/notification-prefs",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -5534,7 +5542,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"2a8-BMwKP1gagXXsQpfbMibIyN0ZcUk\"",
-          "x-request-id": "req_01M8EM64GB3YA2M5JCSVN7HFND"
+          "x-request-id": "req_01M8MZBEJ7QNZHMQ7DR5QQX6JA"
         },
         "body": {
           "items": [
@@ -5612,14 +5620,14 @@
       "example": "Tree reminder at 21:00, medals off",
       "request": {
         "method": "PUT",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/notification-prefs",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/notification-prefs",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "2fea4ac2-1a50-44c6-97de-ff8600c8899c",
+          "op_id": "48facd8f-eeaa-44ad-a791-a08a2bfbd99d",
           "items": [
             {
               "kind": "tree_reminder",
@@ -5638,7 +5646,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"2a9-KA1/zgVydl0bEDnfuCBK6v6hN2E\"",
-          "x-request-id": "req_01M8EM64GG7RQ14RRT30HS18C2"
+          "x-request-id": "req_01M8MZBEJAF9KEJ8RQZHTVQWSN"
         },
         "body": {
           "items": [
@@ -5716,14 +5724,14 @@
       "example": "422 a time off the hour",
       "request": {
         "method": "PUT",
-        "path": "/v1/profiles/5824a750-e2e1-4701-8c9a-1289ffcf3ee9/notification-prefs",
+        "path": "/v1/profiles/d65693e8-5b08-442e-9e71-1072a009f27f/notification-prefs",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "2ecd3b9e-6f50-4045-831f-8d38f31edbf3",
+          "op_id": "0677069b-8f07-4655-8e01-bf941faa9505",
           "items": [
             {
               "kind": "tree_reminder",
@@ -5737,8 +5745,8 @@
         "status": 422,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"d2-TaaaX4rEG3+Io6RpY8EeBDIYgUA\"",
-          "x-request-id": "req_01M8EM64GPRHEWZDNGYKFQEBS4"
+          "etag": "W/\"d2-Dlx8TU9tRJw2cLh3Qd34U2f6ePI\"",
+          "x-request-id": "req_01M8MZBEJHEE5D2N016P1Q19NJ"
         },
         "body": {
           "error": {
@@ -5755,7 +5763,7 @@
               ]
             }
           },
-          "request_id": "req_01M8EM64GPRHEWZDNGYKFQEBS4"
+          "request_id": "req_01M8MZBEJHEE5D2N016P1Q19NJ"
         }
       }
     },
@@ -5778,8 +5786,8 @@
         "status": 401,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"8f-I7Ghb+zX/wkWbLePbYsZajlxnv4\"",
-          "x-request-id": "req_01M8EM64GVFEWC54YG7P60V8VF"
+          "etag": "W/\"8f-5maSwfDpVuRsX0C7EauOKq4DgRg\"",
+          "x-request-id": "req_01M8MZBEJNT6R8F7CGBEFGBHGZ"
         },
         "body": {
           "error": {
@@ -5787,7 +5795,7 @@
             "message": "A valid integration key is required",
             "details": {}
           },
-          "request_id": "req_01M8EM64GVFEWC54YG7P60V8VF"
+          "request_id": "req_01M8MZBEJNT6R8F7CGBEFGBHGZ"
         }
       }
     },
@@ -5813,7 +5821,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"35-whGhbhMMXA1IdHqQFujG2NPmckE\"",
-          "x-request-id": "req_01M8EM64GXYPPXNGRJZCEZHPKA"
+          "x-request-id": "req_01M8MZBEJQW4Z7B7CBA0K2VDTR"
         },
         "body": {
           "ref": "svc-primary",
@@ -5846,7 +5854,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"32-wDpzvYGiRwpVYP1fY3HpOSt7WIM\"",
-          "x-request-id": "req_01M8EM64H7ET6YAEZNRRFXRRYT"
+          "x-request-id": "req_01M8MZBEK1S2VNVYPTM5R889ET"
         },
         "body": {
           "ref": "class-4a",
@@ -5887,7 +5895,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"35-YAbTzXAGrBYO7UN9/VPvQ878WW4\"",
-          "x-request-id": "req_01M8EM64HEQZ5E6DYQ8GMF00SJ"
+          "x-request-id": "req_01M8MZBEK806NTD86S37MR2NES"
         },
         "body": {
           "person_ref": "5512",
@@ -5928,7 +5936,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"32-5L/HxtRsE6FkOc47hF/9w9M9UHI\"",
-          "x-request-id": "req_01M8EM64HTSV79QC1NH0V5B68K"
+          "x-request-id": "req_01M8MZBEKM28Z2BS5D2HWK02SH"
         },
         "body": {
           "person_ref": "5512",
@@ -5963,7 +5971,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"35-WnPi5IGfNU0g62mQj7OzP6PUHeI\"",
-          "x-request-id": "req_01M8EM64HYVBFHE1APR8AMW0WH"
+          "x-request-id": "req_01M8MZBEKRN4SH5WCY47WRXWY5"
         },
         "body": {
           "person_ref": "5514",
@@ -6002,7 +6010,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"35-QRJkl1mgu1kWWmD5qXR+OXNlobI\"",
-          "x-request-id": "req_01M8EM64J8S7M10QPF7Y0SWH8R"
+          "x-request-id": "req_01M8MZBEM2YNH4SCE8258TX45W"
         },
         "body": {
           "person_ref": "5520",
@@ -6041,7 +6049,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"35-ZLO8AWl6640z03E1cVPvOtcwMeU\"",
-          "x-request-id": "req_01M8EM64JMN4ZKWS3PQ2E6JT4C"
+          "x-request-id": "req_01M8MZBEMDBZBJH63ADCHNZWZ0"
         },
         "body": {
           "person_ref": "5530",
@@ -6080,7 +6088,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"35-9Cs1XNDRWf/aymi4VGljh3TbQ6E\"",
-          "x-request-id": "req_01M8EM64JXA8ZHNM5A04QSQW4M"
+          "x-request-id": "req_01M8MZBEMP1KJJTNHYY7XED8GV"
         },
         "body": {
           "person_ref": "7001",
@@ -6119,7 +6127,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"35-LTIyu7SavaAqzMnNmalwMKftXPc\"",
-          "x-request-id": "req_01M8EM64K6KMF047TYMR7G3KYT"
+          "x-request-id": "req_01M8MZBEN2CVFQF02FPN64RARV"
         },
         "body": {
           "person_ref": "7002",
@@ -6154,7 +6162,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"34-bQF1VZbaFRcJT20BtBDa6WcUBhw\"",
-          "x-request-id": "req_01M8EM64KGH2ATHCV4DXNM9NM1"
+          "x-request-id": "req_01M8MZBENB3BD5A580JZRXD8DS"
         },
         "body": {
           "person_ref": "900",
@@ -6186,7 +6194,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"30-4bwhJa9BBSOWmoF85+8QkulA/t4\"",
-          "x-request-id": "req_01M8EM64KQ6F814VKZWA6GT9RP"
+          "x-request-id": "req_01M8MZBENJ860003DBT3X61DN1"
         },
         "body": {
           "ref": "m-5512",
@@ -6218,7 +6226,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"30-tkjbteY3DLXyr9OeWlD9KliTCWI\"",
-          "x-request-id": "req_01M8EM64M41SF95PC50WNXGHSB"
+          "x-request-id": "req_01M8MZBENY3K5C7QKD0FPKD13P"
         },
         "body": {
           "ref": "m-5514",
@@ -6250,7 +6258,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"30-duXTSiUWEVUFDSgbWFtC8/4P3so\"",
-          "x-request-id": "req_01M8EM64MHKG7HA033G90YW79T"
+          "x-request-id": "req_01M8MZBEP9RY2GH03C813Y96E0"
         },
         "body": {
           "ref": "m-5520",
@@ -6282,7 +6290,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"30-3B7jhMTlBzMMOEc7mJzFdVwtK9A\"",
-          "x-request-id": "req_01M8EM64MTZGXDJYN4D3YA1YNV"
+          "x-request-id": "req_01M8MZBEPJ97650BMSZZPKEKD9"
         },
         "body": {
           "ref": "m-5530",
@@ -6322,7 +6330,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"2f-TvOMjeEskTQO0hcgQ0m7dNBnVb8\"",
-          "x-request-id": "req_01M8EM64N4ZJZ76K26BBT9J3CV"
+          "x-request-id": "req_01M8MZBEPW185RPAZ7WHMAST4R"
         },
         "body": {
           "ref": "a-900",
@@ -6353,7 +6361,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"3f-CUdJKvjrPhb94KDpXwyrEgkZZTY\"",
-          "x-request-id": "req_01M8EM64NDY7XZBXXAGVRPF0XW"
+          "x-request-id": "req_01M8MZBEQ437Y95YRT5JSMG72M"
         },
         "body": {
           "uid": "uid-early",
@@ -6385,7 +6393,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"3e-elqBeUqzABPZJN3s7M0t7JPM5Zk\"",
-          "x-request-id": "req_01M8EM64NMWZS7SWQ5171PBY0N"
+          "x-request-id": "req_01M8MZBEQBAXRDBBPY4QJEHX2A"
         },
         "body": {
           "uid": "uid-servant-e2e",
@@ -6413,15 +6421,15 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"22c-6XTgcpovTMRSGyf/XtwHfyI7KNo\"",
-          "x-request-id": "req_01M8EM64P14MD56YTMTM62HX91"
+          "etag": "W/\"22c-cNVNy35/p7/2F8oB3/QS9Uex2V4\"",
+          "x-request-id": "req_01M8MZBEQR8PPRRVR9QWHGWMW5"
         },
         "body": {
           "access_token": "eyJhbGciOiJI…(example)",
-          "refresh_token": "gBAeYvaB70Fy…(example)",
+          "refresh_token": "lcBNEOtBOKmU…(example)",
           "token_type": "Bearer",
           "expires_in": 900,
-          "account_id": "01a21d43-0bd3-77e5-a5aa-7a901eebb000"
+          "account_id": "01a229f5-b431-7db9-ae65-efbf0189e668"
         }
       }
     },
@@ -6440,13 +6448,13 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"104-daKcReXJaf0oGDx9r1rBwrvz56A\"",
-          "x-request-id": "req_01M8EM64P9P88JCS9B3E2PEMCY"
+          "etag": "W/\"104-9SoVCs804akh2+cVWUka9/54EmE\"",
+          "x-request-id": "req_01M8MZBEQZ057M3D41P773Z8H3"
         },
         "body": {
           "items": [
             {
-              "id": "01a21d43-1274-781f-b4c3-83f95e39e01d",
+              "id": "01a229f5-baaf-7bdb-83de-7e12f3006bb5",
               "display_name": "بيشوي سمير حنا",
               "stage": "servant",
               "role": "self",
@@ -6474,7 +6482,7 @@
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "9903f44c-281b-41f7-80ee-18f50a8713a4",
+          "op_id": "3b055754-a96d-4d12-8652-23ce859af747",
           "name": "مينا عادل فهيم",
           "birth_date": "2015-03-14",
           "phone": "01012345678"
@@ -6484,13 +6492,13 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"8b-2zjU/5ouxVczppcVavhyOevXr7A\"",
-          "x-request-id": "req_01M8EM64PGMMMPNX2RMRPF1TEF"
+          "etag": "W/\"8b-pcmuhzzxrcDtucR10cKd036HePs\"",
+          "x-request-id": "req_01M8MZBER68E1DXC5VC3MJ7V1S"
         },
         "body": {
           "outcome": "linked",
-          "profile_id": "01a21d43-1232-7ca2-9828-55b46052c3d4",
-          "request_id": "01a21d43-12da-79b7-8e76-9eb06be0ffab",
+          "profile_id": "01a229f5-ba6d-7268-9f5b-f9c5f47c81e4",
+          "request_id": "01a229f5-bb0f-74bd-b186-0cd9d7d863fb",
           "choices": null
         }
       }
@@ -6510,15 +6518,15 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"98-ovU45N/01LJCwZmlPu17X9l86gE\"",
-          "x-request-id": "req_01M8EM64PZP1H53BKKDMNP201W"
+          "etag": "W/\"98-HkeTkHgShus5OTDJioDdUuT/19g\"",
+          "x-request-id": "req_01M8MZBERKADW68Q66KXRZVVJF"
         },
         "body": {
           "items": [
             {
-              "id": "01a21d43-1242-79df-a504-fc4aecb44f7b",
+              "id": "01a229f5-ba7c-73a2-9998-8489d69eb378",
               "first_name": "مريم",
-              "sibling_of": "01a21d43-1232-7ca2-9828-55b46052c3d4"
+              "sibling_of": "01a229f5-ba6d-7268-9f5b-f9c5f47c81e4"
             }
           ],
           "next_cursor": null
@@ -6530,27 +6538,27 @@
       "example": "Sibling linked (provisional)",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/suggestions/01a21d43-1242-79df-a504-fc4aecb44f7b/accept",
+        "path": "/v1/profiles/suggestions/01a229f5-ba7c-73a2-9998-8489d69eb378/accept",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "ae176856-d3d0-4992-8f06-5852c54a3953"
+          "op_id": "340c6d33-d1ba-4547-94f4-bffd37c170b0"
         }
       },
       "response": {
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"8b-bn4aZJAsGFUOamfZ3Q+J029MiW8\"",
-          "x-request-id": "req_01M8EM64Q825G5DKR896J1PD45"
+          "etag": "W/\"8b-+KgQJ4f0mzqAMHNYYqo4d1ATWIQ\"",
+          "x-request-id": "req_01M8MZBERXHVPGPETCPSBEYBYH"
         },
         "body": {
           "outcome": "linked",
-          "profile_id": "01a21d43-1242-79df-a504-fc4aecb44f7b",
-          "request_id": "01a21d43-12f3-7bb4-86a5-423664915c36",
+          "profile_id": "01a229f5-ba7c-73a2-9998-8489d69eb378",
+          "request_id": "01a229f5-bb28-7e55-a81d-8da14f821a2e",
           "choices": null
         }
       }
@@ -6567,7 +6575,7 @@
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "13ab7ed0-9d91-4889-9dbe-c0a4b43af0ba",
+          "op_id": "a9ea7135-c1e4-461f-b6a7-7ec32fcc333a",
           "name": "كيرلس نبيل سمعان",
           "birth_date": "2015-03-14",
           "phone": "01299999999"
@@ -6577,13 +6585,13 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"6a-c+cr6A9cXhR6+37O8Ogl09Zsego\"",
-          "x-request-id": "req_01M8EM64QQVKBYVFNEPZAXSAHF"
+          "etag": "W/\"6a-M4lfK3YY/479HczR0lduA9Qo1Fw\"",
+          "x-request-id": "req_01M8MZBESCDXWN3ARXX3FQTJX6"
         },
         "body": {
           "outcome": "pending",
           "profile_id": null,
-          "request_id": "01a21d43-12fd-75e3-b0e3-c65ccfe1e6ab",
+          "request_id": "01a229f5-bb32-7f04-ae23-c4d431be0984",
           "choices": null
         }
       }
@@ -6600,7 +6608,7 @@
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "c1d77531-6ce3-4396-b3bc-901d44e32d35",
+          "op_id": "875be10e-82ea-4e33-a8c5-072aa125656f",
           "name": "بولا ماجد عزيز",
           "birth_date": "2013-01-01",
           "phone": "01288888888"
@@ -6611,7 +6619,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"4a-TCK/PzadMuUCAM8uJk8xOQUPXnA\"",
-          "x-request-id": "req_01M8EM64QZ4QRWM4DYFTEJ4A3X"
+          "x-request-id": "req_01M8MZBESNQ9JHD2QY55MFCA58"
         },
         "body": {
           "outcome": "not_found",
@@ -6642,7 +6650,7 @@
         },
         "body": {
           "kind": "identitytoolkit#SignupNewUserResponse",
-          "localId": "FijSzGEdCD0APFKQVKjhB7V3TB6l",
+          "localId": "GGPguSMBTQkkHZmM65GfGjYU9FQz",
           "idToken": "eyJhbGciOiJu…(example)",
           "refreshToken": "eyJfQXV0aEVt…(example)",
           "expiresIn": "3600"
@@ -6668,15 +6676,15 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"227-dWOgETPGe0VLj4LZ9oOpcGpJt98\"",
-          "x-request-id": "req_01M8EM64R8GPCHAV0FFGBGWKR8"
+          "etag": "W/\"227-n5HM20vwTNvOyKnjihjC+Ym4duA\"",
+          "x-request-id": "req_01M8MZBESXH7V07S3GNB278A0V"
         },
         "body": {
           "access_token": "eyJhbGciOiJI…(example)",
-          "refresh_token": "phlqDMOPe1EJ…(example)",
+          "refresh_token": "JntFs2Vzq1TU…(example)",
           "token_type": "Bearer",
           "expires_in": 900,
-          "account_id": "01a21d43-130d-7017-83ac-8dfdf81a7d1d"
+          "account_id": "01a229f5-bb41-7819-886c-7ebc953d9539"
         }
       }
     },
@@ -6692,7 +6700,7 @@
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "2698f886-7ee7-4ba8-bb5f-9fa56e56f9c2",
+          "op_id": "5e9db8b5-b672-4329-b9d3-77e99c506fef",
           "name": "مارقس عادل جرجس",
           "birth_date": "2016-05-10",
           "phone": "01077770000"
@@ -6703,7 +6711,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"61-aS0lcsKKW/Lcmbk9EwVvxb5krT4\"",
-          "x-request-id": "req_01M8EM64RG7Y59KNRQZ7FDTR8Y"
+          "x-request-id": "req_01M8MZBET52NTF2HJ72NWKYXDK"
         },
         "body": {
           "outcome": "which_one",
@@ -6728,7 +6736,7 @@
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "b942942a-b465-40f8-a291-c4d2b8d7eab3",
+          "op_id": "940b13b9-4fc7-4a27-9adb-f634d28b0303",
           "name": "مارقس عادل جرجس",
           "birth_date": "2016-05-10",
           "phone": "01077770000",
@@ -6739,13 +6747,13 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"8b-+Ue4LV+HUQ3sGnszbuMFVrQdPgE\"",
-          "x-request-id": "req_01M8EM64RVXBMG4XQ2MD3DHP49"
+          "etag": "W/\"8b-BHKnEAdx4nV8LqGe6CJR7vL++vA\"",
+          "x-request-id": "req_01M8MZBETEQHRA5XCGDDCCQWDM"
         },
         "body": {
           "outcome": "linked",
-          "profile_id": "01a21d43-126a-7fb7-baf8-798630f18b18",
-          "request_id": "01a21d43-1321-73cd-bebd-c50b7acc8fc9",
+          "profile_id": "01a229f5-baa6-77ec-a859-820550fdda4e",
+          "request_id": "01a229f5-bb53-7c3b-afcb-f99540bbf220",
           "choices": null
         }
       }
@@ -6755,7 +6763,7 @@
       "example": "403 a makhdoum-app session",
       "request": {
         "method": "GET",
-        "path": "/v1/cohorts/01a21d43-122b-745e-90d3-94fb210a6ca6/link-requests",
+        "path": "/v1/cohorts/01a229f5-ba65-7690-bd8c-b40bcacb5a29/link-requests",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{servant_access_token}}"
@@ -6765,8 +6773,8 @@
         "status": 403,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"8d-YxkJWodPcJRsk5tJ2EJ3QnW2S1s\"",
-          "x-request-id": "req_01M8EM64S4SQAWGXQ1GPPZEXJ2"
+          "etag": "W/\"8d-xptWxbhrASiq1dyd4dmRJ9X39N0\"",
+          "x-request-id": "req_01M8MZBETPA04XXCGN0ZAZPHD9"
         },
         "body": {
           "error": {
@@ -6774,7 +6782,7 @@
             "message": "This client app may not call this route",
             "details": {}
           },
-          "request_id": "req_01M8EM64S4SQAWGXQ1GPPZEXJ2"
+          "request_id": "req_01M8MZBETPA04XXCGN0ZAZPHD9"
         }
       }
     },
@@ -6783,7 +6791,7 @@
       "example": "Provisional links and a pending request",
       "request": {
         "method": "GET",
-        "path": "/v1/cohorts/01a21d43-122b-745e-90d3-94fb210a6ca6/link-requests",
+        "path": "/v1/cohorts/01a229f5-ba65-7690-bd8c-b40bcacb5a29/link-requests",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{servant_access_token}}"
@@ -6793,13 +6801,13 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"44b-HV/CD7O14WNlGz9/INUMLCoMk1k\"",
-          "x-request-id": "req_01M8EM64S5G00EDTZCAY4X9AQD"
+          "etag": "W/\"44b-/r+zg4bsQZqKbEHr+aMUlqtUcUE\"",
+          "x-request-id": "req_01M8MZBETQAPQAS89N2PJSJ5T7"
         },
         "body": {
           "items": [
             {
-              "id": "01a21d43-12da-79b7-8e76-9eb06be0ffab",
+              "id": "01a229f5-bb0f-74bd-b186-0cd9d7d863fb",
               "state": "provisional",
               "tier": "high",
               "twin": false,
@@ -6816,11 +6824,11 @@
                   "phone_matches": "father"
                 }
               ],
-              "created_at": "2026-11-27T13:47:44.730Z",
+              "created_at": "2026-11-30T00:58:19.791Z",
               "written": null
             },
             {
-              "id": "01a21d43-12f3-7bb4-86a5-423664915c36",
+              "id": "01a229f5-bb28-7e55-a81d-8da14f821a2e",
               "state": "provisional",
               "tier": "high",
               "twin": false,
@@ -6837,11 +6845,11 @@
                   "phone_matches": null
                 }
               ],
-              "created_at": "2026-11-27T13:47:44.755Z",
+              "created_at": "2026-11-30T00:58:19.816Z",
               "written": null
             },
             {
-              "id": "01a21d43-12fd-75e3-b0e3-c65ccfe1e6ab",
+              "id": "01a229f5-bb32-7f04-ae23-c4d431be0984",
               "state": "pending",
               "tier": "medium",
               "twin": false,
@@ -6858,7 +6866,7 @@
                   "phone_matches": null
                 }
               ],
-              "created_at": "2026-11-27T13:47:44.765Z",
+              "created_at": "2026-11-30T00:58:19.827Z",
               "written": null
             }
           ],
@@ -6871,25 +6879,25 @@
       "example": "Provisional link rejected (its marks are deleted)",
       "request": {
         "method": "POST",
-        "path": "/v1/link-requests/01a21d43-12f3-7bb4-86a5-423664915c36/reject",
+        "path": "/v1/link-requests/01a229f5-bb28-7e55-a81d-8da14f821a2e/reject",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{servant_access_token}}"
         },
         "body": {
-          "op_id": "2c16000d-91c3-44de-b420-1d7978f75039"
+          "op_id": "98208753-9058-4433-a4e7-2fb03b83f6eb"
         }
       },
       "response": {
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"15f-ku/WuGnYWEZ8T3JHLYdrb0VjqjU\"",
-          "x-request-id": "req_01M8EM64SGCTS2VW5C0EJ9HC8D"
+          "etag": "W/\"15f-QPdWvL3hdlL/8zl+4IxDhn6Ffb8\"",
+          "x-request-id": "req_01M8MZBEV2SHBTA5NEGKS46BSA"
         },
         "body": {
-          "id": "01a21d43-12f3-7bb4-86a5-423664915c36",
+          "id": "01a229f5-bb28-7e55-a81d-8da14f821a2e",
           "state": "rejected",
           "tier": "high",
           "twin": false,
@@ -6906,7 +6914,7 @@
               "phone_matches": null
             }
           ],
-          "created_at": "2026-11-27T13:47:44.755Z",
+          "created_at": "2026-11-30T00:58:19.816Z",
           "written": null
         }
       }
@@ -6916,14 +6924,14 @@
       "example": "Every high-tier link confirmed",
       "request": {
         "method": "POST",
-        "path": "/v1/cohorts/01a21d43-122b-745e-90d3-94fb210a6ca6/link-requests/approve-all",
+        "path": "/v1/cohorts/01a229f5-ba65-7690-bd8c-b40bcacb5a29/link-requests/approve-all",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{servant_access_token}}"
         },
         "body": {
-          "op_id": "f2c5ec43-30e6-47b6-aed9-9ca46d98ffc5"
+          "op_id": "3289780b-5f24-4559-8385-c2fb6696cc70"
         }
       },
       "response": {
@@ -6931,7 +6939,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"e-Qq6lkWX22m7QDwYfXXT8NqIpYSs\"",
-          "x-request-id": "req_01M8EM64SYBPK0CTMSN3CS2TD1"
+          "x-request-id": "req_01M8MZBEVHRWY84W8HW47NJ6VS"
         },
         "body": {
           "approved": 1
@@ -6943,25 +6951,25 @@
       "example": "Pending request approved: the guardian is linked",
       "request": {
         "method": "POST",
-        "path": "/v1/link-requests/01a21d43-12fd-75e3-b0e3-c65ccfe1e6ab/approve",
+        "path": "/v1/link-requests/01a229f5-bb32-7f04-ae23-c4d431be0984/approve",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{servant_access_token}}"
         },
         "body": {
-          "op_id": "a299963d-5f9d-4e29-b9bb-4b9a4822be75"
+          "op_id": "794f3e16-3e24-41f8-b73f-13ca552c1a5e"
         }
       },
       "response": {
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"166-sDEmM5svrlHSjozlXJsU4wNVfoI\"",
-          "x-request-id": "req_01M8EM64T902ZNH82WQW1WRFNQ"
+          "etag": "W/\"166-TOGl+Om9bdyE/j2sh7a+idGnkrE\"",
+          "x-request-id": "req_01M8MZBEVTVB5ARBYZ2DYEG3NY"
         },
         "body": {
-          "id": "01a21d43-12fd-75e3-b0e3-c65ccfe1e6ab",
+          "id": "01a229f5-bb32-7f04-ae23-c4d431be0984",
           "state": "approved",
           "tier": "medium",
           "twin": false,
@@ -6978,7 +6986,7 @@
               "phone_matches": null
             }
           ],
-          "created_at": "2026-11-27T13:47:44.765Z",
+          "created_at": "2026-11-30T00:58:19.827Z",
           "written": null
         }
       }
@@ -6988,26 +6996,26 @@
       "example": "Invite token for the class",
       "request": {
         "method": "POST",
-        "path": "/v1/cohorts/01a21d43-122b-745e-90d3-94fb210a6ca6/invite",
+        "path": "/v1/cohorts/01a229f5-ba65-7690-bd8c-b40bcacb5a29/invite",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{servant_access_token}}"
         },
         "body": {
-          "op_id": "f1d191b1-4a54-4f50-97d8-fd234436707f"
+          "op_id": "9714c1cb-81e8-499f-b730-583a29c29c17"
         }
       },
       "response": {
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"eb-4A1dENOogTodn4Piuo1+fL8jCzA\"",
-          "x-request-id": "req_01M8EM64TRY2MZZN0KYBJ7J915"
+          "etag": "W/\"eb-NKDgkblK9GxTKYe/WDV+3ZCo/I4\"",
+          "x-request-id": "req_01M8MZBEW6YK9HMYHJ33GNCQX2"
         },
         "body": {
           "token": "eyJ0IjoiMDE5…(example)",
-          "expires_at": "2026-12-27T13:47:44.857Z"
+          "expires_at": "2026-12-30T00:58:19.911Z"
         }
       }
     },
@@ -7023,24 +7031,24 @@
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "50a606a1-cdfb-4a99-8867-5db587a2b3dd",
+          "op_id": "71d1b0a7-de65-492e-bed5-1aad0f1d0a30",
           "name": "جورج سامي لبيب",
           "birth_date": "2015-09-09",
           "phone": "01299990000",
-          "invite": "eyJ0IjoiMDE5MzcwMDAtMDAwMC03MDAwLTgwMDAtMDAwMDAwMDBjNGExIiwiYyI6IjAxYTIxZDQzLTEyMmItNzQ1ZS05MGQzLTk0ZmIyMTBhNmNhNiIsImV4cCI6MTc5ODM3OTI2NH0.yPnt_8N1sv5r9fVbYkQRKiEPZg0YlVgv1L4uh4ZoSmQ"
+          "invite": "eyJ0IjoiMDE5MzcwMDAtMDAwMC03MDAwLTgwMDAtMDAwMDAwMDBjNGExIiwiYyI6IjAxYTIyOWY1LWJhNjUtNzY5MC1iZDhjLWI0MGJjYWNiNWEyOSIsImV4cCI6MTc5ODU5MjI5OX0.oqXhzeFKrfv_WBQLvYTO5qt30SJPHMPfsyFH62NqBkk"
         }
       },
       "response": {
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"8b-qgcqfUJeprh0iPtXABGQsuGp0lE\"",
-          "x-request-id": "req_01M8EM64TZ9PP9G3RV929FQ3JG"
+          "etag": "W/\"8b-mA6WmuncOee1IJOx6rtD1l9Y/ps\"",
+          "x-request-id": "req_01M8MZBEWD9BWYBZHNZMACD0A9"
         },
         "body": {
           "outcome": "linked",
-          "profile_id": "01a21d43-1257-7ed0-a574-a6bbab981b35",
-          "request_id": "01a21d43-1366-79a1-b7eb-fc97a209d097",
+          "profile_id": "01a229f5-ba91-7121-9e00-b948ffc88f71",
+          "request_id": "01a229f5-bb94-7e2d-8872-6b410e624f7d",
           "choices": null
         }
       }
@@ -7057,19 +7065,19 @@
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "3b21ac62-35e4-43e1-bc63-6ff668621146",
+          "op_id": "bdfee4fe-aa03-4917-b5f8-6dd4e2a9390f",
           "name": "جورج سامي لبيب",
           "birth_date": "2015-09-09",
           "phone": "01299990000",
-          "invite": "eyJ0IjoiMDE5MzcwMDAtMDAwMC03MDAwLTgwMDAtMDAwMDAwMDBjNGExIiwiYyI6IjAxYTIxZDQzLTEyMmItNzQ1ZS05MGQzLTk0ZmIyMTBhNmNhNiIsImV4cCI6MTc5ODM3OTI2NH0.yPnt_8N1sv5r9fVbYkQRKiEPZg0YlVgv1L4uh4ZoSmQx"
+          "invite": "eyJ0IjoiMDE5MzcwMDAtMDAwMC03MDAwLTgwMDAtMDAwMDAwMDBjNGExIiwiYyI6IjAxYTIyOWY1LWJhNjUtNzY5MC1iZDhjLWI0MGJjYWNiNWEyOSIsImV4cCI6MTc5ODU5MjI5OX0.oqXhzeFKrfv_WBQLvYTO5qt30SJPHMPfsyFH62NqBkkx"
         }
       },
       "response": {
         "status": 422,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"e2-mScCOfcNdnJGtFOmbeVXdwO3bkk\"",
-          "x-request-id": "req_01M8EM64VAJKBSW7ZFY5CFQ193"
+          "etag": "W/\"e2-fPq4N4X9AJd2logMuQr+QqMzpuc\"",
+          "x-request-id": "req_01M8MZBEWR9VRBGFWRECT3WTYK"
         },
         "body": {
           "error": {
@@ -7086,7 +7094,7 @@
               ]
             }
           },
-          "request_id": "req_01M8EM64VAJKBSW7ZFY5CFQ193"
+          "request_id": "req_01M8MZBEWR9VRBGFWRECT3WTYK"
         }
       }
     },
@@ -7111,7 +7119,7 @@
         },
         "body": {
           "kind": "identitytoolkit#SignupNewUserResponse",
-          "localId": "vlu1Ce2trbSO7tHhtgZt46TzgGYV",
+          "localId": "do2xlDkatne6tGkhdBTnOCAddTe9",
           "idToken": "eyJhbGciOiJu…(example)",
           "refreshToken": "eyJfQXV0aEVt…(example)",
           "expiresIn": "3600"
@@ -7137,15 +7145,15 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"227-p6qiymW0QmhihV/71fJnfUPZ5Rg\"",
-          "x-request-id": "req_01M8EM64VFKVZRNYW8RGD6VM4V"
+          "etag": "W/\"227-Wr654QpG7IE4G6KnwlhlYmiAVAM\"",
+          "x-request-id": "req_01M8MZBEWWXK7HY7KYMQNXD2X1"
         },
         "body": {
           "access_token": "eyJhbGciOiJI…(example)",
-          "refresh_token": "Bbu8wNxPZh5N…(example)",
+          "refresh_token": "OIfzy-Sgfd1q…(example)",
           "token_type": "Bearer",
           "expires_in": 900,
-          "account_id": "01a21d43-1374-74ce-8e92-77c3d51e0025"
+          "account_id": "01a229f5-bba0-775d-b366-38932c2938b6"
         }
       }
     },
@@ -7154,26 +7162,26 @@
       "example": "Invite token for the class",
       "request": {
         "method": "POST",
-        "path": "/v1/cohorts/01a21d43-122b-745e-90d3-94fb210a6ca6/invite",
+        "path": "/v1/cohorts/01a229f5-ba65-7690-bd8c-b40bcacb5a29/invite",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{servant_access_token}}"
         },
         "body": {
-          "op_id": "c93826c3-3d50-439d-a6f4-15d4865046fb"
+          "op_id": "bdc04638-c9a4-4a46-a5ee-51609335d620"
         }
       },
       "response": {
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"eb-4mIS9XX9iQ50Qdst2vY1DTKLIdw\"",
-          "x-request-id": "req_01M8EM64VRW5012SMJXKRABEZ8"
+          "etag": "W/\"eb-tyGK9zvgW1K1HVLntfPsfHmYwsQ\"",
+          "x-request-id": "req_01M8MZBEX3RAXG4N5A8839XJJW"
         },
         "body": {
           "token": "eyJ0IjoiMDE5…(example)",
-          "expires_at": "2026-12-27T13:47:44.888Z"
+          "expires_at": "2026-12-30T00:58:19.940Z"
         }
       }
     },
@@ -7189,27 +7197,27 @@
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "a0a05847-da7f-483d-998c-ca28be264a23",
+          "op_id": "88975715-fcaf-496a-b944-2703a1f963e0",
           "name": "كاترين فادي لطيف",
           "birth_date": "2013-03-03",
           "phone": "01223456789",
           "gender": "female",
           "study_year": 8,
           "mother_phone": "01009876543",
-          "invite": "eyJ0IjoiMDE5MzcwMDAtMDAwMC03MDAwLTgwMDAtMDAwMDAwMDBjNGExIiwiYyI6IjAxYTIxZDQzLTEyMmItNzQ1ZS05MGQzLTk0ZmIyMTBhNmNhNiIsImV4cCI6MTc5ODM3OTI2NH0.yPnt_8N1sv5r9fVbYkQRKiEPZg0YlVgv1L4uh4ZoSmQ"
+          "invite": "eyJ0IjoiMDE5MzcwMDAtMDAwMC03MDAwLTgwMDAtMDAwMDAwMDBjNGExIiwiYyI6IjAxYTIyOWY1LWJhNjUtNzY5MC1iZDhjLWI0MGJjYWNiNWEyOSIsImV4cCI6MTc5ODU5MjI5OX0.oqXhzeFKrfv_WBQLvYTO5qt30SJPHMPfsyFH62NqBkk"
         }
       },
       "response": {
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"8b-8ut+fGKfqtQilZKRQdU+PhIP0gg\"",
-          "x-request-id": "req_01M8EM64VZ53EXP5QZBEYM98EW"
+          "etag": "W/\"8b-h+LkJji/lbqCWqopKG9MoyPk9P0\"",
+          "x-request-id": "req_01M8MZBEX9RPS543PSGR6XR870"
         },
         "body": {
           "outcome": "linked",
-          "profile_id": "01a21d43-1389-7a4d-8b50-d5a3b6794811",
-          "request_id": "01a21d43-1388-763d-b7ea-8ad5504d7a85",
+          "profile_id": "01a229f5-bbb1-7cc9-b912-7f8f083c1e9d",
+          "request_id": "01a229f5-bbb0-785b-b635-7500ab938a98",
           "choices": null
         }
       }
@@ -7229,19 +7237,19 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"11e-fhTn5yFT5i0KDUv4gnLnpbRlFTs\"",
-          "x-request-id": "req_01M8EM64WQT0V19EHDEZYFYSBH"
+          "etag": "W/\"11e-8Q9irMIf5ROAyJkF/BIUSYdukNo\"",
+          "x-request-id": "req_01M8MZBEXYVMY59DF0633PHED2"
         },
         "body": {
           "items": [
             {
-              "id": "01a21d43-1388-763d-b7ea-8ad5504d7a85",
+              "id": "01a229f5-bbb0-785b-b635-7500ab938a98",
               "state": "approved",
               "source": "written",
-              "profile_id": "01a21d43-1389-7a4d-8b50-d5a3b6794811",
+              "profile_id": "01a229f5-bbb1-7cc9-b912-7f8f083c1e9d",
               "name": "كاترين فادي لطيف",
-              "created_at": "2026-11-27T13:47:44.904Z",
-              "decided_at": "2026-11-27T13:47:44.895Z"
+              "created_at": "2026-11-30T00:58:19.952Z",
+              "decided_at": "2026-11-30T00:58:19.945Z"
             }
           ],
           "next_cursor": null
@@ -7253,26 +7261,26 @@
       "example": "A code for 10 minutes",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/01a21d43-1274-781f-b4c3-83f95e39e01d/claim-code",
+        "path": "/v1/profiles/01a229f5-baaf-7bdb-83de-7e12f3006bb5/claim-code",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{servant_access_token}}"
         },
         "body": {
-          "op_id": "f0c3b79e-dfc1-4788-8f13-6c1de0ec0fe4"
+          "op_id": "5aa4ae20-6b13-4f17-a0db-40104a7f91d7"
         }
       },
       "response": {
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"3c-SSEBdgkxk6TS7DND1MMqRzzOMWo\"",
-          "x-request-id": "req_01M8EM64WVZF8Q973M4NP634RM"
+          "etag": "W/\"3c-+ywDGInLCxqxl/Za1cN+aJM/Dww\"",
+          "x-request-id": "req_01M8MZBEY2KBGMSWC9J8JVFP8R"
         },
         "body": {
-          "code": "76KW-GNJN",
-          "expires_at": "2026-11-27T13:57:44.925Z"
+          "code": "ZAKH-9CDM",
+          "expires_at": "2026-11-30T01:08:19.973Z"
         }
       }
     },
@@ -7288,19 +7296,19 @@
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "3824d65e-c162-48eb-9b22-332db2ef6742",
-          "code": "76KW-GNJN"
+          "op_id": "22baa7b8-afd9-4267-b242-d9ed78b33f34",
+          "code": "ZAKH-9CDM"
         }
       },
       "response": {
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"43-gRkiadjoy93HFn+ebEzizoLgi0M\"",
-          "x-request-id": "req_01M8EM64X025KASR1TNDE6KTYW"
+          "etag": "W/\"43-zDbb1unu+8bS7q2nQR5dNbMaPZg\"",
+          "x-request-id": "req_01M8MZBEY9EZF2ZGS1A70FZ5FJ"
         },
         "body": {
-          "profile_id": "01a21d43-1274-781f-b4c3-83f95e39e01d",
+          "profile_id": "01a229f5-baaf-7bdb-83de-7e12f3006bb5",
           "role": "self"
         }
       }
@@ -7317,16 +7325,16 @@
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "a3719746-5760-4438-9a6e-6bcba23fb7df",
-          "code": "76KW-GNJN"
+          "op_id": "a75ade05-b47e-429d-ab1b-c94206cf823a",
+          "code": "ZAKH-9CDM"
         }
       },
       "response": {
         "status": 422,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"d9-mvgrgJGoy5kXh3WxAYS/b3JL9KY\"",
-          "x-request-id": "req_01M8EM64X6TNRX3N6J3NVC1QGC"
+          "etag": "W/\"d9-Bk+lULXIblST3m97pwoCLkAHxHM\"",
+          "x-request-id": "req_01M8MZBEYF6G9MBFMH3HA489NQ"
         },
         "body": {
           "error": {
@@ -7343,7 +7351,7 @@
               ]
             }
           },
-          "request_id": "req_01M8EM64X6TNRX3N6J3NVC1QGC"
+          "request_id": "req_01M8MZBEYF6G9MBFMH3HA489NQ"
         }
       }
     },
@@ -7352,7 +7360,7 @@
       "example": "My link removed (204)",
       "request": {
         "method": "DELETE",
-        "path": "/v1/profiles/01a21d43-1274-781f-b4c3-83f95e39e01d/links/01a21d43-0bb5-7aea-9a7e-07fe6cdd07d0",
+        "path": "/v1/profiles/01a229f5-baaf-7bdb-83de-7e12f3006bb5/links/01a229f5-b415-7382-808a-f5c9276e9004",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -7361,7 +7369,7 @@
       "response": {
         "status": 204,
         "headers": {
-          "x-request-id": "req_01M8EM64X9WW7K2KCDVS5WXH1S"
+          "x-request-id": "req_01M8MZBEYJ4V90QA2DQ03BM3FT"
         },
         "body": null
       }
@@ -7371,7 +7379,7 @@
       "example": "409 the last link of a profile",
       "request": {
         "method": "DELETE",
-        "path": "/v1/profiles/01a21d43-1232-7ca2-9828-55b46052c3d4/links/01a21d43-0bb5-7aea-9a7e-07fe6cdd07d0",
+        "path": "/v1/profiles/01a229f5-ba6d-7268-9f5b-f9c5f47c81e4/links/01a229f5-b415-7382-808a-f5c9276e9004",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -7381,8 +7389,8 @@
         "status": 409,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"91-6eDVUmBqMtLoSDwrQ0rNfAHVWzA\"",
-          "x-request-id": "req_01M8EM64XDE620M845G01ZW7F9"
+          "etag": "W/\"91-f2qs4n1MfpKjL9FwPTThoObhtTQ\"",
+          "x-request-id": "req_01M8MZBEYP8441BSJEKM8CFRAQ"
         },
         "body": {
           "error": {
@@ -7390,7 +7398,7 @@
             "message": "The last link of a profile cannot be removed",
             "details": {}
           },
-          "request_id": "req_01M8EM64XDE620M845G01ZW7F9"
+          "request_id": "req_01M8MZBEYP8441BSJEKM8CFRAQ"
         }
       }
     },
@@ -7409,13 +7417,13 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"c0-Q9a3coaMWV72NqaUVp4EAHWsk+g\"",
-          "x-request-id": "req_01M8EM64XGF1PZD619B367QD9N"
+          "etag": "W/\"c0-NIm2LyoTvtse8wycYCPcmmXXryc\"",
+          "x-request-id": "req_01M8MZBEYTN0809ZN8CNGZ0RRB"
         },
         "body": {
           "items": [
             {
-              "id": "01a21d43-122b-745e-90d3-94fb210a6ca6",
+              "id": "01a229f5-ba65-7690-bd8c-b40bcacb5a29",
               "ref": "class-4a",
               "name": "فصل رابعة ابتدائي",
               "kind": "class",
@@ -7432,7 +7440,7 @@
       "example": "Class follow-up",
       "request": {
         "method": "GET",
-        "path": "/v1/cohorts/01a21d43-122b-745e-90d3-94fb210a6ca6/summary",
+        "path": "/v1/cohorts/01a229f5-ba65-7690-bd8c-b40bcacb5a29/summary",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{servant_access_token}}"
@@ -7442,12 +7450,12 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"333-Bt921aijXRfTniHMYpAxVwlr6uA\"",
-          "x-request-id": "req_01M8EM64XRTQXM1Q2F83G7HS1Q"
+          "etag": "W/\"333-1S17Qp+N7xg3oD1azo9BpBWh49c\"",
+          "x-request-id": "req_01M8MZBEZ1T3917ZN057DRGRA6"
         },
         "body": {
-          "cohort_id": "01a21d43-122b-745e-90d3-94fb210a6ca6",
-          "day": "2026-11-27",
+          "cohort_id": "01a229f5-ba65-7690-bd8c-b40bcacb5a29",
+          "day": "2026-11-30",
           "items": [
             {
               "person_ref": "5512",
@@ -7517,7 +7525,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"189-EZIsw11hsBq3FPIMZKYMD+FgCm8\"",
-          "x-request-id": "req_01M8EM64Y8WK4GEWDNS7ZDWSR7"
+          "x-request-id": "req_01M8MZBEZFVH6SFRGKE9QZRNQ3"
         },
         "body": {
           "person_ref": "5512",
@@ -7563,8 +7571,8 @@
         "status": 404,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"96-CTuSb1bEdAfe5N7xFezkOGTyMUA\"",
-          "x-request-id": "req_01M8EM64YPNRE12FRDSF72YTHP"
+          "etag": "W/\"96-i03ww7q+xCY1FP99N+Q6hUWWRPY\"",
+          "x-request-id": "req_01M8MZBEZXGYPHKKCXR04XBWZT"
         },
         "body": {
           "error": {
@@ -7572,7 +7580,7 @@
             "message": "This person has not reached the Core yet",
             "details": {}
           },
-          "request_id": "req_01M8EM64YPNRE12FRDSF72YTHP"
+          "request_id": "req_01M8MZBEZXGYPHKKCXR04XBWZT"
         }
       }
     },
@@ -7581,7 +7589,7 @@
       "example": "His day, read-only",
       "request": {
         "method": "GET",
-        "path": "/v1/people/5512/days/2026-11-27",
+        "path": "/v1/people/5512/days/2026-11-30",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{servant_access_token}}"
@@ -7591,11 +7599,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"4c4-2P0MreAySDmB0y96d/IoQhoHuno\"",
-          "x-request-id": "req_01M8EM64YXXXQ76DHGP7QSDQAC"
+          "etag": "W/\"4c4-s29Ynd+n69OaY39rXL6krx0zXdE\"",
+          "x-request-id": "req_01M8MZBF027Q3Q24J5NW7G66H9"
         },
         "body": {
-          "day": "2026-11-27",
+          "day": "2026-11-30",
           "editable": false,
           "items": [
             {
@@ -7714,7 +7722,7 @@
       "example": "His last seven days",
       "request": {
         "method": "GET",
-        "path": "/v1/people/5512/days?from=2026-11-21&to=2026-11-27",
+        "path": "/v1/people/5512/days?from=2026-11-24&to=2026-11-30",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{servant_access_token}}"
@@ -7724,26 +7732,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"17e-qhaSwvVzjrUzPiNDh01mRI92Lsk\"",
-          "x-request-id": "req_01M8EM64Z9AQGJV0XVQ1D56SB5"
+          "etag": "W/\"17e-yJjtd7Ohnvf8htsiscMe//Y3nKE\"",
+          "x-request-id": "req_01M8MZBF0GWX8NW21T5JHVKBX9"
         },
         "body": {
           "items": [
-            {
-              "day": "2026-11-21",
-              "complete": false,
-              "marked": false
-            },
-            {
-              "day": "2026-11-22",
-              "complete": false,
-              "marked": false
-            },
-            {
-              "day": "2026-11-23",
-              "complete": false,
-              "marked": false
-            },
             {
               "day": "2026-11-24",
               "complete": false,
@@ -7761,6 +7754,21 @@
             },
             {
               "day": "2026-11-27",
+              "complete": false,
+              "marked": false
+            },
+            {
+              "day": "2026-11-28",
+              "complete": false,
+              "marked": false
+            },
+            {
+              "day": "2026-11-29",
+              "complete": false,
+              "marked": false
+            },
+            {
+              "day": "2026-11-30",
               "complete": false,
               "marked": false
             }
@@ -7784,7 +7792,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"7d0-BaVGmmZuOWdF64OnZ7dvFlXAh8A\"",
-          "x-request-id": "req_01M8EM64ZKYFVCZRCJJHCR697S"
+          "x-request-id": "req_01M8MZBF0V141GDXZDDBH28QDP"
         },
         "body": {
           "earned": [],
@@ -7980,7 +7988,7 @@
       "example": "His servant, and when he last looked",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/01a21d43-1232-7ca2-9828-55b46052c3d4/followers",
+        "path": "/v1/profiles/01a229f5-ba6d-7268-9f5b-f9c5f47c81e4/followers",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -7990,8 +7998,8 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"a3-1BTaxCXrqtShzAJUyuJEOfLy34s\"",
-          "x-request-id": "req_01M8EM64ZYHZBHJ0WP33YRH7MH"
+          "etag": "W/\"a3-xti7UPyLhJAtcHZbF4CKcbvGcJk\"",
+          "x-request-id": "req_01M8MZBF16TDPEG7NX0FXFBNDX"
         },
         "body": {
           "items": [
@@ -8002,7 +8010,7 @@
                 "set_rule",
                 "view"
               ],
-              "last_viewed_at": "2026-11-27T13:47:45.021Z"
+              "last_viewed_at": "2026-11-30T00:58:20.068Z"
             }
           ],
           "next_cursor": null
@@ -8025,7 +8033,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"1611-eK9xOyUjDI1R9ehRU5VjrVSS5+g\"",
-          "x-request-id": "req_01M8EM65066BK4Z3S4BH65SWFW"
+          "x-request-id": "req_01M8MZBF1DM8TWYPXA0ADF9RPR"
         },
         "body": {
           "source": "program",
@@ -8616,8 +8624,8 @@
           "Authorization": "Bearer {{servant_access_token}}"
         },
         "body": {
-          "op_id": "f834b95c-bab7-46f6-b959-1f4587063d8d",
-          "effective_date": "2026-11-27",
+          "op_id": "4938950c-33c3-43fa-bbc7-0f2f8095e805",
+          "effective_date": "2026-11-30",
           "weekdays": [
             {
               "weekday": 0,
@@ -8689,8 +8697,8 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"553-huM3MbU0hrofe2silo2XNs9PULM\"",
-          "x-request-id": "req_01M8EM650NSSWG3AN0T0PPT1M4"
+          "etag": "W/\"553-TgysgM7pij3RVZqw5Eg7DplhFdg\"",
+          "x-request-id": "req_01M8MZBF1TKKK0QA1QQ7Z2BZK2"
         },
         "body": {
           "source": "personal",
@@ -8698,7 +8706,7 @@
             "kind": "account",
             "name": "بيشوي سمير حنا"
           },
-          "effective_date": "2026-11-27",
+          "effective_date": "2026-11-30",
           "weekdays": [
             {
               "weekday": 0,
@@ -8861,8 +8869,8 @@
           "Authorization": "Bearer {{servant_access_token}}"
         },
         "body": {
-          "op_id": "0eadf127-c038-4a36-a3e9-fe5514370138",
-          "effective_date": "2026-11-26",
+          "op_id": "a23d7339-b4cb-4d40-8555-d063c2c16906",
+          "effective_date": "2026-11-29",
           "weekdays": [
             {
               "weekday": 0,
@@ -8934,8 +8942,8 @@
         "status": 422,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"e2-Atl22N03OL6tbq+F8HS0cZsb1RA\"",
-          "x-request-id": "req_01M8EM6518J4B6KH0EGX1QXE40"
+          "etag": "W/\"e2-1bAeWqDammFeozQMe6Na++ODc8A\"",
+          "x-request-id": "req_01M8MZBF2CNGZ47XXNQ2D2VHWA"
         },
         "body": {
           "error": {
@@ -8946,13 +8954,13 @@
                 {
                   "field": "effective_date",
                   "problems": [
-                    "effective_date is before 2026-11-27"
+                    "effective_date is before 2026-11-30"
                   ]
                 }
               ]
             }
           },
-          "request_id": "req_01M8EM6518J4B6KH0EGX1QXE40"
+          "request_id": "req_01M8MZBF2CNGZ47XXNQ2D2VHWA"
         }
       }
     },
@@ -8968,7 +8976,7 @@
           "Authorization": "Bearer {{servant_access_token}}"
         },
         "body": {
-          "op_id": "d7e70bdf-f134-4dd9-a3e5-3918b3589f92",
+          "op_id": "1604d31e-c2fd-46fc-9c48-eb4f5e162273",
           "level": 2,
           "part": 1
         }
@@ -8977,13 +8985,13 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"53-ouJJ+9KAw5t5+j/3FRBZ0dV71zY\"",
-          "x-request-id": "req_01M8EM651JHP388AGM6AD55HH7"
+          "etag": "W/\"53-oDxfLVl+gd0cF7aNmeA8lB/Rkso\"",
+          "x-request-id": "req_01M8MZBF2PR9RNKEYGSHY0B5NM"
         },
         "body": {
           "level": 2,
           "part": 1,
-          "level_since": "2026-11-28",
+          "level_since": "2026-12-01",
           "complete_days": 0,
           "days_needed": 120
         }
@@ -8994,14 +9002,14 @@
       "example": "Encouragement, with an unlinked member skipped",
       "request": {
         "method": "POST",
-        "path": "/v1/cohorts/01a21d43-122b-745e-90d3-94fb210a6ca6/encourage",
+        "path": "/v1/cohorts/01a229f5-ba65-7690-bd8c-b40bcacb5a29/encourage",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{servant_access_token}}"
         },
         "body": {
-          "op_id": "ae4dfd7c-2c87-4e35-86b9-6c452b71e899",
+          "op_id": "64c2b130-b6a9-45fa-a681-376774b30e83",
           "person_refs": [
             "5512",
             "5530x"
@@ -9014,7 +9022,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"52-kUlu+TsWYqvkkZLxtF6O00C0+fQ\"",
-          "x-request-id": "req_01M8EM6522BRGTXYBT1SRVY10Y"
+          "x-request-id": "req_01M8MZBF371PCKCMY1744CPFK4"
         },
         "body": {
           "sent": [
@@ -9044,7 +9052,7 @@
           "sacraments": [
             {
               "kind": "confession",
-              "date": "2026-11-24"
+              "date": "2026-11-27"
             }
           ]
         }
@@ -9054,7 +9062,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"1f-D5vZ2nu93J0vQfyzCk98ZxdTX2o\"",
-          "x-request-id": "req_01M8EM652CARWTPFHZ8HQHB77H"
+          "x-request-id": "req_01M8MZBF3H7VH4SAEFBZB6X05G"
         },
         "body": {
           "person_ref": "5512",
@@ -9074,7 +9082,7 @@
           "Content-Type": "application/json"
         },
         "body": {
-          "run_id": "6b54674c-93fd-41e0-b276-c0559ab997d3",
+          "run_id": "8c06f8df-06ce-4423-ab55-b6a26e49868c",
           "kind": "cohort",
           "items": [
             {
@@ -9098,7 +9106,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"3a-4YUSgcI/BddV5klRBOc7EzRqOSA\"",
-          "x-request-id": "req_01M8EM652HWVWZAFWEA25RDPM6"
+          "x-request-id": "req_01M8MZBF3PR8A59SXS9907QYYH"
         },
         "body": {
           "missing": [
@@ -9126,7 +9134,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"32-07U0dv+uTO7NFNQAuo/WX4PPcCY\"",
-          "x-request-id": "req_01M8EM652T7VWWXG592AV66K6B"
+          "x-request-id": "req_01M8MZBF41GK7QHHH6R6VAY7HH"
         },
         "body": {
           "people": 7,
@@ -9152,7 +9160,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"43-QN7i+wOx4zlNYn0zP8EjOZW3Z8o\"",
-          "x-request-id": "req_01M8EM652Y94876Y32DCP7JMBB"
+          "x-request-id": "req_01M8MZBF44W302D70T3XYRNHMN"
         },
         "body": {
           "status": "skipped",
@@ -9173,7 +9181,7 @@
           "Authorization": "Bearer {{servant_access_token}}"
         },
         "body": {
-          "op_id": "6a2e0796-c191-4af3-9acc-4d9fd90e11e8",
+          "op_id": "1bb03856-d66e-4958-805c-e04febc0cdbe",
           "title": "بستان الرهبان",
           "drive_url": "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view"
         }
@@ -9182,8 +9190,8 @@
         "status": 403,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"80-gKoQlOHTmQ0TkTyOb9jFNcO64KA\"",
-          "x-request-id": "req_01M8EM653218ZD0MKSGVVP0WRR"
+          "etag": "W/\"80-AYoRrW7stLTRMe9sG8F4rO8v1fI\"",
+          "x-request-id": "req_01M8MZBF49EZTC2RHW2MK0F0SH"
         },
         "body": {
           "error": {
@@ -9191,7 +9199,7 @@
             "message": "Only the priest adds books",
             "details": {}
           },
-          "request_id": "req_01M8EM653218ZD0MKSGVVP0WRR"
+          "request_id": "req_01M8MZBF49EZTC2RHW2MK0F0SH"
         }
       }
     },
@@ -9217,7 +9225,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"36-Dok4uPykLeSc73esmZC5AwRcKVU\"",
-          "x-request-id": "req_01M8EM653778TF9BZJX8E8Z6V2"
+          "x-request-id": "req_01M8MZBF4E33WPAGVP79YS46ZA"
         },
         "body": {
           "ref": "a-900-priest",
@@ -9238,7 +9246,7 @@
           "Authorization": "Bearer {{servant_access_token}}"
         },
         "body": {
-          "op_id": "e8539186-1327-444d-9bfa-88545daefbb2",
+          "op_id": "cbcd60af-d68c-48e6-9304-eb461ae51327",
           "title": "بستان الرهبان",
           "author": "آباء البرية",
           "category": "سير القديسين",
@@ -9254,11 +9262,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"1ec-WtgKcq9rNOHQpy3BXlmibPz8pQM\"",
-          "x-request-id": "req_01M8EM653FXGBNXFTECH6XF0CS"
+          "etag": "W/\"1ec-VsFI5woEdFPdBAedRq5ByeliFvU\"",
+          "x-request-id": "req_01M8MZBF4QRWGNMCG5S17VHXJB"
         },
         "body": {
-          "id": "e4529fd4-1f9a-41c2-84f2-c71cd6d1a5a5",
+          "id": "194ce837-ce96-4897-9fc7-90446ed392c2",
           "title": "بستان الرهبان",
           "author": "آباء البرية",
           "category": "سير القديسين",
@@ -9267,7 +9275,7 @@
           "drive_url": "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing",
           "drive_file_id": "1AbCdEfGhIjKlMnOpQrStUvWxYz",
           "stages": [],
-          "added_at": "2026-11-27T13:47:45.142Z",
+          "added_at": "2026-11-30T00:58:20.189Z",
           "opened_count": 0,
           "finished_count": 0,
           "notify_text": "كتاب جميل للصوم، اقروه سوا"
@@ -9286,7 +9294,7 @@
           "Authorization": "Bearer {{servant_access_token}}"
         },
         "body": {
-          "op_id": "5f94ca17-8e85-4f80-858d-0bc8da104088",
+          "op_id": "791f5375-87ca-4dc2-8b92-95558a57f93c",
           "title": "كتاب",
           "drive_url": "https://example.com/book.pdf"
         }
@@ -9295,8 +9303,8 @@
         "status": 422,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"eb-ERPsRYF5a6SHatjx21BeXa+FfSw\"",
-          "x-request-id": "req_01M8EM653R0SH0CQPDBTA653NA"
+          "etag": "W/\"eb-wYjuEQ6gVGjdK8iMC8sOgYMYTlQ\"",
+          "x-request-id": "req_01M8MZBF50HTCZBWXM04S7APK4"
         },
         "body": {
           "error": {
@@ -9313,7 +9321,7 @@
               ]
             }
           },
-          "request_id": "req_01M8EM653R0SH0CQPDBTA653NA"
+          "request_id": "req_01M8MZBF50HTCZBWXM04S7APK4"
         }
       }
     },
@@ -9322,7 +9330,7 @@
       "example": "One new book",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/01a21d43-1232-7ca2-9828-55b46052c3d4/library",
+        "path": "/v1/profiles/01a229f5-ba6d-7268-9f5b-f9c5f47c81e4/library",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -9332,13 +9340,13 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"1f0-rD2Cseb8gY1Mgq7o1NAHsEzU1AY\"",
-          "x-request-id": "req_01M8EM653XDA6246BEQJD2NHRW"
+          "etag": "W/\"1f0-/d1oaRGyQWT+oeM/Jm2Kd42DCDk\"",
+          "x-request-id": "req_01M8MZBF55WJ0H7HNC8Y4FD9N6"
         },
         "body": {
           "items": [
             {
-              "id": "e4529fd4-1f9a-41c2-84f2-c71cd6d1a5a5",
+              "id": "194ce837-ce96-4897-9fc7-90446ed392c2",
               "title": "بستان الرهبان",
               "author": "آباء البرية",
               "category": "سير القديسين",
@@ -9347,7 +9355,7 @@
               "drive_url": "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing",
               "drive_file_id": "1AbCdEfGhIjKlMnOpQrStUvWxYz",
               "stages": [],
-              "added_at": "2026-11-27T13:47:45.142Z",
+              "added_at": "2026-11-30T00:58:20.189Z",
               "fresh": true,
               "opened": false,
               "finished": false,
@@ -9364,14 +9372,14 @@
       "example": "Opened, at page 42",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/01a21d43-1232-7ca2-9828-55b46052c3d4/library/e4529fd4-1f9a-41c2-84f2-c71cd6d1a5a5/reading",
+        "path": "/v1/profiles/01a229f5-ba6d-7268-9f5b-f9c5f47c81e4/library/194ce837-ce96-4897-9fc7-90446ed392c2/reading",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "b3166125-b759-48a4-828b-3036fa19843d",
+          "op_id": "66f22092-9edc-44dc-b7b3-30e5fe4c9ac7",
           "page": 42
         }
       },
@@ -9379,11 +9387,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"1f8-RW4V+3Ni8d1ca3MWVkLE+gwhA6Q\"",
-          "x-request-id": "req_01M8EM6546ZTTWTEVNTA961Y4M"
+          "etag": "W/\"1f8-YQVIE09CQ2Wm3gpeqi6ml0CD6Uk\"",
+          "x-request-id": "req_01M8MZBF5EXMWQ2QD0AEKHT2QK"
         },
         "body": {
-          "id": "e4529fd4-1f9a-41c2-84f2-c71cd6d1a5a5",
+          "id": "194ce837-ce96-4897-9fc7-90446ed392c2",
           "title": "بستان الرهبان",
           "author": "آباء البرية",
           "category": "سير القديسين",
@@ -9392,12 +9400,12 @@
           "drive_url": "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing",
           "drive_file_id": "1AbCdEfGhIjKlMnOpQrStUvWxYz",
           "stages": [],
-          "added_at": "2026-11-27T13:47:45.142Z",
+          "added_at": "2026-11-30T00:58:20.189Z",
           "fresh": false,
           "opened": true,
           "finished": false,
           "page": 42,
-          "opened_at": "2026-11-27T13:47:45.168Z",
+          "opened_at": "2026-11-30T00:58:20.214Z",
           "finished_at": null
         }
       }
@@ -9407,14 +9415,14 @@
       "example": "Finished",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/01a21d43-1232-7ca2-9828-55b46052c3d4/library/e4529fd4-1f9a-41c2-84f2-c71cd6d1a5a5/reading",
+        "path": "/v1/profiles/01a229f5-ba6d-7268-9f5b-f9c5f47c81e4/library/194ce837-ce96-4897-9fc7-90446ed392c2/reading",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "22ccda27-4e6d-4029-8355-71a47128e82b",
+          "op_id": "7c0d6ce7-5814-4c6e-89a0-34a23fb1a6d9",
           "finished": true
         }
       },
@@ -9422,11 +9430,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"20d-KBCsiYgba9uDauHwbslf1ZD+FT4\"",
-          "x-request-id": "req_01M8EM654MJ324B1Z83T3GV3SZ"
+          "etag": "W/\"20d-27NBoX8yWTatB1/ROgu9jPudCx8\"",
+          "x-request-id": "req_01M8MZBF5VW2GP1KD76SDNYDE2"
         },
         "body": {
-          "id": "e4529fd4-1f9a-41c2-84f2-c71cd6d1a5a5",
+          "id": "194ce837-ce96-4897-9fc7-90446ed392c2",
           "title": "بستان الرهبان",
           "author": "آباء البرية",
           "category": "سير القديسين",
@@ -9435,13 +9443,13 @@
           "drive_url": "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing",
           "drive_file_id": "1AbCdEfGhIjKlMnOpQrStUvWxYz",
           "stages": [],
-          "added_at": "2026-11-27T13:47:45.142Z",
+          "added_at": "2026-11-30T00:58:20.189Z",
           "fresh": false,
           "opened": true,
           "finished": true,
           "page": 42,
-          "opened_at": "2026-11-27T13:47:45.168Z",
-          "finished_at": "2026-11-27T13:47:45.177Z"
+          "opened_at": "2026-11-30T00:58:20.214Z",
+          "finished_at": "2026-11-30T00:58:20.224Z"
         }
       }
     },
@@ -9460,13 +9468,13 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"1f8-/7L8FL05NyRULhs+lvurAzwesyM\"",
-          "x-request-id": "req_01M8EM654Y2YRJ3EN3Q6XHAJB6"
+          "etag": "W/\"1f8-2hkvOvtrusu6tpJWF17VdTByeuI\"",
+          "x-request-id": "req_01M8MZBF660K0Z3VCR67YVXQD6"
         },
         "body": {
           "items": [
             {
-              "id": "e4529fd4-1f9a-41c2-84f2-c71cd6d1a5a5",
+              "id": "194ce837-ce96-4897-9fc7-90446ed392c2",
               "title": "بستان الرهبان",
               "author": "آباء البرية",
               "category": "سير القديسين",
@@ -9475,7 +9483,7 @@
               "drive_url": "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing",
               "drive_file_id": "1AbCdEfGhIjKlMnOpQrStUvWxYz",
               "stages": [],
-              "added_at": "2026-11-27T13:47:45.142Z",
+              "added_at": "2026-11-30T00:58:20.189Z",
               "opened_count": 1,
               "finished_count": 1,
               "notify_text": "كتاب جميل للصوم، اقروه سوا"
@@ -9489,7 +9497,7 @@
       "example": "Removed from every shelf",
       "request": {
         "method": "DELETE",
-        "path": "/v1/library/books/e4529fd4-1f9a-41c2-84f2-c71cd6d1a5a5",
+        "path": "/v1/library/books/194ce837-ce96-4897-9fc7-90446ed392c2",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{servant_access_token}}"
@@ -9498,7 +9506,7 @@
       "response": {
         "status": 204,
         "headers": {
-          "x-request-id": "req_01M8EM6554YGBPYTFFPNF9SPZP"
+          "x-request-id": "req_01M8MZBF6CRR0WCKRQ8M5YKWDG"
         },
         "body": null
       }
@@ -9526,7 +9534,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"33-Yd2JzEVRGYR0hnf3d1co2ztm3y4\"",
-          "x-request-id": "req_01M8EM655A28887JQW194WDZC5"
+          "x-request-id": "req_01M8MZBF6N02Y4E2TKYNQWAD3X"
         },
         "body": {
           "ref": "a-900-priest",
@@ -9540,14 +9548,14 @@
       "example": "A new school year and the father’s number",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/01a21d43-1232-7ca2-9828-55b46052c3d4/edit-requests",
+        "path": "/v1/profiles/01a229f5-ba6d-7268-9f5b-f9c5f47c81e4/edit-requests",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "49c85630-dd2d-4697-b711-6ab353e74250",
+          "op_id": "ebaf3409-2a16-4204-9540-3ee1dc8f4341",
           "changes": {
             "study_year": 5,
             "father_phone": "01112345678"
@@ -9559,11 +9567,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"18c-QVbvpJ47FJZGeL9JuUUJr0z3nFA\"",
-          "x-request-id": "req_01M8EM655EYNWPHQ7S3EK6RXFD"
+          "etag": "W/\"18c-DKuxiKQ21ZR6TivRfmRLkcLIKOQ\"",
+          "x-request-id": "req_01M8MZBF6S3NHTGD1Z7691ZB1B"
         },
         "body": {
-          "id": "01a21d43-14b6-71cc-872a-6a93eb615f27",
+          "id": "01a229f5-bce0-73b4-a756-3a317cc3c348",
           "state": "pending",
           "changes": {
             "study_year": 5,
@@ -9580,7 +9588,7 @@
           "note": "نجحت وطلعت خامسة",
           "applied_in": null,
           "reason": null,
-          "created_at": "2026-11-27T13:47:45.206Z",
+          "created_at": "2026-11-30T00:58:20.256Z",
           "decided_at": null
         }
       }
@@ -9590,14 +9598,14 @@
       "example": "409 one request already waits",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/01a21d43-1232-7ca2-9828-55b46052c3d4/edit-requests",
+        "path": "/v1/profiles/01a229f5-ba6d-7268-9f5b-f9c5f47c81e4/edit-requests",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "25cb25e6-5b4d-420d-aefb-0b2242d9d2d8",
+          "op_id": "5b2d017e-5ff6-4188-9392-078d2da342e6",
           "changes": {
             "study_year": 6
           }
@@ -9607,8 +9615,8 @@
         "status": 409,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"97-p9OZRUhA775/NMyjWZJXkaxHSjA\"",
-          "x-request-id": "req_01M8EM655RNG71GGVB821S4C16"
+          "etag": "W/\"97-617DSxNhzrKf7H3CLh3LSoggpnk\"",
+          "x-request-id": "req_01M8MZBF72MSVEYZ2T7XWMK2TB"
         },
         "body": {
           "error": {
@@ -9616,7 +9624,7 @@
             "message": "An edit request is already waiting for the servant",
             "details": {}
           },
-          "request_id": "req_01M8EM655RNG71GGVB821S4C16"
+          "request_id": "req_01M8MZBF72MSVEYZ2T7XWMK2TB"
         }
       }
     },
@@ -9625,7 +9633,7 @@
       "example": "One request: asked next to held",
       "request": {
         "method": "GET",
-        "path": "/v1/cohorts/01a21d43-122b-745e-90d3-94fb210a6ca6/edit-requests",
+        "path": "/v1/cohorts/01a229f5-ba65-7690-bd8c-b40bcacb5a29/edit-requests",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{servant_access_token}}"
@@ -9635,13 +9643,13 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"1c6-gl8tqH8koI82KeLUWc52E7unWI4\"",
-          "x-request-id": "req_01M8EM655YPK9ZME3S0XPRB2X0"
+          "etag": "W/\"1c6-1cGAu+WH6HJf+OTdNmJFgdOLkxw\"",
+          "x-request-id": "req_01M8MZBF789C08RTZDSEDQ25KK"
         },
         "body": {
           "items": [
             {
-              "id": "01a21d43-14b6-71cc-872a-6a93eb615f27",
+              "id": "01a229f5-bce0-73b4-a756-3a317cc3c348",
               "person_ref": "5512",
               "display_name": "مينا عادل فهيم",
               "state": "pending",
@@ -9660,7 +9668,7 @@
               "note": "نجحت وطلعت خامسة",
               "applied_in": null,
               "reason": null,
-              "created_at": "2026-11-27T13:47:45.206Z"
+              "created_at": "2026-11-30T00:58:20.256Z"
             }
           ]
         }
@@ -9671,25 +9679,25 @@
       "example": "Approved: sent to Church Admin to change its record",
       "request": {
         "method": "POST",
-        "path": "/v1/edit-requests/01a21d43-14b6-71cc-872a-6a93eb615f27/approve",
+        "path": "/v1/edit-requests/01a229f5-bce0-73b4-a756-3a317cc3c348/approve",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{servant_access_token}}"
         },
         "body": {
-          "op_id": "1fdccc1b-6fda-49e8-9c6b-24ab3f708331"
+          "op_id": "0f303add-ce5d-4a89-8880-52062ff24505"
         }
       },
       "response": {
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"1c5-mueKiBVnfsOcPiYIbv2q885SM9c\"",
-          "x-request-id": "req_01M8EM6567ZP6RVEXY49FZG9S7"
+          "etag": "W/\"1c5-LUfnW+pHWPKhZz1we+vNzUJC7YI\"",
+          "x-request-id": "req_01M8MZBF7GF106K4V4Z2MB5W7Z"
         },
         "body": {
-          "id": "01a21d43-14b6-71cc-872a-6a93eb615f27",
+          "id": "01a229f5-bce0-73b4-a756-3a317cc3c348",
           "person_ref": "5512",
           "display_name": "مينا عادل فهيم",
           "state": "approved",
@@ -9708,7 +9716,7 @@
           "note": "نجحت وطلعت خامسة",
           "applied_in": "church_admin",
           "reason": null,
-          "created_at": "2026-11-27T13:47:45.206Z"
+          "created_at": "2026-11-30T00:58:20.256Z"
         }
       }
     },
@@ -9717,14 +9725,14 @@
       "example": "Another name",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/01a21d43-1232-7ca2-9828-55b46052c3d4/edit-requests",
+        "path": "/v1/profiles/01a229f5-ba6d-7268-9f5b-f9c5f47c81e4/edit-requests",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "de791ff5-2a4a-4d40-b204-39a6f9d0ac5e",
+          "op_id": "52a8f9e4-6b3a-4ade-9b38-3dfb7fa6f65b",
           "changes": {
             "name": "مينا عادل فهيم جرجس"
           }
@@ -9734,11 +9742,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"16f-TA301JTzJtMLDCFy7ZgT5l4EewM\"",
-          "x-request-id": "req_01M8EM656HN29XB9P0KRQ33SZD"
+          "etag": "W/\"16f-oPxvtq08eHBTbMSnmekfKIRiFr0\"",
+          "x-request-id": "req_01M8MZBF7SSRX7FK0BXKMQQ5NT"
         },
         "body": {
-          "id": "01a21d43-14d6-77d4-b457-987a5652ca39",
+          "id": "01a229f5-bcff-72fc-8812-846baf87b76d",
           "state": "pending",
           "changes": {
             "name": "مينا عادل فهيم جرجس"
@@ -9754,7 +9762,7 @@
           "note": null,
           "applied_in": null,
           "reason": null,
-          "created_at": "2026-11-27T13:47:45.238Z",
+          "created_at": "2026-11-30T00:58:20.287Z",
           "decided_at": null
         }
       }
@@ -9764,14 +9772,14 @@
       "example": "Rejected with a reason",
       "request": {
         "method": "POST",
-        "path": "/v1/edit-requests/01a21d43-14d6-77d4-b457-987a5652ca39/reject",
+        "path": "/v1/edit-requests/01a229f5-bcff-72fc-8812-846baf87b76d/reject",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{servant_access_token}}"
         },
         "body": {
-          "op_id": "fab4b93b-8e49-487e-9296-56bc633b92b1",
+          "op_id": "40298693-ef13-4858-abc1-07ef4095ec99",
           "reason": "كلمني الأول"
         }
       },
@@ -9779,11 +9787,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"1b1-nwCNmN0BtOqS8+utp/j4kNYFCFE\"",
-          "x-request-id": "req_01M8EM656SZX7F6RAQKMN1P18V"
+          "etag": "W/\"1b1-5X6XUUrvZaT/G2JwSU6VuHLWyHA\"",
+          "x-request-id": "req_01M8MZBF81S76WP371H58MD2MD"
         },
         "body": {
-          "id": "01a21d43-14d6-77d4-b457-987a5652ca39",
+          "id": "01a229f5-bcff-72fc-8812-846baf87b76d",
           "person_ref": "5512",
           "display_name": "مينا عادل فهيم",
           "state": "rejected",
@@ -9801,7 +9809,7 @@
           "note": null,
           "applied_in": null,
           "reason": "كلمني الأول",
-          "created_at": "2026-11-27T13:47:45.238Z"
+          "created_at": "2026-11-30T00:58:20.287Z"
         }
       }
     },
@@ -9810,14 +9818,14 @@
       "example": "The mother’s number",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/01a21d43-1232-7ca2-9828-55b46052c3d4/edit-requests",
+        "path": "/v1/profiles/01a229f5-ba6d-7268-9f5b-f9c5f47c81e4/edit-requests",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "2c0b3267-bb74-405a-b223-eea52cd2f3a0",
+          "op_id": "853fbbb9-3fe4-4951-8f0e-b24623cdb01c",
           "changes": {
             "mother_phone": "01223456789"
           }
@@ -9827,11 +9835,11 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"161-XcW0axzo6iheCrwUcFdrGoiVhKg\"",
-          "x-request-id": "req_01M8EM6571V7AC6KAB7Q8AC2KA"
+          "etag": "W/\"161-fSkDGezaQIlASztW2vZpt8rCpy4\"",
+          "x-request-id": "req_01M8MZBF89RWN81FKFH3DH665W"
         },
         "body": {
-          "id": "01a21d43-14e6-7e7e-ac4b-96fd0be33773",
+          "id": "01a229f5-bd0e-7098-98d5-7a7fae09bfc9",
           "state": "pending",
           "changes": {
             "mother_phone": "+201223456789"
@@ -9847,7 +9855,7 @@
           "note": null,
           "applied_in": null,
           "reason": null,
-          "created_at": "2026-11-27T13:47:45.255Z",
+          "created_at": "2026-11-30T00:58:20.302Z",
           "decided_at": null
         }
       }
@@ -9857,25 +9865,25 @@
       "example": "Withdrawn by the person",
       "request": {
         "method": "POST",
-        "path": "/v1/profiles/01a21d43-1232-7ca2-9828-55b46052c3d4/edit-requests/01a21d43-14e6-7e7e-ac4b-96fd0be33773/withdraw",
+        "path": "/v1/profiles/01a229f5-ba6d-7268-9f5b-f9c5f47c81e4/edit-requests/01a229f5-bd0e-7098-98d5-7a7fae09bfc9/withdraw",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "fd147bd2-91bf-43f0-8d84-5e3d3360adb4"
+          "op_id": "4a6e2c55-65ba-48cf-b0a6-7209886bcb36"
         }
       },
       "response": {
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"179-ZgnjxpdMBsQ3lIcBe3H2RtMv7vU\"",
-          "x-request-id": "req_01M8EM6579PN0BGTBZQN3WYBKR"
+          "etag": "W/\"179-mrXZ6qcyOm+5p2Jz3i7tFOcYg3U\"",
+          "x-request-id": "req_01M8MZBF8G69JK3VYKXM8KR07R"
         },
         "body": {
-          "id": "01a21d43-14e6-7e7e-ac4b-96fd0be33773",
+          "id": "01a229f5-bd0e-7098-98d5-7a7fae09bfc9",
           "state": "withdrawn",
           "changes": {
             "mother_phone": "+201223456789"
@@ -9891,8 +9899,8 @@
           "note": null,
           "applied_in": null,
           "reason": null,
-          "created_at": "2026-11-27T13:47:45.255Z",
-          "decided_at": "2026-11-27T13:47:45.259Z"
+          "created_at": "2026-11-30T00:58:20.302Z",
+          "decided_at": "2026-11-30T00:58:20.306Z"
         }
       }
     },
@@ -9901,7 +9909,7 @@
       "example": "Withdrawn, rejected and approved",
       "request": {
         "method": "GET",
-        "path": "/v1/profiles/01a21d43-1232-7ca2-9828-55b46052c3d4/edit-requests",
+        "path": "/v1/profiles/01a229f5-ba6d-7268-9f5b-f9c5f47c81e4/edit-requests",
         "headers": {
           "Accept": "application/json",
           "Authorization": "Bearer {{access_token}}"
@@ -9911,13 +9919,13 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"4cd-wMq4wI/HC5DNo9Ycg0yEzDJ5DVc\"",
-          "x-request-id": "req_01M8EM657E77KCCY22RD28NERH"
+          "etag": "W/\"4cd-mYU807nNs+PitpUkFuf8BnjNMsM\"",
+          "x-request-id": "req_01M8MZBF8NTJ0SHJ3VKEFTAGJV"
         },
         "body": {
           "items": [
             {
-              "id": "01a21d43-14e6-7e7e-ac4b-96fd0be33773",
+              "id": "01a229f5-bd0e-7098-98d5-7a7fae09bfc9",
               "state": "withdrawn",
               "changes": {
                 "mother_phone": "+201223456789"
@@ -9933,11 +9941,11 @@
               "note": null,
               "applied_in": null,
               "reason": null,
-              "created_at": "2026-11-27T13:47:45.255Z",
-              "decided_at": "2026-11-27T13:47:45.259Z"
+              "created_at": "2026-11-30T00:58:20.302Z",
+              "decided_at": "2026-11-30T00:58:20.306Z"
             },
             {
-              "id": "01a21d43-14d6-77d4-b457-987a5652ca39",
+              "id": "01a229f5-bcff-72fc-8812-846baf87b76d",
               "state": "rejected",
               "changes": {
                 "name": "مينا عادل فهيم جرجس"
@@ -9953,11 +9961,11 @@
               "note": null,
               "applied_in": null,
               "reason": "كلمني الأول",
-              "created_at": "2026-11-27T13:47:45.238Z",
-              "decided_at": "2026-11-27T13:47:45.244Z"
+              "created_at": "2026-11-30T00:58:20.287Z",
+              "decided_at": "2026-11-30T00:58:20.293Z"
             },
             {
-              "id": "01a21d43-14b6-71cc-872a-6a93eb615f27",
+              "id": "01a229f5-bce0-73b4-a756-3a317cc3c348",
               "state": "approved",
               "changes": {
                 "study_year": 5,
@@ -9974,8 +9982,171 @@
               "note": "نجحت وطلعت خامسة",
               "applied_in": "church_admin",
               "reason": null,
-              "created_at": "2026-11-27T13:47:45.206Z",
-              "decided_at": "2026-11-27T13:47:45.228Z"
+              "created_at": "2026-11-30T00:58:20.256Z",
+              "decided_at": "2026-11-30T00:58:20.276Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "leaderboard",
+      "example": "His school year, this school year",
+      "request": {
+        "method": "GET",
+        "path": "/v1/profiles/01a229f5-ba6d-7268-9f5b-f9c5f47c81e4/leaderboard?period=year",
+        "headers": {
+          "Accept": "application/json",
+          "Authorization": "Bearer {{access_token}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "etag": "W/\"2b1-aL9vKl9/UjK2/uegk7Wygis/Lx8\"",
+          "x-request-id": "req_01M8MZBF8T5T00VKZJJTY9D77B"
+        },
+        "body": {
+          "study_year": 4,
+          "period": "year",
+          "from": "2026-09-11",
+          "to": "2026-11-30",
+          "rules": {
+            "mark": 1,
+            "complete_day": 2,
+            "finished_book": 10
+          },
+          "items": [
+            {
+              "rank": 1,
+              "name": "مينا عادل",
+              "points": 10,
+              "me": true,
+              "parts": {
+                "items_done": 0,
+                "items_points": 0,
+                "complete_days": 0,
+                "complete_days_points": 0,
+                "books": 1,
+                "books_points": 10
+              }
+            },
+            {
+              "rank": 2,
+              "name": "جورج سامي",
+              "points": 0,
+              "me": false,
+              "parts": {
+                "items_done": 0,
+                "items_points": 0,
+                "complete_days": 0,
+                "complete_days_points": 0,
+                "books": 0,
+                "books_points": 0
+              }
+            },
+            {
+              "rank": 2,
+              "name": "كيرلس نبيل",
+              "points": 0,
+              "me": false,
+              "parts": {
+                "items_done": 0,
+                "items_points": 0,
+                "complete_days": 0,
+                "complete_days_points": 0,
+                "books": 0,
+                "books_points": 0
+              }
+            }
+          ],
+          "me": {
+            "rank": 1,
+            "points": 10,
+            "of": 3
+          }
+        }
+      }
+    },
+    {
+      "key": "servantLeaderboard",
+      "example": "School year 4, one of the years of his class",
+      "request": {
+        "method": "GET",
+        "path": "/v1/leaderboard?study_year=4&period=year",
+        "headers": {
+          "Accept": "application/json",
+          "Authorization": "Bearer {{servant_access_token}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "etag": "W/\"2e1-YGYwgsK4NChabxwL35aF6CaRMZo\"",
+          "x-request-id": "req_01M8MZBF984EXQCX1E7H4K6T8T"
+        },
+        "body": {
+          "study_year": 4,
+          "period": "year",
+          "from": "2026-09-11",
+          "to": "2026-11-30",
+          "study_years": [
+            3,
+            4,
+            8
+          ],
+          "rules": {
+            "mark": 1,
+            "complete_day": 2,
+            "finished_book": 10
+          },
+          "items": [
+            {
+              "rank": 1,
+              "name": "مينا عادل",
+              "points": 10,
+              "me": false,
+              "parts": {
+                "items_done": 0,
+                "items_points": 0,
+                "complete_days": 0,
+                "complete_days_points": 0,
+                "books": 1,
+                "books_points": 10
+              },
+              "person_ref": "5512"
+            },
+            {
+              "rank": 2,
+              "name": "جورج سامي",
+              "points": 0,
+              "me": false,
+              "parts": {
+                "items_done": 0,
+                "items_points": 0,
+                "complete_days": 0,
+                "complete_days_points": 0,
+                "books": 0,
+                "books_points": 0
+              },
+              "person_ref": "5530"
+            },
+            {
+              "rank": 2,
+              "name": "كيرلس نبيل",
+              "points": 0,
+              "me": false,
+              "parts": {
+                "items_done": 0,
+                "items_points": 0,
+                "complete_days": 0,
+                "complete_days_points": 0,
+                "books": 0,
+                "books_points": 0
+              },
+              "person_ref": "5520"
             }
           ]
         }
@@ -10007,7 +10178,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"38-mkKoNtRT2C9bQYO9a1I3giDzNYE\"",
-          "x-request-id": "req_01M8EM657K3Z5BHPNNECXYQYS9"
+          "x-request-id": "req_01M8MZBF9HMHYCRM402JJB7S6F"
         },
         "body": {
           "person_ref": "admin-1",
@@ -10039,7 +10210,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"3c-cmiVxOly50L0f6OGiK9H5C8aUKo\"",
-          "x-request-id": "req_01M8EM657WNBM4VEYEMB56AZB4"
+          "x-request-id": "req_01M8MZBF9RHEXGMKMW4P5V77RQ"
         },
         "body": {
           "uid": "uid-admin-e2e",
@@ -10067,15 +10238,15 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"204-fXrP7Yow6JdsCfP/U3cyi04IFFs\"",
-          "x-request-id": "req_01M8EM658954120G3S4A30RPHH"
+          "etag": "W/\"204-KZVSLFDFGCcoG/beqCoKTBUpslI\"",
+          "x-request-id": "req_01M8MZBFA6WEF5VVH631EQ4SGE"
         },
         "body": {
           "access_token": "eyJhbGciOiJI…(example)",
-          "refresh_token": "Fzk_VibYqUow…(example)",
+          "refresh_token": "34C1JFdRBg8b…(example)",
           "token_type": "Bearer",
           "expires_in": 900,
-          "account_id": "01a21d43-1501-725e-b047-54d82cb08c0d"
+          "account_id": "01a229f5-bd3d-794a-95a4-172670ac4ca2"
         }
       }
     },
@@ -10094,8 +10265,8 @@
         "status": 403,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"8d-u3K+jqeQXfoMA30dImWUPSDM8TI\"",
-          "x-request-id": "req_01M8EM658G7K52KHYQM51HNHFF"
+          "etag": "W/\"8d-0lEfe/8q8oHSOFbcHWF9ZpKVsmo\"",
+          "x-request-id": "req_01M8MZBFADWKMGFESKZMVAY1SA"
         },
         "body": {
           "error": {
@@ -10103,7 +10274,7 @@
             "message": "This client app may not call this route",
             "details": {}
           },
-          "request_id": "req_01M8EM658G7K52KHYQM51HNHFF"
+          "request_id": "req_01M8MZBFADWKMGFESKZMVAY1SA"
         }
       }
     },
@@ -10122,14 +10293,18 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"681-hbOiCgdP6tUdJ3ybM0KQeRoWkyI\"",
-          "x-request-id": "req_01M8EM658H543MSF8MJSN3QXNG"
+          "etag": "W/\"813-b7QSEGXMQc+0JowSp1WQxQMII7s\"",
+          "x-request-id": "req_01M8MZBFAEXN5EGPJ1WNATR7ER"
         },
         "body": {
           "features": [
             {
               "key": "competitions",
               "name": "المسابقات"
+            },
+            {
+              "key": "leaderboard",
+              "name": "النقط والترتيب"
             },
             {
               "key": "library",
@@ -10148,6 +10323,10 @@
               "features": {
                 "competitions": {
                   "enabled": false,
+                  "source": "church"
+                },
+                "leaderboard": {
+                  "enabled": true,
                   "source": "church"
                 },
                 "library": {
@@ -10169,6 +10348,10 @@
                   "enabled": false,
                   "source": "church"
                 },
+                "leaderboard": {
+                  "enabled": true,
+                  "source": "church"
+                },
                 "library": {
                   "enabled": true,
                   "source": "church"
@@ -10186,6 +10369,10 @@
               "features": {
                 "competitions": {
                   "enabled": false,
+                  "source": "church"
+                },
+                "leaderboard": {
+                  "enabled": true,
                   "source": "church"
                 },
                 "library": {
@@ -10207,6 +10394,10 @@
                   "enabled": false,
                   "source": "church"
                 },
+                "leaderboard": {
+                  "enabled": true,
+                  "source": "church"
+                },
                 "library": {
                   "enabled": true,
                   "source": "church"
@@ -10223,6 +10414,10 @@
               "name": "servant",
               "features": {
                 "competitions": {
+                  "enabled": false,
+                  "source": "stage"
+                },
+                "leaderboard": {
                   "enabled": false,
                   "source": "stage"
                 },
@@ -10245,6 +10440,10 @@
                   "enabled": false,
                   "source": "church"
                 },
+                "leaderboard": {
+                  "enabled": true,
+                  "source": "church"
+                },
                 "library": {
                   "enabled": true,
                   "source": "church"
@@ -10257,11 +10456,15 @@
             },
             {
               "scope": "service",
-              "ref": "01a21d43-1222-78f4-a68f-2e14611a5271",
+              "ref": "01a229f5-ba5c-798a-8859-c33e6b9fc351",
               "name": "خدمة ابتدائي",
               "features": {
                 "competitions": {
                   "enabled": false,
+                  "source": "church"
+                },
+                "leaderboard": {
+                  "enabled": true,
                   "source": "church"
                 },
                 "library": {
@@ -10283,14 +10486,14 @@
       "example": "Competitions on for one service",
       "request": {
         "method": "PUT",
-        "path": "/v1/admin/cohorts/01a21d43-1222-78f4-a68f-2e14611a5271/features/competitions",
+        "path": "/v1/admin/cohorts/01a229f5-ba5c-798a-8859-c33e6b9fc351/features/competitions",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{admin_access_token}}"
         },
         "body": {
-          "op_id": "ba6987b3-85d7-4213-a219-7a0d88c5420e",
+          "op_id": "a856f96c-5b51-49f3-aa12-5eecdb5e25fb",
           "enabled": true
         }
       },
@@ -10298,12 +10501,12 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"6c-casyWqpdXGKJ/89RWRWKQD7MdwU\"",
-          "x-request-id": "req_01M8EM658TWPST9GMR92AB121M"
+          "etag": "W/\"6c-tFG7kN2o3VdCPi1fQ1ZLJ/vjeuI\"",
+          "x-request-id": "req_01M8MZBFANWJVXMAWPHXK7K1F5"
         },
         "body": {
           "scope": "service",
-          "ref": "01a21d43-1222-78f4-a68f-2e14611a5271",
+          "ref": "01a229f5-ba5c-798a-8859-c33e6b9fc351",
           "feature_key": "competitions",
           "enabled": true
         }
@@ -10321,7 +10524,7 @@
           "Authorization": "Bearer {{admin_access_token}}"
         },
         "body": {
-          "op_id": "fd07e8c0-aeeb-437b-a25a-8c2be62b7387",
+          "op_id": "a9dac3b7-5d2d-47c3-b786-a097fc18ef25",
           "enabled": true
         }
       },
@@ -10330,7 +10533,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"4a-KjithtpxeKV5+iz39CI/kiyFqic\"",
-          "x-request-id": "req_01M8EM6595AMFZ52SQZP0QR15P"
+          "x-request-id": "req_01M8MZBFB12STKS3Y97VJZD6R5"
         },
         "body": {
           "scope": "stage",
@@ -10352,7 +10555,7 @@
           "Authorization": "Bearer {{admin_access_token}}"
         },
         "body": {
-          "op_id": "fa2dfa0f-5d75-4256-b97b-1b4f4255110d",
+          "op_id": "17e0b554-e7d9-4bad-9c73-f84c8435a3b7",
           "enabled": false
         }
       },
@@ -10361,7 +10564,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"48-s1SB84E78yp15QsXvFcCIKo6H2Y\"",
-          "x-request-id": "req_01M8EM659EVX6W596B1VBS2HB5"
+          "x-request-id": "req_01M8MZBFBAWFSZT2SVN9HXM279"
         },
         "body": {
           "scope": "church",
@@ -10387,7 +10590,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"2e-3LV7K47Krw2JRTPT2U7EBfsG2U0\"",
-          "x-request-id": "req_01M8EM659NXW94XPMDXZY4PF1P"
+          "x-request-id": "req_01M8MZBFBHKXKERKD1BCW5MCP2"
         },
         "body": {
           "key": "min_independent_study_year",
@@ -10407,7 +10610,7 @@
           "Authorization": "Bearer {{admin_access_token}}"
         },
         "body": {
-          "op_id": "43a9ae4d-e954-4f9c-8d86-49362b44ac60",
+          "op_id": "8972c4cc-4f90-4e2d-9d22-494e269512e0",
           "value": 7
         }
       },
@@ -10416,7 +10619,7 @@
         "headers": {
           "content-type": "application/json; charset=utf-8",
           "etag": "W/\"2e-lrXnaczs54k4r7oSx9yC9HuCFyM\"",
-          "x-request-id": "req_01M8EM659TYTDEHN8245GWCCKX"
+          "x-request-id": "req_01M8MZBFBPFS7X1HAR156GPVS2"
         },
         "body": {
           "key": "min_independent_study_year",
@@ -10436,7 +10639,7 @@
           "Authorization": "Bearer {{admin_access_token}}"
         },
         "body": {
-          "op_id": "7aa99f15-7b1f-4bd0-b032-85eb28232da3",
+          "op_id": "9003c851-afa5-4806-bee5-835766823632",
           "value": "seven"
         }
       },
@@ -10444,8 +10647,8 @@
         "status": 422,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"f9-AkYFKRDJBQzsrMVE3cM8bd8yevo\"",
-          "x-request-id": "req_01M8EM65A05Y4V8JM3MARTGFM0"
+          "etag": "W/\"f9-qe9w/H2N5fyevtZnGqN2+I6KJ20\"",
+          "x-request-id": "req_01M8MZBFBWPNPPP6Y6XTDAS0NX"
         },
         "body": {
           "error": {
@@ -10462,7 +10665,7 @@
               ]
             }
           },
-          "request_id": "req_01M8EM65A05Y4V8JM3MARTGFM0"
+          "request_id": "req_01M8MZBFBWPNPPP6Y6XTDAS0NX"
         }
       }
     },
@@ -10481,17 +10684,17 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"4e0-I3YWRORcbL46JVOwRG+Ploc+rsE\"",
-          "x-request-id": "req_01M8EM65A3STXWJAT0J4XF15W9"
+          "etag": "W/\"4df-CHtvWf4GFmtjtIR7bViAxSXNxK0\"",
+          "x-request-id": "req_01M8MZBFC08MYHXGZYRDWZS49A"
         },
         "body": {
-          "checked_at": "2026-11-27T13:47:45.348Z",
-          "migration": "20261128300000_library_notify_text",
+          "checked_at": "2026-11-30T00:58:20.417Z",
+          "migration": "20261130100000_points_leaderboard",
           "latest_day": null,
           "tables": [
             {
               "table": "access_log",
-              "rows": 12
+              "rows": 15
             },
             {
               "table": "account_profile",
@@ -10539,7 +10742,7 @@
             },
             {
               "table": "inbox_item",
-              "rows": 11
+              "rows": 19
             },
             {
               "table": "library_book",
@@ -10567,7 +10770,7 @@
             },
             {
               "table": "outbox",
-              "rows": 42
+              "rows": 58
             },
             {
               "table": "pending_record",
@@ -10619,7 +10822,7 @@
             },
             {
               "table": "webhook_delivery",
-              "rows": 10
+              "rows": 11
             }
           ]
         }
@@ -10630,14 +10833,14 @@
       "example": "422 the confirmation is not the first name",
       "request": {
         "method": "DELETE",
-        "path": "/v1/profiles/01a21d43-1232-7ca2-9828-55b46052c3d4/data",
+        "path": "/v1/profiles/01a229f5-ba6d-7268-9f5b-f9c5f47c81e4/data",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "3a460fdb-f94d-46ea-80c0-43d86a8ec799",
+          "op_id": "db2021b5-60a7-4d69-a87c-014d200f2c6c",
           "confirm": "غلط"
         }
       },
@@ -10645,8 +10848,8 @@
         "status": 422,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"ec-XtedOZvlWhgj0Zw0gh+F0WzYXs8\"",
-          "x-request-id": "req_01M8EM65B4HKXKX9A5A3NC4GT4"
+          "etag": "W/\"ec-ifmxUjZWFEHdoPrkY5BzmyqZ5OI\"",
+          "x-request-id": "req_01M8MZBFCZQBJ11YXNW12JM82K"
         },
         "body": {
           "error": {
@@ -10663,7 +10866,7 @@
               ]
             }
           },
-          "request_id": "req_01M8EM65B4HKXKX9A5A3NC4GT4"
+          "request_id": "req_01M8MZBFCZQBJ11YXNW12JM82K"
         }
       }
     },
@@ -10672,14 +10875,14 @@
       "example": "Deleted: what was removed",
       "request": {
         "method": "DELETE",
-        "path": "/v1/profiles/01a21d43-1232-7ca2-9828-55b46052c3d4/data",
+        "path": "/v1/profiles/01a229f5-ba6d-7268-9f5b-f9c5f47c81e4/data",
         "headers": {
           "Accept": "application/json",
           "Content-Type": "application/json",
           "Authorization": "Bearer {{access_token}}"
         },
         "body": {
-          "op_id": "92499b3a-8566-465c-a897-8b7e1d01d176",
+          "op_id": "20105f46-aeb5-40a5-b697-3546233a6be0",
           "confirm": "مينا"
         }
       },
@@ -10687,8 +10890,8 @@
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"bf-M9KoQ9pkxIIVCr04BOL9kcPsINU\"",
-          "x-request-id": "req_01M8EM65BA2D19YNYXRN8SM8W8"
+          "etag": "W/\"bf-yijXvZGpFGhfT3BICwVkpRL2VXE\"",
+          "x-request-id": "req_01M8MZBFD785DZQ7KMM1XVVHPX"
         },
         "body": {
           "removed": {
@@ -10698,7 +10901,7 @@
             "rule_versions": 1,
             "progress": 1,
             "medals": 0,
-            "inbox": 6,
+            "inbox": 7,
             "notification_prefs": 0,
             "daily_summaries": 0,
             "library_readings": 1,
@@ -10719,22 +10922,22 @@
           "Content-Type": "application/json"
         },
         "body": {
-          "refresh_token": "y8RbSkIHyPya…(example)"
+          "refresh_token": "D48B3IvZ1fYr…(example)"
         }
       },
       "response": {
         "status": 200,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"227-r5sq2fFmdM37B/t1yUJthGOYbIs\"",
-          "x-request-id": "req_01M8EM65BWKP8KQFEA6V6G9864"
+          "etag": "W/\"227-vuvcZfEI6XONezJsPhi3jynU6wo\"",
+          "x-request-id": "req_01M8MZBFDPKDMCJHAXMKRRD6MB"
         },
         "body": {
           "access_token": "eyJhbGciOiJI…(example)",
-          "refresh_token": "_IPiA7-ZLo-9…(example)",
+          "refresh_token": "y8IVj_GENoew…(example)",
           "token_type": "Bearer",
           "expires_in": 900,
-          "account_id": "01a21d43-0bb5-7aea-9a7e-07fe6cdd07d0"
+          "account_id": "01a229f5-b415-7382-808a-f5c9276e9004"
         }
       }
     },
@@ -10749,15 +10952,15 @@
           "Content-Type": "application/json"
         },
         "body": {
-          "refresh_token": "y8RbSkIHyPya…(example)"
+          "refresh_token": "D48B3IvZ1fYr…(example)"
         }
       },
       "response": {
         "status": 401,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"8a-9WRvtV5zGYJU7x78og2pRf0p5LQ\"",
-          "x-request-id": "req_01M8EM65C21PVMJA13FWX1FXF7"
+          "etag": "W/\"8a-9d7Uq7hHZi+uwrIR3sslMqOVioY\"",
+          "x-request-id": "req_01M8MZBFDX2CKP5NJ4GHE22GT2"
         },
         "body": {
           "error": {
@@ -10765,7 +10968,7 @@
             "message": "The refresh token is not valid",
             "details": {}
           },
-          "request_id": "req_01M8EM65C21PVMJA13FWX1FXF7"
+          "request_id": "req_01M8MZBFDX2CKP5NJ4GHE22GT2"
         }
       }
     },
@@ -10780,15 +10983,15 @@
           "Content-Type": "application/json"
         },
         "body": {
-          "refresh_token": "_IPiA7-ZLo-9…(example)"
+          "refresh_token": "y8IVj_GENoew…(example)"
         }
       },
       "response": {
         "status": 401,
         "headers": {
           "content-type": "application/json; charset=utf-8",
-          "etag": "W/\"8a-XN1CuxupQZ7dQjd4b942E/1SJwY\"",
-          "x-request-id": "req_01M8EM65C6489GFQT91QK9DPCJ"
+          "etag": "W/\"8a-xNN5C5mVqyu6NdFXDiNwh0ekN6U\"",
+          "x-request-id": "req_01M8MZBFE1G72Q5D1ZXW4913WA"
         },
         "body": {
           "error": {
@@ -10796,7 +10999,7 @@
             "message": "The refresh token is not valid",
             "details": {}
           },
-          "request_id": "req_01M8EM65C6489GFQT91QK9DPCJ"
+          "request_id": "req_01M8MZBFE1G72Q5D1ZXW4913WA"
         }
       }
     }

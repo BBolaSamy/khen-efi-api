@@ -190,6 +190,11 @@ export class LibraryService implements OnModuleInit {
     return shelf.find((b) => b.id === bookId)!;
   }
 
+  /** LIBRARY_READER: books finished in a range, for the points board (S-086). */
+  finishedBetween(profileIds: string[], from: Date, to: Date): Promise<Map<string, number>> {
+    return this.repo.finishedBetween(profileIds, from, to);
+  }
+
   private async withCounts(book: BookRecord): Promise<AdminBook> {
     const c = (await this.repo.counts([book.id])).get(book.id);
     return { ...book, openedCount: c?.opened ?? 0, finishedCount: c?.finished ?? 0 };

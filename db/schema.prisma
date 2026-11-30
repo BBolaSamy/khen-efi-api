@@ -300,6 +300,8 @@ model DayLog {
   ruleVersionId    String?  @map("rule_version_id") @db.Uuid
   marks            Json     @default("{}")
   complete         Boolean  @default(false)
+  /// How many items of the day's rule reached their target (S-086, points).
+  itemsDone        Int      @default(0) @map("items_done")
   createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 

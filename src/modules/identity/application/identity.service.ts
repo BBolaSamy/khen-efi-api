@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { DevicesService } from './devices.service';
 import { EditRequestsService } from './edit-requests.service';
 import { LinkReviewService } from './link-review.service';
+import { PersonRepository } from '../infra/person.repository';
 import { ProfileContactRepository } from '../infra/profile-contact.repository';
 import { PeopleService } from './people.service';
 import { ProfilesService } from './profiles.service';
@@ -24,6 +25,7 @@ export class IdentityService {
     private readonly devices: DevicesService,
     private readonly contacts: ProfileContactRepository,
     private readonly edits: EditRequestsService,
+    private readonly persons: PersonRepository,
   ) {}
 
   // Profiles, and what other modules attach to them.
@@ -145,6 +147,11 @@ export class IdentityService {
 
   rejectLink(...args: Args<LinkReviewService, 'reject'>) {
     return this.linkReview.reject(...args);
+  }
+
+  /** The people of these school years who use the app, for the points board (S-086). */
+  boardMembers(...args: Parameters<PersonRepository['boardMembers']>) {
+    return this.persons.boardMembers(...args);
   }
 
   // Edit requests, decided by the class servant (S-083).

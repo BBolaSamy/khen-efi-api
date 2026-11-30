@@ -1,7 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import type { FollowerDay, NotebookReader } from '../../../platform/ports/notebook-reader';
+import type {
+  DayPoints,
+  FollowerDay,
+  NotebookReader,
+} from '../../../platform/ports/notebook-reader';
 import type { FollowerRule, NotebookRules } from '../../../platform/ports/notebook-rules';
-import { ProgramsService } from '../../programs';
+import { POINT_DEFAULTS, ProgramsService } from '../../programs';
 import type { RuleView } from './notebook.service';
 import { SacramentRepository } from '../infra/sacrament.repository';
 import { NotebookService } from './notebook.service';
@@ -63,6 +67,27 @@ export class FollowerReads implements NotebookReader, NotebookRules {
 
   daysForFollower(profileId: string, from: string, to: string) {
     return this.notebook.dayStatuses(profileId, from, to);
+  }
+
+  async pointsBetween(
+    profileIds: string[],
+    from: string,
+    to: string,
+  ): Promise<Map<string, DayPoints>> {
+    const [counts, values] = await Promise.all([
+      this.notebook.pointsBetween(profileIds, from, to),
+      this.programs.pointValuesOf(profileIds),
+    ]);
+    return new Map(
+      profileIds.map((id) => [
+        id,
+        {
+          itemsDone: counts.get(id)?.itemsDone ?? 0,
+          completeDays: counts.get(id)?.completeDays ?? 0,
+          values: values.get(id) ?? POINT_DEFAULTS,
+        },
+      ]),
+    );
   }
 
   lastCommunions(profileIds: string[]): Promise<Map<string, string>> {

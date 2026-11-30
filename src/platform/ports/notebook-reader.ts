@@ -47,6 +47,12 @@ export interface FollowerDay {
   };
 }
 
+export interface DayPoints {
+  itemsDone: number;
+  completeDays: number;
+  values: { mark: number; complete_day: number; finished_book: number };
+}
+
 export interface NotebookReader {
   /** One day of the profile, read-only. Runs in system mode for the profile's church. */
   dayForFollower(profileId: string, day: string, now: Date): Promise<FollowerDay>;
@@ -56,6 +62,12 @@ export interface NotebookReader {
     from: string,
     to: string,
   ): Promise<{ day: string; complete: boolean; marked: boolean }[]>;
+  /**
+   * Items reached and complete days of each profile between two days, both included, with
+   * what each thing is worth by the profile's program version (the points board, S-086).
+   * Every profile asked for is in the answer, with zeros when it has no day.
+   */
+  pointsBetween(profileIds: string[], from: string, to: string): Promise<Map<string, DayPoints>>;
   /** The latest communion of several profiles, in one query (a class list). */
   lastCommunions(profileIds: string[]): Promise<Map<string, string>>;
   /** The latest confession and communion dates, from any source. */

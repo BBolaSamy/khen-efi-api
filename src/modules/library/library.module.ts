@@ -5,12 +5,17 @@ import { SupervisionModule } from '../supervision';
 import { LibraryAdminController, ShelfController } from './api/library.controller';
 import { LibraryService } from './application/library.service';
 import { LibraryRepository } from './infra/library.repository';
+import { LIBRARY_READER } from '../../platform/ports/library-reader';
 
 @Module({
   imports: [IdentityModule, ProgramsModule, SupervisionModule],
   controllers: [LibraryAdminController, ShelfController],
-  providers: [LibraryService, LibraryRepository],
-  exports: [LibraryService],
+  providers: [
+    LibraryService,
+    LibraryRepository,
+    { provide: LIBRARY_READER, useExisting: LibraryService },
+  ],
+  exports: [LibraryService, LIBRARY_READER],
 })
 export class LibraryModule implements OnModuleInit {
   constructor(

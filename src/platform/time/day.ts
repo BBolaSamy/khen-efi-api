@@ -76,6 +76,13 @@ export function nextNayrouz(today: Day): Day {
   return today < thisYear ? thisYear : nayrouzOn(year + 1);
 }
 
+/** The last Nayrouz on or before `today`: the start of the school year (today's own counts). */
+export function lastNayrouz(today: Day): Day {
+  const year = Number(today.slice(0, 4));
+  const thisYear = nayrouzOn(year);
+  return today >= thisYear ? thisYear : nayrouzOn(year - 1);
+}
+
 /** The day the nightly close handles at this instant: yesterday in Cairo. */
 export function dayToClose(now: Date = new Date()): Day {
   return addDays(cairoToday(now), -1);
