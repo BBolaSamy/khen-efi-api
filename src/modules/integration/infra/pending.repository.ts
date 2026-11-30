@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { Db } from '../../../platform/database/db';
 
-export type PendingKind = 'user' | 'assignment';
+export type PendingKind = 'user' | 'assignment' | 'sacraments';
 export type WaitsKind = 'person' | 'cohort';
 
 export interface PendingRow {
@@ -32,6 +32,15 @@ export class PendingRepository {
       update: { ...rest, receivedAt: new Date() },
       create: input,
     });
+  }
+
+  async find(tenantId: string, kind: PendingKind, ref: string): Promise<PendingRow | null> {
+    const r = await this.db.client.pendingRecord.findUnique({
+      where: { tenantId_kind_ref: { tenantId, kind, ref } },
+    });
+    return r
+      ? { kind: r.kind as PendingKind, ref: r.ref, body: r.body, updatedAt: r.updatedAt }
+      : null;
   }
 
   async drop(tenantId: string, kind: PendingKind, ref: string): Promise<void> {

@@ -26,6 +26,25 @@ export function weekdayOf(day: Day): number {
  * The version in force on a day: the latest effective on or before it, the most recently
  * created first when two start the same day. Null: the program's default rule applies.
  */
+/**
+ * The next version that starts after `day`, if any: the earliest date, and on one date the
+ * latest written (the one that will be in force that day). The rule screen shows it (S-087).
+ */
+export function nextRuleVersion<T extends RuleVersionData>(day: Day, versions: T[]): T | null {
+  let next: T | null = null;
+  for (const v of versions) {
+    if (v.effectiveDate <= day) continue;
+    if (
+      !next ||
+      v.effectiveDate < next.effectiveDate ||
+      (v.effectiveDate === next.effectiveDate && v.createdAt > next.createdAt)
+    ) {
+      next = v;
+    }
+  }
+  return next;
+}
+
 export function ruleVersionFor<T extends RuleVersionData>(day: Day, versions: T[]): T | null {
   let best: T | null = null;
   for (const v of versions) {

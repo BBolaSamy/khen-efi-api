@@ -189,6 +189,12 @@ describe('QA makhdoum app: first use', () => {
       church: expect.any(String),
       classes: [{ id: class10, name: 'أولى ثانوي بنين' }],
       servants: ['بيشوي سمير حنا'],
+      // Set by the person (S-087): nothing yet.
+      deacon: null,
+      married: null,
+      marriage_date: null,
+      photo_url: null,
+      photo_updated_at: null,
     });
 
     // His request is already approved, nothing waits for the servant.

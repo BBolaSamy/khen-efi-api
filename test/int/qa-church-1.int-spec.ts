@@ -533,7 +533,7 @@ describe('QA C-1 the sync from Church Admin', () => {
     }
   });
 
-  it('records deleted with deleted: true are accepted (how counts treat them waits for the owner)', async () => {
+  it('records deleted with deleted: true are accepted and still counted, as Church Admin keeps them', async () => {
     for (const ref of ['5512', '5599']) {
       await put(`people/${ref}`, personBody({ updated_at: at(21) })).expect(200);
     }
@@ -568,8 +568,9 @@ describe('QA C-1 the sync from Church Admin', () => {
       updated_at: at(22),
     }).expect(200);
 
-    // Whether GET /v1/integration/counts counts records deleted with deleted: true is the
-    // owner's question (C2): it depends on what Church Admin keeps and counts on its side.
+    // Church Admin keeps what it deletes (owner, 30 November 2026), so the counts keep the
+    // records deleted with deleted: true, archived in the Core (C2).
+    expect(await counts()).toEqual({ people: 2, users: 0, cohorts: 2, assignments: 2 });
   });
 
   it('a run takes pages of one kind only, and a finished run takes no more', async () => {
@@ -662,11 +663,12 @@ describe('QA C-1 the sync from Church Admin', () => {
     expect(await stageOf('5512')).toBe('prep');
   });
 
-  it('sacrament dates from Church Admin: added once, and refused for a person not synced yet', async () => {
-    const early = await put('people/5512/sacraments', {
+  it('sacrament dates from Church Admin: added once, and kept for a person not synced yet', async () => {
+    // Kept until the person arrives (S-087, owner 30 November 2026), then recorded.
+    const early = await integrationPut(app, 'people/5512/sacraments', {
       sacraments: [{ kind: 'communion', date: '2026-11-15' }],
-    }).expect(404);
-    expect(early.body.error.code).toBe('person_not_synced');
+    }).expect(202);
+    expect(early.body).toEqual({ person_ref: '5512', added: 0, waiting: true });
     await put('people/5512', personBody({ updated_at: at(21) })).expect(200);
     const dates = {
       sacraments: [
@@ -674,9 +676,11 @@ describe('QA C-1 the sync from Church Admin', () => {
         { kind: 'confession', date: '2026-11-01' },
       ],
     };
+    // The communion kept before the person arrived was recorded on arrival: one date is new.
     expect((await put('people/5512/sacraments', dates).expect(200)).body).toEqual({
       person_ref: '5512',
-      added: 2,
+      added: 1,
+      waiting: false,
     });
     expect((await put('people/5512/sacraments', dates).expect(200)).body.added).toBe(0);
     const rows = await stored((tx) =>

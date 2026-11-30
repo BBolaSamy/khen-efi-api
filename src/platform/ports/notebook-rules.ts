@@ -17,6 +17,13 @@ export interface FollowerRule {
   weekdays: { weekday: number; items: FollowerRuleItem[] }[];
   /** Every item the person's stage offers, with its default target: the only ones allowed. */
   offered: FollowerRuleItem[];
+  /** A rule already set to start after today, the next one (S-087); null when none. */
+  upcoming: {
+    source: 'program' | 'personal';
+    setByAccountId: string | null;
+    effectiveDate: string;
+    weekdays: { weekday: number; items: FollowerRuleItem[] }[];
+  } | null;
 }
 
 export interface NotebookRules {

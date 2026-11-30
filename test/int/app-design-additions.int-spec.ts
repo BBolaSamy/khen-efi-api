@@ -170,6 +170,12 @@ describe('what the app design needs from the API', () => {
       church: expect.any(String),
       classes: [{ id: class8, name: 'فصل مار مرقس' }],
       servants: ['مينا سامح جرجس'],
+      // Set by the person (S-087): nothing yet.
+      deacon: null,
+      married: null,
+      marriage_date: null,
+      photo_url: null,
+      photo_updated_at: null,
     });
   });
 

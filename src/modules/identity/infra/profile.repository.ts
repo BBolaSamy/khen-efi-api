@@ -135,6 +135,11 @@ export class ProfileRepository {
   }
 
   /** S-075: the profile stays, empty and unlinked; its PIN and claim codes go. */
+  /** Deletes a profile written in the app (core:) with everything that hangs on it (S-087). */
+  async deleteProfile(profileId: string): Promise<void> {
+    await this.db.client.profile.deleteMany({ where: { id: profileId } });
+  }
+
   async unlinkAndClear(profileId: string): Promise<{ links: number; edit_requests: number }> {
     await this.db.client.profile.update({
       where: { id: profileId },

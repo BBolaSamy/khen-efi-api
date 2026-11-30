@@ -10,6 +10,7 @@ import {
   newRefreshToken,
   refreshTokenExpiry,
 } from '../domain/refresh-token';
+import { DeviceRepository } from '../infra/device.repository';
 import { SessionRepository } from '../infra/session.repository';
 
 export interface SessionTokens {
@@ -30,6 +31,7 @@ export class SessionService {
     private readonly sessions: SessionRepository,
     private readonly tokens: AccessTokens,
     private readonly clientApps: ClientApps,
+    private readonly devices: DeviceRepository,
   ) {}
 
   /** Starts a session. Runs inside the caller's unit of work. */
@@ -38,6 +40,18 @@ export class SessionService {
     if (!app) throw new CoreError('unauthenticated', 'Unknown client app');
     const sessionId = await this.sessions.createSession(accountId, clientAppKey);
     return this.newPair(sessionId, accountId, app.key, app.scopes, now);
+  }
+
+  /**
+   * Sign-out («تسجيل الخروج»): this session ends, so its refresh token stops working (its
+   * access token lapses within 15 minutes). With a device, that install stops receiving pushes.
+   * Signing out again changes nothing.
+   */
+  async signOut(accountId: string, sessionId: string, deviceId?: string, now = new Date()) {
+    await this.uow.run({ accountId }, async () => {
+      await this.sessions.revokeSession(sessionId, 'signed_out', now);
+      if (deviceId) await this.devices.remove(accountId, deviceId);
+    });
   }
 
   /**

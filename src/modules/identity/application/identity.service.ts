@@ -4,6 +4,7 @@ import { EditRequestsService } from './edit-requests.service';
 import { LinkReviewService } from './link-review.service';
 import { AccountRepository } from '../infra/account.repository';
 import { PersonRepository } from '../infra/person.repository';
+import { ProfileFactsService } from './profile-facts.service';
 import { ProfileContactRepository } from '../infra/profile-contact.repository';
 import { PeopleService } from './people.service';
 import { ProfilesService } from './profiles.service';
@@ -28,6 +29,7 @@ export class IdentityService {
     private readonly edits: EditRequestsService,
     private readonly persons: PersonRepository,
     private readonly accounts: AccountRepository,
+    private readonly factsService: ProfileFactsService,
   ) {}
 
   // Profiles, and what other modules attach to them.
@@ -162,6 +164,11 @@ export class IdentityService {
   /** The people of these school years who use the app, for the points board (S-086). */
   boardMembers(...args: Parameters<PersonRepository['boardMembers']>) {
     return this.persons.boardMembers(...args);
+  }
+
+  /** The facts the person set (deacon, married, photo time), for the account screen (S-087). */
+  ownFacts(profileId: string) {
+    return this.factsService.read(profileId);
   }
 
   // Edit requests, decided by the class servant (S-083).

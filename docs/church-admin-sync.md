@@ -128,6 +128,24 @@ The priest's role (view and set the rule of everyone in the church), no cohort:
 Answer: `state` is `active`, `removed` (with `deleted: true`), `waiting_for_person` or
 `waiting_for_cohort` (both 202).
 
+## Sacrament dates
+
+`PUT /v1/integration/people/{ref}/sacraments` with every confession and communion date
+Church Admin holds for the person (or only the new ones):
+
+```json
+{ "sacraments": [ { "kind": "confession", "date": "2026-11-20" }, { "kind": "communion", "date": "2026-11-22" } ] }
+```
+
+- **200** `{ "person_ref": "5512", "added": 1, "waiting": false }`: `added` counts the dates
+  the Core did not have. Sending the same dates again adds nothing.
+- **202** `{ "person_ref": "5512", "added": 0, "waiting": true }`: the person has not arrived
+  yet. The dates are kept and recorded when `PUT .../people/{ref}` arrives; send them in any
+  order.
+- Dates recorded in the app reach you as `sacrament.recorded` (`docs/church-admin-events.md`)
+  and are never sent back. Sacrament dates are not part of the nightly reconciliation: to
+  recover dates missed while the Core was down, send the person's dates again.
+
 ## Nightly reconciliation
 
 `POST /v1/integration/reconcile`, once per record kind (`person`, `user`, `cohort`,
@@ -148,4 +166,5 @@ whether you send it or not. After resending, run the check again with
 ## Counts
 
 `GET /v1/integration/counts` → `{ "people": 46, "users": 10, "cohorts": 11, "assignments": 47 }`
-(memberships count as assignments).
+(memberships count as assignments). Records deleted with `deleted: true` are still counted
+(archived in the Core), as Church Admin keeps what it deletes (owner, 30 November 2026).

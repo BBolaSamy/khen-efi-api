@@ -50,6 +50,19 @@ export class ErrorFilter implements ExceptionFilter {
       const code = codeForHttpStatus(exception.getStatus());
       return new CoreError(code, code === 'internal_error' ? undefined : exception.message);
     }
+    // Express's body parsers (a body over its limit, e.g. a photo over 300 KB) say so with a
+    // 4xx status: the client's mistake, never a 500.
+    const parser = exception as { type?: unknown; status?: unknown } | null;
+    if (parser && typeof parser.type === 'string' && typeof parser.status === 'number') {
+      if (parser.type === 'entity.too.large') {
+        return new CoreError('validation_failed', 'The body is too large', {
+          fields: [{ field: 'body', problems: ['the body is over the size this route takes'] }],
+        });
+      }
+      if (parser.status >= 400 && parser.status < 500) {
+        return new CoreError(codeForHttpStatus(parser.status), 'The body could not be read');
+      }
+    }
     return new CoreError('internal_error');
   }
 }

@@ -1309,7 +1309,15 @@ describe('M1 end to end', () => {
         body: { sacraments: [{ kind: 'confession', date: addDays(today, -3) }] },
         headers: KEY,
       });
-      expect(dates.body).toEqual({ person_ref: '5512', added: 1 });
+      expect(dates.body).toEqual({ person_ref: '5512', added: 1, waiting: false });
+      const early = await api.call('integrationSacraments', {
+        example: '202 kept until the person arrives',
+        params: { person_ref: 'p-not-yet' },
+        body: { sacraments: [{ kind: 'communion', date: addDays(today, -2) }] },
+        headers: KEY,
+      });
+      expect(early.status).toBe(202);
+      expect(early.body).toEqual({ person_ref: 'p-not-yet', added: 0, waiting: true });
       const run = await api.call('reconcile', {
         example: 'Last page: one missing, the rest held',
         body: {
@@ -1650,6 +1658,88 @@ describe('M1 end to end', () => {
         body: { refresh_token: refreshToken },
       });
       expect(after.status).toBe(401);
+    });
+  });
+
+  describe('12. a person’s own account', () => {
+    const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46]);
+    let profileId: string;
+    let deviceId: string;
+
+    it('signs in afresh and opens a profile', async () => {
+      const signIn = await api.call('emulatorSignIn', {
+        example: 'Another anonymous user on the emulator',
+        body: { returnSecureToken: true },
+      });
+      const session = await api.call('exchange', {
+        example: 'Makhdoum app: a second person signs in',
+        body: { id_token: signIn.body.idToken, client_app: 'makhdoum-app' },
+      });
+      api.bearer = session.body.access_token;
+      const created = await api.call('createDevProfile', {
+        example: 'Her own profile',
+        body: {
+          op_id: randomUUID(),
+          display_name: 'مريم فادي',
+          stage: 'university',
+          role: 'self',
+          birth_date: '2004-02-02',
+          gender: 'female',
+        },
+      });
+      profileId = created.body.id;
+      const device = await api.call('registerDevice', {
+        example: 'Her phone',
+        body: {
+          op_id: randomUUID(),
+          push_token: 'e2e-fcm-token-of-the-second-person',
+          platform: 'ios',
+        },
+      });
+      deviceId = device.body.id;
+    });
+
+    it('sets deacon, married and a photo', async () => {
+      const facts = await api.call('setFacts', {
+        example: 'Married since 2024',
+        params: { profile_id: profileId },
+        body: { op_id: randomUUID(), married: true, marriage_date: '2024-06-01' },
+      });
+      expect(facts.body).toMatchObject({ married: true, marriage_date: '2024-06-01' });
+      const photo = await api.call('setPhoto', {
+        example: 'A JPEG',
+        params: { profile_id: profileId, op_id: randomUUID() },
+        raw: { contentType: 'image/jpeg', bytes: JPEG },
+      });
+      expect(photo.body).toMatchObject({ content_type: 'image/jpeg', size: JPEG.length });
+      const read = await api.call('readFacts', {
+        example: 'With the photo',
+        params: { profile_id: profileId },
+      });
+      expect(read.body.photo_updated_at).toEqual(expect.any(String));
+      const image = await api.call('readPhoto', {
+        example: 'The image',
+        params: { profile_id: profileId },
+      });
+      expect(image.status).toBe(200);
+      const removed = await api.call('deletePhoto', {
+        example: 'Removed',
+        params: { profile_id: profileId },
+      });
+      expect(removed.status).toBe(204);
+    });
+
+    it('signs out on the server, then deletes the account', async () => {
+      const out = await api.call('signOut', {
+        example: 'Signed out, with this install',
+        body: { op_id: randomUUID(), device_id: deviceId },
+      });
+      expect(out.status).toBe(204);
+      const deleted = await api.call('deleteAccount', {
+        example: 'Deleted: her own profile went with it',
+        body: { op_id: randomUUID(), confirm: 'DELETE' },
+      });
+      expect(deleted.body).toEqual({ profiles_deleted: 1, profiles_emptied: 0, profiles_left: 0 });
     });
   });
 });

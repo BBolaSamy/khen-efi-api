@@ -74,22 +74,28 @@ export class IntegrationController {
     return { person_ref: personRef, ...result };
   }
 
-  /** Confession and communion dates from Church Admin. Repeating them changes nothing. */
+  /**
+   * Confession and communion dates from Church Admin. Repeating them changes nothing. For a
+   * person not synced yet they are kept (202) and recorded when the person arrives.
+   */
   @Put('people/:ref/sacraments')
   @HttpCode(200)
   @ApiOkResponse({ type: SacramentsResultDto })
+  @ApiAcceptedResponse({ type: SacramentsResultDto, description: 'Kept until the person arrives' })
   async putSacraments(
     @Req() req: AuthRequest,
+    @Res({ passthrough: true }) res: Response,
     @Param('ref') ref: string,
     @Body() body: SacramentsDto,
   ): Promise<SacramentsResultDto> {
     const personRef = refParam(ref);
-    const added = await this.sacraments.fromChurchAdmin(
+    const result = await this.sacraments.fromChurchAdmin(
       req.coreScope!.tenantId!,
       personRef,
       body.sacraments,
     );
-    return { person_ref: personRef, added };
+    if (result.waiting) res.status(202);
+    return { person_ref: personRef, ...result };
   }
 
   /**

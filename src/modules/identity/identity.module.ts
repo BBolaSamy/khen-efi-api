@@ -13,6 +13,11 @@ import { ProfilesController } from './api/profiles.controller';
 import { ClaimService } from './application/claim.service';
 import { DataDeletionService } from './application/data-deletion.service';
 import { DevicesService } from './application/devices.service';
+import { AccountDeletionService } from './application/account-deletion.service';
+import { AccountController } from './api/account.controller';
+import { ProfileFactsController } from './api/profile-facts.controller';
+import { ProfileFactsService } from './application/profile-facts.service';
+import { ProfileFactsRepository } from './infra/profile-facts.repository';
 import { EditRequestsService } from './application/edit-requests.service';
 import { EditRequestRepository } from './infra/edit-request.repository';
 import { EditRequestsController } from './api/edit-requests.controller';
@@ -51,6 +56,8 @@ function controllers(): Type[] {
     PinController,
     DevicesController,
     EditRequestsController,
+    AccountController,
+    ProfileFactsController,
   ];
   return process.env.ENVIRONMENT === 'production' ? base : [...base, DevProfilesController];
 }
@@ -76,6 +83,9 @@ function controllers(): Type[] {
     LinkRequestRepository,
     ProfileContactRepository,
     EditRequestsService,
+    AccountDeletionService,
+    ProfileFactsService,
+    ProfileFactsRepository,
     EditRequestRepository,
     PinService,
     DevicesService,

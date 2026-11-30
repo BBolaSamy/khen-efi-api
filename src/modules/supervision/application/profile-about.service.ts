@@ -21,6 +21,11 @@ export interface ProfileAbout {
    * this profile, by name («خادمك», design section 9).
    */
   servants: string[];
+  /** What the person set from the app (S-087). */
+  deacon: boolean | null;
+  married: boolean | null;
+  marriageDate: string | null;
+  photoUpdatedAt: Date | null;
 }
 
 /**
@@ -75,6 +80,7 @@ export class ProfileAboutService {
         ),
       ];
       const servantNames = await this.identity.profileNames(servantIds);
+      const own = await this.identity.ownFacts(profileId);
       const studyYear = fact?.studyYear ?? null;
       const movesUp = studyYear !== null && studyYear < 18;
       return {
@@ -89,6 +95,10 @@ export class ProfileAboutService {
           const name = servantNames.get(id);
           return name ? [name] : [];
         }),
+        deacon: own.deacon,
+        married: own.married,
+        marriageDate: own.marriageDate,
+        photoUpdatedAt: own.photoUpdatedAt,
       };
     });
   }

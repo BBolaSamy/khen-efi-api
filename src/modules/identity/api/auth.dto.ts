@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsString, Length } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsOptional, IsString, IsUUID, Length } from 'class-validator';
 
 export class ExchangeRequestDto {
   @ApiProperty({ description: "Firebase ID token from the client app's own Firebase project" })
@@ -11,6 +11,19 @@ export class ExchangeRequestDto {
   @IsString()
   @Length(1, 64)
   client_app!: string;
+}
+
+export class SignOutDto {
+  @ApiProperty({ description: 'Client-made UUID' })
+  @IsUUID()
+  op_id!: string;
+
+  @ApiPropertyOptional({
+    description: "This install's device id (from POST /v1/devices): its pushes stop too",
+  })
+  @IsOptional()
+  @IsUUID()
+  device_id?: string;
 }
 
 export class RefreshRequestDto {

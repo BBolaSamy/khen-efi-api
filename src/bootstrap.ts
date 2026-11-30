@@ -1,6 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import type { Express } from 'express';
+import express, { type Express } from 'express';
 import { SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { APP_CONFIG, AppConfig } from './platform/config/config';
@@ -18,6 +18,11 @@ export function configureApp(app: INestApplication): void {
   app.useLogger(new NestJsonLogger(logger));
   // Caddy sits in front on the private Docker network: trust its X-Forwarded-For only.
   (app.getHttpAdapter().getInstance() as Express).set('trust proxy', 'loopback, uniquelocal');
+  // The profile photo is sent as the image itself (S-087), at most 300 KB; JSON stays at 100 KB.
+  app.use(
+    '/v1/profiles/:profileId/photo',
+    express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '300kb' }),
+  );
   app.useGlobalPipes(createValidationPipe());
   app.useGlobalFilters(new ErrorFilter());
   app.enableShutdownHooks();

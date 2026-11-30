@@ -22,7 +22,7 @@ export const LinkRejected = defineEvent<
  */
 export const ProfileUnlinked = defineEvent<
   'profile.unlinked',
-  { profile_id: string; reason: 'data_deleted' }
+  { profile_id: string; reason: 'data_deleted' | 'account_deleted' }
 >('profile.unlinked');
 
 /**

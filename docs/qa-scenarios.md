@@ -43,7 +43,12 @@ each finding was not an issue, and the proven ones were fixed. The tests stay as
 
 - **A9** A sacrament resent with the same op_id and another date answers with the new date: qa-makhdoum-3 'a sacrament sent again with its op_id ...' now resends the identical body (same date) with the same op_id, because the app's queue resends a write with its original op_id and body and a corrected date is a new op_id (docs/api/README.md Offline, docs/api-conventions.md). The doc is cited in a comment, and both assertions (same answer, one sacrament_event) are kept.
 
-## Missing: a real app needs it, nothing serves it (nothing built)
+## Missing: a real app needs it, nothing serves it
+
+Built afterwards as S-087 (owner, 30 November 2026): account deletion (A-M2), the upcoming
+rule (A3, A-M4), the person's facts and photo (A-M3), sacrament dates waiting for their person
+(C20); sign-out (A-M1) and the bell's counter (A-M5) too. The owner answered C2 (counts keep
+deleted records) and A-M6 (guardian flows are not a priority). A4 is still open.
 
 | # | What | Proposal |
 | --- | --- | --- |

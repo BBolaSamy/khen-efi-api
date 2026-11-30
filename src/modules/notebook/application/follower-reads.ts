@@ -62,6 +62,17 @@ export class FollowerReads implements NotebookReader, NotebookRules {
       effectiveDate: view.effectiveDate,
       weekdays: view.weekdays.map((w) => ({ weekday: w.weekday, items: w.items.map(pick) })),
       offered: (await this.notebook.offeredItems(profileId)).map(pick),
+      upcoming: view.upcoming
+        ? {
+            source: view.upcoming.source,
+            setByAccountId: view.upcoming.setBy.accountId,
+            effectiveDate: view.upcoming.effectiveDate,
+            weekdays: view.upcoming.weekdays.map((w) => ({
+              weekday: w.weekday,
+              items: w.items.map(pick),
+            })),
+          }
+        : null,
     };
   }
 

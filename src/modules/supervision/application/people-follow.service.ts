@@ -48,8 +48,9 @@ export interface PersonSummary {
 }
 
 /** The rule as the Rule screen shows it: who set it, by name. */
-export interface RuleForFollower extends FollowerRule {
+export interface RuleForFollower extends Omit<FollowerRule, 'upcoming'> {
   setByName: string | null;
+  upcoming: (NonNullable<FollowerRule['upcoming']> & { setByName: string | null }) | null;
 }
 
 /**
@@ -213,12 +214,18 @@ export class PeopleFollowService {
   }
 
   private async withName(rule: FollowerRule): Promise<RuleForFollower> {
-    const names = rule.setByAccountId
-      ? await this.identity.accountNames([rule.setByAccountId])
-      : new Map<string, string>();
+    const ids = [rule.setByAccountId, rule.upcoming?.setByAccountId].filter(
+      (id): id is string => !!id,
+    );
+    const names =
+      ids.length > 0 ? await this.identity.accountNames(ids) : new Map<string, string>();
+    const nameOf = (id: string | null) => (id ? (names.get(id) ?? null) : null);
     return {
       ...rule,
-      setByName: rule.setByAccountId ? (names.get(rule.setByAccountId) ?? null) : null,
+      setByName: nameOf(rule.setByAccountId),
+      upcoming: rule.upcoming
+        ? { ...rule.upcoming, setByName: nameOf(rule.upcoming.setByAccountId) }
+        : null,
     };
   }
 

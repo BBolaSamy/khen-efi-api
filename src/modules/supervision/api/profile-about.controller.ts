@@ -43,6 +43,20 @@ export class ProfileAboutDto {
   @ApiProperty({ type: [ProfileClassDto] }) classes!: ProfileClassDto[];
   @ApiProperty({ type: [String], example: ['مينا سامح'], description: 'Its servants («خادمك»)' })
   servants!: string[];
+  @ApiProperty({ type: Boolean, nullable: true, example: null, description: 'Set by the person' })
+  deacon!: boolean | null;
+  @ApiProperty({ type: Boolean, nullable: true, example: null, description: 'Set by the person' })
+  married!: boolean | null;
+  @ApiProperty({ type: String, nullable: true, example: null }) marriage_date!: string | null;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: '/v1/profiles/0193b1c2-…/photo',
+    description: 'The photo the person set (GET with the session); null without one',
+  })
+  photo_url!: string | null;
+  @ApiProperty({ type: String, nullable: true, description: 'When the photo last changed' })
+  photo_updated_at!: string | null;
 }
 
 @ApiTags('profiles')
@@ -70,6 +84,11 @@ export class ProfileAboutController {
       church: a.church,
       classes: a.classes,
       servants: a.servants,
+      deacon: a.deacon,
+      married: a.married,
+      marriage_date: a.marriageDate,
+      photo_url: a.photoUpdatedAt ? `/v1/profiles/${profileId}/photo` : null,
+      photo_updated_at: a.photoUpdatedAt?.toISOString() ?? null,
     };
   }
 }

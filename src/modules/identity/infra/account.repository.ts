@@ -59,6 +59,21 @@ export class AccountRepository {
     });
   }
 
+  /** Every profile the account opens, with its church (the account's own scope). */
+  async linksOf(accountId: string): Promise<{ profileId: string; tenantId: string }[]> {
+    return this.db.client.accountProfile.findMany({
+      where: { accountId },
+      select: { profileId: true, tenantId: true },
+      orderBy: { createdAt: 'asc' },
+    });
+  }
+
+  /** Deletes the account: its identities, sessions, devices and requests go with it. */
+  async deleteAccount(accountId: string): Promise<boolean> {
+    const { count } = await this.db.client.account.deleteMany({ where: { id: accountId } });
+    return count === 1;
+  }
+
   async removeLink(accountId: string, profileId: string): Promise<void> {
     await this.db.client.accountProfile.deleteMany({ where: { accountId, profileId } });
   }

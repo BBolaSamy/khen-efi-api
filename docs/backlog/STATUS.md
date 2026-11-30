@@ -116,6 +116,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-078 | done | local | Integrity report per church (#148); docs/restore.md: monthly drill on the production server (core-infra job), never on staging (design 16) |
 | S-079 | done | local | Webhook on client_app (#149); same sender, target per delivery |
 | S-081 | done | local | Days range, about, medal progress, a child's medals and days for the servant, thirst and last communion in the class list |
+| S-087 | done | local | Owner's answers after the QA scenarios: sign-out, delete account, unread counter, upcoming rule, deacon/married/photo, sacraments wait for their person (#209-217) |
 | S-086 | done | local | Points (items reached, complete days, finished books) and one board per school year; servants see their people's years (#185-190) |
 | S-085 | done | local | The priest writes the new-book push (notify_text); one generic text for edit decisions |
 | S-084 | done | local | Fasting reminders: Coptic calendar on the server; Wednesday and Friday, eve of each big fast, Lent's stations, at the profile's hour (#181-184) |

@@ -180,6 +180,55 @@
         ]
       }
     },
+    "/v1/auth/sign-out": {
+      "post": {
+        "operationId": "Auth_signOut",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignOutDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/v1/profiles": {
       "get": {
         "operationId": "Profiles_list",
@@ -1090,6 +1139,361 @@
                 }
               }
             }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profiles"
+        ]
+      }
+    },
+    "/v1/account": {
+      "delete": {
+        "description": "Deletes the account, its sessions, devices and requests, and the data of every profile no other account opens (a profile written in the app goes entirely; a Church Admin person stays in the church, empty). Final. The app then deletes its Firebase user. A Church Admin session is 403. Sending it again changes nothing.",
+        "operationId": "Account_delete",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletedDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "«احذف حسابي»: delete the account for good",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/profiles/{profileId}/facts": {
+      "get": {
+        "operationId": "ProfileFacts_read",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactsDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profiles"
+        ]
+      },
+      "put": {
+        "operationId": "ProfileFacts_set",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetFactsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactsDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profiles"
+        ]
+      }
+    },
+    "/v1/profiles/{profileId}/photo": {
+      "get": {
+        "operationId": "ProfileFacts_photo",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The image"
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profiles"
+        ]
+      },
+      "put": {
+        "operationId": "ProfileFacts_setPhoto",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "op_id",
+            "required": true,
+            "in": "query",
+            "description": "Client-made UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoSavedDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profiles"
+        ]
+      },
+      "delete": {
+        "operationId": "ProfileFacts_deletePhoto",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
           },
           "4XX": {
             "description": "Error in the shared shape",
@@ -4193,6 +4597,16 @@
               }
             }
           },
+          "202": {
+            "description": "Kept until the person arrives",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SacramentsResultDto"
+                }
+              }
+            }
+          },
           "4XX": {
             "description": "Error in the shared shape",
             "content": {
@@ -4771,6 +5185,22 @@
         },
         "required": [
           "refresh_token"
+        ]
+      },
+      "SignOutDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "description": "Client-made UUID"
+          },
+          "device_id": {
+            "type": "string",
+            "description": "This install's device id (from POST /v1/devices): its pushes stop too"
+          }
+        },
+        "required": [
+          "op_id"
         ]
       },
       "ProfileDto": {
@@ -5508,6 +5938,136 @@
           "op_id"
         ]
       },
+      "DeleteAccountDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "description": "Client-made UUID"
+          },
+          "confirm": {
+            "type": "string",
+            "example": "DELETE",
+            "description": "The word DELETE, typed by the user"
+          }
+        },
+        "required": [
+          "op_id",
+          "confirm"
+        ]
+      },
+      "AccountDeletedDto": {
+        "type": "object",
+        "properties": {
+          "profiles_deleted": {
+            "type": "number",
+            "example": 1,
+            "description": "Profiles written in the app, deleted entirely"
+          },
+          "profiles_emptied": {
+            "type": "number",
+            "example": 0,
+            "description": "Church Admin's people only this account opened: data deleted, person kept"
+          },
+          "profiles_left": {
+            "type": "number",
+            "example": 1,
+            "description": "Profiles another account still opens: link removed"
+          }
+        },
+        "required": [
+          "profiles_deleted",
+          "profiles_emptied",
+          "profiles_left"
+        ]
+      },
+      "FactsDto": {
+        "type": "object",
+        "properties": {
+          "deacon": {
+            "type": "boolean",
+            "nullable": true,
+            "example": true
+          },
+          "married": {
+            "type": "boolean",
+            "nullable": true,
+            "example": false
+          },
+          "marriage_date": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "photo_updated_at": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-11-30T10:00:00.000Z",
+            "description": "When the photo last changed (GET …/photo); null without a photo"
+          }
+        },
+        "required": [
+          "deacon",
+          "married",
+          "marriage_date",
+          "photo_updated_at"
+        ]
+      },
+      "SetFactsDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "description": "Client-made UUID"
+          },
+          "deacon": {
+            "type": "boolean",
+            "nullable": true,
+            "example": true,
+            "description": "Absent: keep; null: clear"
+          },
+          "married": {
+            "type": "boolean",
+            "nullable": true,
+            "example": false
+          },
+          "marriage_date": {
+            "type": "string",
+            "nullable": true,
+            "example": "2020-05-10",
+            "description": "Only with married true; a past day"
+          }
+        },
+        "required": [
+          "op_id"
+        ]
+      },
+      "PhotoSavedDto": {
+        "type": "object",
+        "properties": {
+          "content_type": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ]
+          },
+          "size": {
+            "type": "number",
+            "example": 48213
+          },
+          "photo_updated_at": {
+            "type": "string",
+            "example": "2026-11-30T10:00:00.000Z"
+          }
+        },
+        "required": [
+          "content_type",
+          "size",
+          "photo_updated_at"
+        ]
+      },
       "CreateDevProfileDto": {
         "type": "object",
         "properties": {
@@ -6216,6 +6776,39 @@
           "items"
         ]
       },
+      "UpcomingRuleDto": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "program",
+              "personal"
+            ],
+            "example": "personal"
+          },
+          "set_by": {
+            "$ref": "#/components/schemas/RuleSetByDto"
+          },
+          "effective_date": {
+            "type": "string",
+            "example": "2026-12-01",
+            "description": "YYYY-MM-DD, after today"
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleWeekdayDto"
+            }
+          }
+        },
+        "required": [
+          "source",
+          "set_by",
+          "effective_date",
+          "weekdays"
+        ]
+      },
       "RuleDto": {
         "type": "object",
         "properties": {
@@ -6242,13 +6835,24 @@
             "items": {
               "$ref": "#/components/schemas/RuleWeekdayDto"
             }
+          },
+          "upcoming": {
+            "nullable": true,
+            "description": "The next rule already set to start after today («قانون جديد من …»); null when none",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UpcomingRuleDto"
+              }
+            ]
           }
         },
         "required": [
           "source",
           "set_by",
           "effective_date",
-          "weekdays"
+          "weekdays",
+          "upcoming"
         ]
       },
       "RecordSacramentDto": {
@@ -6541,11 +7145,17 @@
             "type": "string",
             "nullable": true,
             "description": "Pass as ?cursor= for older items"
+          },
+          "unread_count": {
+            "type": "number",
+            "example": 3,
+            "description": "How many of all the profile's notifications are unread: the bell's counter"
           }
         },
         "required": [
           "items",
-          "next_cursor"
+          "next_cursor",
+          "unread_count"
         ]
       },
       "MarkReadDto": {
@@ -7864,6 +8474,39 @@
           "items"
         ]
       },
+      "FollowerUpcomingRuleDto": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "program",
+              "personal"
+            ],
+            "example": "personal"
+          },
+          "set_by": {
+            "$ref": "#/components/schemas/RuleSetByViewDto"
+          },
+          "effective_date": {
+            "type": "string",
+            "example": "2026-12-01",
+            "description": "After today"
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleWeekdayViewDto"
+            }
+          }
+        },
+        "required": [
+          "source",
+          "set_by",
+          "effective_date",
+          "weekdays"
+        ]
+      },
       "FollowerRuleDto": {
         "type": "object",
         "properties": {
@@ -7895,6 +8538,16 @@
             "items": {
               "$ref": "#/components/schemas/RuleItemViewDto"
             }
+          },
+          "upcoming": {
+            "nullable": true,
+            "description": "The next rule already set to start after today; null when none",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FollowerUpcomingRuleDto"
+              }
+            ]
           }
         },
         "required": [
@@ -7902,7 +8555,8 @@
           "set_by",
           "effective_date",
           "weekdays",
-          "offered_items"
+          "offered_items",
+          "upcoming"
         ]
       },
       "RuleEntryDto": {
@@ -8160,6 +8814,34 @@
             "items": {
               "type": "string"
             }
+          },
+          "deacon": {
+            "type": "boolean",
+            "nullable": true,
+            "example": null,
+            "description": "Set by the person"
+          },
+          "married": {
+            "type": "boolean",
+            "nullable": true,
+            "example": null,
+            "description": "Set by the person"
+          },
+          "marriage_date": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "photo_url": {
+            "type": "string",
+            "nullable": true,
+            "example": "/v1/profiles/0193b1c2-…/photo",
+            "description": "The photo the person set (GET with the session); null without one"
+          },
+          "photo_updated_at": {
+            "type": "string",
+            "nullable": true,
+            "description": "When the photo last changed"
           }
         },
         "required": [
@@ -8170,7 +8852,12 @@
           "moves_up_on",
           "church",
           "classes",
-          "servants"
+          "servants",
+          "deacon",
+          "married",
+          "marriage_date",
+          "photo_url",
+          "photo_updated_at"
         ]
       },
       "EditFieldsDto": {
@@ -9264,11 +9951,17 @@
             "type": "number",
             "example": 1,
             "description": "How many dates were new"
+          },
+          "waiting": {
+            "type": "boolean",
+            "example": false,
+            "description": "true (with 202): the person is not in the Core yet; the dates are kept and recorded when he arrives"
           }
         },
         "required": [
           "person_ref",
-          "added"
+          "added",
+          "waiting"
         ]
       },
       "UserDto": {
