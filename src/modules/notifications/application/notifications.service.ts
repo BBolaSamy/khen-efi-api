@@ -7,6 +7,7 @@ import { CoreError } from '../../../platform/errors/core-error';
 import { PayloadOf } from '../../../platform/outbox/event';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { NotificationRequested } from '../../../platform/ports/notification-request';
+import { IdentityService } from '../../identity';
 
 type NotificationRequest = PayloadOf<typeof NotificationRequested>;
 import { effectivePrefs, isKind, Kind, KINDS, Preference, featureOfKind } from '../domain/kinds';
@@ -30,6 +31,8 @@ export interface NotifyInput {
 
 export const INBOX_PAGE = 50;
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /**
  * Notifications are addressed to a profile. Each is written to the inbox first; its push
  * leaves after the commit (an outbox event), so a lost push never loses the notification.
@@ -42,9 +45,19 @@ export class NotificationsService implements OnModuleInit {
     private readonly push: PushSender,
     private readonly outbox: Outbox,
     private readonly moduleRef: ModuleRef,
+    private readonly identity: IdentityService,
   ) {}
 
   private gate?: FeatureGate | null;
+
+  /**
+   * The profiles of this page that an account opens. A profile nobody opens yet (a person
+   * synced from Church Admin before any link) has no app to read a notification in, so none
+   * is written for it (assumption 193; design section 13).
+   */
+  async addressable(profileIds: string[]): Promise<Set<string>> {
+    return this.identity.openedProfiles(profileIds);
+  }
 
   /** A kind whose feature is off for the profile is not sent (design section 10). */
   private async featureAllows(tenantId: string, profileId: string, kind: string): Promise<boolean> {
@@ -68,6 +81,7 @@ export class NotificationsService implements OnModuleInit {
     if (!isKind(p.kind)) return;
     // A timed kind waits for the hour the profile chose.
     if (p.at_hour && (await this.timeOf(p.profile_id, p.kind)) !== p.at_hour) return;
+    if (!(await this.addressable([p.profile_id])).has(p.profile_id)) return;
     if (p.dedupe_key && p.group_body) {
       const grouped = await this.group(p.profile_id, p.dedupe_key, p.group_body, p.data);
       if (grouped) return;
@@ -170,6 +184,12 @@ export class NotificationsService implements OnModuleInit {
     limit: number,
     cursor: string | null,
   ): Promise<{ items: InboxRecord[]; nextCursor: string | null }> {
+    // A cursor is a next_cursor the inbox gave: an item id. Anything else is a bad parameter.
+    if (cursor !== null && !UUID.test(cursor)) {
+      throw new CoreError('validation_failed', 'Unknown cursor', {
+        fields: [{ field: 'cursor', problems: ['cursor must be a next_cursor value'] }],
+      });
+    }
     const items = await this.inbox.page(profileId, limit + 1, cursor);
     const more = items.length > limit;
     const shown = items.slice(0, limit);

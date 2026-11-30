@@ -1,5 +1,7 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
 import { SystemWork } from '../../../platform/database/system-work';
+import { FEATURE_GATE, FeatureGate } from '../../../platform/ports/feature-gate';
 import { CoreError } from '../../../platform/errors/core-error';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { ProgramsService } from '../../programs';
@@ -59,6 +61,7 @@ export class LibraryService implements OnModuleInit {
     private readonly supervision: SupervisionService,
     private readonly system: SystemWork,
     private readonly outbox: Outbox,
+    private readonly moduleRef: ModuleRef,
   ) {}
 
   onModuleInit(): void {
@@ -121,9 +124,18 @@ export class LibraryService implements OnModuleInit {
     });
   }
 
-  /** Every book of the church with its counts, for any servant or the priest. */
+  /**
+   * Every book of the church with its counts, for any servant or the priest. A library that
+   * is off everywhere the caller serves (the whole church for the priest) is not shown to him
+   * either (design section 10): 403 feature_disabled.
+   */
   async adminList(accountId: string): Promise<AdminBook[]> {
-    return this.supervision.asChurchAdmin(accountId, 'library.list', async () => {
+    return this.supervision.asChurchAdmin(accountId, 'library.list', async (who) => {
+      const services = who.priest ? null : await this.supervision.servicesServedBy(who.profileId);
+      const gate = this.moduleRef.get<FeatureGate>(FEATURE_GATE, { strict: false });
+      if (!(await gate.isOnForServices(who.tenantId, 'library', services))) {
+        throw new CoreError('feature_disabled', 'The library is off');
+      }
       const books = await this.repo.books();
       const counts = await this.repo.counts(books.map((b) => b.id));
       return books.map((b) => ({
@@ -157,7 +169,8 @@ export class LibraryService implements OnModuleInit {
 
   /**
    * The profile opened the book, reached a page, or finished it. The first call opens it.
-   * The same op_id again changes nothing.
+   * The same op_id again changes nothing and answers the first result, even after newer
+   * writes (every op_id is kept with its answer).
    */
   async read(
     tenantId: string,
@@ -169,6 +182,8 @@ export class LibraryService implements OnModuleInit {
     const book = UUID.test(bookId) ? await this.repo.book(bookId) : null;
     const stage = (await this.programs.stagesOf([profileId])).get(profileId) ?? null;
     if (!book || !isForStage(book.stages, stage)) throw new CoreError('not_found', 'Unknown book');
+    const first = await this.repo.answerOf(profileId, input.opId);
+    if (first) return storedShelfBook(first);
     if (input.page != null && book.pages != null && input.page > book.pages) {
       throw new CoreError('validation_failed', 'The book has fewer pages', {
         fields: [{ field: 'page', problems: ['page is beyond the last page of the book'] }],
@@ -187,7 +202,9 @@ export class LibraryService implements OnModuleInit {
       });
     }
     const shelf = await this.shelf(profileId, now);
-    return shelf.find((b) => b.id === bookId)!;
+    const answer = shelf.find((b) => b.id === bookId)!;
+    await this.repo.recordAnswer(tenantId, profileId, bookId, input.opId, answer);
+    return answer;
   }
 
   /** LIBRARY_READER: books finished in a range, for the points board (S-086). */
@@ -221,6 +238,18 @@ export class LibraryService implements OnModuleInit {
       after = ids[ids.length - 1] ?? after;
     }
   }
+}
+
+/** A stored first answer: JSON gave its instants back as strings. */
+function storedShelfBook(stored: unknown): ShelfBook {
+  const b = stored as ShelfBook;
+  const instant = (v: Date | string | null | undefined) => (v == null ? null : new Date(v));
+  return {
+    ...b,
+    createdAt: new Date(b.createdAt),
+    openedAt: instant(b.openedAt),
+    finishedAt: instant(b.finishedAt),
+  };
 }
 
 function clean(value: string | null | undefined): string | null {

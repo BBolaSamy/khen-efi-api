@@ -1,4 +1,11 @@
-import { isArabicName, normalizePhone } from './normalize';
+import {
+  FULL_NAME_PROBLEM,
+  isFullName,
+  isPastDay,
+  PAST_DAY_PROBLEM,
+  tidyName,
+} from './form-fields';
+import { normalizePhone } from './normalize';
 
 /**
  * What a person may ask to change about themselves (S-083, the design's «اطلب تعديل بياناتك»):
@@ -31,19 +38,6 @@ export interface FieldProblem {
   problems: string[];
 }
 
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
-
-function validDay(value: string, today: string): boolean {
-  if (!DAY.test(value)) return false;
-  const d = new Date(`${value}T00:00:00Z`);
-  return (
-    !Number.isNaN(d.getTime()) &&
-    d.toISOString().slice(0, 10) === value &&
-    value >= '1900-01-01' &&
-    value <= today
-  );
-}
-
 /**
  * Checks and normalizes what was asked: the name in Arabic letters (two to six words), a
  * birth date that has passed, a school year 1-18, Egyptian mobile numbers. Unknown fields
@@ -58,15 +52,11 @@ export function checkEdit(
   const refuse = (field: string, problem: string) => problems.push({ field, problems: [problem] });
 
   if (raw.name !== undefined) {
-    const name = raw.name.trim().replace(/\s+/g, ' ');
-    const words = name.split(' ').filter(Boolean).length;
-    if (!isArabicName(name) || words < 2 || words > 6 || name.length > 120) {
-      refuse('name', 'name must be two to six words in Arabic letters');
-    } else values.name = name;
+    if (!isFullName(raw.name)) refuse('name', FULL_NAME_PROBLEM);
+    else values.name = tidyName(raw.name);
   }
   if (raw.birth_date !== undefined) {
-    if (!validDay(raw.birth_date, today))
-      refuse('birth_date', 'birth_date must be a past day (YYYY-MM-DD)');
+    if (!isPastDay(raw.birth_date, today)) refuse('birth_date', PAST_DAY_PROBLEM);
     else values.birth_date = raw.birth_date;
   }
   if (raw.gender !== undefined) {

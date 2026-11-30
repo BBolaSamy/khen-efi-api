@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { SystemWork } from '../../../platform/database/system-work';
 import { CoreError } from '../../../platform/errors/core-error';
+import { FEATURE_GATE, FeatureGate } from '../../../platform/ports/feature-gate';
 import { LIBRARY_READER, LibraryReader } from '../../../platform/ports/library-reader';
 import { NOTEBOOK_READER, NotebookReader } from '../../../platform/ports/notebook-reader';
 import { cairoDayStart, cairoToday, Day } from '../../../platform/time/day';
@@ -66,6 +67,10 @@ export class LeaderboardService {
     return this.reader;
   }
 
+  private features(): FeatureGate {
+    return this.moduleRef.get<FeatureGate>(FEATURE_GATE, { strict: false });
+  }
+
   private library(): LibraryReader | null {
     if (this.books === undefined) {
       try {
@@ -101,7 +106,10 @@ export class LeaderboardService {
 
   /**
    * A servant's board of one school year among those of the people he follows (all of them
-   * for the priest). Rows of the people he follows carry their person_ref and are logged.
+   * for the priest), within his assignment's scope. Rows of the people he follows carry their
+   * person_ref and are logged. A board that is off (feature leaderboard) is shown to the
+   * servants neither (design section 10): only people who have it are on it, and a year where
+   * nobody he follows has it is 403 feature_disabled.
    */
   async forServant(
     accountId: string,
@@ -112,22 +120,30 @@ export class LeaderboardService {
     return this.access.run(accountId, 'leaderboard.servant', async (servant) => {
       const today = cairoToday(now);
       const reach = this.access.reach(servant);
-      const followed = reach.all ? null : new Set(await this.repo.membersOf([...reach.cohortIds]));
-      const candidates = await this.identity.boardMembers('all');
-      const servants = await this.repo.withGrants(candidates.map((m) => m.profileId));
-      const years = [
-        ...new Set(
-          candidates
-            .filter((m) => !servants.has(m.profileId))
-            .filter((m) => followed === null || followed.has(m.profileId))
-            .map((m) => m.studyYear),
-        ),
-      ].sort((a, b) => a - b);
+      // The people he follows: members of his cohorts within his scope (boys, girls, year).
+      const followed = reach.all
+        ? null
+        : await this.access.followed(servant, await this.repo.membersOf([...reach.cohortIds]));
+      const all = await this.identity.boardMembers('all');
+      const servants = await this.repo.withGrants(all.map((m) => m.profileId));
+      const candidates = all.filter((m) => !servants.has(m.profileId));
+      const features = await this.features().effective(
+        candidates.map((m) => ({ profileId: m.profileId, tenantId: servant.tenantId })),
+      );
+      const hasBoard = (id: string) => features.get(id)?.includes('leaderboard') ?? false;
+      const mine = candidates.filter((m) => followed === null || followed.has(m.profileId));
+      const yearsOf = (members: typeof mine) =>
+        [...new Set(members.map((m) => m.studyYear))].sort((a, b) => a - b);
+      const followedYears = yearsOf(mine);
+      const years = yearsOf(mine.filter((m) => hasBoard(m.profileId)));
       const year = studyYear ?? years[0] ?? null;
+      const off = () => new CoreError('feature_disabled', 'The board is off for these people');
       if (year !== null && !years.includes(year)) {
+        if (followedYears.includes(year)) throw off();
         throw new CoreError('forbidden', 'You follow no one in this school year');
       }
-      const board = await this.build(year, period, today, null);
+      if (year === null && followedYears.length > 0) throw off();
+      const board = await this.build(year, period, today, null, hasBoard);
       const rows = board.rows.map((r) => ({
         ...r,
         personRef: followed === null || followed.has(r.profileId) ? r.personRef : null,
@@ -153,13 +169,14 @@ export class LeaderboardService {
     period: BoardPeriod,
     today: Day,
     meId: string | null,
+    include: (profileId: string) => boolean = () => true,
   ): Promise<Board> {
     const { from, to } = periodRange(period, today);
     const empty: Board = { studyYear: year, period, from, to, rules: null, rows: [] };
     if (year === null) return empty;
     const candidates = await this.identity.boardMembers([year]);
     const servants = await this.repo.withGrants(candidates.map((m) => m.profileId));
-    const members = candidates.filter((m) => !servants.has(m.profileId));
+    const members = candidates.filter((m) => !servants.has(m.profileId) && include(m.profileId));
     if (members.length === 0) return empty;
     const ids = members.map((m) => m.profileId);
     const [points, books] = await Promise.all([

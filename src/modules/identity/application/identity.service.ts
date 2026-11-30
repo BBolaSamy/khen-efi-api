@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { DevicesService } from './devices.service';
 import { EditRequestsService } from './edit-requests.service';
 import { LinkReviewService } from './link-review.service';
+import { AccountRepository } from '../infra/account.repository';
 import { PersonRepository } from '../infra/person.repository';
 import { ProfileContactRepository } from '../infra/profile-contact.repository';
 import { PeopleService } from './people.service';
@@ -26,9 +27,18 @@ export class IdentityService {
     private readonly contacts: ProfileContactRepository,
     private readonly edits: EditRequestsService,
     private readonly persons: PersonRepository,
+    private readonly accounts: AccountRepository,
   ) {}
 
   // Profiles, and what other modules attach to them.
+
+  /**
+   * Which of these profiles at least one account opens. A profile nobody opens has no app
+   * to read a notification in (system mode: one church).
+   */
+  openedProfiles(profileIds: string[]) {
+    return this.accounts.openedAmong(profileIds);
+  }
 
   /** The profile's first name, for the start of a notification. */
   firstName(...args: Args<ProfilesService, 'firstName'>) {

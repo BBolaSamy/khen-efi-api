@@ -19,6 +19,7 @@ import { PeopleFollowService } from './application/people-follow.service';
 import { FollowUpService } from './application/follow-up.service';
 import { ServantAccess } from './application/servant-access';
 import { DailySummaryRepository } from './infra/daily-summary.repository';
+import { EncouragementOpRepository } from './infra/encouragement-op.repository';
 import { LinkRequestsController } from './api/link-requests.controller';
 import { LinkRequestsService } from './application/link-requests.service';
 import { SupervisionService } from './application/supervision.service';
@@ -49,6 +50,7 @@ import { SupervisionRepository } from './infra/supervision.repository';
     AccessLogRepository,
     SupervisionRepository,
     DailySummaryRepository,
+    EncouragementOpRepository,
   ],
   exports: [SupervisionService],
 })

@@ -8,12 +8,30 @@ import type { SummaryDay } from '../domain/encouragement';
 export class DailySummaryRepository {
   constructor(private readonly db: Db) {}
 
-  /** A mark was accepted: the day is marked, and complete or not as the mark left it. */
-  async marked(tenantId: string, profileId: string, day: Day, complete: boolean): Promise<void> {
+  /**
+   * A mark was accepted: the day is marked (some item above 0, as the notebook says) and
+   * complete or not, as the mark left it.
+   */
+  async marked(
+    tenantId: string,
+    profileId: string,
+    day: Day,
+    complete: boolean,
+    marked: boolean,
+  ): Promise<void> {
     await this.db.client.dailySummary.upsert({
       where: { profileId_day: { profileId, day: dayToDate(day) } },
-      update: { marked: true, complete, updatedAt: new Date() },
-      create: { tenantId, profileId, day: dayToDate(day), marked: true, complete },
+      update: { marked, complete, updatedAt: new Date() },
+      create: { tenantId, profileId, day: dayToDate(day), marked, complete },
+    });
+  }
+
+  /** Those days lost their marks (a rejected link's): neither marked nor complete. */
+  async unmark(profileId: string, days: Day[]): Promise<void> {
+    if (days.length === 0) return;
+    await this.db.client.dailySummary.updateMany({
+      where: { profileId, day: { in: days.map(dayToDate) } },
+      data: { marked: false, complete: false, updatedAt: new Date() },
     });
   }
 

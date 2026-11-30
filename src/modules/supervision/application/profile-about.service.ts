@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { SystemWork } from '../../../platform/database/system-work';
 import { cairoToday, Day, nextNayrouz } from '../../../platform/time/day';
 import { IdentityService } from '../../identity';
+import { grantAllows, Target } from '../domain/follow';
 import { SupervisionRepository } from '../infra/supervision.repository';
 
 /** What the account screen shows about a profile («بياناتي»). */
@@ -15,7 +16,10 @@ export interface ProfileAbout {
   movesUpOn: Day | null;
   church: string | null;
   classes: { id: string; name: string }[];
-  /** The servants of those classes, by name («خادمك»). */
+  /**
+   * The servants of those classes whose assignment's scope (boys, girls, study year) covers
+   * this profile, by name («خادمك», design section 9).
+   */
   servants: string[];
 }
 
@@ -43,9 +47,34 @@ export class ProfileAboutService {
       const classes = (await this.repo.cohorts(memberOf))
         .filter((c) => c.kind === 'class')
         .map((c) => ({ id: c.id, name: c.name }));
-      const servantIds = await this.repo.servantsIn(classes.map((c) => c.id));
-      const servantNames = await this.identity.profileNames(servantIds);
       const fact = facts.get(profileId);
+      // Only the servants who follow him: an assignment on the class, within its scope.
+      const target: Target = {
+        gender: fact?.gender ?? null,
+        studyYear: fact?.studyYear ?? null,
+        memberOf,
+        servesIn: [],
+      };
+      const servantIds = [
+        ...new Set(
+          (await this.repo.assignmentsOn(classes.map((c) => c.id)))
+            .filter((a) =>
+              grantAllows(
+                {
+                  scope: 'cohort',
+                  cohortIds: new Set(a.cohortId ? [a.cohortId] : []),
+                  gender: a.gender,
+                  studyYear: a.studyYear,
+                  permissions: a.permissions,
+                },
+                target,
+                'view',
+              ),
+            )
+            .map((a) => a.profileId),
+        ),
+      ];
+      const servantNames = await this.identity.profileNames(servantIds);
       const studyYear = fact?.studyYear ?? null;
       const movesUp = studyYear !== null && studyYear < 18;
       return {

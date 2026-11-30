@@ -1,4 +1,4 @@
-import { FeatureRule, featureOn, resolveFeatures, versionAtLeast } from './resolve';
+import { FeatureRule, featureOn, onForServices, resolveFeatures, versionAtLeast } from './resolve';
 
 const rule = (over: Partial<FeatureRule>): FeatureRule => ({
   scope: 'church',
@@ -62,5 +62,33 @@ describe('resolveFeatures', () => {
     expect(versionAtLeast(null, '1.0.0')).toBe(false);
     expect(versionAtLeast(null, null)).toBe(true);
     expect(versionAtLeast('2.0.0', '2.0.0')).toBe(true);
+  });
+});
+
+describe('onForServices: a Church Admin screen of a feature', () => {
+  const STAGES = ['primary', 'prep', 'servant'];
+  const library = (over: Partial<FeatureRule>) => rule({ key: 'library', ...over });
+
+  it('follows the church level when nothing more specific is set', () => {
+    expect(onForServices('library', [library({})], STAGES, ['svc-prep'])).toBe(true);
+    const off = [library({}), library({ enabled: false, own: true })];
+    expect(onForServices('library', off, STAGES, ['svc-prep'])).toBe(false);
+    expect(onForServices('library', off, STAGES, null)).toBe(false);
+  });
+
+  it('is on when one of his services or a makhdoum stage turns it on', () => {
+    const off = library({ enabled: false, own: true });
+    const service = library({ scope: 'service', scopeRef: 'svc-prep', own: true });
+    expect(onForServices('library', [off, service], STAGES, ['svc-prep'])).toBe(true);
+    expect(onForServices('library', [off, service], STAGES, ['svc-sec'])).toBe(false);
+    expect(onForServices('library', [off, service], STAGES, null)).toBe(true);
+    const stage = library({ scope: 'stage', scopeRef: 'prep', own: true });
+    expect(onForServices('library', [off, stage], STAGES, [])).toBe(true);
+  });
+
+  it("never counts the servants' own stage", () => {
+    const off = library({ enabled: false, own: true });
+    const servant = library({ scope: 'stage', scopeRef: 'servant', own: true });
+    expect(onForServices('library', [off, servant], STAGES, null)).toBe(false);
   });
 });

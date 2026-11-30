@@ -69,9 +69,21 @@ export function evaluate(entry: TypedEntry, candidate: Candidate): Tier {
   return 'weak';
 }
 
+/** The typed first name matches this candidate's first name. */
+function sameFirstName(entry: TypedEntry, candidate: Candidate): boolean {
+  const typed = nameWords(entry.name)[0];
+  const held = nameWords(candidate.name)[0];
+  return typed !== undefined && held !== undefined && wordsMatch(typed, held);
+}
+
 /**
- * High: phone, birth date and at least two of the first three names, and a single candidate.
- * Medium: phone or birth date with the name, or more than one candidate. Weak: anything less.
+ * High: phone, birth date and at least two of the first three names, and a single candidate
+ * at that tier. The Core takes the best (design section 7): one high candidate wins over
+ * medium ones, as a brother who shares the parents' number but not the birth date is not the
+ * typed child. The name confirms: when the high one's first name differs from the typed one
+ * and a medium one's matches it (a sibling's birth date typed by mistake), the servant decides.
+ * Medium: phone or birth date with the name, or more than one candidate at the best tier.
+ * Weak: anything less.
  */
 export function match(
   entry: TypedEntry,
@@ -81,6 +93,14 @@ export function match(
   const judged = candidates.map((c) => ({ candidate: c, tier: judge(entry, c) }));
   const strong = judged.filter((j) => j.tier !== 'weak');
   if (strong.length === 0) return { tier: 'weak', candidate: null, candidates: [] };
+  const high = strong.filter((j) => j.tier === 'high');
+  if (high.length === 1 && strong.length > 1) {
+    const best = high[0]!.candidate;
+    const confirmedElsewhere =
+      !sameFirstName(entry, best) &&
+      strong.some((j) => j.tier === 'medium' && sameFirstName(entry, j.candidate));
+    if (!confirmedElsewhere) return { tier: 'high', candidate: best, candidates: [best] };
+  }
   if (strong.length > 1) {
     return { tier: 'medium', candidate: null, candidates: strong.map((j) => j.candidate) };
   }

@@ -16,6 +16,16 @@ export const LinkRejected = defineEvent<
 >('link.rejected');
 
 /**
+ * Every account was unlinked from the profile because its data was deleted (S-075): it is no
+ * longer opened in the app. integration tells Church Admin the person is no longer activated.
+ * Ids only.
+ */
+export const ProfileUnlinked = defineEvent<
+  'profile.unlinked',
+  { profile_id: string; reason: 'data_deleted' }
+>('profile.unlinked');
+
+/**
  * A profile written from a class link opened (S-080): supervision makes it a member of that
  * class. Ids only.
  */

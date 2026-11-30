@@ -41,7 +41,11 @@ export class InboxController {
   /** Every notification of the profile, newest first, even those whose push was lost. */
   @Get('inbox')
   @ApiQuery({ name: 'limit', required: false, example: 50 })
-  @ApiQuery({ name: 'cursor', required: false })
+  @ApiQuery({
+    name: 'cursor',
+    required: false,
+    description: 'The next_cursor of the previous page; anything else is 422 validation_failed',
+  })
   @ApiOkResponse({ type: InboxPageDto })
   async inbox(
     @Param('profileId') profileId: string,

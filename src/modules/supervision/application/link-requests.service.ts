@@ -58,51 +58,81 @@ export class LinkRequestsService implements OnModuleInit {
     });
   }
 
+  /** The open requests of the members he follows (within his scope), and those sent here. */
   async list(accountId: string, cohortId: string): Promise<LinkRequestView[]> {
     return this.access.run(accountId, 'link-requests.list', async (servant) => {
       const cohorts = await this.access.cohortSubtree(servant, cohortId);
-      return this.identity.openLinkRequests(await this.repo.membersOf(cohorts), cohorts);
+      return this.identity.openLinkRequests(await this.followedIn(servant, cohorts), cohorts);
     });
   }
 
   async approve(accountId: string, requestId: string, personRef?: string) {
     return this.access.run(accountId, 'link-requests.approve', async (servant) => {
-      await this.assertMayReviewRequest(servant, requestId);
+      const profiles = await this.profilesOf(requestId);
       let chosen: string | undefined;
       if (personRef !== undefined) {
         chosen = (await this.identity.profileIdOf(servant.tenantId, personRef)) ?? undefined;
         if (!chosen) throw new CoreError('person_not_synced');
       }
+      // The person the approval links must be one he follows, not only one of the candidates.
+      const linked = chosen ?? (profiles.length === 1 ? profiles[0] : undefined);
+      await this.assertMayReview(servant, requestId, profiles, linked);
       return this.identity.approveLink(requestId, accountId, chosen);
     });
   }
 
   async reject(accountId: string, requestId: string) {
     return this.access.run(accountId, 'link-requests.reject', async (servant) => {
-      await this.assertMayReviewRequest(servant, requestId);
+      await this.assertMayReview(servant, requestId, await this.profilesOf(requestId));
       return this.identity.rejectLink(requestId, accountId);
     });
   }
 
-  /** Confirms every provisional high-tier link of the cohort. */
+  /** Confirms every provisional high-tier link of the members he follows in the cohort. */
   async approveAll(accountId: string, cohortId: string): Promise<number> {
     return this.access.run(accountId, 'link-requests.approve-all', async (servant) => {
       const cohorts = await this.access.cohortSubtree(servant, cohortId);
-      return this.identity.approveAllHighLinks(await this.repo.membersOf(cohorts), accountId);
+      return this.identity.approveAllHighLinks(await this.followedIn(servant, cohorts), accountId);
     });
   }
 
-  private async assertMayReviewRequest(servant: Servant, requestId: string): Promise<void> {
+  /** The members of these cohorts within the servant's scope (boys, girls, study year). */
+  private async followedIn(servant: Servant, cohorts: string[]): Promise<string[]> {
+    const members = await this.repo.membersOf(cohorts);
+    const followed = await this.access.followed(servant, members);
+    return members.filter((id) => followed.has(id));
+  }
+
+  /** The profile and the candidates of a request; 404 for an unknown one. */
+  private async profilesOf(requestId: string): Promise<string[]> {
     const profiles = UUID.test(requestId)
       ? await this.identity.linkRequestProfiles(requestId)
       : null;
     if (!profiles) throw new CoreError('not_found', 'Unknown link request');
+    return profiles;
+  }
+
+  /**
+   * The servant reviews the request of a person he follows (design sections 7 and 9: the
+   * person's class servant, within his assignment's scope). `linked`: the profile an approval
+   * links, which must be one he follows; otherwise one of the request's people must be.
+   */
+  private async assertMayReview(
+    servant: Servant,
+    requestId: string,
+    profiles: string[],
+    linked?: string,
+  ): Promise<void> {
     const reach = this.access.reach(servant);
     if (reach.all) return;
     const sentTo = await this.identity.linkRequestCohort(requestId);
-    const cohorts = [...(await this.repo.cohortsOf(profiles)), ...(sentTo ? [sentTo] : [])];
-    if (!cohorts.some((c) => reach.cohortIds.has(c))) {
-      throw new CoreError('forbidden', 'This request is not in your cohorts');
-    }
+    const followed = await this.access.followed(servant, profiles, 'view', sentTo ? [sentTo] : []);
+    const allowed =
+      linked !== undefined
+        ? followed.has(linked)
+        : profiles.some((p) => followed.has(p)) ||
+          // A request written from a class link, with nobody to point to yet.
+          (profiles.length === 0 && sentTo !== null && reach.cohortIds.has(sentTo));
+    if (!allowed) throw new CoreError('forbidden', 'This request is not in your cohorts');
   }
 }

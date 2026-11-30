@@ -6,6 +6,7 @@ import {
   earliestEditable,
   isDayComplete,
   isEditable,
+  isMarked,
   ItemRule,
   openItems,
 } from './day';
@@ -86,5 +87,14 @@ describe('a mark', () => {
       'metanoia',
     ]);
     expect(openItems(rule, { prayer_prime: 1, bible: 2, metanoia: 12 })).toEqual([]);
+  });
+});
+
+describe('a marked day', () => {
+  it('has some item above 0; a mark taken back to 0 leaves it unmarked', () => {
+    expect(isMarked({})).toBe(false);
+    expect(isMarked({ prayer_prime: 1 })).toBe(true);
+    expect(isMarked({ prayer_prime: 0, bible: 0 })).toBe(false);
+    expect(isMarked({ prayer_prime: 0, bible: 2 })).toBe(true);
   });
 });

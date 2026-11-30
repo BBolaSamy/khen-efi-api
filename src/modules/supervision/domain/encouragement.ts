@@ -1,4 +1,4 @@
-import { addDays, type Day } from '../../../platform/time/day';
+import { addDays, daysBetween, type Day } from '../../../platform/time/day';
 
 /**
  * When a follower should send encouragement (design section 9, `needs_encouragement`).
@@ -55,4 +55,24 @@ export function needsEncouragement(
   if (closed.length === 0) return false;
   const complete = closed.filter((day) => byDay.get(day)?.complete).length;
   return complete / closed.length < config.minCompleteShare;
+}
+
+/**
+ * The servant's digest counts those past this many days without communion or without
+ * confession (design section 8, "Confession and communion"). E3traf's periods "can be set per
+ * stage"; until a stage sets one, this (assumption 208).
+ */
+export const SACRAMENT_FOLLOW_UP_DAYS = 30;
+
+/**
+ * Past the period: the latest communion or the latest confession is more than `days` days
+ * old. A person with no date recorded is not counted: nothing is known (assumption 208).
+ */
+export function pastSacramentPeriod(
+  last: { communion: Day | null; confession: Day | null },
+  today: Day,
+  days: number = SACRAMENT_FOLLOW_UP_DAYS,
+): boolean {
+  const old = (d: Day | null) => d !== null && daysBetween(d, today) > days;
+  return old(last.communion) || old(last.confession);
 }

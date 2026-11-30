@@ -31,6 +31,12 @@ export class LibraryAdminController {
   constructor(private readonly library: LibraryService) {}
 
   @Get()
+  @ApiOperation({
+    summary: 'Every book with its counts, for a servant or the priest',
+    description:
+      'A library that is off (feature library) everywhere the servant serves, or in the whole ' +
+      'church for the priest, is 403 feature_disabled: it is not shown to the servants either.',
+  })
   @ApiOkResponse({ type: AdminBooksDto })
   async list(@Req() req: AuthRequest): Promise<AdminBooksDto> {
     return { items: (await this.library.adminList(req.auth!.accountId)).map(toAdminBookDto) };

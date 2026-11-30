@@ -78,6 +78,10 @@ export class SupervisionService {
     return this.followUp.encouragementCounts(...args);
   }
 
+  digestCounts(...args: Parameters<FollowUpService['digestCounts']>) {
+    return this.followUp.digestCounts(...args);
+  }
+
   /** Creates or updates a cohort. A deleted one is archived and stops granting anything. */
   async upsertCohort(tenantId: string, cohort: CohortRecord): Promise<string> {
     return this.repo.upsertCohort(tenantId, cohort.ref, {
@@ -97,6 +101,30 @@ export class SupervisionService {
   async studyYearOf(cohortId: string): Promise<number | null> {
     const lineage = await this.repo.lineage(cohortId);
     return lineage.find((c) => c.studyYear !== null)?.studyYear ?? null;
+  }
+
+  /**
+   * The services a servant's assignments sit in: the service above each assigned cohort, or
+   * the services under it. Null for the priest: every service of the church.
+   */
+  async servicesServedBy(profileId: string): Promise<string[] | null> {
+    const grants = await this.repo.grantsOf(profileId);
+    if (grants.some((g) => g.scope === 'tenant')) return null;
+    const out = new Set<string>();
+    for (const g of grants) {
+      if (!g.cohortId) continue;
+      const above = (await this.repo.lineage(g.cohortId)).find((c) => c.kind === 'service');
+      if (above) out.add(above.id);
+      for (const c of await this.repo.cohorts(await this.repo.subtree(g.cohortId))) {
+        if (c.kind === 'service') out.add(c.id);
+      }
+    }
+    return [...out];
+  }
+
+  /** The memberships of the cohort and of every active cohort under it. */
+  async membershipsUnder(cohortId: string): Promise<{ profileId: string; cohortId: string }[]> {
+    return this.repo.memberships(await this.repo.subtree(cohortId));
   }
 
   /**

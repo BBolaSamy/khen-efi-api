@@ -10,7 +10,8 @@ import { addDays, cairoDayStart, Day } from '../../../platform/time/day';
  *   lasts some days without water; the level is floor(hours / (days x 24) x (levels - 1)) + 1,
  *   and the tree dies when the hours reach days x 24. The state's name goes by time: thirsty in
  *   the first 24 hours (from hour 0, owner), its last day in the 24 hours before death, wilting
- *   in between. A complete day waters it at once, whatever the level.
+ *   in between. A complete day waters it at once, whatever the level. Its days are Cairo
+ *   calendar days: the thirst starts and the tree dies at a midnight.
  *
  * Fruit and branches are no more (fruit is a stage); their counts stay 0 for the contract.
  * Every number comes from the program version (programs' tree-rules.ts).
@@ -146,17 +147,32 @@ export function thirstOf(
   if (state.missedInRow === 0 || closedThrough === null) {
     return { level: 1, state: 'watered', hours: 0, since: null, diesAt: null };
   }
-  const lastsHours = (stageRule(state, config)?.endures_days ?? 0) * 24;
-  const since = cairoDayStart(addDays(closedThrough, 2 - state.missedInRow));
-  const diesAt = new Date(since.getTime() + lastsHours * HOUR);
+  // Calendar days, not 24-hour blocks: a Cairo day has 23 or 25 hours when summer time
+  // starts or ends, and the death is still a midnight (design section 8, assumption 158).
+  const lasts = stageRule(state, config)?.endures_days ?? 0;
+  const thirstStart = addDays(closedThrough, 2 - state.missedInRow);
+  const since = cairoDayStart(thirstStart);
+  const diesAt = cairoDayStart(addDays(thirstStart, lasts));
+  const lastsHours = (diesAt.getTime() - since.getTime()) / HOUR;
   const hours = Math.max(0, (now.getTime() - since.getTime()) / HOUR);
-  if (hours >= lastsHours) {
+  if (now.getTime() >= diesAt.getTime()) {
     return { level: levels, state: 'dead', hours: Math.floor(hours), since, diesAt };
   }
   const level = Math.floor((hours / lastsHours) * (levels - 1)) + 1;
+  const thirstyUntil = cairoDayStart(addDays(thirstStart, 1));
+  const lastDayFrom = cairoDayStart(addDays(thirstStart, lasts - 1));
   const named: ThirstState =
-    hours < 24 ? 'thirsty' : hours >= lastsHours - 24 ? 'last_day' : 'wilting';
+    now.getTime() < thirstyUntil.getTime()
+      ? 'thirsty'
+      : now.getTime() >= lastDayFrom.getTime()
+        ? 'last_day'
+        : 'wilting';
   return { level, state: named, hours: Math.floor(hours), since, diesAt };
+}
+
+/** The tree's last day (the 24 hours before it dies): the evening tree reminder's day. */
+export function isLastDay(thirst: Thirst): boolean {
+  return thirst.state === 'last_day';
 }
 
 /** Thirsty in any of its named states before death. */

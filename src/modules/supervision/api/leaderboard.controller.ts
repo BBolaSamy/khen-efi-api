@@ -1,5 +1,12 @@
 import { Controller, Get, Param, Query, Req } from '@nestjs/common';
-import { ApiBearerAuth, ApiOkResponse, ApiProperty, ApiQuery, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOkResponse,
+  ApiOperation,
+  ApiProperty,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
 import type { AuthRequest } from '../../../platform/auth/auth-request';
 import { FeatureKey, ReadsOthersData, RequireScopes } from '../../../platform/auth/decorators';
 import { NoTransaction } from '../../../platform/database/transaction.interceptor';
@@ -144,6 +151,13 @@ export class ServantLeaderboardController {
 
   /** One school year's board (the first you may open when none is given). Logged. */
   @Get()
+  @ApiOperation({
+    summary: "A school year's board, for a servant or the priest",
+    description:
+      "The years of the people he follows, within his assignment's scope; person_ref only on " +
+      'their rows. Only people who have the leaderboard feature are on it; a year where none ' +
+      'of the people he follows has it (the board switched off) is 403 feature_disabled.',
+  })
   @ApiQuery({ name: 'study_year', required: false, example: 11 })
   @ApiQuery({ name: 'period', required: false, enum: ['year', 'month'] })
   @ApiOkResponse({ type: ServantLeaderboardDto })

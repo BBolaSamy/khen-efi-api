@@ -90,7 +90,7 @@ export class IntegrationService {
     if (result.created && stage) {
       await this.programs.enroll({ profileId: result.profileId, tenantId }, stage);
     }
-    await this.syncState.accept(tenantId, 'person', person.personRef, updatedAt);
+    await this.syncState.accept(tenantId, 'person', person.personRef, updatedAt, person.deleted);
     await this.applyWaitingFor(tenantId, person.personRef, result.profileId);
     return { applied: true, state: result.archived ? 'archived' : 'active' };
   }
@@ -132,12 +132,15 @@ export class IntegrationService {
     await this.identity.ensureTenant(tenantId, TENANT_NAME);
     const last = await this.syncState.lastAccepted(tenantId, 'cohort', cohort.ref);
     if (!isNewer(updatedAt, last)) return { applied: false, state: null };
+    const existing = await this.supervision.cohortIdOf(tenantId, cohort.ref);
+    const yearBefore = existing ? await this.supervision.studyYearOf(existing) : null;
     await this.supervision.upsertCohort(tenantId, cohort);
-    await this.syncState.accept(tenantId, 'cohort', cohort.ref, updatedAt);
+    await this.syncState.accept(tenantId, 'cohort', cohort.ref, updatedAt, cohort.deleted);
     if (!cohort.deleted) {
       for (const row of await this.pending.waitingFor(tenantId, 'cohort', cohort.ref)) {
         await this.applyAssignment(tenantId, row.body as unknown as AssignmentBody, row.updatedAt);
       }
+      await this.restageMembers(tenantId, cohort.ref, existing === null, yearBefore);
     }
     return { applied: true, state: cohort.deleted ? 'archived' : 'active' };
   }
@@ -155,7 +158,13 @@ export class IntegrationService {
     await this.identity.ensureTenant(tenantId, TENANT_NAME);
     const last = await this.syncState.lastAccepted(tenantId, 'assignment', assignment.ref);
     if (!isNewer(updatedAt, last)) return { applied: false, state: null };
-    await this.syncState.accept(tenantId, 'assignment', assignment.ref, updatedAt);
+    await this.syncState.accept(
+      tenantId,
+      'assignment',
+      assignment.ref,
+      updatedAt,
+      assignment.deleted,
+    );
     const state = await this.applyAssignment(tenantId, toBody(assignment), updatedAt);
     return { applied: true, state };
   }
@@ -212,6 +221,26 @@ export class IntegrationService {
     }
     await this.pending.drop(tenantId, 'assignment', a.ref);
     return 'active';
+  }
+
+  /**
+   * The study year of a cohort sets the stage of its members, and a class without one takes
+   * its service's (church-admin-sync.md), whichever arrives first. When a cohort arrives, or
+   * its study year as its members see it changes (its own, or its service's after a move),
+   * every member under it is put on the stage of his class again.
+   */
+  private async restageMembers(
+    tenantId: string,
+    cohortRef: string,
+    arrived: boolean,
+    yearBefore: number | null,
+  ): Promise<void> {
+    const cohortId = await this.supervision.cohortIdOf(tenantId, cohortRef);
+    if (!cohortId) return;
+    if (!arrived && (await this.supervision.studyYearOf(cohortId)) === yearBefore) return;
+    for (const m of await this.supervision.membershipsUnder(cohortId)) {
+      await this.enrollInCohortStage(tenantId, m.profileId, m.cohortId);
+    }
   }
 
   /** The membership sets the stage program; a servant's own notebook stays on "servant". */

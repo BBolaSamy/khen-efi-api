@@ -73,6 +73,17 @@ export class AccountRepository {
     return row;
   }
 
+  /** Which of these profiles at least one account opens (system mode: one church). */
+  async openedAmong(profileIds: string[]): Promise<Set<string>> {
+    if (profileIds.length === 0) return new Set();
+    const rows = await this.db.client.accountProfile.findMany({
+      where: { profileId: { in: profileIds } },
+      select: { profileId: true },
+      distinct: ['profileId'],
+    });
+    return new Set(rows.map((r) => r.profileId));
+  }
+
   /** How many accounts open the profile (visible in the profile's own scope). */
   async linkCount(profileId: string): Promise<number> {
     return this.db.client.accountProfile.count({ where: { profileId } });

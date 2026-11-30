@@ -91,6 +91,37 @@ describe('tiers (design section 7)', () => {
     });
   });
 
+  it('a brother who shares the number but not the birth date does not hold back the typed child', () => {
+    // Same father and grandfather, the family's number, another birth date and first name.
+    const brother: Candidate = {
+      personRef: 'p-4',
+      name: 'كيرلس عادل جرجس',
+      birthDate: '2010-06-01',
+      phoneHashes: [FATHER_PHONE, PHONE],
+    };
+    expect(match(typed({ phoneHash: FATHER_PHONE }), [brother, mina])).toEqual({
+      tier: 'high',
+      candidate: mina,
+      candidates: [mina],
+    });
+  });
+
+  it("the name confirms: a sibling's birth date typed by mistake goes to the servant", () => {
+    // The guardian types Kirollos with Mina's birth date: Mina is high on the father's and
+    // grandfather's names, but only Kirollos carries the typed first name.
+    const brother: Candidate = {
+      personRef: 'p-4',
+      name: 'كيرلس عادل جرجس',
+      birthDate: '2010-06-01',
+      phoneHashes: [FATHER_PHONE, PHONE],
+    };
+    expect(match(typed({ name: 'كيرلس عادل جرجس' }), [mina, brother])).toEqual({
+      tier: 'medium',
+      candidate: null,
+      candidates: [mina, brother],
+    });
+  });
+
   it('weak: the name alone, or phone and birth date with the wrong name', () => {
     expect(match(typed({ phoneHash: 'x', birthDate: '2000-01-01' }), [mina]).tier).toBe('weak');
     expect(match(typed({ name: 'بيشوي ماجد فهيم' }), [mina])).toEqual({

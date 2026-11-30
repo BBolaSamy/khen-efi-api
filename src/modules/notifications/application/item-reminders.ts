@@ -18,7 +18,8 @@ const BATCH = 200;
  * Reminders for the items of the rule, by push (design section 13, as changed on 26
  * November 2026: nothing is scheduled on the device). Every hour: for each profile, the items
  * of today's rule still below their target whose reminder is due now, in one notification.
- * The server knows what is done, so a finished item is never reminded.
+ * The server knows what is done, so a finished item is never reminded. A profile nobody
+ * opens is not reminded (assumption 193).
  */
 @Injectable()
 export class ItemReminders {
@@ -49,12 +50,16 @@ export class ItemReminders {
       for (;;) {
         const page = await this.system.forTenant(tenantId, async () => {
           const profiles = await source.openItems(day, after, BATCH);
-          const withOpen = profiles.filter((p) => p.items.length > 0).map((p) => p.profileId);
+          const opened = await this.notifications.addressable(
+            profiles.filter((p) => p.items.length > 0).map((p) => p.profileId),
+          );
+          const withOpen = profiles.filter((p) => opened.has(p.profileId)).map((p) => p.profileId);
           const prefs =
             withOpen.length > 0
               ? await this.prefs.itemPrefs(withOpen)
               : new Map<string, Map<string, ItemPref>>();
           for (const { profileId, items } of profiles) {
+            if (!opened.has(profileId)) continue;
             const due = dueItems(items, prefs.get(profileId) ?? new Map<string, ItemPref>(), hour);
             if (due.length === 0) continue;
             const text = await texts.compose(profileId, 'item_reminder');

@@ -127,6 +127,37 @@ export class LibraryRepository {
     });
   }
 
+  /** The first answer of a reading write with this op_id, if the profile sent it before. */
+  async answerOf(profileId: string, opId: string): Promise<unknown> {
+    const row = await this.db.client.libraryReadingOp.findUnique({
+      where: { profileId_opId: { profileId, opId } },
+      select: { response: true },
+    });
+    return row?.response ?? null;
+  }
+
+  /** Keeps a reading write's op_id with its answer (a concurrent twin keeps the first). */
+  async recordAnswer(
+    tenantId: string,
+    profileId: string,
+    bookId: string,
+    opId: string,
+    response: object,
+  ): Promise<void> {
+    await this.db.client.libraryReadingOp.createMany({
+      data: [
+        {
+          tenantId,
+          profileId,
+          bookId,
+          opId,
+          response: response,
+        },
+      ],
+      skipDuplicates: true,
+    });
+  }
+
   /** Books each profile finished in [from, to) (system work: every profile's row). */
   async finishedBetween(profileIds: string[], from: Date, to: Date): Promise<Map<string, number>> {
     if (profileIds.length === 0) return new Map();

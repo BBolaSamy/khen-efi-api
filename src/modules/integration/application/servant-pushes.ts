@@ -59,23 +59,33 @@ export class ServantPushes implements OnModuleInit {
     });
   }
 
-  /** Sunday 12:00: each servant gets one digest of how many in his classes need encouragement. */
+  /**
+   * Sunday 12:00: each servant gets one digest of how many in his classes need encouragement,
+   * and how many are past 30 days without communion or confession (design section 8).
+   */
   async sundayDigest(now: Date): Promise<number> {
     let sent = 0;
     for (const tenantId of await this.system.tenantIds()) {
       sent += await this.system.forTenant(tenantId, async () => {
-        const counts = await this.supervision.encouragementCounts(now);
+        const counts = await this.supervision.digestCounts(now);
         const uids = await this.identity.churchAdminUids([...counts.keys()]);
         let n = 0;
-        for (const [profileId, count] of counts) {
+        for (const [profileId, { encouragement: count, sacraments }] of counts) {
           const uid = uids.get(profileId);
-          if (!uid || count === 0) continue;
+          if (!uid || (count === 0 && sacraments === 0)) continue;
+          // Placeholder texts (assumption 123); names never appear in a push.
+          const lines = [
+            ...(count > 0 ? [`${count} في فصولك محتاجين تشجيع`] : []),
+            ...(sacraments > 0
+              ? [`${sacraments} عدّى عليهم أكتر من 30 يوم من غير تناول أو اعتراف`]
+              : []),
+          ];
           await this.events.send(tenantId, 'push.send', {
             recipients: { uids: [uid] },
             title: 'متابعة الفصل',
-            body: `${count} في فصولك محتاجين تشجيع`,
+            body: lines.join('، '),
             code: 'coreFollowUp',
-            params: { count },
+            params: { count, ...(sacraments > 0 ? { sacraments_count: sacraments } : {}) },
           });
           n += 1;
         }

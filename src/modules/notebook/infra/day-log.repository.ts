@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Db } from '../../../platform/database/db';
 import { dateToDay, Day, dayToDate } from '../../../platform/time/day';
-import type { Marks } from '../domain/day';
+import { isMarked, type Marks } from '../domain/day';
 
 export interface DayLogRecord {
   day: Day;
@@ -139,12 +139,16 @@ export class DayLogRepository {
   }
 
   /** Days first written at or after `since`, with their marks: a rejected link's data. */
-  async deleteCreatedSince(profileId: string, since: Date): Promise<number> {
+  /** Deletes the days written since then and their marks; returns those days. */
+  async deleteCreatedSince(profileId: string, since: Date): Promise<Day[]> {
     await this.db.client.markEvent.deleteMany({ where: { profileId, createdAt: { gte: since } } });
-    const { count } = await this.db.client.dayLog.deleteMany({
+    const rows = await this.db.client.dayLog.findMany({
       where: { profileId, createdAt: { gte: since } },
+      select: { day: true },
+      orderBy: { day: 'asc' },
     });
-    return count;
+    await this.db.client.dayLog.deleteMany({ where: { profileId, createdAt: { gte: since } } });
+    return rows.map((r) => dateToDay(r.day));
   }
 
   async eraseAll(profileId: string): Promise<{ days: number; marks: number }> {
@@ -171,7 +175,7 @@ export class DayLogRepository {
     return rows.map((r) => ({
       day: dateToDay(r.day),
       complete: r.complete,
-      marked: Object.values(r.marks as Marks).some((v) => v > 0),
+      marked: isMarked(r.marks as Marks),
     }));
   }
 

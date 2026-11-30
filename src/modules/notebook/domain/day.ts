@@ -37,6 +37,11 @@ export function itemsDone(rule: ItemRule[], marks: Marks): number {
   return rule.filter((item) => (marks[item.key] ?? 0) >= item.target).length;
 }
 
+/** The day is marked: some item still has a value above 0 (a mark taken back to 0 is not). */
+export function isMarked(marks: Marks): boolean {
+  return Object.values(marks).some((v) => v > 0);
+}
+
 /** The items of the day's rule still below their target: what a reminder may ask for. */
 export function openItems(rule: ItemRule[], marks: Marks): ItemRule[] {
   return rule.filter((item) => (marks[item.key] ?? 0) < item.target);

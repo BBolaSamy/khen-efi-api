@@ -57,7 +57,10 @@ return no difference.
 ```
 
 `kind` is `service`, `class` or `group`. `study_year` (1-6 primary, 7-9 prep, 10-12 secondary,
-13+ university) sets the stage of the members; a class without one takes its service's.
+13+ university) sets the stage of the members; a class without one takes its service's,
+whichever of the two arrives first. Changing a cohort's `study_year` (or moving a class to
+another service) moves its members, and those of the classes under it that take its year, to
+that year's stage.
 
 Answer: `{ "ref": "class-4a", "applied": true, "state": "active" }` (`archived` when deleted).
 
@@ -138,7 +141,8 @@ Answer: `state` is `active`, `removed` (with `deleted: true`), `waiting_for_pers
 
 Each page answers `missing` (never arrived) and `stale` (older in the Core): send those again.
 The last page also answers `extra`: refs the Core holds that were not sent (deleted in Church
-Admin without `deleted: true`?). After resending, run the check again with
+Admin without `deleted: true`?). A record you deleted with `deleted: true` is not `extra`
+whether you send it or not. After resending, run the check again with
 `"after_resend": true`; a difference left then raises an alert on the Core's side.
 
 ## Counts

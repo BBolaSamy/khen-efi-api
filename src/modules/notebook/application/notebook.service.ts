@@ -41,7 +41,7 @@ import {
   weekdayOf,
   Weekdays,
 } from '../domain/rule';
-import { DayMarked } from '../events';
+import { DayMarked, DaysForgotten } from '../events';
 import { DayLogRepository } from '../infra/day-log.repository';
 import { MarkEventRepository } from '../infra/mark-event.repository';
 import { RuleVersionRepository } from '../infra/rule-version.repository';
@@ -83,6 +83,35 @@ export interface MarkInput {
   value: number;
 }
 
+/**
+ * The first answer of a mark, as mark_event stored it. JSON gave its instants back as strings,
+ * so the tree's thirst times become Dates again: the replay is the first answer, unchanged.
+ */
+function storedView(stored: unknown): DayView {
+  const view = stored as DayView;
+  if (!view.progress?.tree?.thirst) return view;
+  const thirst = view.progress.tree.thirst as {
+    since?: Date | string | null;
+    diesAt?: Date | string | null;
+  };
+  const instant = (v: Date | string | null | undefined): Date | null =>
+    v == null ? null : new Date(v);
+  return {
+    ...view,
+    progress: {
+      ...view.progress,
+      tree: {
+        ...view.progress.tree,
+        thirst: {
+          ...view.progress.tree.thirst,
+          since: instant(thirst.since),
+          diesAt: instant(thirst.diesAt),
+        },
+      },
+    },
+  };
+}
+
 /** The daily notebook. Runs in the request's unit of work, scoped to one profile. */
 /** The longest range of days one read returns: about three months, for the day map. */
 const MAX_RANGE_DAYS = 93;
@@ -119,10 +148,16 @@ export class NotebookService {
    * assumption 95). Runs in system mode (the outbox handler).
    */
   async forgetSince(tenantId: string, profileId: string, since: Date): Promise<void> {
-    const days = await this.days.deleteCreatedSince(profileId, since);
+    const forgotten = await this.days.deleteCreatedSince(profileId, since);
     const dates = await this.sacraments.deleteOwnSince(profileId, since);
-    logger.info({ profile_id: profileId, days, dates }, 'rejected link: its marks were deleted');
+    logger.info(
+      { profile_id: profileId, days: forgotten.length, dates },
+      'rejected link: its marks were deleted',
+    );
     await this.rebuildProgress(tenantId, profileId);
+    if (forgotten.length > 0) {
+      await this.outbox.publish(DaysForgotten, { profile_id: profileId, days: forgotten });
+    }
   }
 
   /**
@@ -238,7 +273,7 @@ export class NotebookService {
     now = new Date(),
   ): Promise<DayView> {
     const replay = await this.marks.responseFor(profileId, input.opId);
-    if (replay) return replay as DayView;
+    if (replay) return storedView(replay);
 
     const today = cairoToday(now);
     this.assertReadable(day, today);
@@ -256,7 +291,7 @@ export class NotebookService {
     });
     // A concurrent request with the same op_id may have committed while we waited for the lock.
     const raced = await this.marks.responseFor(profileId, input.opId);
-    if (raced) return raced as DayView;
+    if (raced) return storedView(raced);
 
     const version = await this.programs.versionById(log.programVersionId);
     const items = await this.itemsOf(day, version.definition.items, log.ruleVersionId);

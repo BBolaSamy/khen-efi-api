@@ -66,6 +66,33 @@ export function resolveFeatures(
   return keys.filter((k) => featureOn(k, rules, place));
 }
 
+/**
+ * A Church Admin screen of a feature (the servants' library, the servants' board): on when
+ * the feature is on for some place the servant's people can be in, in one of these services
+ * at any makhdoum stage. `serviceIds` null: anywhere in the church (the priest). A servant's
+ * own stage is not a place his people are in.
+ */
+export function onForServices(
+  key: string,
+  rules: readonly FeatureRule[],
+  stages: readonly string[],
+  serviceIds: readonly string[] | null,
+): boolean {
+  const services = serviceIds ?? [
+    ...new Set(rules.filter((r) => r.key === key && r.scope === 'service').map((r) => r.scopeRef)),
+  ];
+  const placesIn: (readonly string[])[] =
+    serviceIds === null
+      ? [[], ...services.map((s) => [s])]
+      : services.length > 0
+        ? services.map((s) => [s])
+        : [[]];
+  const atStages = [null, ...stages.filter((s) => s !== 'servant')];
+  return atStages.some((stage) =>
+    placesIn.some((ids) => featureOn(key, rules, { stage, serviceIds: ids })),
+  );
+}
+
 /** "1.4.0" >= "1.10.0"? Compares numeric parts; a missing version is 0.0.0. */
 export function versionAtLeast(have: string | null, need: string | null): boolean {
   if (need === null) return true;

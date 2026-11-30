@@ -9,10 +9,11 @@ import { Outbox } from '../../../platform/outbox/outbox';
 import { RateLimiter } from '../../../platform/rate-limit/rate-limiter';
 import { EncouragementRequested } from '../events';
 import { addDays, cairoToday } from '../../../platform/time/day';
-import { completeDaysIn, needsEncouragement } from '../domain/encouragement';
+import { completeDaysIn, needsEncouragement, pastSacramentPeriod } from '../domain/encouragement';
 import { mayFollow } from '../domain/follow';
 import { AccessLogRepository } from '../infra/access-log.repository';
 import { DailySummaryRepository } from '../infra/daily-summary.repository';
+import { EncouragementOpRepository } from '../infra/encouragement-op.repository';
 import type { CohortRow } from '../domain/cohort';
 import { SupervisionRepository } from '../infra/supervision.repository';
 import { ServantAccess } from './servant-access';
@@ -23,8 +24,13 @@ import { ServantAccess } from './servant-access';
  */
 const DayMarkedNotice = defineEvent<
   'day.marked',
-  { profile_id: string; day: string; complete: boolean }
+  { profile_id: string; day: string; value: number; complete: boolean }
 >('day.marked');
+
+/** notebook's `days.forgotten`: the days a rejected link wrote were deleted. */
+const DaysForgottenNotice = defineEvent<'days.forgotten', { profile_id: string; days: string[] }>(
+  'days.forgotten',
+);
 
 /** The id of the cohort of a service's servants: this prefix and the service's id. */
 export const SERVANTS_PREFIX = 'servants-';
@@ -80,6 +86,7 @@ export class FollowUpService implements OnModuleInit {
     private readonly limiter: RateLimiter,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly moduleRef: ModuleRef,
+    private readonly encouragements: EncouragementOpRepository,
   ) {}
 
   private reader?: NotebookReader;
@@ -90,7 +97,23 @@ export class FollowUpService implements OnModuleInit {
 
   onModuleInit(): void {
     this.outbox.on(DayMarkedNotice, 'supervision.daily-summary', async ({ tenantId, payload }) => {
-      await this.summaries.marked(tenantId!, payload.profile_id, payload.day, payload.complete);
+      // "Marked" is the notebook's: some item above 0. A mark taken back to 0 may leave the
+      // day unmarked, so the notebook is asked then.
+      const marked =
+        payload.value > 0 ||
+        (await this.notebook().daysForFollower(payload.profile_id, payload.day, payload.day))[0]
+          ?.marked === true;
+      await this.summaries.marked(
+        tenantId!,
+        payload.profile_id,
+        payload.day,
+        payload.complete,
+        marked,
+      );
+    });
+    // A rejected link's marks are deleted from the notebook: so they are from the summaries.
+    this.outbox.on(DaysForgottenNotice, 'supervision.daily-summary', async ({ payload }) => {
+      await this.summaries.unmark(payload.profile_id, payload.days);
     });
     this.outbox.on(DayClosed, 'supervision.daily-summary', async ({ tenantId, payload }) => {
       await this.summaries.closed(tenantId!, payload.profile_id, payload.day, payload.complete);
@@ -210,6 +233,10 @@ export class FollowUpService implements OnModuleInit {
   ): Promise<EncourageResult> {
     return this.access.run(accountId, 'cohorts.encourage', async (servant) => {
       const subtree = await this.access.cohortSubtree(servant, cohortId);
+      // The same op_id again (a retry after a lost answer): its first answer, nothing sent,
+      // and nothing counted against the daily limit.
+      const first = await this.encouragements.answerOf(servant.profileId, input.opId);
+      if (first) return first as EncourageResult;
       this.limiter.consume(
         `encourage:${servant.profileId}`,
         this.config.rateLimits.encourage_per_servant_per_day,
@@ -259,7 +286,9 @@ export class FollowUpService implements OnModuleInit {
           servant_name: servantName,
         });
       }
-      return { sent: targets.map((t) => t.personRef!).sort(), skipped };
+      const result: EncourageResult = { sent: targets.map((t) => t.personRef!).sort(), skipped };
+      await this.encouragements.record(servant.tenantId, servant.profileId, input.opId, result);
+      return result;
     });
   }
 
@@ -278,17 +307,27 @@ export class FollowUpService implements OnModuleInit {
     return [...out];
   }
 
-  /**
-   * The Sunday digest (S-061): for each servant with a class, how many of the members he
-   * follows need encouragement. System mode, one church.
-   */
+  /** For each servant with a class, how many of the members he follows need encouragement. */
   async encouragementCounts(now = new Date()): Promise<Map<string, number>> {
+    const counts = await this.digestCounts(now);
+    return new Map([...counts].map(([id, c]) => [id, c.encouragement]));
+  }
+
+  /**
+   * The Sunday digest (S-061, design sections 8 and 13): for each servant with a class, how
+   * many of the members he follows need encouragement, and how many are past 30 days
+   * without communion or confession. System mode, one church.
+   */
+  async digestCounts(
+    now = new Date(),
+  ): Promise<Map<string, { encouragement: number; sacraments: number }>> {
+    const today = cairoToday(now);
     const servants = new Set(
       (await this.repo.allGrants())
         .filter((r) => r.scope === 'cohort' && r.permissions.includes('view'))
         .map((r) => r.profileId),
     );
-    const counts = new Map<string, number>();
+    const counts = new Map<string, { encouragement: number; sacraments: number }>();
     for (const profileId of servants) {
       const grants = (await this.access.grants(profileId)).filter((g) => g.scope === 'cohort');
       const cohorts = [...new Set(grants.flatMap((g) => [...g.cohortIds]))];
@@ -309,7 +348,21 @@ export class FollowUpService implements OnModuleInit {
         ),
       );
       const summaries = await this.summarize(visible, now);
-      counts.set(profileId, summaries.filter((m) => m.needsEncouragement).length);
+      const ids = visible.map((f) => f.profileId);
+      const [communions, confessions] = await Promise.all([
+        this.notebook().lastCommunions(ids),
+        this.notebook().lastConfessions(ids),
+      ]);
+      const past = ids.filter((id) =>
+        pastSacramentPeriod(
+          { communion: communions.get(id) ?? null, confession: confessions.get(id) ?? null },
+          today,
+        ),
+      );
+      counts.set(profileId, {
+        encouragement: summaries.filter((m) => m.needsEncouragement).length,
+        sacraments: past.length,
+      });
     }
     return counts;
   }
