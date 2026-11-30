@@ -54,7 +54,11 @@ export class InboxController {
   ): Promise<InboxPageDto> {
     const size = Math.min(Math.max(Number(limit ?? INBOX_PAGE) || INBOX_PAGE, 1), 100);
     const page = await this.notifications.page(profileId, size, cursor || null);
-    return { items: page.items.map(toInboxItemDto), next_cursor: page.nextCursor };
+    return {
+      items: page.items.map(toInboxItemDto),
+      next_cursor: page.nextCursor,
+      unread_count: page.unreadCount,
+    };
   }
 
   @Post('inbox/:itemId/read')

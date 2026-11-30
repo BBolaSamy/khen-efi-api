@@ -271,6 +271,13 @@ export class RuleSetByViewDto {
   name!: string | null;
 }
 
+export class FollowerUpcomingRuleDto {
+  @ApiProperty({ enum: ['program', 'personal'], example: 'personal' }) source!: string;
+  @ApiProperty({ type: RuleSetByViewDto }) set_by!: RuleSetByViewDto;
+  @ApiProperty({ example: '2026-12-01', description: 'After today' }) effective_date!: string;
+  @ApiProperty({ type: [RuleWeekdayViewDto] }) weekdays!: RuleWeekdayViewDto[];
+}
+
 /** The Rule screen: the rule in force, who set it and since when, and what may be chosen. */
 export class FollowerRuleDto {
   @ApiProperty({ enum: ['program', 'personal'], example: 'personal' }) source!: string;
@@ -282,6 +289,12 @@ export class FollowerRuleDto {
     description: "The stage's items with their default targets: the only items a rule may hold",
   })
   offered_items!: RuleItemViewDto[];
+  @ApiProperty({
+    type: FollowerUpcomingRuleDto,
+    nullable: true,
+    description: 'The next rule already set to start after today; null when none',
+  })
+  upcoming!: FollowerUpcomingRuleDto | null;
 }
 
 export class RuleEntryDto {
@@ -342,6 +355,20 @@ export function toFollowerRuleDto(r: RuleForFollower): FollowerRuleDto {
     effective_date: r.effectiveDate,
     weekdays: r.weekdays.map((w) => ({ weekday: w.weekday, items: w.items.map(pick) })),
     offered_items: r.offered.map(pick),
+    upcoming: r.upcoming
+      ? {
+          source: r.upcoming.source,
+          set_by: {
+            kind: r.upcoming.setByAccountId ? 'account' : 'program',
+            name: r.upcoming.setByName,
+          },
+          effective_date: r.upcoming.effectiveDate,
+          weekdays: r.upcoming.weekdays.map((w) => ({
+            weekday: w.weekday,
+            items: w.items.map(pick),
+          })),
+        }
+      : null,
   };
 }
 

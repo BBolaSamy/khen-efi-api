@@ -52,6 +52,14 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
    again. Never refresh in parallel from two places with the same token.
 6. Church Admin: **403 `user_not_provisioned`** means the user is not synced to the Core yet:
    show "your account is still being prepared".
+7. **Sign out («تسجيل الخروج»):** `POST /v1/auth/sign-out` with `op_id` and this install's
+   `device_id`: the session ends on the server (its refresh token stops working) and the install
+   stops receiving pushes. Then sign out of Firebase and clear the stored tokens.
+8. **Delete the account («احذف حسابي»):** `DELETE /v1/account` with `op_id` and
+   `confirm: "DELETE"` (typed by the user). Final: the account, its sessions and devices, and
+   the data of every profile no other account opens (a profile written in the app goes
+   entirely; a Church Admin person stays in the church, empty). Then delete the Firebase user
+   (`currentUser.delete()`). Church Admin accounts are managed in Church Admin (403).
 
 ### Profiles
 
@@ -74,6 +82,13 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
   follows within his assignment's scope (`study_years`); their rows carry `person_ref`. Only
   people who have the board (feature `leaderboard`) are on it; a board switched off for the
   people he follows is **403 `feature_disabled`** there too.
+- **What the person sets («بياناتي»):** `PUT /v1/profiles/{id}/facts` with `deacon`,
+  `married`, `marriage_date` (absent keeps, null clears; a marriage date needs married).
+  The photo: `PUT /v1/profiles/{id}/photo?op_id=…` with the image itself as the body
+  (`Content-Type: image/jpeg`, `image/png` or `image/webp`, at most 300 KB: shrink it first),
+  `GET` it with the session, `DELETE` to remove it. `GET …/about` carries them with `photo_url`
+  and `photo_updated_at` (refresh a cached photo when it changes). Only the profile's own
+  accounts see the photo.
 - **Edit requests («اطلب تعديل بياناتك»):** `POST /v1/profiles/{id}/edit-requests` with
   `changes` (any of `name`, `birth_date`, `gender`, `study_year`, `phone`, `father_phone`,
   `mother_phone`) and an optional `note`. Only what differs is kept; one request waits at a
@@ -255,6 +270,9 @@ Messages from the Core to Church Admin (`coreEvents`): `docs/church-admin-events
   their targets. `source: "personal"` means a servant or the priest set it: show who
   (`set_by`) and since when (`effective_date`). The makhdoum cannot edit it.
 - The day response already follows the rule of that day; use the rule screen only to show it.
+- `upcoming` is the next rule a servant already set to start after today (from
+  `upcoming.effective_date`), or null: show «قانون جديد من …». The same block is in Church
+  Admin's `GET /v1/people/{ref}/rule` and in the answer of its `PUT`.
 
 ### Confession and communion
 
@@ -305,6 +323,8 @@ Messages from the Core to Church Admin (`coreEvents`): `docs/church-admin-events
   (`enabled: false`) or resets it (`time: null`). The server sends one push per hour for the
   items still unfinished, `kind: item_reminder`, with the item keys in `data.items`
   (`"prayer_prime,bible"`), so a finished item is never reminded.
+- The bell's counter: `unread_count` in every inbox page (all the profile's unread
+  notifications, not only the page's).
 
 ## Errors
 

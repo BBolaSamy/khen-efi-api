@@ -40,7 +40,7 @@ Every module has `<name>.module.ts`, `index.ts`, `events.ts`, `api/`, `applicati
 
 | Module | Depends on | Tables in the design | Also owns (added by stories) |
 | --- | --- | --- | --- |
-| `identity` | nothing | `account`, `account_identity`, `device`, `profile`, `account_profile`, `link_request` | `session`, `refresh_token` (the Core session, 7), `person_phone` (phones as HMAC, 7), `profile_contact` (numbers a person wrote, S-080), `edit_request` (a person's change, decided by the servant, S-083), `claim_code` (servant's code, 7), `profile_unlock` (PIN, 7), `tenant` (the church, 17) |
+| `identity` | nothing | `account`, `account_identity`, `device`, `profile`, `account_profile`, `link_request` | `session`, `refresh_token` (the Core session, 7), `person_phone` (phones as HMAC, 7), `profile_contact` (numbers a person wrote, S-080), `edit_request` (a person's change, decided by the servant, S-083), `profile_photo` (the photo the person sets, S-087), `claim_code` (servant's code, 7), `profile_unlock` (PIN, 7), `tenant` (the church, 17) |
 | `programs` | identity | `program`, `program_version`, `enrollment` | |
 | `notebook` | identity, programs, progress | `rule_version`, `day_log`, `mark_event`, `sacrament_event` | |
 | `progress` | programs | `progress`, `medal_def`, `medal_award` | |

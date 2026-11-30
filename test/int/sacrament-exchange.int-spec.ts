@@ -100,16 +100,21 @@ describe('S-060 sacrament dates both ways', () => {
     expect((await fromChurchAdmin('5512', dates).expect(200)).body).toEqual({
       person_ref: '5512',
       added: 2,
+      waiting: false,
     });
     expect((await fromChurchAdmin('5512', dates).expect(200)).body).toEqual({
       person_ref: '5512',
       added: 0,
+      waiting: false,
     });
     const rows = await asSystem(owner, CHURCH_ID, (tx) => tx.sacramentEvent.findMany());
     expect(rows.map((r) => r.source)).toEqual(['church_admin', 'church_admin']);
-    expect((await fromChurchAdmin('nobody', dates).expect(404)).body.error.code).toBe(
-      'person_not_synced',
-    );
+    // A person not synced yet: kept until he arrives (S-087, was 404 person_not_synced).
+    expect((await fromChurchAdmin('nobody', dates).expect(202)).body).toEqual({
+      person_ref: 'nobody',
+      added: 0,
+      waiting: true,
+    });
   });
 
   it("sends the owner's own dates to Church Admin, and never sends Church Admin's back", async () => {

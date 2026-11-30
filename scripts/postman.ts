@@ -51,6 +51,7 @@ const VARIABLES = [
   'book_id',
   'edit_request_id',
   'study_year',
+  'op_id',
 ];
 
 function url(endpoint: Endpoint, path: string) {
@@ -87,6 +88,7 @@ function headerList(headers: Record<string, string>) {
 function request(endpoint: Endpoint, examples: Recorded[]) {
   const headers = [{ key: 'Accept', value: 'application/json' }];
   if (endpoint.postmanBody) headers.push({ key: 'Content-Type', value: 'application/json' });
+  if (endpoint.postmanFile) headers.push({ key: 'Content-Type', value: endpoint.postmanFile });
   for (const [key, value] of Object.entries(endpoint.postmanHeaders ?? {})) {
     headers.push({ key, value });
   }
@@ -99,13 +101,18 @@ function request(endpoint: Endpoint, examples: Recorded[]) {
         method: e.request.method,
         header: headerList(e.request.headers),
         url: url(endpoint, e.request.path),
-        body: body(e.request.body),
+        body: typeof e.request.body === 'string' ? undefined : body(e.request.body),
       },
       status: STATUS_TEXT[e.response.status] ?? String(e.response.status),
       code: e.response.status,
-      _postman_previewlanguage: 'json',
+      _postman_previewlanguage: typeof e.response.body === 'string' ? 'text' : 'json',
       header: headerList(e.response.headers),
-      body: e.response.body === null ? '' : JSON.stringify(e.response.body, null, 2),
+      body:
+        e.response.body === null
+          ? ''
+          : typeof e.response.body === 'string'
+            ? e.response.body
+            : JSON.stringify(e.response.body, null, 2),
     }));
 
   return {
@@ -114,7 +121,7 @@ function request(endpoint: Endpoint, examples: Recorded[]) {
       method: endpoint.method,
       header: headers,
       url: url(endpoint, templatePath(endpoint.path)),
-      body: body(endpoint.postmanBody),
+      body: endpoint.postmanFile ? { mode: 'file', file: { src: '' } } : body(endpoint.postmanBody),
       description: endpoint.description,
       ...(!endpoint.auth
         ? { auth: { type: 'noauth' } }

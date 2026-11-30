@@ -183,7 +183,7 @@ export class NotificationsService implements OnModuleInit {
     profileId: string,
     limit: number,
     cursor: string | null,
-  ): Promise<{ items: InboxRecord[]; nextCursor: string | null }> {
+  ): Promise<{ items: InboxRecord[]; nextCursor: string | null; unreadCount: number }> {
     // A cursor is a next_cursor the inbox gave: an item id. Anything else is a bad parameter.
     if (cursor !== null && !UUID.test(cursor)) {
       throw new CoreError('validation_failed', 'Unknown cursor', {
@@ -193,7 +193,11 @@ export class NotificationsService implements OnModuleInit {
     const items = await this.inbox.page(profileId, limit + 1, cursor);
     const more = items.length > limit;
     const shown = items.slice(0, limit);
-    return { items: shown, nextCursor: more ? (shown[shown.length - 1]?.id ?? null) : null };
+    return {
+      items: shown,
+      nextCursor: more ? (shown[shown.length - 1]?.id ?? null) : null,
+      unreadCount: await this.inbox.unreadCount(profileId),
+    };
   }
 
   async markRead(profileId: string, itemId: string, now = new Date()): Promise<InboxRecord> {

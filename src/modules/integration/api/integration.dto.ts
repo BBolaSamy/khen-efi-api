@@ -353,4 +353,10 @@ export class SacramentsDto {
 export class SacramentsResultDto {
   @ApiProperty({ example: '5512' }) person_ref!: string;
   @ApiProperty({ example: 1, description: 'How many dates were new' }) added!: number;
+  @ApiProperty({
+    example: false,
+    description:
+      'true (with 202): the person is not in the Core yet; the dates are kept and recorded when he arrives',
+  })
+  waiting!: boolean;
 }

@@ -16,6 +16,8 @@ export interface CallOptions {
   headers?: Record<string, string>;
   /** Overrides the client's own token; null sends none. */
   bearer?: string | null;
+  /** A binary body (the profile photo) instead of JSON. */
+  raw?: { contentType: string; bytes: Uint8Array };
 }
 
 // Response bodies are untyped JSON in tests, as with supertest.
@@ -76,16 +78,24 @@ export class E2eClient {
     const path = fillPath(endpoint.path, options.params);
     const headers: Record<string, string> = { Accept: 'application/json', ...options.headers };
     if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+    if (options.raw) headers['Content-Type'] = options.raw.contentType;
     const token = options.bearer === undefined ? this.bearer : options.bearer;
     if (endpoint.auth && token) headers.Authorization = `Bearer ${token}`;
 
     const res = await fetch(`${base}${path}`, {
       method: endpoint.method,
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body: options.raw
+        ? Buffer.from(options.raw.bytes)
+        : options.body === undefined
+          ? undefined
+          : JSON.stringify(options.body),
     });
-    const text = await res.text();
-    const body = (text ? JSON.parse(text) : null) as T;
+    // An image (the photo) is recorded by its size, not its bytes.
+    const isJson = (res.headers.get('content-type') ?? '').includes('json');
+    const raw = isJson ? await res.text() : null;
+    const size = isJson ? 0 : (await res.arrayBuffer()).byteLength;
+    const body = (raw ? JSON.parse(raw) : isJson || size === 0 ? null : `<${size} bytes>`) as T;
 
     const kept: Record<string, string> = {};
     for (const name of ['content-type', 'etag', 'x-request-id', 'cache-control']) {
@@ -107,7 +117,9 @@ export class E2eClient {
                 : [k, v],
           ),
         ),
-        body: redact(options.body),
+        body: options.raw
+          ? `<${options.raw.contentType}, ${options.raw.bytes.length} bytes>`
+          : redact(options.body),
       },
       response: { status: res.status, headers: kept, body: redact(body) },
     });

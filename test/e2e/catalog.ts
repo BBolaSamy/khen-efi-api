@@ -19,6 +19,8 @@ export interface Endpoint {
   postmanScript?: string[];
   /** Extra headers Postman sends (the integration server key). */
   postmanHeaders?: Record<string, string>;
+  /** The body is a file of this type (the photo), chosen in Postman. */
+  postmanFile?: string;
   /** The Postman variable holding the bearer token, when not {{access_token}}. */
   bearerVariable?: string;
 }
@@ -1196,6 +1198,86 @@ export const ENDPOINTS = {
     description:
       'The years of the people you follow (study_years); study_year picks one. Your people ' +
       'carry person_ref. Logged in access_log.',
+  },
+  signOut: {
+    key: 'signOut',
+    folder: '2. Auth',
+    name: 'Sign out («تسجيل الخروج»)',
+    method: 'POST',
+    path: '/v1/auth/sign-out',
+    target: 'api',
+    auth: true,
+    description:
+      'Ends this session on the server: its refresh token stops working. With device_id, ' +
+      'this install stops receiving pushes too. Again: 204, nothing changes.',
+    postmanBody: { op_id: '{{$guid}}', device_id: '{{device_id}}' },
+  },
+  deleteAccount: {
+    key: 'deleteAccount',
+    folder: '2. Auth',
+    name: 'Delete the account («احذف حسابي»)',
+    method: 'DELETE',
+    path: '/v1/account',
+    target: 'api',
+    auth: true,
+    description:
+      'For good: the account, its sessions and devices, and the data of every profile no other ' +
+      'account opens. confirm must be DELETE. The app then deletes its Firebase user.',
+    postmanBody: { op_id: '{{$guid}}', confirm: 'DELETE' },
+  },
+  readFacts: {
+    key: 'readFacts',
+    folder: '3. Profiles',
+    name: 'What the person set: deacon, married, photo',
+    method: 'GET',
+    path: '/v1/profiles/:profile_id/facts',
+    target: 'api',
+    auth: true,
+    description: 'Also in GET …/about, with photo_url.',
+  },
+  setFacts: {
+    key: 'setFacts',
+    folder: '3. Profiles',
+    name: 'Set deacon, married and marriage date',
+    method: 'PUT',
+    path: '/v1/profiles/:profile_id/facts',
+    target: 'api',
+    auth: true,
+    description: 'Absent keeps a value, null clears it. A marriage date needs married true.',
+    postmanBody: { op_id: '{{$guid}}', deacon: true, married: false },
+  },
+  setPhoto: {
+    key: 'setPhoto',
+    folder: '3. Profiles',
+    name: 'Set the photo (the image itself as the body)',
+    method: 'PUT',
+    path: '/v1/profiles/:profile_id/photo?op_id=:op_id',
+    target: 'api',
+    auth: true,
+    description:
+      'Content-Type image/jpeg, image/png or image/webp, at most 300 KB: shrink it in the app ' +
+      'first. 422 for another type, bytes that are not that type, or a larger file.',
+    postmanFile: 'image/jpeg',
+  },
+  readPhoto: {
+    key: 'readPhoto',
+    folder: '3. Profiles',
+    name: 'The photo',
+    method: 'GET',
+    path: '/v1/profiles/:profile_id/photo',
+    target: 'api',
+    auth: true,
+    description: "The image, for the profile's own accounts only. 404 without one.",
+  },
+  deletePhoto: {
+    key: 'deletePhoto',
+    folder: '3. Profiles',
+    name: 'Remove the photo',
+    method: 'DELETE',
+    path: '/v1/profiles/:profile_id/photo',
+    target: 'api',
+    auth: true,
+    description: '204.',
   },
 } satisfies Record<string, Endpoint>;
 

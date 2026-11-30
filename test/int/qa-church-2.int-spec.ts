@@ -254,7 +254,7 @@ describe('QA C-2 servants, the leader and the priest follow their people', () =>
         { kind: 'confession', date: day(-20) },
       ],
     }).expect(200);
-    expect(sacraments.body).toEqual({ person_ref: '5512', added: 2 });
+    expect(sacraments.body).toEqual({ person_ref: '5512', added: 2, waiting: false });
     await deliverAll();
 
     // The class list: the boys only (Mina, and Bola who has not activated the app).

@@ -34,6 +34,11 @@ export class InboxPageDto {
   @ApiProperty({ type: [InboxItemDto] }) items!: InboxItemDto[];
   @ApiProperty({ type: String, nullable: true, description: 'Pass as ?cursor= for older items' })
   next_cursor!: string | null;
+  @ApiProperty({
+    example: 3,
+    description: "How many of all the profile's notifications are unread: the bell's counter",
+  })
+  unread_count!: number;
 }
 
 export class MarkReadDto {

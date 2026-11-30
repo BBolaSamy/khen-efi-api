@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { CoreError } from '../../../platform/errors/core-error';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { ProfileUnlinked } from '../events';
+import { ProfileFactsRepository } from '../infra/profile-facts.repository';
 import { ProfileRepository } from '../infra/profile.repository';
 import { ProfilesService } from './profiles.service';
 
@@ -17,6 +18,7 @@ export class DataDeletionService {
     private readonly profiles: ProfilesService,
     private readonly repo: ProfileRepository,
     private readonly outbox: Outbox,
+    private readonly facts: ProfileFactsRepository,
   ) {}
 
   async deleteData(profileId: string, confirm: string): Promise<Record<string, number>> {
@@ -27,7 +29,10 @@ export class DataDeletionService {
       });
     }
     const removed = await this.profiles.eraseModulesData(profileId);
-    const cleared = await this.repo.unlinkAndClear(profileId);
+    const cleared = {
+      ...(await this.repo.unlinkAndClear(profileId)),
+      ...(await this.facts.clear(profileId)),
+    };
     // Nobody opens the profile any more: Church Admin no longer shows it activated.
     await this.outbox.publish(ProfileUnlinked, { profile_id: profileId, reason: 'data_deleted' });
     return { ...removed, ...cleared };

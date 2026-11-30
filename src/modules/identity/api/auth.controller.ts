@@ -1,10 +1,11 @@
-import { Body, Controller, HttpCode, Ip, Post } from '@nestjs/common';
-import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, HttpCode, Ip, Post, Req } from '@nestjs/common';
+import { ApiBearerAuth, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import type { AuthRequest } from '../../../platform/auth/auth-request';
 import { Public } from '../../../platform/auth/decorators';
 import { NoTransaction } from '../../../platform/database/transaction.interceptor';
 import { ExchangeService } from '../application/exchange.service';
 import { SessionService, SessionTokens } from '../application/session.service';
-import { ExchangeRequestDto, RefreshRequestDto, SessionTokensDto } from './auth.dto';
+import { ExchangeRequestDto, RefreshRequestDto, SessionTokensDto, SignOutDto } from './auth.dto';
 
 export function toTokensDto(tokens: SessionTokens): SessionTokensDto {
   return {
@@ -46,5 +47,15 @@ export class AuthController {
   async refresh(@Body() body: RefreshRequestDto, @Ip() ip: string): Promise<SessionTokensDto> {
     this.exchanges.limitRefresh(ip);
     return toTokensDto(await this.sessions.refresh(body.refresh_token));
+  }
+
+  /** «تسجيل الخروج»: this session ends on the server; with device_id, its pushes stop too. */
+  @ApiBearerAuth()
+  @NoTransaction()
+  @Post('sign-out')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  async signOut(@Req() req: AuthRequest, @Body() body: SignOutDto): Promise<void> {
+    await this.sessions.signOut(req.auth!.accountId, req.auth!.sessionId, body.device_id);
   }
 }

@@ -1,6 +1,7 @@
 import type { ItemRule } from './day';
 import {
   defaultWeekdays,
+  nextRuleVersion,
   itemsForDay,
   RuleVersionData,
   ruleProblems,
@@ -91,5 +92,26 @@ describe('validating a rule', () => {
       'weekday 1: fasting appears twice',
     ]);
     expect(ruleProblems(weekdays.slice(0, 6), program)).toEqual(['a rule has 7 weekdays']);
+  });
+});
+
+describe('the rule that starts later (S-087)', () => {
+  const v = (id: string, effectiveDate: string, at: string) => ({
+    id,
+    effectiveDate,
+    weekdays: [] as never,
+    createdAt: new Date(at),
+  });
+
+  it('is the earliest version after today, the latest written on that date', () => {
+    const versions = [
+      v('past', '2026-11-20', '2026-11-20T08:00:00Z'),
+      v('today', '2026-11-30', '2026-11-30T08:00:00Z'),
+      v('later', '2026-12-10', '2026-11-30T09:00:00Z'),
+      v('next-first', '2026-12-01', '2026-11-30T09:00:00Z'),
+      v('next-second', '2026-12-01', '2026-11-30T10:00:00Z'),
+    ];
+    expect(nextRuleVersion('2026-11-30', versions)?.id).toBe('next-second');
+    expect(nextRuleVersion('2026-12-10', versions)).toBeNull();
   });
 });

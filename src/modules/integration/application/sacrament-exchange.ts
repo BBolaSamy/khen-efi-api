@@ -1,9 +1,12 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { CORE_REF_PREFIX, IdentityService } from '../../identity';
 import { SacramentRecorded, NotebookService } from '../../notebook';
-import { CoreError } from '../../../platform/errors/core-error';
 import { Outbox } from '../../../platform/outbox/outbox';
+import { PendingRepository } from '../infra/pending.repository';
+import { TENANT_NAME } from '../domain/church';
 import { CoreEventsService } from './core-events.service';
+
+type SacramentDate = { kind: 'confession' | 'communion'; date: string };
 
 /**
  * Confession and communion dates both ways (design section 12, S-060). Dates from Church
@@ -17,6 +20,7 @@ export class SacramentExchange implements OnModuleInit {
     private readonly notebook: NotebookService,
     private readonly events: CoreEventsService,
     private readonly outbox: Outbox,
+    private readonly pending: PendingRepository,
   ) {}
 
   onModuleInit(): void {
@@ -38,14 +42,50 @@ export class SacramentExchange implements OnModuleInit {
     );
   }
 
-  /** PUT .../people/{ref}/sacraments: returns how many dates were new. */
+  /**
+   * PUT .../people/{ref}/sacraments: how many dates were new. For a person the Core does not
+   * hold yet, the dates are kept (merged with any already waiting) and recorded when the
+   * person arrives (S-087): `waiting` is true and nothing is added now.
+   */
   async fromChurchAdmin(
     tenantId: string,
     personRef: string,
-    dates: { kind: 'confession' | 'communion'; date: string }[],
-  ): Promise<number> {
+    dates: SacramentDate[],
+    now = new Date(),
+  ): Promise<{ added: number; waiting: boolean }> {
     const profileId = await this.identity.profileIdOf(tenantId, personRef);
-    if (!profileId) throw new CoreError('person_not_synced');
-    return this.notebook.recordSacramentsFromChurchAdmin(tenantId, profileId, dates);
+    if (profileId) {
+      return {
+        added: await this.notebook.recordSacramentsFromChurchAdmin(tenantId, profileId, dates),
+        waiting: false,
+      };
+    }
+    // The first thing Church Admin sends may be these dates: the church must exist to keep them.
+    await this.identity.ensureTenant(tenantId, TENANT_NAME);
+    const held = await this.pending.find(tenantId, 'sacraments', personRef);
+    const before = (held?.body as { sacraments?: SacramentDate[] } | null)?.sacraments ?? [];
+    const merged = [...before];
+    for (const d of dates) {
+      if (!merged.some((m) => m.kind === d.kind && m.date === d.date)) merged.push(d);
+    }
+    await this.pending.keep({
+      tenantId,
+      kind: 'sacraments',
+      ref: personRef,
+      waitsKind: 'person',
+      waitsRef: personRef,
+      body: { sacraments: merged },
+      updatedAt: now,
+    });
+    return { added: 0, waiting: true };
+  }
+
+  /** The dates kept for a person who has just arrived. */
+  async applyWaiting(tenantId: string, personRef: string, profileId: string): Promise<void> {
+    const held = await this.pending.find(tenantId, 'sacraments', personRef);
+    if (!held) return;
+    const dates = (held.body as { sacraments?: SacramentDate[] } | null)?.sacraments ?? [];
+    await this.notebook.recordSacramentsFromChurchAdmin(tenantId, profileId, dates);
+    await this.pending.drop(tenantId, 'sacraments', personRef);
   }
 }

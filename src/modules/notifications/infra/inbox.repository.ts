@@ -60,6 +60,11 @@ export class InboxRepository {
     await this.db.client.inboxItem.update({ where: { id }, data: { body, data } });
   }
 
+  /** How many of the profile's notifications are not read yet (the bell's counter). */
+  async unreadCount(profileId: string): Promise<number> {
+    return this.db.client.inboxItem.count({ where: { profileId, readAt: null } });
+  }
+
   /** Newest first, `limit` items older than the cursor (an item id, time-ordered). */
   async page(profileId: string, limit: number, before: string | null): Promise<InboxRecord[]> {
     const rows = await this.db.client.inboxItem.findMany({

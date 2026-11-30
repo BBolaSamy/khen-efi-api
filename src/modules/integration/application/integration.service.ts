@@ -1,3 +1,4 @@
+import { SacramentExchange } from './sacrament-exchange';
 import { Injectable } from '@nestjs/common';
 import { PersonRecord, IdentityService, stageForStudyYear } from '../../identity';
 import { ProgramsService } from '../../programs';
@@ -8,7 +9,7 @@ import { PendingRepository } from '../infra/pending.repository';
 import { SyncStateRepository } from '../infra/sync-state.repository';
 
 /** The church a tenant row stands for, until Church Admin sends its real name. */
-const TENANT_NAME = 'الكنيسة';
+import { TENANT_NAME } from '../domain/church';
 
 export interface PersonSyncResult {
   /** False when the record was not newer than the last one accepted: nothing changed. */
@@ -73,6 +74,7 @@ export class IntegrationService {
     private readonly supervision: SupervisionService,
     private readonly syncState: SyncStateRepository,
     private readonly pending: PendingRepository,
+    private readonly sacraments: SacramentExchange,
   ) {}
 
   async syncPerson(
@@ -266,6 +268,8 @@ export class IntegrationService {
         const admin = (row.body as { admin?: boolean } | null)?.admin ?? false;
         await this.provisionServant(tenantId, row.ref, profileId, admin);
         await this.pending.drop(tenantId, 'user', row.ref);
+      } else if (row.kind === 'sacraments') {
+        await this.sacraments.applyWaiting(tenantId, personRef, profileId);
       } else {
         await this.applyAssignment(tenantId, row.body as unknown as AssignmentBody, row.updatedAt);
       }

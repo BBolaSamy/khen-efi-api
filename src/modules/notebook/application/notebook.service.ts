@@ -36,6 +36,7 @@ import {
 import {
   defaultWeekdays,
   itemsForDay,
+  nextRuleVersion,
   ruleProblems,
   ruleVersionFor,
   weekdayOf,
@@ -75,6 +76,8 @@ export interface RuleView {
   /** Null for the program's default rule. */
   effectiveDate: Day | null;
   weekdays: { weekday: number; items: ItemRule[] }[];
+  /** A rule already set to start after today, the next one (S-087); null when none. */
+  upcoming: (Omit<RuleView, 'upcoming' | 'effectiveDate'> & { effectiveDate: Day }) | null;
 }
 
 export interface MarkInput {
@@ -403,20 +406,28 @@ export class NotebookService {
     const today = cairoToday(now);
     const enrollment = await this.programs.currentEnrollment(profileId);
     const programItems = enrollment.version.definition.items;
-    const version = ruleVersionFor(today, await this.rules.list(profileId));
-    const weekdays = version?.weekdays ?? defaultWeekdays(programItems);
+    const versions = await this.rules.list(profileId);
+    const version = ruleVersionFor(today, versions);
+    const next = nextRuleVersion(today, versions);
+    const shape = (v: typeof version) => {
+      const weekdays = v?.weekdays ?? defaultWeekdays(programItems);
+      return {
+        // A version without a setter is the stage's own rule again (S-074).
+        source: v?.setByAccountId ? ('personal' as const) : ('program' as const),
+        setBy: v?.setByAccountId
+          ? { kind: 'account' as const, accountId: v.setByAccountId }
+          : { kind: 'program' as const, accountId: null },
+        weekdays: weekdays.map((_, weekday) => ({
+          weekday,
+          // Any date with this weekday gives that weekday's items.
+          items: itemsForDay(this.dayWithWeekday(weekday), programItems, weekdays),
+        })),
+      };
+    };
     return {
-      // A version without a setter is the stage's own rule again (S-074).
-      source: version?.setByAccountId ? 'personal' : 'program',
-      setBy: version?.setByAccountId
-        ? { kind: 'account', accountId: version.setByAccountId }
-        : { kind: 'program', accountId: null },
+      ...shape(version),
       effectiveDate: version?.effectiveDate ?? null,
-      weekdays: weekdays.map((_, weekday) => ({
-        weekday,
-        // Any date with this weekday gives that weekday's items.
-        items: itemsForDay(this.dayWithWeekday(weekday), programItems, weekdays),
-      })),
+      upcoming: next ? { ...shape(next), effectiveDate: next.effectiveDate } : null,
     };
   }
 

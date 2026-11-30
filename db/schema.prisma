@@ -49,6 +49,7 @@ model Tenant {
   supervisions      Supervision[]
   linkRequests      LinkRequest[]
   profileContacts   ProfileContact[]
+  profilePhotos     ProfilePhoto[]
   libraryBooks      LibraryBook[]
   editRequests      EditRequest[]
   libraryReadings   LibraryReading[]
@@ -156,6 +157,10 @@ model Profile {
   /// From Church Admin: the study year and the family, for the stage and for siblings.
   studyYear      Int?      @map("study_year")
   familyRef      String?   @map("family_ref")
+  /// Set by the person from the app (S-087, design section 7).
+  deacon         Boolean?
+  married        Boolean?
+  marriageDate   DateTime? @map("marriage_date") @db.Date
 
   tenant            Tenant             @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   accounts          AccountProfile[]
@@ -169,6 +174,7 @@ model Profile {
   inboxItems        InboxItem[]
   notificationPrefs NotificationPref[]
   contact           ProfileContact?
+  photo             ProfilePhoto?
   libraryReadings   LibraryReading[]
   editRequests      EditRequest[]
   profileUnlocks    ProfileUnlock[]
@@ -988,4 +994,18 @@ model EditRequest {
   @@unique([accountId, opId], map: "edit_request_account_id_op_id_key")
   @@index([profileId, state])
   @@map("edit_request")
+}
+
+model ProfilePhoto {
+  tenantId    String   @map("tenant_id") @db.Uuid
+  profileId   String   @id @map("profile_id") @db.Uuid
+  contentType String   @map("content_type")
+  bytes       Bytes
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  profile Profile @relation(fields: [profileId, tenantId], references: [id, tenantId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([profileId, tenantId], map: "profile_photo_profile_id_tenant_id_key")
+  @@map("profile_photo")
 }
