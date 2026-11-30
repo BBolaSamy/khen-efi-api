@@ -60,13 +60,13 @@ export function cairoDayStart(day: Day): Date {
 }
 
 /**
- * Nayrouz, the Coptic new year, in a Gregorian year: 11 September, or 12 September in the
- * year before a Gregorian leap year. School years move up then (Church Admin rolls them).
+ * Nayrouz, 1 Tout, the Coptic new year, in a Gregorian year (1900-2099): 11 September, or 12
+ * September after a Coptic leap year (year % 4 === 3, a Nasie of 6 days), as E3traf's Coptic
+ * calendar gives it (S-089). The Coptic year that ends that day is `year - 284`. School years
+ * move up then (Church Admin rolls them).
  */
 export function nayrouzOn(year: number): Day {
-  const next = year + 1;
-  const nextIsLeap = (next % 4 === 0 && next % 100 !== 0) || next % 400 === 0;
-  return `${year}-09-${nextIsLeap ? '12' : '11'}`;
+  return `${year}-09-${(year - 284) % 4 === 3 ? '12' : '11'}`;
 }
 
 /** The next Nayrouz after `today` (today's own counts as already past). */

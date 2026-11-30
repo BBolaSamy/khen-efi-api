@@ -41,7 +41,10 @@ describe('S-013 program of a stage', () => {
       // Version 4 (26 November 2026): a push reminder time per item (design section 13).
       expect(program.versions.map((v) => v.version).sort()).toEqual([1, 2, 3, 4, 5]);
       program.versions.forEach((v) => parseDefinition(structuredClone(v.definition)));
-      const v4 = parseDefinition(program.versions.find((v) => v.version === 4)?.definition);
+      // A copy: parsing fills defaults in, and the stored definitions are compared below.
+      const v4 = parseDefinition(
+        structuredClone(program.versions.find((v) => v.version === 4)?.definition),
+      );
       expect(v4.items.find((i) => i.key === 'prayer_prime')?.reminder_time).toBe('06:00');
       expect(v4.items.find((i) => i.key === 'metanoia')?.reminder_time).toBeNull();
       expect(v4.notifications?.item_reminder).toBeTruthy();

@@ -23,6 +23,17 @@ export class ProgramItemDto {
       "The stage's default push reminder time, Cairo on the hour (version 4); absent or null: none. The profile's own time is in GET .../item-reminders",
   })
   reminder_time?: string | null;
+
+  @ApiProperty({
+    required: false,
+    enum: ['metanoias', 'fasts'],
+    example: 'fasts',
+    description:
+      "The church's calendar decides its days: metanoias, never on a Saturday or Sunday; fasts, " +
+      'only on a day the church fasts (never a Saturday or Sunday but Holy Saturday). The day ' +
+      'response already leaves it out on other days. Absent: every day of the rule',
+  })
+  calendar?: 'metanoias' | 'fasts';
 }
 
 export class ProgramLevelsDto {

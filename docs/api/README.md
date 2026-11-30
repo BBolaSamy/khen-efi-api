@@ -263,6 +263,10 @@ Messages from the Core to Church Admin (`coreEvents`): `docs/church-admin-events
   `false`; fast days are the app's own calendar. Open one with `GET .../days/{day}`.
 - `progress.complete_days` counts toward the current `part` of the `level`, out of `days_needed`.
   Levels move at midnight; `level.up` reaches the app as a notification (milestone 3).
+- The church's calendar is the server's, as E3traf's: on a Saturday or Sunday the day has no
+  `metanoia`, and `fasting` is there only on a day the church fasts (never a Saturday or Sunday
+  but Holy Saturday). Draw the day's items as they come; the program marks those items with
+  `calendar`.
 
 ### The rule
 
@@ -313,8 +317,10 @@ Messages from the Core to Church Admin (`coreEvents`): `docs/church-admin-events
   (`HH:00`). Server reminders: `tree_reminder` (default 20:00, only when the tree is on its
   last day, `thirst.state: last_day`), and on Sunday
   `communion_reminder` and `confession_reminder` (default 12:00), `fast_reminder` (default
-  07:00: «تذكيرات الصوم» on a Wednesday or Friday fast, the eve of each big fast with
-  `data.fast`, and Lent's stations with `data.station`). `item_reminder` turns every item
+  07:00: «تذكيرات الصوم» on a Wednesday or Friday fast, the eve of each season fast with
+  `data.fast` (E3traf's keys: `Epiphany`, `Jonah`, `Lent`, `Apostles`, `SaintMaryFast`,
+  `Christmas`), and Palm Sunday, Covenant Thursday and Easter with `data.station`
+  (`palmSunday`, `covenantThursday`, `easter`)). `item_reminder` turns every item
   reminder on or off at once. Other kinds: `library` (a new book), `edit_request` (the
   servant's decision).
 - **Every reminder is a push; schedule nothing on the phone** (design section 13). Each item of

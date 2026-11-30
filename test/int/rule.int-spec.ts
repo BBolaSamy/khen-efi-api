@@ -1,3 +1,4 @@
+import { keptFastOn, metanoiasApply } from '../../src/platform/time/coptic';
 import { INestApplication } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
@@ -162,7 +163,11 @@ describe('S-017 rule versions', () => {
     const c = await child();
     await setRule(c, ruleWithSpecialToday(), addDays(today, 1));
     const past = await readDay(c, addDays(today, -1)).expect(200);
-    expect(past.body.items).toHaveLength(11); // the program's rule: the personal one starts tomorrow
+    // The program's rule (the personal one starts tomorrow), as the church's calendar keeps it
+    // that day: no metanoias on a Saturday or Sunday, the fast only on a fast day (S-089).
+    const yesterday = addDays(today, -1);
+    const kept = 9 + (metanoiasApply(yesterday) ? 1 : 0) + (keptFastOn(yesterday) ? 1 : 0);
+    expect(past.body.items).toHaveLength(kept);
   });
 
   it('accepts only items of the program, and only a start of today or later', async () => {
