@@ -473,11 +473,13 @@ describe('QA C-5 the jobs: nightly close, servant digest, reminders', () => {
     expect(await fasts(mina.profileId)).toEqual([]);
     await app.get(FastReminders).remind(at(eve, 7));
     await app.get(FastReminders).remind(at(eve, 7));
-    expect(await fasts(mina.profileId)).toEqual([{ day: eve, fast: 'nativity' }]);
-    expect(await fasts(yohanna.profileId, DEV_TENANT_ID)).toEqual([{ day: eve, fast: 'nativity' }]);
+    expect(await fasts(mina.profileId)).toEqual([{ day: eve, fast: 'Christmas' }]);
+    expect(await fasts(yohanna.profileId, DEV_TENANT_ID)).toEqual([
+      { day: eve, fast: 'Christmas' },
+    ]);
     expect(await fasts(marina.profileId)).toEqual([]);
     await app.get(FastReminders).remind(at(eve, 8));
-    expect(await fasts(marina.profileId)).toEqual([{ day: eve, fast: 'nativity' }]);
+    expect(await fasts(marina.profileId)).toEqual([{ day: eve, fast: 'Christmas' }]);
     // Inside the fast, a Wednesday is not reminded (assumption 182).
     expect(await app.get(FastReminders).remind(at('2026-12-02', 7))).toBe(0);
 
@@ -488,7 +490,7 @@ describe('QA C-5 the jobs: nightly close, servant digest, reminders', () => {
       .send({ op_id: randomUUID(), items: [{ kind: 'fast_reminder', enabled: false }] })
       .expect(200);
     await app.get(FastReminders).remind(at('2026-10-14', 7));
-    expect(await fasts(mina.profileId)).toEqual([{ day: eve, fast: 'nativity' }]);
+    expect(await fasts(mina.profileId)).toEqual([{ day: eve, fast: 'Christmas' }]);
     expect(
       (await fasts(yohanna.profileId, DEV_TENANT_ID)).map((d) => (d as { day: string }).day),
     ).toEqual([eve, '2026-10-14']);

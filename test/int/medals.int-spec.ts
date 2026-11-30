@@ -110,7 +110,7 @@ describe('S-022 medals', () => {
     await http(app)
       .post(`/v1/profiles/${c.profileId}/days/${today}/marks`)
       .set('Authorization', c.bearer)
-      .send({ op_id: randomUUID(), item: 'metanoia', value: 3 })
+      .send({ op_id: randomUUID(), item: 'jesus_prayer', value: 3 })
       .expect(200);
     await deliver();
     expect(await awardedKeys(c.profileId)).toEqual(['streak_7']);

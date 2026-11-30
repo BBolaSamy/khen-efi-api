@@ -81,8 +81,8 @@ describe('S-084 fasting reminders', () => {
       'مينا، النهارده أحد الشعانين، ربنا يبارك صومك',
     ]);
     expect(items.map((i) => i.data)).toEqual([
-      { day: '2026-11-24', fast: 'nativity' },
-      { day: '2026-04-05', station: 'palm_sunday' },
+      { day: '2026-11-24', fast: 'Christmas' },
+      { day: '2026-04-05', station: 'palmSunday' },
     ]);
   });
 

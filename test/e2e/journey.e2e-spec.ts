@@ -284,11 +284,11 @@ describe('M1 end to end', () => {
 
     it('applies a retried op_id once and returns the first answer', async () => {
       const opId = randomUUID();
-      const first = await mark('Marked', { op_id: opId, item: 'metanoia', value: 5 });
+      const first = await mark('Marked', { op_id: opId, item: 'prayer_terce', value: 1 });
       const retry = await mark('Same op_id again (offline retry): first answer, no change', {
         op_id: opId,
-        item: 'metanoia',
-        value: 5,
+        item: 'prayer_terce',
+        value: 1,
       });
       expect(retry.status).toBe(200);
       expect(retry.body).toEqual(first.body);

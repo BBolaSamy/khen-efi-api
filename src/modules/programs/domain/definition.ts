@@ -13,7 +13,19 @@ export interface ProgramItem {
    * null or absent: no reminder unless the profile sets a time. Design section 13.
    */
   reminder_time?: string | null;
+  /**
+   * The church's calendar decides some days (S-089, as E3traf): `metanoias` is not asked on a
+   * Saturday or a Sunday; `fasts` only on a day the church fasts and keeps (no Saturday or
+   * Sunday but Holy Saturday). Absent: every day of the rule. Versions before S-089 take it
+   * from the key (`metanoia`, `fasting`).
+   */
+  calendar?: ItemCalendar;
 }
+
+export type ItemCalendar = 'metanoias' | 'fasts';
+
+/** The calendar of the items written before the field existed. */
+const CALENDAR_BY_KEY: Record<string, ItemCalendar> = { metanoia: 'metanoias', fasting: 'fasts' };
 
 export interface ProgramDefinition {
   items: ProgramItem[];
@@ -116,6 +128,12 @@ export function parseDefinition(raw: unknown): ProgramDefinition {
     const time = item.reminder_time;
     if (time !== undefined && time !== null && (typeof time !== 'string' || !HOUR.test(time))) {
       fail(`reminder_time of ${item.key} must be HH:00`);
+    }
+    if (item.calendar === undefined && CALENDAR_BY_KEY[item.key]) {
+      item.calendar = CALENDAR_BY_KEY[item.key];
+    }
+    if (item.calendar !== undefined && item.calendar !== 'metanoias' && item.calendar !== 'fasts') {
+      fail(`calendar of ${item.key} must be metanoias or fasts`);
     }
   }
   if (!d.items.some((i) => i.core)) fail('at least one item must be core');

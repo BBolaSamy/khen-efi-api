@@ -6,6 +6,8 @@ export interface ItemRule {
   type: 'check' | 'count';
   target: number;
   core: boolean;
+  /** Days the church's calendar decides (S-089): see churchDayItems. */
+  calendar?: 'metanoias' | 'fasts';
 }
 
 export type Marks = Record<string, number>;

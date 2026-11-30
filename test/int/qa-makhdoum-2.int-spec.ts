@@ -1,3 +1,4 @@
+import { keptFastOn, metanoiasApply } from '../../src/platform/time/coptic';
 import { INestApplication } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
@@ -31,6 +32,11 @@ const PROGRAM_KEYS = [
   'metanoia',
   'fasting',
 ];
+/** The program's items the church's calendar keeps on a day (S-089): see churchDayItems. */
+const keysOn = (day: string) =>
+  PROGRAM_KEYS.filter((k) =>
+    k === 'metanoia' ? metanoiasApply(day) : k === 'fasting' ? keptFastOn(day) !== null : true,
+  );
 
 /**
  * QA, the makhdoum app: the notebook day by day. Reading a day, marking every kind of item,
@@ -150,7 +156,7 @@ describe('QA makhdoum app: the notebook day by day', () => {
     const p = await mariam();
     const fresh = await readDay(p, today).expect(200);
     expect(fresh.body).toMatchObject({ day: today, editable: true, complete: false });
-    expect(fresh.body.items.map((i: { key: string }) => i.key)).toEqual(PROGRAM_KEYS);
+    expect(fresh.body.items.map((i: { key: string }) => i.key)).toEqual(keysOn(today));
     expect(fresh.body.items.every((i: { value: number }) => i.value === 0)).toBe(true);
     expect(
       fresh.body.items.filter((i: { core: boolean }) => i.core).map((i: { key: string }) => i.key),
@@ -175,11 +181,12 @@ describe('QA makhdoum app: the notebook day by day', () => {
     // Counts above the target are kept at the target.
     const prayer = await mark(p, today, 'jesus_prayer', 120).expect(200);
     expect(value(prayer.body, 'jesus_prayer')).toBe(50);
-    await mark(p, today, 'metanoia', 5).expect(200);
-    await mark(p, today, 'fasting', 1).expect(200);
+    // Metanoias and the fast only on the days the church's calendar asks them (S-089).
+    await mark(p, today, 'metanoia', 5).expect(metanoiasApply(today) ? 200 : 422);
+    await mark(p, today, 'fasting', 1).expect(keptFastOn(today) ? 200 : 422);
     // Not a whole number, negative, not an item, a check above 1.
-    await mark(p, today, 'metanoia', 1.5).expect(422);
-    await mark(p, today, 'metanoia', -1).expect(422);
+    await mark(p, today, 'jesus_prayer', 1.5).expect(422);
+    await mark(p, today, 'jesus_prayer', -1).expect(422);
     const psalm = await mark(p, today, 'psalm_50', 1).expect(422);
     expect(psalm.body.error.details.fields[0].field).toBe('item');
     const check = await mark(p, today, 'prayer_terce', 3).expect(200);
@@ -235,9 +242,9 @@ describe('QA makhdoum app: the notebook day by day', () => {
     expect(replay.body).toEqual(a.body);
     expect(value((await readDay(p, today).expect(200)).body, 'bible')).toBe(2);
     // The same op_id with another body still answers the first result.
-    const odd = await mark(p, today, 'metanoia', 9, first).expect(200);
+    const odd = await mark(p, today, 'jesus_prayer', 9, first).expect(200);
     expect(odd.body).toEqual(a.body);
-    expect(value((await readDay(p, today).expect(200)).body, 'metanoia')).toBe(0);
+    expect(value((await readDay(p, today).expect(200)).body, 'jesus_prayer')).toBe(0);
   });
 
   it('the offline queue while the tree is thirsty: the replay of a mark answers 200 with the first result', async () => {
@@ -331,8 +338,8 @@ describe('QA makhdoum app: the notebook day by day', () => {
     const dayAfter = addDays(today, 2);
     const wTomorrow = weekdayOf(tomorrow);
     const wDayAfter = weekdayOf(dayAfter);
-    // Tomorrow's weekday: only the Bible, three chapters. The day after: metanoia and the
-    // Jesus Prayer, no core item at all. Every other weekday: the three core items.
+    // Tomorrow's weekday: only the Bible, three chapters. The day after: terce and the Jesus
+    // Prayer, no core item at all. Every other weekday: the three core items.
     const weekdays = Array.from({ length: 7 }, (_, weekday) => ({
       weekday,
       items:
@@ -340,7 +347,7 @@ describe('QA makhdoum app: the notebook day by day', () => {
           ? [{ key: 'bible', target: 3 }]
           : weekday === wDayAfter
             ? [
-                { key: 'metanoia', target: 5 },
+                { key: 'prayer_terce', target: 1 },
                 { key: 'jesus_prayer', target: 20 },
               ]
             : Object.entries(CORE).map(([key, target]) => ({ key, target })),
@@ -353,9 +360,9 @@ describe('QA makhdoum app: the notebook day by day', () => {
     // (What PUT answers for a rule starting later is checked in its own test below.)
     expect(set.body.weekdays).toHaveLength(7);
 
-    // Today is unchanged: the program's eleven items.
+    // Today is unchanged: the program's items, as the church's calendar keeps them today.
     const now = await readDay(p, today).expect(200);
-    expect(now.body.items).toHaveLength(11);
+    expect(now.body.items).toHaveLength(keysOn(today).length);
     // She cannot set her own rule.
     await http(app)
       .put(`/v1/people/${p.personRef}/rule`)
@@ -420,12 +427,12 @@ describe('QA makhdoum app: the notebook day by day', () => {
           noon(dayAfter),
         ),
       );
-    expect((await mark2('metanoia', 5)).complete).toBe(false);
+    expect((await mark2('prayer_terce', 1)).complete).toBe(false);
     expect((await mark2('jesus_prayer', 20)).complete).toBe(true);
 
     // Today, written before the rule existed, still shows the program's rule.
     const back = await inSystem(() => notebook.readDay(p.profileId, today, noon(dayAfter)));
-    expect(back.items).toHaveLength(11);
+    expect(back.items).toHaveLength(keysOn(today).length);
   });
 
   it('a rule set from tomorrow: the servant can save it', async () => {
@@ -447,7 +454,7 @@ describe('QA makhdoum app: the notebook day by day', () => {
   it('the complete day is the three core items only: all eight others without them is not complete', async () => {
     const p = await mariam();
     let body: { complete: boolean } | undefined;
-    for (const key of PROGRAM_KEYS.filter((k) => !(k in CORE))) {
+    for (const key of keysOn(today).filter((k) => !(k in CORE))) {
       const target = key === 'jesus_prayer' ? 50 : key === 'metanoia' ? 12 : 1;
       body = (await mark(p, today, key, target).expect(200)).body;
     }

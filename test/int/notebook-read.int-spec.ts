@@ -1,3 +1,4 @@
+import { keptFastOn, metanoiasApply } from '../../src/platform/time/coptic';
 import { INestApplication } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
@@ -103,7 +104,10 @@ describe('S-014 read a day', () => {
     const values = Object.fromEntries(
       res.body.items.map((i: { key: string; value: number }) => [i.key, i.value]),
     );
-    expect(values).toMatchObject({ prayer_prime: 1, bible: 2, metanoia: 5, fasting: 0 });
+    // Metanoias and the fast show on the days the church's calendar asks them (S-089).
+    expect(values).toMatchObject({ prayer_prime: 1, bible: 2 });
+    expect(values.metanoia).toBe(metanoiasApply(past) ? 5 : undefined);
+    expect(values.fasting).toBe(keptFastOn(past) ? 0 : undefined);
   });
 
   it('draws a past day with the version that was in force that day', async () => {

@@ -42,6 +42,7 @@ import {
   weekdayOf,
   Weekdays,
 } from '../domain/rule';
+import { churchDayItems } from '../domain/church-day';
 import { DayMarked, DaysForgotten } from '../events';
 import { DayLogRepository } from '../infra/day-log.repository';
 import { MarkEventRepository } from '../infra/mark-event.repository';
@@ -487,9 +488,10 @@ export class NotebookService {
     programItems: ItemRule[],
     ruleId: string | null,
   ): Promise<ItemRule[]> {
-    if (!ruleId) return programItems;
+    // The rule's items, then what the church's calendar keeps that day (S-089).
+    if (!ruleId) return churchDayItems(day, programItems);
     const rule = await this.rules.byId(ruleId);
-    return itemsForDay(day, programItems, rule?.weekdays ?? null);
+    return churchDayItems(day, itemsForDay(day, programItems, rule?.weekdays ?? null));
   }
 
   /** A fixed date that falls on the given weekday (2026-11-22 is a Sunday). */

@@ -399,28 +399,34 @@ describe('QA makhdoum app: notifications', () => {
     };
     // Easter 2027 is 2 May: Great Lent from 8 March, Jonah's fast 22-24 February.
     expect(await fastOn('2027-02-21')).toEqual([
-      { day: '2027-02-21', fast: 'jonah', body: 'مينا، بكرة يبدأ صوم يونان، ربنا يبارك صومك' },
+      { day: '2027-02-21', fast: 'Jonah', body: 'مينا، بكرة يبدأ صوم يونان، ربنا يبارك صومك' },
     ]);
     expect(await fastOn('2027-02-24')).toEqual([]); // inside Jonah's fast
-    expect(await fastOn('2027-03-07')).toEqual([expect.objectContaining({ fast: 'great_lent' })]);
-    expect(await fastOn('2027-03-14')).toEqual([expect.objectContaining({ station: 'kanuz' })]);
+    expect(await fastOn('2027-03-07')).toEqual([expect.objectContaining({ fast: 'Lent' })]);
+    // A Sunday of Lent is not a station: E3traf names Palm Sunday, Covenant Thursday, Easter.
+    expect(await fastOn('2027-03-14')).toEqual([]);
     expect(await fastOn('2027-04-25')).toEqual([
-      expect.objectContaining({ station: 'palm_sunday' }),
+      expect.objectContaining({ station: 'palmSunday' }),
     ]);
-    expect(await fastOn('2027-04-30')).toEqual([
-      expect.objectContaining({ station: 'good_friday' }),
+    expect(await fastOn('2027-04-29')).toEqual([
+      expect.objectContaining({ station: 'covenantThursday' }),
     ]);
+    expect(await fastOn('2027-04-30')).toEqual([]); // inside the Great Fast, not named by E3traf
     expect(await fastOn('2027-05-02')).toEqual([expect.objectContaining({ station: 'easter' })]);
     expect(await fastOn('2027-05-05')).toEqual([]); // the fifty days: no Wednesday fast
-    expect(await fastOn('2027-06-20')).toEqual([expect.objectContaining({ fast: 'apostles' })]);
+    expect(await fastOn('2027-06-20')).toEqual([expect.objectContaining({ fast: 'Apostles' })]);
     expect(await fastOn('2027-06-23')).toEqual([]); // inside the apostles' fast
     expect(await fastOn('2027-07-14')).toEqual([
       { day: '2027-07-14', body: 'مينا، النهارده صوم، ربنا يقوّي صومك' },
     ]);
     expect(await fastOn('2027-07-15')).toEqual([]); // a Thursday
-    expect(await fastOn('2027-08-06')).toEqual([expect.objectContaining({ fast: 'virgin' })]);
-    expect(await fastOn('2027-11-24')).toEqual([expect.objectContaining({ fast: 'nativity' })]);
+    expect(await fastOn('2027-08-06')).toEqual([
+      expect.objectContaining({ fast: 'SaintMaryFast' }),
+    ]);
+    expect(await fastOn('2027-11-24')).toEqual([expect.objectContaining({ fast: 'Christmas' })]);
     expect(await fastOn('2028-01-07')).toEqual([]); // Christmas on a Friday: no fast
+    // The Epiphany paramoun of 2027 (Monday 18 January) is a season of one day: its eve.
+    expect(await fastOn('2027-01-17')).toEqual([expect.objectContaining({ fast: 'Epiphany' })]);
     // Not at 08:00, and not when he turns them off.
     expect(await fastOn('2027-07-16', 8)).toEqual([]);
     await setPrefs(p, [{ kind: 'fast_reminder', enabled: false }]).expect(200);

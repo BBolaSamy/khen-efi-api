@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { OpenItem, OpenItemsSource } from '../../../platform/ports/item-reminders';
 import { ProgramsService } from '../../programs';
 import { openItems } from '../domain/day';
+import { churchDayItems } from '../domain/church-day';
 import { itemsForDay, ruleVersionFor } from '../domain/rule';
 import { DayLogRepository } from '../infra/day-log.repository';
 import { RuleVersionRepository } from '../infra/rule-version.repository';
@@ -40,7 +41,7 @@ export class OpenItems implements OpenItemsSource {
       }
       const program = (await this.programs.versionById(enrollment.programVersionId)).definition;
       const personal = ruleVersionFor(day, rules.get(profileId) ?? []);
-      const rule = itemsForDay(day, program.items, personal?.weekdays ?? null);
+      const rule = churchDayItems(day, itemsForDay(day, program.items, personal?.weekdays ?? null));
       const times = new Map(program.items.map((i) => [i.key, i.reminder_time ?? null]));
       page.push({
         profileId,

@@ -103,7 +103,7 @@ the fields it reads locally (the "notice" pattern); the type string is the contr
 | Points and the board of each school year (owner, 30 November 2026) | `day_log.items_done` written by `notebook`, values in the program version (`points`), the board in `supervision` (`application/leaderboard.service.ts`); feature key `leaderboard`, off for the servant stage |
 | 11 API | `docs/routes.md` (generated), `openapi.json`, `docs/api/` (Postman) |
 | 12 Church Admin integration, `coreEvents` | `integration`; `docs/church-admin-sync.md`, `docs/church-admin-events.md` |
-| 13 Notifications and jobs (every hour item reminders, 00:00, 20:00, Sunday 12:00 Cairo); every reminder a push | `notifications` (`application/item-reminders.ts`, `application/fast-reminders.ts` with the calendar in `platform/time/coptic.ts`); jobs in `notebook`, `progress`, `integration` with `@CairoCron` |
+| 13 Notifications and jobs (every hour item reminders, 00:00, 20:00, Sunday 12:00 Cairo); every reminder a push | `notifications` (`application/item-reminders.ts`, `application/fast-reminders.ts` with the calendar in `platform/time/coptic.ts`, ported from E3traf, S-089); jobs in `notebook`, `progress`, `integration` with `@CairoCron` |
 | 15 Jobs inside the service, heartbeats, health | `platform/jobs`, `platform/health` |
 | 15 CI and deploy: local scripts, no hosted CI, image built on staging | `npm run ci` (`scripts/ci.sh`), `npm run release` (`scripts/release.sh`), `docs/release.md`; the server half is core-infra's `compose/release/release.sh` |
 | 16 Restore | `docs/restore.md` (the monthly drill runs by itself on the production server with the drill key; core-infra's job) |

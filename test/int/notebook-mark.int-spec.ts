@@ -76,16 +76,16 @@ describe('S-015 mark an item', () => {
   it('writes day_log, mark_event and day.marked together', async () => {
     const c = await child();
     const opId = randomUUID();
-    await mark(c, { item: 'metanoia', value: 5, op_id: opId }).expect(200);
+    await mark(c, { item: 'jesus_prayer', value: 5, op_id: opId }).expect(200);
     const log = await stored((tx) => tx.dayLog.findMany());
     const events = await stored((tx) => tx.markEvent.findMany());
     const outbox = await stored((tx) => tx.outbox.findMany({ where: { type: 'day.marked' } }));
-    expect(log[0]?.marks).toEqual({ metanoia: 5 });
-    expect(events).toEqual([expect.objectContaining({ opId, item: 'metanoia', value: 5 })]);
+    expect(log[0]?.marks).toEqual({ jesus_prayer: 5 });
+    expect(events).toEqual([expect.objectContaining({ opId, item: 'jesus_prayer', value: 5 })]);
     expect(outbox[0]?.payload).toEqual({
       profile_id: c.profileId,
       day: today(),
-      item: 'metanoia',
+      item: 'jesus_prayer',
       value: 5,
       complete: false,
     });
@@ -126,8 +126,8 @@ describe('S-015 mark an item', () => {
     const c = await child();
     const opId = randomUUID();
     const [a, b] = await Promise.all([
-      mark(c, { item: 'metanoia', value: 3, op_id: opId }),
-      mark(c, { item: 'metanoia', value: 3, op_id: opId }),
+      mark(c, { item: 'jesus_prayer', value: 3, op_id: opId }),
+      mark(c, { item: 'jesus_prayer', value: 3, op_id: opId }),
     ]);
     expect([a.status, b.status]).toEqual([200, 200]);
     expect(b.body).toEqual(a.body);

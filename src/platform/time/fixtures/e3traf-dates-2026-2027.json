@@ -1,0 +1,5349 @@
+{
+  "2026": {
+    "easter": "2026-04-12",
+    "theophany": "2026-01-19",
+    "feasts": [
+      { "feast": "nativity", "date": "2026-01-07", "coptic": "٢٩ كيهك ١٧٤٢" },
+      { "feast": "circumcision", "date": "2026-01-14", "coptic": "٦ طوبة ١٧٤٢" },
+      { "feast": "theophany", "date": "2026-01-19", "coptic": "١١ طوبة ١٧٤٢" },
+      { "feast": "cana", "date": "2026-01-21", "coptic": "١٣ طوبة ١٧٤٢" },
+      { "feast": "entryIntoTemple", "date": "2026-02-15", "coptic": "٨ أمشير ١٧٤٢" },
+      { "feast": "cross", "date": "2026-03-19", "coptic": "١٠ برمهات ١٧٤٢" },
+      { "feast": "palmSunday", "date": "2026-04-05", "coptic": "٢٧ برمهات ١٧٤٢" },
+      { "feast": "annunciation", "date": "2026-04-07", "coptic": "٢٩ برمهات ١٧٤٢" },
+      { "feast": "covenantThursday", "date": "2026-04-09", "coptic": "١ برمودة ١٧٤٢" },
+      { "feast": "easter", "date": "2026-04-12", "coptic": "٤ برمودة ١٧٤٢" },
+      { "feast": "thomasSunday", "date": "2026-04-19", "coptic": "١١ برمودة ١٧٤٢" },
+      { "feast": "ascension", "date": "2026-05-21", "coptic": "١٣ بشنس ١٧٤٢" },
+      { "feast": "pentecost", "date": "2026-05-31", "coptic": "٢٣ بشنس ١٧٤٢" },
+      { "feast": "entryIntoEgypt", "date": "2026-06-01", "coptic": "٢٤ بشنس ١٧٤٢" },
+      { "feast": "transfiguration", "date": "2026-08-19", "coptic": "١٣ مسرى ١٧٤٢" },
+      { "feast": "nayrouz", "date": "2026-09-11", "coptic": "١ توت ١٧٤٣" },
+      { "feast": "cross", "date": "2026-09-27", "coptic": "١٧ توت ١٧٤٣" }
+    ],
+    "fasts": [
+      {
+        "key": "Epiphany",
+        "name": "برامون الغطاس",
+        "from": "2026-01-18",
+        "to": "2026-01-18",
+        "days": 1,
+        "keptDays": 0,
+        "weekendsSkipped": ["2026-01-18"]
+      },
+      {
+        "key": "Jonah",
+        "name": "صوم يونان",
+        "from": "2026-02-02",
+        "to": "2026-02-04",
+        "days": 3,
+        "keptDays": 3,
+        "weekendsSkipped": []
+      },
+      {
+        "key": "Lent",
+        "name": "الصوم الكبير",
+        "from": "2026-02-16",
+        "to": "2026-04-11",
+        "days": 55,
+        "keptDays": 41,
+        "weekendsSkipped": [
+          "2026-02-21",
+          "2026-02-22",
+          "2026-02-28",
+          "2026-03-01",
+          "2026-03-07",
+          "2026-03-08",
+          "2026-03-14",
+          "2026-03-15",
+          "2026-03-21",
+          "2026-03-22",
+          "2026-03-28",
+          "2026-03-29",
+          "2026-04-04",
+          "2026-04-05"
+        ]
+      },
+      {
+        "key": "Apostles",
+        "name": "صوم الرسل",
+        "from": "2026-06-01",
+        "to": "2026-07-11",
+        "days": 41,
+        "keptDays": 30,
+        "weekendsSkipped": [
+          "2026-06-06",
+          "2026-06-07",
+          "2026-06-13",
+          "2026-06-14",
+          "2026-06-20",
+          "2026-06-21",
+          "2026-06-27",
+          "2026-06-28",
+          "2026-07-04",
+          "2026-07-05",
+          "2026-07-11"
+        ]
+      },
+      {
+        "key": "SaintMaryFast",
+        "name": "صوم العذراء",
+        "from": "2026-08-07",
+        "to": "2026-08-21",
+        "days": 15,
+        "keptDays": 11,
+        "weekendsSkipped": ["2026-08-08", "2026-08-09", "2026-08-15", "2026-08-16"]
+      },
+      {
+        "key": "Christmas",
+        "name": "صوم الميلاد",
+        "from": "2026-11-25",
+        "to": "2027-01-06",
+        "days": 43,
+        "keptDays": 31,
+        "weekendsSkipped": [
+          "2026-11-28",
+          "2026-11-29",
+          "2026-12-05",
+          "2026-12-06",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-26",
+          "2026-12-27",
+          "2027-01-02",
+          "2027-01-03"
+        ]
+      }
+    ],
+    "days": [
+      {
+        "date": "2026-01-01",
+        "synaxarium": "4-23",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-01-02",
+        "synaxarium": "4-24",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-01-03",
+        "synaxarium": "4-25",
+        "abstinence": false,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-01-04",
+        "synaxarium": "4-26",
+        "abstinence": false,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-01-05",
+        "synaxarium": "4-27",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-01-06",
+        "synaxarium": "4-28",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-01-07",
+        "synaxarium": "4-29",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-01-08",
+        "synaxarium": "4-30",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-01-09",
+        "synaxarium": "5-1",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2026-01-10",
+        "synaxarium": "5-2",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-01-11",
+        "synaxarium": "5-3",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-01-12",
+        "synaxarium": "5-4",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-01-13",
+        "synaxarium": "5-5",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-01-14",
+        "synaxarium": "5-6",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2026-01-15",
+        "synaxarium": "5-7",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-01-16",
+        "synaxarium": "5-8",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2026-01-17",
+        "synaxarium": "5-9",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-01-18",
+        "synaxarium": "5-10",
+        "abstinence": false,
+        "fast": "برامون الغطاس",
+        "occasion": null
+      },
+      {
+        "date": "2026-01-19",
+        "synaxarium": "5-11",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-01-20",
+        "synaxarium": "5-12",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-01-21",
+        "synaxarium": "5-13",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2026-01-22",
+        "synaxarium": "5-14",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-01-23",
+        "synaxarium": "5-15",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2026-01-24",
+        "synaxarium": "5-16",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-01-25",
+        "synaxarium": "5-17",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-01-26",
+        "synaxarium": "5-18",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-01-27",
+        "synaxarium": "5-19",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-01-28",
+        "synaxarium": "5-20",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2026-01-29",
+        "synaxarium": "5-21",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-01-30",
+        "synaxarium": "5-22",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2026-01-31",
+        "synaxarium": "5-23",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-02-01",
+        "synaxarium": "5-24",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-02-02",
+        "synaxarium": "5-25",
+        "abstinence": true,
+        "fast": "صوم يونان",
+        "occasion": null
+      },
+      {
+        "date": "2026-02-03",
+        "synaxarium": "5-26",
+        "abstinence": true,
+        "fast": "صوم يونان",
+        "occasion": null
+      },
+      {
+        "date": "2026-02-04",
+        "synaxarium": "5-27",
+        "abstinence": true,
+        "fast": "صوم يونان",
+        "occasion": null
+      },
+      {
+        "date": "2026-02-05",
+        "synaxarium": "5-28",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-02-06",
+        "synaxarium": "5-29",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2026-02-07",
+        "synaxarium": "5-30",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-02-08",
+        "synaxarium": "6-1",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-02-09",
+        "synaxarium": "6-2",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-02-10",
+        "synaxarium": "6-3",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-02-11",
+        "synaxarium": "6-4",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2026-02-12",
+        "synaxarium": "6-5",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-02-13",
+        "synaxarium": "6-6",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2026-02-14",
+        "synaxarium": "6-7",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-02-15",
+        "synaxarium": "6-8",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-02-16",
+        "synaxarium": "6-9",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-02-17",
+        "synaxarium": "6-10",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-02-18",
+        "synaxarium": "6-11",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-02-19",
+        "synaxarium": "6-12",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-02-20",
+        "synaxarium": "6-13",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-02-21",
+        "synaxarium": "6-14",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-02-22",
+        "synaxarium": "6-15",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-02-23",
+        "synaxarium": "6-16",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-02-24",
+        "synaxarium": "6-17",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-02-25",
+        "synaxarium": "6-18",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-02-26",
+        "synaxarium": "6-19",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-02-27",
+        "synaxarium": "6-20",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-02-28",
+        "synaxarium": "6-21",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-01",
+        "synaxarium": "6-22",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-02",
+        "synaxarium": "6-23",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-03",
+        "synaxarium": "6-24",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-04",
+        "synaxarium": "6-25",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-05",
+        "synaxarium": "6-26",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-06",
+        "synaxarium": "6-27",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-07",
+        "synaxarium": "6-28",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-08",
+        "synaxarium": "6-29",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-09",
+        "synaxarium": "6-30",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-10",
+        "synaxarium": "7-1",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-11",
+        "synaxarium": "7-2",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-12",
+        "synaxarium": "7-3",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-13",
+        "synaxarium": "7-4",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-14",
+        "synaxarium": "7-5",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-15",
+        "synaxarium": "7-6",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-16",
+        "synaxarium": "7-7",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-17",
+        "synaxarium": "7-8",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-18",
+        "synaxarium": "7-9",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-19",
+        "synaxarium": "7-10",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-20",
+        "synaxarium": "7-11",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-21",
+        "synaxarium": "7-12",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-22",
+        "synaxarium": "7-13",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-23",
+        "synaxarium": "7-14",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-24",
+        "synaxarium": "7-15",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-25",
+        "synaxarium": "7-16",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-26",
+        "synaxarium": "7-17",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-27",
+        "synaxarium": "7-18",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-28",
+        "synaxarium": "7-19",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-29",
+        "synaxarium": "7-20",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-30",
+        "synaxarium": "7-21",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-03-31",
+        "synaxarium": "7-22",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-04-01",
+        "synaxarium": "7-23",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-04-02",
+        "synaxarium": "7-24",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-04-03",
+        "synaxarium": "7-25",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-04-04",
+        "synaxarium": "7-26",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2026-04-05",
+        "synaxarium": "7-27",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": "pascha"
+      },
+      {
+        "date": "2026-04-06",
+        "synaxarium": "7-28",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": "pascha"
+      },
+      {
+        "date": "2026-04-07",
+        "synaxarium": "7-29",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": "pascha"
+      },
+      {
+        "date": "2026-04-08",
+        "synaxarium": "7-30",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": "pascha"
+      },
+      {
+        "date": "2026-04-09",
+        "synaxarium": "8-1",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": "pascha"
+      },
+      {
+        "date": "2026-04-10",
+        "synaxarium": "8-2",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": "pascha"
+      },
+      {
+        "date": "2026-04-11",
+        "synaxarium": "8-3",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": "pascha"
+      },
+      {
+        "date": "2026-04-12",
+        "synaxarium": "Easter",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-04-13",
+        "synaxarium": "8-5",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-04-14",
+        "synaxarium": "8-6",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-04-15",
+        "synaxarium": "8-7",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-04-16",
+        "synaxarium": "8-8",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-04-17",
+        "synaxarium": "8-9",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-04-18",
+        "synaxarium": "8-10",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-04-19",
+        "synaxarium": "8-11",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-04-20",
+        "synaxarium": "8-12",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-04-21",
+        "synaxarium": "8-13",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-04-22",
+        "synaxarium": "8-14",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-04-23",
+        "synaxarium": "8-15",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-04-24",
+        "synaxarium": "8-16",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-04-25",
+        "synaxarium": "8-17",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-04-26",
+        "synaxarium": "8-18",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-04-27",
+        "synaxarium": "8-19",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-04-28",
+        "synaxarium": "8-20",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-04-29",
+        "synaxarium": "8-21",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-04-30",
+        "synaxarium": "8-22",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-01",
+        "synaxarium": "8-23",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-02",
+        "synaxarium": "8-24",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-03",
+        "synaxarium": "8-25",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-04",
+        "synaxarium": "8-26",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-05",
+        "synaxarium": "8-27",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-06",
+        "synaxarium": "8-28",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-07",
+        "synaxarium": "8-29",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-08",
+        "synaxarium": "8-30",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-09",
+        "synaxarium": "9-1",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-10",
+        "synaxarium": "9-2",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-11",
+        "synaxarium": "9-3",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-12",
+        "synaxarium": "9-4",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-13",
+        "synaxarium": "9-5",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-14",
+        "synaxarium": "9-6",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-15",
+        "synaxarium": "9-7",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-16",
+        "synaxarium": "9-8",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-17",
+        "synaxarium": "9-9",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-18",
+        "synaxarium": "9-10",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-19",
+        "synaxarium": "9-11",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-20",
+        "synaxarium": "9-12",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-21",
+        "synaxarium": "Ascension",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-22",
+        "synaxarium": "9-14",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-23",
+        "synaxarium": "9-15",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-24",
+        "synaxarium": "9-16",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-25",
+        "synaxarium": "9-17",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-26",
+        "synaxarium": "9-18",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-27",
+        "synaxarium": "9-19",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-28",
+        "synaxarium": "9-20",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-29",
+        "synaxarium": "9-21",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-30",
+        "synaxarium": "9-22",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-05-31",
+        "synaxarium": "Pentecost",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2026-06-01",
+        "synaxarium": "9-24",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-02",
+        "synaxarium": "9-25",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-03",
+        "synaxarium": "9-26",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-04",
+        "synaxarium": "9-27",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-05",
+        "synaxarium": "9-28",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-06",
+        "synaxarium": "9-29",
+        "abstinence": false,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-07",
+        "synaxarium": "9-30",
+        "abstinence": false,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-08",
+        "synaxarium": "10-1",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-09",
+        "synaxarium": "10-2",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-10",
+        "synaxarium": "10-3",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-11",
+        "synaxarium": "10-4",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-12",
+        "synaxarium": "10-5",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-13",
+        "synaxarium": "10-6",
+        "abstinence": false,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-14",
+        "synaxarium": "10-7",
+        "abstinence": false,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-15",
+        "synaxarium": "10-8",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-16",
+        "synaxarium": "10-9",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-17",
+        "synaxarium": "10-10",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-18",
+        "synaxarium": "10-11",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-19",
+        "synaxarium": "10-12",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-20",
+        "synaxarium": "10-13",
+        "abstinence": false,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-21",
+        "synaxarium": "10-14",
+        "abstinence": false,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-22",
+        "synaxarium": "10-15",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-23",
+        "synaxarium": "10-16",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-24",
+        "synaxarium": "10-17",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-25",
+        "synaxarium": "10-18",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-26",
+        "synaxarium": "10-19",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-27",
+        "synaxarium": "10-20",
+        "abstinence": false,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-28",
+        "synaxarium": "10-21",
+        "abstinence": false,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-29",
+        "synaxarium": "10-22",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-06-30",
+        "synaxarium": "10-23",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-07-01",
+        "synaxarium": "10-24",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-07-02",
+        "synaxarium": "10-25",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-07-03",
+        "synaxarium": "10-26",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-07-04",
+        "synaxarium": "10-27",
+        "abstinence": false,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-07-05",
+        "synaxarium": "10-28",
+        "abstinence": false,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-07-06",
+        "synaxarium": "10-29",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-07-07",
+        "synaxarium": "10-30",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-07-08",
+        "synaxarium": "11-1",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-07-09",
+        "synaxarium": "11-2",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-07-10",
+        "synaxarium": "11-3",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-07-11",
+        "synaxarium": "11-4",
+        "abstinence": false,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2026-07-12",
+        "synaxarium": "11-5",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-07-13",
+        "synaxarium": "11-6",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-07-14",
+        "synaxarium": "11-7",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-07-15",
+        "synaxarium": "11-8",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2026-07-16",
+        "synaxarium": "11-9",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-07-17",
+        "synaxarium": "11-10",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2026-07-18",
+        "synaxarium": "11-11",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-07-19",
+        "synaxarium": "11-12",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-07-20",
+        "synaxarium": "11-13",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-07-21",
+        "synaxarium": "11-14",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-07-22",
+        "synaxarium": "11-15",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2026-07-23",
+        "synaxarium": "11-16",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-07-24",
+        "synaxarium": "11-17",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2026-07-25",
+        "synaxarium": "11-18",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-07-26",
+        "synaxarium": "11-19",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-07-27",
+        "synaxarium": "11-20",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-07-28",
+        "synaxarium": "11-21",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-07-29",
+        "synaxarium": "11-22",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2026-07-30",
+        "synaxarium": "11-23",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-07-31",
+        "synaxarium": "11-24",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2026-08-01",
+        "synaxarium": "11-25",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-08-02",
+        "synaxarium": "11-26",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-08-03",
+        "synaxarium": "11-27",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-08-04",
+        "synaxarium": "11-28",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-08-05",
+        "synaxarium": "11-29",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2026-08-06",
+        "synaxarium": "11-30",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-08-07",
+        "synaxarium": "12-1",
+        "abstinence": true,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2026-08-08",
+        "synaxarium": "12-2",
+        "abstinence": false,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2026-08-09",
+        "synaxarium": "12-3",
+        "abstinence": false,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2026-08-10",
+        "synaxarium": "12-4",
+        "abstinence": true,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2026-08-11",
+        "synaxarium": "12-5",
+        "abstinence": true,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2026-08-12",
+        "synaxarium": "12-6",
+        "abstinence": true,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2026-08-13",
+        "synaxarium": "12-7",
+        "abstinence": true,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2026-08-14",
+        "synaxarium": "12-8",
+        "abstinence": true,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2026-08-15",
+        "synaxarium": "12-9",
+        "abstinence": false,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2026-08-16",
+        "synaxarium": "12-10",
+        "abstinence": false,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2026-08-17",
+        "synaxarium": "12-11",
+        "abstinence": true,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2026-08-18",
+        "synaxarium": "12-12",
+        "abstinence": true,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2026-08-19",
+        "synaxarium": "12-13",
+        "abstinence": true,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2026-08-20",
+        "synaxarium": "12-14",
+        "abstinence": true,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2026-08-21",
+        "synaxarium": "12-15",
+        "abstinence": true,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2026-08-22",
+        "synaxarium": "12-16",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-08-23",
+        "synaxarium": "12-17",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-08-24",
+        "synaxarium": "12-18",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-08-25",
+        "synaxarium": "12-19",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-08-26",
+        "synaxarium": "12-20",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2026-08-27",
+        "synaxarium": "12-21",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-08-28",
+        "synaxarium": "12-22",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2026-08-29",
+        "synaxarium": "12-23",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-08-30",
+        "synaxarium": "12-24",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-08-31",
+        "synaxarium": "12-25",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-09-01",
+        "synaxarium": "12-26",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-09-02",
+        "synaxarium": "12-27",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2026-09-03",
+        "synaxarium": "12-28",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-09-04",
+        "synaxarium": "12-29",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2026-09-05",
+        "synaxarium": "12-30",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-09-06",
+        "synaxarium": "13-1",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-09-07",
+        "synaxarium": "13-2",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-09-08",
+        "synaxarium": "13-3",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-09-09",
+        "synaxarium": "13-4",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2026-09-10",
+        "synaxarium": "13-5",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-09-11",
+        "synaxarium": "1-1",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2026-09-12",
+        "synaxarium": "1-2",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-09-13",
+        "synaxarium": "1-3",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-09-14",
+        "synaxarium": "1-4",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-09-15",
+        "synaxarium": "1-5",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-09-16",
+        "synaxarium": "1-6",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2026-09-17",
+        "synaxarium": "1-7",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-09-18",
+        "synaxarium": "1-8",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2026-09-19",
+        "synaxarium": "1-9",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-09-20",
+        "synaxarium": "1-10",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-09-21",
+        "synaxarium": "1-11",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-09-22",
+        "synaxarium": "1-12",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-09-23",
+        "synaxarium": "1-13",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2026-09-24",
+        "synaxarium": "1-14",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-09-25",
+        "synaxarium": "1-15",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2026-09-26",
+        "synaxarium": "1-16",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-09-27",
+        "synaxarium": "1-17",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-09-28",
+        "synaxarium": "1-18",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-09-29",
+        "synaxarium": "1-19",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-09-30",
+        "synaxarium": "1-20",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2026-10-01",
+        "synaxarium": "1-21",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-10-02",
+        "synaxarium": "1-22",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2026-10-03",
+        "synaxarium": "1-23",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-10-04",
+        "synaxarium": "1-24",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-10-05",
+        "synaxarium": "1-25",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-10-06",
+        "synaxarium": "1-26",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-10-07",
+        "synaxarium": "1-27",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2026-10-08",
+        "synaxarium": "1-28",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-10-09",
+        "synaxarium": "1-29",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2026-10-10",
+        "synaxarium": "1-30",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-10-11",
+        "synaxarium": "2-1",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-10-12",
+        "synaxarium": "2-2",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-10-13",
+        "synaxarium": "2-3",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-10-14",
+        "synaxarium": "2-4",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2026-10-15",
+        "synaxarium": "2-5",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-10-16",
+        "synaxarium": "2-6",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2026-10-17",
+        "synaxarium": "2-7",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-10-18",
+        "synaxarium": "2-8",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-10-19",
+        "synaxarium": "2-9",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-10-20",
+        "synaxarium": "2-10",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-10-21",
+        "synaxarium": "2-11",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2026-10-22",
+        "synaxarium": "2-12",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-10-23",
+        "synaxarium": "2-13",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2026-10-24",
+        "synaxarium": "2-14",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-10-25",
+        "synaxarium": "2-15",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-10-26",
+        "synaxarium": "2-16",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-10-27",
+        "synaxarium": "2-17",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-10-28",
+        "synaxarium": "2-18",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2026-10-29",
+        "synaxarium": "2-19",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-10-30",
+        "synaxarium": "2-20",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2026-10-31",
+        "synaxarium": "2-21",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-11-01",
+        "synaxarium": "2-22",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-11-02",
+        "synaxarium": "2-23",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-11-03",
+        "synaxarium": "2-24",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-11-04",
+        "synaxarium": "2-25",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2026-11-05",
+        "synaxarium": "2-26",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-11-06",
+        "synaxarium": "2-27",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2026-11-07",
+        "synaxarium": "2-28",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-11-08",
+        "synaxarium": "2-29",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-11-09",
+        "synaxarium": "2-30",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-11-10",
+        "synaxarium": "3-1",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-11-11",
+        "synaxarium": "3-2",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2026-11-12",
+        "synaxarium": "3-3",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-11-13",
+        "synaxarium": "3-4",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2026-11-14",
+        "synaxarium": "3-5",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-11-15",
+        "synaxarium": "3-6",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-11-16",
+        "synaxarium": "3-7",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-11-17",
+        "synaxarium": "3-8",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-11-18",
+        "synaxarium": "3-9",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2026-11-19",
+        "synaxarium": "3-10",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-11-20",
+        "synaxarium": "3-11",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2026-11-21",
+        "synaxarium": "3-12",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-11-22",
+        "synaxarium": "3-13",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-11-23",
+        "synaxarium": "3-14",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-11-24",
+        "synaxarium": "3-15",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2026-11-25",
+        "synaxarium": "3-16",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-11-26",
+        "synaxarium": "3-17",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-11-27",
+        "synaxarium": "3-18",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-11-28",
+        "synaxarium": "3-19",
+        "abstinence": false,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-11-29",
+        "synaxarium": "3-20",
+        "abstinence": false,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-11-30",
+        "synaxarium": "3-21",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-01",
+        "synaxarium": "3-22",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-02",
+        "synaxarium": "3-23",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-03",
+        "synaxarium": "3-24",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-04",
+        "synaxarium": "3-25",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-05",
+        "synaxarium": "3-26",
+        "abstinence": false,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-06",
+        "synaxarium": "3-27",
+        "abstinence": false,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-07",
+        "synaxarium": "3-28",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-08",
+        "synaxarium": "3-29",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-09",
+        "synaxarium": "3-30",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-10",
+        "synaxarium": "4-1",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-11",
+        "synaxarium": "4-2",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-12",
+        "synaxarium": "4-3",
+        "abstinence": false,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-13",
+        "synaxarium": "4-4",
+        "abstinence": false,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-14",
+        "synaxarium": "4-5",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-15",
+        "synaxarium": "4-6",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-16",
+        "synaxarium": "4-7",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-17",
+        "synaxarium": "4-8",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-18",
+        "synaxarium": "4-9",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-19",
+        "synaxarium": "4-10",
+        "abstinence": false,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-20",
+        "synaxarium": "4-11",
+        "abstinence": false,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-21",
+        "synaxarium": "4-12",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-22",
+        "synaxarium": "4-13",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-23",
+        "synaxarium": "4-14",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-24",
+        "synaxarium": "4-15",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-25",
+        "synaxarium": "4-16",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-26",
+        "synaxarium": "4-17",
+        "abstinence": false,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-27",
+        "synaxarium": "4-18",
+        "abstinence": false,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-28",
+        "synaxarium": "4-19",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-29",
+        "synaxarium": "4-20",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-30",
+        "synaxarium": "4-21",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2026-12-31",
+        "synaxarium": "4-22",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      }
+    ]
+  },
+  "2027": {
+    "easter": "2027-05-02",
+    "theophany": "2027-01-19",
+    "feasts": [
+      { "feast": "nativity", "date": "2027-01-07", "coptic": "٢٩ كيهك ١٧٤٣" },
+      { "feast": "circumcision", "date": "2027-01-14", "coptic": "٦ طوبة ١٧٤٣" },
+      { "feast": "theophany", "date": "2027-01-19", "coptic": "١١ طوبة ١٧٤٣" },
+      { "feast": "cana", "date": "2027-01-21", "coptic": "١٣ طوبة ١٧٤٣" },
+      { "feast": "entryIntoTemple", "date": "2027-02-15", "coptic": "٨ أمشير ١٧٤٣" },
+      { "feast": "cross", "date": "2027-03-19", "coptic": "١٠ برمهات ١٧٤٣" },
+      { "feast": "annunciation", "date": "2027-04-07", "coptic": "٢٩ برمهات ١٧٤٣" },
+      { "feast": "palmSunday", "date": "2027-04-25", "coptic": "١٧ برمودة ١٧٤٣" },
+      { "feast": "covenantThursday", "date": "2027-04-29", "coptic": "٢١ برمودة ١٧٤٣" },
+      { "feast": "easter", "date": "2027-05-02", "coptic": "٢٤ برمودة ١٧٤٣" },
+      { "feast": "thomasSunday", "date": "2027-05-09", "coptic": "١ بشنس ١٧٤٣" },
+      { "feast": "entryIntoEgypt", "date": "2027-06-01", "coptic": "٢٤ بشنس ١٧٤٣" },
+      { "feast": "ascension", "date": "2027-06-10", "coptic": "٣ بؤونة ١٧٤٣" },
+      { "feast": "pentecost", "date": "2027-06-20", "coptic": "١٣ بؤونة ١٧٤٣" },
+      { "feast": "transfiguration", "date": "2027-08-19", "coptic": "١٣ مسرى ١٧٤٣" },
+      { "feast": "nayrouz", "date": "2027-09-12", "coptic": "١ توت ١٧٤٤" },
+      { "feast": "cross", "date": "2027-09-28", "coptic": "١٧ توت ١٧٤٤" }
+    ],
+    "fasts": [
+      {
+        "key": "Epiphany",
+        "name": "برامون الغطاس",
+        "from": "2027-01-18",
+        "to": "2027-01-18",
+        "days": 1,
+        "keptDays": 1,
+        "weekendsSkipped": []
+      },
+      {
+        "key": "Jonah",
+        "name": "صوم يونان",
+        "from": "2027-02-22",
+        "to": "2027-02-24",
+        "days": 3,
+        "keptDays": 3,
+        "weekendsSkipped": []
+      },
+      {
+        "key": "Lent",
+        "name": "الصوم الكبير",
+        "from": "2027-03-08",
+        "to": "2027-05-01",
+        "days": 55,
+        "keptDays": 41,
+        "weekendsSkipped": [
+          "2027-03-13",
+          "2027-03-14",
+          "2027-03-20",
+          "2027-03-21",
+          "2027-03-27",
+          "2027-03-28",
+          "2027-04-03",
+          "2027-04-04",
+          "2027-04-10",
+          "2027-04-11",
+          "2027-04-17",
+          "2027-04-18",
+          "2027-04-24",
+          "2027-04-25"
+        ]
+      },
+      {
+        "key": "Apostles",
+        "name": "صوم الرسل",
+        "from": "2027-06-21",
+        "to": "2027-07-11",
+        "days": 21,
+        "keptDays": 15,
+        "weekendsSkipped": [
+          "2027-06-26",
+          "2027-06-27",
+          "2027-07-03",
+          "2027-07-04",
+          "2027-07-10",
+          "2027-07-11"
+        ]
+      },
+      {
+        "key": "SaintMaryFast",
+        "name": "صوم العذراء",
+        "from": "2027-08-07",
+        "to": "2027-08-21",
+        "days": 15,
+        "keptDays": 10,
+        "weekendsSkipped": ["2027-08-07", "2027-08-08", "2027-08-14", "2027-08-15", "2027-08-21"]
+      },
+      {
+        "key": "Christmas",
+        "name": "صوم الميلاد",
+        "from": "2027-11-25",
+        "to": "2028-01-06",
+        "days": 43,
+        "keptDays": 31,
+        "weekendsSkipped": [
+          "2027-11-27",
+          "2027-11-28",
+          "2027-12-04",
+          "2027-12-05",
+          "2027-12-11",
+          "2027-12-12",
+          "2027-12-18",
+          "2027-12-19",
+          "2027-12-25",
+          "2027-12-26",
+          "2028-01-01",
+          "2028-01-02"
+        ]
+      }
+    ],
+    "days": [
+      {
+        "date": "2027-01-01",
+        "synaxarium": "4-23",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-01-02",
+        "synaxarium": "4-24",
+        "abstinence": false,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-01-03",
+        "synaxarium": "4-25",
+        "abstinence": false,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-01-04",
+        "synaxarium": "4-26",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-01-05",
+        "synaxarium": "4-27",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-01-06",
+        "synaxarium": "4-28",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-01-07",
+        "synaxarium": "4-29",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-01-08",
+        "synaxarium": "4-30",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-01-09",
+        "synaxarium": "5-1",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-01-10",
+        "synaxarium": "5-2",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-01-11",
+        "synaxarium": "5-3",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-01-12",
+        "synaxarium": "5-4",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-01-13",
+        "synaxarium": "5-5",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-01-14",
+        "synaxarium": "5-6",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-01-15",
+        "synaxarium": "5-7",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-01-16",
+        "synaxarium": "5-8",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-01-17",
+        "synaxarium": "5-9",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-01-18",
+        "synaxarium": "5-10",
+        "abstinence": true,
+        "fast": "برامون الغطاس",
+        "occasion": null
+      },
+      {
+        "date": "2027-01-19",
+        "synaxarium": "5-11",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-01-20",
+        "synaxarium": "5-12",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-01-21",
+        "synaxarium": "5-13",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-01-22",
+        "synaxarium": "5-14",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-01-23",
+        "synaxarium": "5-15",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-01-24",
+        "synaxarium": "5-16",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-01-25",
+        "synaxarium": "5-17",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-01-26",
+        "synaxarium": "5-18",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-01-27",
+        "synaxarium": "5-19",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-01-28",
+        "synaxarium": "5-20",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-01-29",
+        "synaxarium": "5-21",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-01-30",
+        "synaxarium": "5-22",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-01-31",
+        "synaxarium": "5-23",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-02-01",
+        "synaxarium": "5-24",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-02-02",
+        "synaxarium": "5-25",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-02-03",
+        "synaxarium": "5-26",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-02-04",
+        "synaxarium": "5-27",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-02-05",
+        "synaxarium": "5-28",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-02-06",
+        "synaxarium": "5-29",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-02-07",
+        "synaxarium": "5-30",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-02-08",
+        "synaxarium": "6-1",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-02-09",
+        "synaxarium": "6-2",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-02-10",
+        "synaxarium": "6-3",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-02-11",
+        "synaxarium": "6-4",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-02-12",
+        "synaxarium": "6-5",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-02-13",
+        "synaxarium": "6-6",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-02-14",
+        "synaxarium": "6-7",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-02-15",
+        "synaxarium": "6-8",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-02-16",
+        "synaxarium": "6-9",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-02-17",
+        "synaxarium": "6-10",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-02-18",
+        "synaxarium": "6-11",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-02-19",
+        "synaxarium": "6-12",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-02-20",
+        "synaxarium": "6-13",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-02-21",
+        "synaxarium": "6-14",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-02-22",
+        "synaxarium": "6-15",
+        "abstinence": true,
+        "fast": "صوم يونان",
+        "occasion": null
+      },
+      {
+        "date": "2027-02-23",
+        "synaxarium": "6-16",
+        "abstinence": true,
+        "fast": "صوم يونان",
+        "occasion": null
+      },
+      {
+        "date": "2027-02-24",
+        "synaxarium": "6-17",
+        "abstinence": true,
+        "fast": "صوم يونان",
+        "occasion": null
+      },
+      {
+        "date": "2027-02-25",
+        "synaxarium": "6-18",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-02-26",
+        "synaxarium": "6-19",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-02-27",
+        "synaxarium": "6-20",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-02-28",
+        "synaxarium": "6-21",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-03-01",
+        "synaxarium": "6-22",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-03-02",
+        "synaxarium": "6-23",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-03-03",
+        "synaxarium": "6-24",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-04",
+        "synaxarium": "6-25",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-03-05",
+        "synaxarium": "6-26",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-06",
+        "synaxarium": "6-27",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-03-07",
+        "synaxarium": "6-28",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-03-08",
+        "synaxarium": "6-29",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-09",
+        "synaxarium": "6-30",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-10",
+        "synaxarium": "7-1",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-11",
+        "synaxarium": "7-2",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-12",
+        "synaxarium": "7-3",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-13",
+        "synaxarium": "7-4",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-14",
+        "synaxarium": "7-5",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-15",
+        "synaxarium": "7-6",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-16",
+        "synaxarium": "7-7",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-17",
+        "synaxarium": "7-8",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-18",
+        "synaxarium": "7-9",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-19",
+        "synaxarium": "7-10",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-20",
+        "synaxarium": "7-11",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-21",
+        "synaxarium": "7-12",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-22",
+        "synaxarium": "7-13",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-23",
+        "synaxarium": "7-14",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-24",
+        "synaxarium": "7-15",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-25",
+        "synaxarium": "7-16",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-26",
+        "synaxarium": "7-17",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-27",
+        "synaxarium": "7-18",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-28",
+        "synaxarium": "7-19",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-29",
+        "synaxarium": "7-20",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-30",
+        "synaxarium": "7-21",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-03-31",
+        "synaxarium": "7-22",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-01",
+        "synaxarium": "7-23",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-02",
+        "synaxarium": "7-24",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-03",
+        "synaxarium": "7-25",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-04",
+        "synaxarium": "7-26",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-05",
+        "synaxarium": "7-27",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-06",
+        "synaxarium": "7-28",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-07",
+        "synaxarium": "7-29",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-08",
+        "synaxarium": "7-30",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-09",
+        "synaxarium": "8-1",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-10",
+        "synaxarium": "8-2",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-11",
+        "synaxarium": "8-3",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-12",
+        "synaxarium": "8-4",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-13",
+        "synaxarium": "8-5",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-14",
+        "synaxarium": "8-6",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-15",
+        "synaxarium": "8-7",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-16",
+        "synaxarium": "8-8",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-17",
+        "synaxarium": "8-9",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-18",
+        "synaxarium": "8-10",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-19",
+        "synaxarium": "8-11",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-20",
+        "synaxarium": "8-12",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-21",
+        "synaxarium": "8-13",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-22",
+        "synaxarium": "8-14",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-23",
+        "synaxarium": "8-15",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-24",
+        "synaxarium": "8-16",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": null
+      },
+      {
+        "date": "2027-04-25",
+        "synaxarium": "8-17",
+        "abstinence": false,
+        "fast": "الصوم الكبير",
+        "occasion": "pascha"
+      },
+      {
+        "date": "2027-04-26",
+        "synaxarium": "8-18",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": "pascha"
+      },
+      {
+        "date": "2027-04-27",
+        "synaxarium": "8-19",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": "pascha"
+      },
+      {
+        "date": "2027-04-28",
+        "synaxarium": "8-20",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": "pascha"
+      },
+      {
+        "date": "2027-04-29",
+        "synaxarium": "8-21",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": "pascha"
+      },
+      {
+        "date": "2027-04-30",
+        "synaxarium": "8-22",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": "pascha"
+      },
+      {
+        "date": "2027-05-01",
+        "synaxarium": "8-23",
+        "abstinence": true,
+        "fast": "الصوم الكبير",
+        "occasion": "pascha"
+      },
+      {
+        "date": "2027-05-02",
+        "synaxarium": "Easter",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-03",
+        "synaxarium": "8-25",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-04",
+        "synaxarium": "8-26",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-05",
+        "synaxarium": "8-27",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-06",
+        "synaxarium": "8-28",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-07",
+        "synaxarium": "8-29",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-08",
+        "synaxarium": "8-30",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-09",
+        "synaxarium": "9-1",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-10",
+        "synaxarium": "9-2",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-11",
+        "synaxarium": "9-3",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-12",
+        "synaxarium": "9-4",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-13",
+        "synaxarium": "9-5",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-14",
+        "synaxarium": "9-6",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-15",
+        "synaxarium": "9-7",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-16",
+        "synaxarium": "9-8",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-17",
+        "synaxarium": "9-9",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-18",
+        "synaxarium": "9-10",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-19",
+        "synaxarium": "9-11",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-20",
+        "synaxarium": "9-12",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-21",
+        "synaxarium": "9-13",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-22",
+        "synaxarium": "9-14",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-23",
+        "synaxarium": "9-15",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-24",
+        "synaxarium": "9-16",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-25",
+        "synaxarium": "9-17",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-26",
+        "synaxarium": "9-18",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-27",
+        "synaxarium": "9-19",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-28",
+        "synaxarium": "9-20",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-29",
+        "synaxarium": "9-21",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-30",
+        "synaxarium": "9-22",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-05-31",
+        "synaxarium": "9-23",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-06-01",
+        "synaxarium": "9-24",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-06-02",
+        "synaxarium": "9-25",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-06-03",
+        "synaxarium": "9-26",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-06-04",
+        "synaxarium": "9-27",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-06-05",
+        "synaxarium": "9-28",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-06-06",
+        "synaxarium": "9-29",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-06-07",
+        "synaxarium": "9-30",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-06-08",
+        "synaxarium": "10-1",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-06-09",
+        "synaxarium": "10-2",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-06-10",
+        "synaxarium": "Ascension",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-06-11",
+        "synaxarium": "10-4",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-06-12",
+        "synaxarium": "10-5",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-06-13",
+        "synaxarium": "10-6",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-06-14",
+        "synaxarium": "10-7",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-06-15",
+        "synaxarium": "10-8",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-06-16",
+        "synaxarium": "10-9",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-06-17",
+        "synaxarium": "10-10",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-06-18",
+        "synaxarium": "10-11",
+        "abstinence": true,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-06-19",
+        "synaxarium": "10-12",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-06-20",
+        "synaxarium": "Pentecost",
+        "abstinence": false,
+        "fast": null,
+        "occasion": "fifty"
+      },
+      {
+        "date": "2027-06-21",
+        "synaxarium": "10-14",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2027-06-22",
+        "synaxarium": "10-15",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2027-06-23",
+        "synaxarium": "10-16",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2027-06-24",
+        "synaxarium": "10-17",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2027-06-25",
+        "synaxarium": "10-18",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2027-06-26",
+        "synaxarium": "10-19",
+        "abstinence": false,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2027-06-27",
+        "synaxarium": "10-20",
+        "abstinence": false,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2027-06-28",
+        "synaxarium": "10-21",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2027-06-29",
+        "synaxarium": "10-22",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2027-06-30",
+        "synaxarium": "10-23",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2027-07-01",
+        "synaxarium": "10-24",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2027-07-02",
+        "synaxarium": "10-25",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2027-07-03",
+        "synaxarium": "10-26",
+        "abstinence": false,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2027-07-04",
+        "synaxarium": "10-27",
+        "abstinence": false,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2027-07-05",
+        "synaxarium": "10-28",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2027-07-06",
+        "synaxarium": "10-29",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2027-07-07",
+        "synaxarium": "10-30",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2027-07-08",
+        "synaxarium": "11-1",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2027-07-09",
+        "synaxarium": "11-2",
+        "abstinence": true,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2027-07-10",
+        "synaxarium": "11-3",
+        "abstinence": false,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2027-07-11",
+        "synaxarium": "11-4",
+        "abstinence": false,
+        "fast": "صوم الرسل",
+        "occasion": null
+      },
+      {
+        "date": "2027-07-12",
+        "synaxarium": "11-5",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-07-13",
+        "synaxarium": "11-6",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-07-14",
+        "synaxarium": "11-7",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-07-15",
+        "synaxarium": "11-8",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-07-16",
+        "synaxarium": "11-9",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-07-17",
+        "synaxarium": "11-10",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-07-18",
+        "synaxarium": "11-11",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-07-19",
+        "synaxarium": "11-12",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-07-20",
+        "synaxarium": "11-13",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-07-21",
+        "synaxarium": "11-14",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-07-22",
+        "synaxarium": "11-15",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-07-23",
+        "synaxarium": "11-16",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-07-24",
+        "synaxarium": "11-17",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-07-25",
+        "synaxarium": "11-18",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-07-26",
+        "synaxarium": "11-19",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-07-27",
+        "synaxarium": "11-20",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-07-28",
+        "synaxarium": "11-21",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-07-29",
+        "synaxarium": "11-22",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-07-30",
+        "synaxarium": "11-23",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-07-31",
+        "synaxarium": "11-24",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-08-01",
+        "synaxarium": "11-25",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-08-02",
+        "synaxarium": "11-26",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-08-03",
+        "synaxarium": "11-27",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-08-04",
+        "synaxarium": "11-28",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-08-05",
+        "synaxarium": "11-29",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-08-06",
+        "synaxarium": "11-30",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-08-07",
+        "synaxarium": "12-1",
+        "abstinence": false,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2027-08-08",
+        "synaxarium": "12-2",
+        "abstinence": false,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2027-08-09",
+        "synaxarium": "12-3",
+        "abstinence": true,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2027-08-10",
+        "synaxarium": "12-4",
+        "abstinence": true,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2027-08-11",
+        "synaxarium": "12-5",
+        "abstinence": true,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2027-08-12",
+        "synaxarium": "12-6",
+        "abstinence": true,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2027-08-13",
+        "synaxarium": "12-7",
+        "abstinence": true,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2027-08-14",
+        "synaxarium": "12-8",
+        "abstinence": false,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2027-08-15",
+        "synaxarium": "12-9",
+        "abstinence": false,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2027-08-16",
+        "synaxarium": "12-10",
+        "abstinence": true,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2027-08-17",
+        "synaxarium": "12-11",
+        "abstinence": true,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2027-08-18",
+        "synaxarium": "12-12",
+        "abstinence": true,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2027-08-19",
+        "synaxarium": "12-13",
+        "abstinence": true,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2027-08-20",
+        "synaxarium": "12-14",
+        "abstinence": true,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2027-08-21",
+        "synaxarium": "12-15",
+        "abstinence": false,
+        "fast": "صوم العذراء",
+        "occasion": null
+      },
+      {
+        "date": "2027-08-22",
+        "synaxarium": "12-16",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-08-23",
+        "synaxarium": "12-17",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-08-24",
+        "synaxarium": "12-18",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-08-25",
+        "synaxarium": "12-19",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-08-26",
+        "synaxarium": "12-20",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-08-27",
+        "synaxarium": "12-21",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-08-28",
+        "synaxarium": "12-22",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-08-29",
+        "synaxarium": "12-23",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-08-30",
+        "synaxarium": "12-24",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-08-31",
+        "synaxarium": "12-25",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-09-01",
+        "synaxarium": "12-26",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-09-02",
+        "synaxarium": "12-27",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-09-03",
+        "synaxarium": "12-28",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-09-04",
+        "synaxarium": "12-29",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-09-05",
+        "synaxarium": "12-30",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-09-06",
+        "synaxarium": "13-1",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-09-07",
+        "synaxarium": "13-2",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-09-08",
+        "synaxarium": "13-3",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-09-09",
+        "synaxarium": "13-4",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-09-10",
+        "synaxarium": "13-5",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-09-11",
+        "synaxarium": "13-6",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-09-12",
+        "synaxarium": "1-1",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-09-13",
+        "synaxarium": "1-2",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-09-14",
+        "synaxarium": "1-3",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-09-15",
+        "synaxarium": "1-4",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-09-16",
+        "synaxarium": "1-5",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-09-17",
+        "synaxarium": "1-6",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-09-18",
+        "synaxarium": "1-7",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-09-19",
+        "synaxarium": "1-8",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-09-20",
+        "synaxarium": "1-9",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-09-21",
+        "synaxarium": "1-10",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-09-22",
+        "synaxarium": "1-11",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-09-23",
+        "synaxarium": "1-12",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-09-24",
+        "synaxarium": "1-13",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-09-25",
+        "synaxarium": "1-14",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-09-26",
+        "synaxarium": "1-15",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-09-27",
+        "synaxarium": "1-16",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-09-28",
+        "synaxarium": "1-17",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-09-29",
+        "synaxarium": "1-18",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-09-30",
+        "synaxarium": "1-19",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-10-01",
+        "synaxarium": "1-20",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-10-02",
+        "synaxarium": "1-21",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-10-03",
+        "synaxarium": "1-22",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-10-04",
+        "synaxarium": "1-23",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-10-05",
+        "synaxarium": "1-24",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-10-06",
+        "synaxarium": "1-25",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-10-07",
+        "synaxarium": "1-26",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-10-08",
+        "synaxarium": "1-27",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-10-09",
+        "synaxarium": "1-28",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-10-10",
+        "synaxarium": "1-29",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-10-11",
+        "synaxarium": "1-30",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-10-12",
+        "synaxarium": "2-1",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-10-13",
+        "synaxarium": "2-2",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-10-14",
+        "synaxarium": "2-3",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-10-15",
+        "synaxarium": "2-4",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-10-16",
+        "synaxarium": "2-5",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-10-17",
+        "synaxarium": "2-6",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-10-18",
+        "synaxarium": "2-7",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-10-19",
+        "synaxarium": "2-8",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-10-20",
+        "synaxarium": "2-9",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-10-21",
+        "synaxarium": "2-10",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-10-22",
+        "synaxarium": "2-11",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-10-23",
+        "synaxarium": "2-12",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-10-24",
+        "synaxarium": "2-13",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-10-25",
+        "synaxarium": "2-14",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-10-26",
+        "synaxarium": "2-15",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-10-27",
+        "synaxarium": "2-16",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-10-28",
+        "synaxarium": "2-17",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-10-29",
+        "synaxarium": "2-18",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-10-30",
+        "synaxarium": "2-19",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-10-31",
+        "synaxarium": "2-20",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-11-01",
+        "synaxarium": "2-21",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-11-02",
+        "synaxarium": "2-22",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-11-03",
+        "synaxarium": "2-23",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-11-04",
+        "synaxarium": "2-24",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-11-05",
+        "synaxarium": "2-25",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-11-06",
+        "synaxarium": "2-26",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-11-07",
+        "synaxarium": "2-27",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-11-08",
+        "synaxarium": "2-28",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-11-09",
+        "synaxarium": "2-29",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-11-10",
+        "synaxarium": "2-30",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-11-11",
+        "synaxarium": "3-1",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-11-12",
+        "synaxarium": "3-2",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-11-13",
+        "synaxarium": "3-3",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-11-14",
+        "synaxarium": "3-4",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-11-15",
+        "synaxarium": "3-5",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-11-16",
+        "synaxarium": "3-6",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-11-17",
+        "synaxarium": "3-7",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-11-18",
+        "synaxarium": "3-8",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-11-19",
+        "synaxarium": "3-9",
+        "abstinence": true,
+        "fast": "صوم الجمعة",
+        "occasion": null
+      },
+      {
+        "date": "2027-11-20",
+        "synaxarium": "3-10",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-11-21",
+        "synaxarium": "3-11",
+        "abstinence": false,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-11-22",
+        "synaxarium": "3-12",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-11-23",
+        "synaxarium": "3-13",
+        "abstinence": true,
+        "fast": null,
+        "occasion": null
+      },
+      {
+        "date": "2027-11-24",
+        "synaxarium": "3-14",
+        "abstinence": true,
+        "fast": "صوم الأربعاء",
+        "occasion": null
+      },
+      {
+        "date": "2027-11-25",
+        "synaxarium": "3-15",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-11-26",
+        "synaxarium": "3-16",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-11-27",
+        "synaxarium": "3-17",
+        "abstinence": false,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-11-28",
+        "synaxarium": "3-18",
+        "abstinence": false,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-11-29",
+        "synaxarium": "3-19",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-11-30",
+        "synaxarium": "3-20",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-01",
+        "synaxarium": "3-21",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-02",
+        "synaxarium": "3-22",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-03",
+        "synaxarium": "3-23",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-04",
+        "synaxarium": "3-24",
+        "abstinence": false,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-05",
+        "synaxarium": "3-25",
+        "abstinence": false,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-06",
+        "synaxarium": "3-26",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-07",
+        "synaxarium": "3-27",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-08",
+        "synaxarium": "3-28",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-09",
+        "synaxarium": "3-29",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-10",
+        "synaxarium": "3-30",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-11",
+        "synaxarium": "4-1",
+        "abstinence": false,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-12",
+        "synaxarium": "4-2",
+        "abstinence": false,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-13",
+        "synaxarium": "4-3",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-14",
+        "synaxarium": "4-4",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-15",
+        "synaxarium": "4-5",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-16",
+        "synaxarium": "4-6",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-17",
+        "synaxarium": "4-7",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-18",
+        "synaxarium": "4-8",
+        "abstinence": false,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-19",
+        "synaxarium": "4-9",
+        "abstinence": false,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-20",
+        "synaxarium": "4-10",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-21",
+        "synaxarium": "4-11",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-22",
+        "synaxarium": "4-12",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-23",
+        "synaxarium": "4-13",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-24",
+        "synaxarium": "4-14",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-25",
+        "synaxarium": "4-15",
+        "abstinence": false,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-26",
+        "synaxarium": "4-16",
+        "abstinence": false,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-27",
+        "synaxarium": "4-17",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-28",
+        "synaxarium": "4-18",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-29",
+        "synaxarium": "4-19",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-30",
+        "synaxarium": "4-20",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      },
+      {
+        "date": "2027-12-31",
+        "synaxarium": "4-21",
+        "abstinence": true,
+        "fast": "صوم الميلاد",
+        "occasion": null
+      }
+    ]
+  }
+}
