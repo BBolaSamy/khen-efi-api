@@ -1,7 +1,8 @@
 import { Controller, HttpCode, Post, Req } from '@nestjs/common';
-import { ApiHeader, ApiOkResponse, ApiProperty, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiHeader, ApiOkResponse, ApiProperty, ApiTags } from '@nestjs/swagger';
 import type { AuthRequest } from '../../../platform/auth/auth-request';
-import { IntegrationRoute } from '../../../platform/auth/decorators';
+import { IntegrationRoute, RequireScopes } from '../../../platform/auth/decorators';
+import { NoTransaction } from '../../../platform/database/transaction.interceptor';
 import { CoreEventsService } from '../application/core-events.service';
 
 export class PingResultDto {
@@ -11,8 +12,8 @@ export class PingResultDto {
 }
 
 /**
- * Operations on the channel to Church Admin. Until the dashboard's admin sign-in exists
- * (S-072), it takes the same server key as the integration routes.
+ * Operations on the channel to Church Admin with the same server key as the integration
+ * routes (S-059). The dashboard uses its own route below (S-100).
  */
 @ApiTags('integration')
 @ApiHeader({ name: 'X-Integration-Key', required: true })
@@ -27,6 +28,28 @@ export class AdminIntegrationController {
   @ApiOkResponse({ type: PingResultDto })
   async ping(@Req() req: AuthRequest): Promise<PingResultDto> {
     const r = await this.events.ping(req.coreScope!.tenantId!);
+    return { status: r.status, http_status: r.httpStatus, error: r.error };
+  }
+}
+
+/** The dashboard (core-admin): the same ping with an admin session, for the admin's church. */
+@ApiTags('admin')
+@ApiBearerAuth()
+@RequireScopes('admin')
+@NoTransaction()
+@Controller('v1/admin/church-admin')
+export class AdminChurchAdminController {
+  constructor(private readonly events: CoreEventsService) {}
+
+  /**
+   * Sends a `ping` to Church Admin's coreEvents function now, and reports what happened.
+   * A failure on Church Admin's side is a 200 with `status: failed`.
+   */
+  @Post('ping')
+  @HttpCode(200)
+  @ApiOkResponse({ type: PingResultDto })
+  async ping(@Req() req: AuthRequest): Promise<PingResultDto> {
+    const r = await this.events.pingAsAdmin(req.auth!.accountId);
     return { status: r.status, http_status: r.httpStatus, error: r.error };
   }
 }

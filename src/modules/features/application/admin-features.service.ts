@@ -1,10 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { ModuleRef } from '@nestjs/core';
 import { ProgramsService } from '../../programs';
 import { SupervisionService } from '../../supervision';
-import { ADMIN_ACCESS, AdminAccess } from '../../../platform/auth/admin-access';
-import { SystemWork } from '../../../platform/database/system-work';
-import { UnitOfWork } from '../../../platform/database/unit-of-work';
+import { AdminWork } from '../../../platform/auth/admin-work';
 import { CoreError } from '../../../platform/errors/core-error';
 import { Outbox } from '../../../platform/outbox/outbox';
 import { explain, Scope, Source } from '../domain/resolve';
@@ -31,12 +28,8 @@ export interface FeatureRow {
  */
 @Injectable()
 export class AdminFeaturesService {
-  private access?: AdminAccess;
-
   constructor(
-    private readonly uow: UnitOfWork,
-    private readonly system: SystemWork,
-    private readonly moduleRef: ModuleRef,
+    private readonly adminWork: AdminWork,
     private readonly repo: FeatureRepository,
     private readonly programs: ProgramsService,
     private readonly supervision: SupervisionService,
@@ -121,11 +114,7 @@ export class AdminFeaturesService {
   }
 
   /** Runs as system work for the admin's church; 403 without the admin permission. */
-  async asAdmin<T>(accountId: string, reason: string, fn: (tenantId: string) => Promise<T>) {
-    this.access ??= this.moduleRef.get<AdminAccess>(ADMIN_ACCESS, { strict: false });
-    const tenantId = await this.uow.run({ accountId }, () => this.access!.adminChurch(accountId));
-    if (!tenantId)
-      throw new CoreError('forbidden', "Only a holder of Church Admin's admin permission");
-    return this.system.forTenantInRequest(tenantId, reason, () => fn(tenantId));
+  asAdmin<T>(accountId: string, reason: string, fn: (tenantId: string) => Promise<T>) {
+    return this.adminWork.run(accountId, reason, fn);
   }
 }

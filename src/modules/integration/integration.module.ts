@@ -5,7 +5,10 @@ import { NotificationsModule } from '../notifications';
 import { ProgramsModule } from '../programs';
 import { ProgressModule } from '../progress';
 import { SupervisionModule } from '../supervision';
-import { AdminIntegrationController } from './api/admin-integration.controller';
+import {
+  AdminChurchAdminController,
+  AdminIntegrationController,
+} from './api/admin-integration.controller';
 import { IntegrationController } from './api/integration.controller';
 import { CoreEventsService } from './application/core-events.service';
 import { WebhookRepository } from './infra/webhook.repository';
@@ -28,7 +31,7 @@ import { SyncStateRepository } from './infra/sync-state.repository';
     NotificationsModule,
     ProgressModule,
   ],
-  controllers: [IntegrationController, AdminIntegrationController],
+  controllers: [IntegrationController, AdminIntegrationController, AdminChurchAdminController],
   providers: [
     IntegrationService,
     ReconcileService,

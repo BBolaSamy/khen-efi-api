@@ -1619,6 +1619,16 @@ describe('M1 end to end', () => {
       });
       // Nobody in this church has marked a day yet in the journey: latest_day is null.
       expect(integrity.body.tables).toContainEqual({ table: 'profile', rows: expect.any(Number) });
+
+      const ping = await api.call('adminPing', {
+        example: 'No URL on this server: skipped',
+        bearer: adminBearer,
+      });
+      expect(ping.body).toEqual({
+        status: 'skipped',
+        http_status: null,
+        error: 'no URL configured',
+      });
     });
 
     it("a guardian deletes his child's data", async () => {

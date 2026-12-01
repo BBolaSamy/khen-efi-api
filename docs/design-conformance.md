@@ -64,7 +64,7 @@ forbids.
 | Port (`src/platform/...`) | Provided by | Used by |
 | --- | --- | --- |
 | `auth/profile-access` (`PROFILE_ACCESS`) | identity | the auth guard |
-| `auth/admin-access` (`ADMIN_ACCESS`) | identity | platform's integrity report, features |
+| `auth/admin-access` (`ADMIN_ACCESS`) | identity | platform's `AdminWork` (`auth/admin-work`), used by the integrity report, features and the dashboard's ping (S-100) |
 | `ports/feature-gate` (`FEATURE_GATE`) | features | identity (the picker), notifications, supervision (a servant's person routes and board), library (the servants' list): section 10 |
 | `ports/church-settings` (`CHURCH_SETTINGS`) | features | identity (minimum study year, 7) |
 | `ports/notebook-reader`, `ports/notebook-rules` | notebook | supervision (follower reads, set rule, 9; the points of the board, S-086; "marked" after a mark taken back, and the digest's sacrament dates) |

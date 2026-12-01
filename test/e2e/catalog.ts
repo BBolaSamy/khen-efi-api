@@ -1028,6 +1028,20 @@ export const ENDPOINTS = {
     description:
       "Row counts per table for the admin's church, the last migration and the latest marked day: compare before and after a restore (docs/restore.md).",
   },
+  adminPing: {
+    key: 'adminPing',
+    folder: '12. Dashboard (core-admin)',
+    name: "Ping Church Admin's coreEvents function (admin session)",
+    method: 'POST',
+    path: '/v1/admin/church-admin/ping',
+    target: 'api',
+    auth: true,
+    bearerVariable: admin,
+    description:
+      "The dashboard's check of the channel to Church Admin: a signed ping to the admin's church " +
+      'now, and what happened (delivered, failed, or skipped when no CHURCH_ADMIN_EVENTS_URL is ' +
+      "set). A failure on Church Admin's side is still 200.",
+  },
   libraryAdd: {
     key: 'libraryAdd',
     apps: ['church-admin'],

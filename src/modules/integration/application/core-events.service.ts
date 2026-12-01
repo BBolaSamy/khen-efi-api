@@ -1,5 +1,6 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { AdminWork } from '../../../platform/auth/admin-work';
 import { ClientApps } from '../../../platform/auth/client-apps';
 import { APP_CONFIG, AppConfig } from '../../../platform/config/config';
 import { logger } from '../../../platform/logging/logger';
@@ -35,6 +36,7 @@ export class CoreEventsService implements OnModuleInit {
     private readonly outbox: Outbox,
     private readonly deliveries: WebhookRepository,
     private readonly clientApps: ClientApps,
+    private readonly admin: AdminWork,
   ) {}
 
   onModuleInit(): void {
@@ -60,6 +62,13 @@ export class CoreEventsService implements OnModuleInit {
     await this.deliveries.create(tenantId, id, envelope(id, type, data, now), status, target);
     if (status === 'pending') await this.outbox.publish(DeliverToChurchAdmin, { delivery_id: id });
     return { id, status };
+  }
+
+  /** The dashboard's ping (S-100): the church of the admin's session, with its result. */
+  pingAsAdmin(accountId: string, now = new Date()) {
+    return this.admin.run(accountId, 'admin.church-admin-ping', (tenantId) =>
+      this.ping(tenantId, now),
+    );
   }
 
   /** A `ping`, delivered at once (not through the outbox), with its result. */
