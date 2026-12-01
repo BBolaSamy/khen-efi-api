@@ -75,8 +75,9 @@ The owner wants the whole backlog built without being asked at each step. `/buil
 - Do not wait for approval of a plan. Write the acceptance lines as tests first, then the code.
 - A story is done when every Backend line has a passing test and `npm run ci` is green (lint,
   typecheck, unit, integration, e2e, boundary and OpenAPI checks). Then merge it and take the
-  next one. `npm run ci` is the gate: run it before a merge; GitHub Actions runs it again on
-  every push and pull request (`.github/workflows/ci.yml`, design section 15).
+  next one. `npm run ci` is the gate: run it before a merge. Before a push, `npm run pre-pr`
+  (the same checks on the committed files); the pre-push hook refuses a commit it did not pass.
+  GitHub Actions runs only by hand, to save the quota (design section 15).
 - Releasing (`npm run release`) is the owner's step; never run it unless asked in the session.
 - Never merge red, and never get to green by weakening a test.
 - Commit messages: imperative, story id first (`S-014 accept marks with op_id`).
@@ -123,6 +124,7 @@ npm run db:check-schema           # fail if schema.prisma and the migrations dis
 npm run check:boundaries          # module import rules
 npm run check:all                 # every check above, stops at the first failure
 npm run ci                        # the CI: starts the DB and emulator if needed, then check:all
+npm run pre-pr                    # ci on the committed files, then the pre-push hook lets them through
 npm run pipeline                  # infra checks + ci + Postman record + image + out/ hand-off zip
 npm run firebase:check -- <key>   # the real Firebase project: key, FCM, push sender, sign-in
 npm run staging:smoke -- <url> <key> [integration key]  # a live server end to end, cleans up

@@ -33,8 +33,11 @@ Start with `CLAUDE.md` (rules and commands) and `docs/system-design.md` (the des
    ```
 
 `npm run check:all` runs all of them in order and stops at the first failure. `npm run ci` is the
-CI, run before every merge into `staging`; GitHub Actions runs it again on every push and pull
-request (`.github/workflows/ci.yml`, design section 15).
+CI, run before every merge into `staging`. Before a push, run `npm run pre-pr`: the same checks
+on the committed files. The pre-push hook (on after `npm install`) refuses a commit whose files
+did not pass it; `git push --no-verify` is the emergency exit, to be explained in the pull
+request. GitHub Actions (`.github/workflows/ci.yml`) runs only when started by hand, to save
+the quota (design section 15).
 It starts the local database and the Auth Emulator if they are not running, then runs
 `check:all`.
 

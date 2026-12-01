@@ -1,0 +1,19 @@
+#!/bin/sh
+# A push goes through only for commits whose files passed the pre-PR check on this machine
+# (npm run pre-pr, S-103). The check records each passing tree; a merge that changes no file,
+# such as a branch merged with --no-ff, has the same tree and needs no second run.
+# Emergency exit, to be explained in the pull request: git push --no-verify
+# A broken git first on PATH (an x86 build on an arm64 Mac) falls back to the system one.
+git --version >/dev/null 2>&1 || PATH="/usr/bin:$PATH"
+ok="$(git rev-parse --git-path pre-pr-ok)"
+zero=0000000000000000000000000000000000000000
+status=0
+while read -r local_ref local_sha _ _; do
+  [ "$local_sha" = "$zero" ] && continue
+  tree="$(git rev-parse "$local_sha^{tree}")"
+  if ! grep -qx "$tree" "$ok" 2>/dev/null; then
+    echo "pre-push: $local_ref has not passed the pre-PR check. Run npm run pre-pr, then push again." >&2
+    status=1
+  fi
+done
+exit $status

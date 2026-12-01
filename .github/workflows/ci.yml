@@ -1,11 +1,10 @@
-# The CI on GitHub (S-099): the same `npm run ci` you run locally, on every push and pull
-# request, with the same embedded PostgreSQL 18 and Firebase Auth Emulator. No secrets: the
-# tests need none, and releases stay on the owner's machine (`npm run release`).
+# Every check CI runs, on GitHub, started by hand only (S-099, S-103). The owner's rule
+# (1 December 2026): what a laptop can do runs locally, before a push (npm run pre-pr and the
+# pre-push hook), so no Actions minutes are spent on it. Start this from the Actions tab when a
+# check must run on a clean Linux machine. No secrets; releases stay local (`npm run release`).
 name: CI
 
 on:
-  push:
-  pull_request:
   workflow_dispatch:
 
 permissions:
