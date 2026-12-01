@@ -116,6 +116,9 @@ when green; they are listed here so a person reads them afterwards.
 | S-078 | done | local | Integrity report per church (#148); docs/restore.md: monthly drill on the production server (core-infra job), never on staging (design 16) |
 | S-079 | done | local | Webhook on client_app (#149); same sender, target per delivery |
 | S-081 | done | local | Days range, about, medal progress, a child's medals and days for the servant, thirst and last communion in the class list |
+| S-104 | done | local | The API's traffic per Cairo day (owner, 1 Dec 2026): `request_count` with app, route template and status class, no IP or user, kept 400 days; `GET /v1/admin/traffic` (#228) |
+| S-102 | done | local | The dashboard's users list `GET /v1/admin/people`: name, stage, classes, linked, last active day; each person shown written to access_log (#226, owner 1 Dec 2026) |
+| S-101 | done | local | The dashboard's numbers `GET /v1/admin/stats`, counts only (#225); the read-only `insights` module (#227, owner 1 Dec 2026) |
 | S-100 | done | local | The dashboard pings Church Admin with its admin session (`POST /v1/admin/church-admin/ping`); the server-key route stays (#224). `AdminWork` in platform holds the admin check the features table and the integrity report shared |
 | S-099 | done | local | GitHub Actions (owner, 1 Dec 2026): `npm run ci` with the embedded PostgreSQL and the Auth Emulator, and a Docker image build, on every push and pull request; no secrets, no deploy |
 | S-098 | done | local | `docs/api/church-admin-backend.md`: the one-page brief for Church Admin's backend, in its package; both secrets go to it at once (staging's `coreEvents` secret made ahead of the URL, khen-efi-infra I-14) |

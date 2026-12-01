@@ -1059,6 +1059,21 @@ export const ENDPOINTS = {
       'last day the person marked. Never a birth date, a number or the notebook. Filters: q ' +
       '(part of the name), stage, linked=yes|no. Every person shown is written to access_log.',
   },
+  adminTraffic: {
+    key: 'adminTraffic',
+    folder: '12. Dashboard (core-admin)',
+    name: "The API's traffic per day",
+    method: 'GET',
+    path: '/v1/admin/traffic?from=:from&to=:to',
+    target: 'api',
+    auth: true,
+    bearerVariable: admin,
+    description:
+      "The server's counts, no IP and no user: requests per Cairo day with client errors " +
+      '(4xx), server errors (5xx) and the average time; per client app; and per route ' +
+      'template, busiest first (at most 50). Kept 400 days; the last minute may not be in it ' +
+      'yet. Query from and to as for the numbers.',
+  },
   adminPing: {
     key: 'adminPing',
     folder: '12. Dashboard (core-admin)',

@@ -14,7 +14,7 @@ src/
   platform/     # transaction + RLS, auth guard, outbox, jobs, logging, ports, time
   modules/
     identity/  programs/  notebook/  progress/
-    supervision/  notifications/  features/  library/  integration/
+    supervision/  notifications/  features/  library/  integration/  insights/
     example/   # the template to copy (S-002); loaded outside production only
 db/             # schema.prisma + migrations (RLS policies are SQL in migrations)
 ```
@@ -31,7 +31,7 @@ Every module has `<name>.module.ts`, `index.ts`, `events.ts`, `api/`, `applicati
 | `domain/` has no NestJS and no database (5) | `check:boundaries` (`pure-domain`); only `platform/time` (pure Cairo-day helpers) is allowed, and it is itself kept pure (`pure-time`) |
 | A controller never calls a repository (5) | `check:boundaries` (`api-no-infra`, `no-system-work-in-api`) |
 | `src/` holds modules, platform and the entry files only (4) | `check:boundaries` (`src-layout`) |
-| Exactly the eight modules; each has the layout and exports one service named after it (4, 5) | `scripts/boundaries/modules.spec.ts` |
+| Exactly the ten modules; each has the layout and exports one service named after it (4, 5) | `scripts/boundaries/modules.spec.ts` |
 | A module never reads another module's tables (5) | Code review; see "Tables" below for the owner of each table |
 | RLS on every table with `profile_id` (5, 17) | `test/int/claim.int-spec.ts` |
 | Nothing in `/v1` removed or retyped (4, 11) | `openapi:check`, `openapi:breaking` |
@@ -49,6 +49,7 @@ Every module has `<name>.module.ts`, `index.ts`, `events.ts`, `api/`, `applicati
 | `features` | programs, supervision | `feature`, `feature_setting`, `feature_change_log` | `feature_default` (reference data), `church_setting` (general settings, 10) |
 | `library` | identity, programs, supervision | `library_book`, `library_reading` (added with the module, owner 27 November 2026) | `library_reading_op` (each reading write's op_id and first answer, QA 30 November 2026) |
 | `integration` | all of the above | `sync_state`, `webhook_delivery` | `webhook_attempt` (each attempt, 12), `pending_record` (held until the person arrives, 12), `reconcile_run`, `reconcile_seen` (nightly reconciliation, 12) |
+| `insights` | identity, programs, notebook, progress, supervision | `request_count` (the API's traffic, S-104) | none: the numbers and the users list are asked of each module's service (S-101, S-102) |
 | `platform` (not a module) | none | `client_app`, `outbox` | |
 
 Each table is read and written only by its module's `infra/` repositories. Platform's integrity
