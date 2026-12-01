@@ -146,6 +146,11 @@ export class NotebookService {
     return this.adminCountsRepo.counts(tenantId, from, to, since);
   }
 
+  /** The dashboard (S-102): each profile's latest marked day (by when the mark arrived). */
+  lastMarkDays(profileIds: string[]): Promise<Map<string, string>> {
+    return this.marks.lastMarkDays(profileIds);
+  }
+
   /** NOTEBOOK_STATS (the restore check): the church's latest marked day. */
   latestDay(tenantId: string): Promise<string | null> {
     return this.days.latestDay(tenantId);

@@ -4,6 +4,7 @@ import { NotebookModule } from '../notebook';
 import { ProgramsModule } from '../programs';
 import { ProgressModule } from '../progress';
 import { SupervisionModule } from '../supervision';
+import { AdminPeopleController } from './api/admin-people.controller';
 import { AdminStatsController } from './api/admin-stats.controller';
 import { InsightsService } from './application/insights.service';
 
@@ -13,7 +14,7 @@ import { InsightsService } from './application/insights.service';
  */
 @Module({
   imports: [IdentityModule, ProgramsModule, NotebookModule, ProgressModule, SupervisionModule],
-  controllers: [AdminStatsController],
+  controllers: [AdminStatsController, AdminPeopleController],
   providers: [InsightsService],
   exports: [InsightsService],
 })

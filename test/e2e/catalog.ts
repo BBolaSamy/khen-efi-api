@@ -1044,6 +1044,21 @@ export const ENDPOINTS = {
       'marks, complete days, joins, link requests and medals. Query from and to (YYYY-MM-DD, ' +
       'both included); default the last 30 days, at most 366.',
   },
+  adminPeople: {
+    key: 'adminPeople',
+    folder: '12. Dashboard (core-admin)',
+    name: "The church's people",
+    method: 'GET',
+    path: '/v1/admin/people?limit=:limit',
+    target: 'api',
+    auth: true,
+    bearerVariable: admin,
+    description:
+      'By name, 50 a page (limit up to 100, next_cursor for the next page): the name Church ' +
+      'Admin holds, the stage, the classes, linked or not and by how many accounts, and the ' +
+      'last day the person marked. Never a birth date, a number or the notebook. Filters: q ' +
+      '(part of the name), stage, linked=yes|no. Every person shown is written to access_log.',
+  },
   adminPing: {
     key: 'adminPing',
     folder: '12. Dashboard (core-admin)',

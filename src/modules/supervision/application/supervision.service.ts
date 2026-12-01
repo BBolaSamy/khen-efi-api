@@ -3,6 +3,7 @@ import { ServantAccess } from './servant-access';
 import { Injectable } from '@nestjs/common';
 import { IdentityService } from '../../identity';
 import { Action, Grant, mayFollow, Permission, PRIEST_PERMISSIONS } from '../domain/follow';
+import { AccessLogRepository } from '../infra/access-log.repository';
 import { CohortFields, SupervisionRepository } from '../infra/supervision.repository';
 
 export type CohortKind = CohortFields['kind'];
@@ -43,7 +44,41 @@ export class SupervisionService {
     private readonly identity: IdentityService,
     private readonly followUp: FollowUpService,
     private readonly access: ServantAccess,
+    private readonly accessLog: AccessLogRepository,
   ) {}
+
+  /** The dashboard (S-102): the names of the active cohorts each profile is a member of. */
+  async cohortNamesOf(profileIds: string[]): Promise<Map<string, string[]>> {
+    const memberships = await this.repo.membershipsOf(profileIds);
+    const ids = [...new Set([...memberships.values()].flat())];
+    const names = new Map((await this.repo.cohorts(ids)).map((c) => [c.id, c.name]));
+    return new Map(
+      [...memberships].map(([profileId, cohortIds]) => [
+        profileId,
+        cohortIds.flatMap((id) => (names.has(id) ? [names.get(id)!] : [])),
+      ]),
+    );
+  }
+
+  /**
+   * The dashboard's admin read these people (S-102): one access_log row each, in the same
+   * transaction as the read (design section 9).
+   */
+  logAdminReads(
+    reader: { tenantId: string; profileId: string; accountId: string },
+    profileIds: string[],
+    what: string,
+  ): Promise<void> {
+    return this.accessLog.record(
+      profileIds.map((profileId) => ({
+        tenantId: reader.tenantId,
+        profileId,
+        readerProfileId: reader.profileId,
+        readerAccountId: reader.accountId,
+        what,
+      })),
+    );
+  }
 
   /** The dashboard (S-101): how many active cohorts the church has (system mode). */
   activeCohortCount(tenantId: string): Promise<number> {

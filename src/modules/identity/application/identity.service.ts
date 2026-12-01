@@ -4,6 +4,7 @@ import { EditRequestsService } from './edit-requests.service';
 import { LinkReviewService } from './link-review.service';
 import { AccountRepository } from '../infra/account.repository';
 import { IdentityAdminCountsRepository, IdentityCounts } from '../infra/admin-counts.repository';
+import { AdminPeopleQuery, AdminPeopleRepository } from '../infra/admin-people.repository';
 import { PersonRepository } from '../infra/person.repository';
 import { ProfileFactsService } from './profile-facts.service';
 import { ProfileContactRepository } from '../infra/profile-contact.repository';
@@ -32,7 +33,13 @@ export class IdentityService {
     private readonly accounts: AccountRepository,
     private readonly factsService: ProfileFactsService,
     private readonly adminCountsRepo: IdentityAdminCountsRepository,
+    private readonly adminPeopleRepo: AdminPeopleRepository,
   ) {}
+
+  /** The dashboard (S-102): a page of the church's people, name and links only. */
+  adminPeople(tenantId: string, query: AdminPeopleQuery) {
+    return this.adminPeopleRepo.page(tenantId, query);
+  }
 
   /** The dashboard (S-101): accounts, profiles, sign-ins, joins and link requests, counted. */
   adminCounts(

@@ -7,7 +7,29 @@ import { SupervisionService } from '../../supervision';
 import { AdminWork } from '../../../platform/auth/admin-work';
 import { CoreError } from '../../../platform/errors/core-error';
 import { addDays, cairoDayStart, cairoToday, type Day } from '../../../platform/time/day';
+import { decodeCursor, encodeCursor } from '../domain/cursor';
 import { fillDays, parseRange } from '../domain/range';
+
+export interface PersonItem {
+  profile_id: string;
+  person_ref: string | null;
+  name: string;
+  stage: string | null;
+  cohorts: string[];
+  linked: boolean;
+  accounts: number;
+  created_at: string;
+  linked_at: string | null;
+  last_active_day: string | null;
+}
+
+export interface PeoplePage {
+  items: PersonItem[];
+  total: number;
+  next_cursor: string | null;
+}
+
+export const PEOPLE_PAGE = 50;
 
 export interface Stats {
   from: Day;
@@ -101,6 +123,68 @@ export class InsightsService {
           link_requests: people.perDay.linkRequests,
           medals,
         }),
+      };
+    });
+  }
+
+  /**
+   * The church's people for the dashboard (S-102): the name Church Admin holds, the stage,
+   * the classes, whether an account opens the profile, and the last day it marked. Never a
+   * birth date, a number or the notebook itself. Each person shown is written to access_log
+   * as read by the admin (design section 9).
+   */
+  async people(
+    accountId: string,
+    query: { q?: string; stage?: string; linked?: 'yes' | 'no'; cursor?: string; limit?: number },
+  ): Promise<PeoplePage> {
+    const after = query.cursor ? decodeCursor(query.cursor) : undefined;
+    if (after === null)
+      throw new CoreError('validation_failed', 'cursor is not one this list gave', {
+        fields: [{ field: 'cursor', problems: ['is not one this list gave'] }],
+      });
+    const limit = query.limit ?? PEOPLE_PAGE;
+    return this.admin.run(accountId, 'admin.people', async (tenantId) => {
+      const reader = await this.identity.selfProfile(accountId);
+      if (!reader) throw new CoreError('forbidden', 'The admin has no profile of his own');
+      const onlyIds = query.stage
+        ? await this.programs.profileIdsInStage(tenantId, query.stage)
+        : null;
+      const page = await this.identity.adminPeople(tenantId, {
+        q: query.q?.trim() || undefined,
+        linked: query.linked === undefined ? undefined : query.linked === 'yes',
+        onlyIds,
+        after,
+        limit: limit + 1,
+      });
+      const rows = page.rows.slice(0, limit);
+      const ids = rows.map((r) => r.profileId);
+      const stages = await this.programs.stagesOf(ids);
+      const cohorts = await this.supervision.cohortNamesOf(ids);
+      const lastMarks = await this.notebook.lastMarkDays(ids);
+      await this.supervision.logAdminReads(
+        { tenantId, profileId: reader.profileId, accountId },
+        ids,
+        'admin_people',
+      );
+      const last = rows[rows.length - 1];
+      return {
+        items: rows.map((r) => ({
+          profile_id: r.profileId,
+          person_ref: r.personRef,
+          name: r.name,
+          stage: stages.get(r.profileId) ?? null,
+          cohorts: cohorts.get(r.profileId) ?? [],
+          linked: r.accounts > 0,
+          accounts: r.accounts,
+          created_at: r.createdAt.toISOString(),
+          linked_at: r.linkedAt?.toISOString() ?? null,
+          last_active_day: lastMarks.get(r.profileId) ?? null,
+        })),
+        total: page.total,
+        next_cursor:
+          page.rows.length > limit && last
+            ? encodeCursor({ name: last.name, profileId: last.profileId })
+            : null,
       };
     });
   }
