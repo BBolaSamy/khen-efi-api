@@ -29,8 +29,9 @@
 ## Status
 
 The k6 run at 2,000 users belongs on the staging server (S-009, core-infra's I-05). It has
-not run yet: there is no staging server, and the k6 installed on the development Mac is an
-Intel build that cannot run there. Everything else below was measured locally.
+not run yet. Staging exists since 1 December 2026 (VPS-1, Singapore); the run needs the seed
+loaded into its database and the refresh limit raised there, and the k6 installed on the
+development Mac is an Intel build that cannot run. Everything else below was measured locally.
 
 ## Local results, 21 November 2026
 
