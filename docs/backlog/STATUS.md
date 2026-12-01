@@ -117,6 +117,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-079 | done | local | Webhook on client_app (#149); same sender, target per delivery |
 | S-081 | done | local | Days range, about, medal progress, a child's medals and days for the servant, thirst and last communion in the class list |
 | S-100 | done | local | The dashboard pings Church Admin with its admin session (`POST /v1/admin/church-admin/ping`); the server-key route stays (#224). `AdminWork` in platform holds the admin check the features table and the integrity report shared |
+| S-103 | done | local | CI runs locally (owner, 1 Dec 2026): `npm run pre-pr` records the files it passed, the pre-push hook refuses others, GitHub Actions only by hand |
 | S-099 | done | local | GitHub Actions (owner, 1 Dec 2026): `npm run ci` with the embedded PostgreSQL and the Auth Emulator, and a Docker image build, on every push and pull request; no secrets, no deploy |
 | S-098 | done | local | `docs/api/church-admin-backend.md`: the one-page brief for Church Admin's backend, in its package; both secrets go to it at once (staging's `coreEvents` secret made ahead of the URL, khen-efi-infra I-14) |
 | S-097 | done | local | The product is Khen Efi (owner, 1 Dec 2026): this repository is khen-efi-api, Swagger says "Khen Efi Core API", the guides, Postman and the design doc carry the name; the contract and internal names stay (`/v1`, `client_app`, `coreEvents`, `core:`, the token issuer, the database roles) |

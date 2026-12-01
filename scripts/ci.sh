@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CI on your own machine, and on GitHub Actions for every push (design section 15). Every check a change
+# CI on your own machine (design section 15; npm run pre-pr runs it before every push). Every check a change
 # must pass before it merges into staging, the same list `npm run check:all` runs. Starts the
 # local database and the Auth Emulator if they are not running, and stops what it started.
 #

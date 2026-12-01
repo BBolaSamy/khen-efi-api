@@ -28,6 +28,8 @@
     "openapi:breaking": "ts-node --transpile-only scripts/openapi-breaking.ts",
     "check:all": "npm run lint && npm run typecheck && npm test && npm run check:boundaries && npm run openapi:check && npm run routes:check && npm run openapi:breaking && npm run db:check-schema && npm run test:int && npm run test:e2e",
     "ci": "bash scripts/ci.sh",
+    "pre-pr": "bash scripts/pre-pr.sh",
+    "prepare": "git config core.hooksPath scripts/hooks 2>/dev/null || true",
     "release": "bash scripts/release.sh",
     "pipeline": "bash scripts/pipeline.sh",
     "firebase:check": "ts-node --transpile-only scripts/firebase-check.ts",

@@ -1,7 +1,8 @@
 # Release (S-009)
 
 Deploy runs on your own machine (design section 15). There is no image registry, and GitHub
-Actions only checks (it runs `npm run ci` on every push): it holds no secret and deploys nothing. Two commands:
+Actions only checks, and only when started by hand: every push is checked on your machine
+first (`npm run pre-pr`, enforced by the pre-push hook). It holds no secret and deploys nothing. Two commands:
 
 | Command | What it does |
 | --- | --- |
