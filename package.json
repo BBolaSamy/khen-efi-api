@@ -1,8 +1,8 @@
 {
-  "name": "core-api",
+  "name": "khen-efi-api",
   "version": "0.1.0",
   "private": true,
-  "description": "Spiritual Core backend: NestJS service and PostgreSQL schema",
+  "description": "Khen Efi Core backend: NestJS service and PostgreSQL schema",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=20.19"

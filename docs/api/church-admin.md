@@ -1,4 +1,8 @@
-# Core API for Church Admin
+# Khen Efi Core API for Church Admin
+
+Since 1 December 2026 the product is **Khen Efi** («خين اتفي», a Coptic word): the makhdoum app
+is shown as Khen Efi, and the backend is Khen Efi Core, "the Core" on this page. The technical names
+stay as they were (`makhdoum-app`, `church-admin`, `coreEvents`, `X-Core-*`, the `core:` refs).
 
 For the developer of Church Admin: the Flutter app that servants and the priest use, and its
 backend (Hasura event triggers and Firebase Cloud Functions). You do not need to know how the

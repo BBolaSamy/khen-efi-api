@@ -15,6 +15,6 @@ load/tokens.csv
 # npm run pipeline: the hand-off zip for the app developers.
 out/
 
-# Firebase service account keys: secrets, never in git (core-infra secrets.<env>.yml holds them).
+# Firebase service account keys: secrets, never in git (khen-efi-infra secrets.<env>.yml holds them).
 *firebase-adminsdk*.json
 *service-account*.json

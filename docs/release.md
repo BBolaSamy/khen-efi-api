@@ -8,12 +8,12 @@ and no image registry. Two commands:
 | `npm run ci` | Every check, before each merge into `staging` |
 | `npm run release -- <staging\|production>` | Ships a commit to a server |
 
-The server's half is `core-infra`'s `compose/release/release.sh`, installed at
+The server's half is `khen-efi-infra`'s `compose/release/release.sh`, installed at
 `/opt/core/release/release.sh` by the playbook.
 
 ## Once, before the first release
 
-1. The server is set up by `core-infra`'s README (Terraform, then Ansible). The secrets file
+1. The server is set up by `khen-efi-infra`'s README (Terraform, then Ansible). The secrets file
    (`secrets.staging.yml`) holds the API's secrets too: `auth_token_secret` and
    `phone_hmac_key` at least. Ansible writes them to `/opt/core/api.env`; a release never
    carries secrets.

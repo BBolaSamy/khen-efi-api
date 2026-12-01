@@ -5024,7 +5024,7 @@
     }
   },
   "info": {
-    "title": "Spiritual Core API",
+    "title": "Khen Efi Core API",
     "description": "The one API of the Core. Conventions: errors share one shape (ErrorBodyDto), writes carry op_id, days are YYYY-MM-DD in Africa/Cairo. See docs/api-conventions.md.",
     "version": "1",
     "contact": {}

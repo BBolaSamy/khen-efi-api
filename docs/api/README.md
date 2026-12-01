@@ -4,7 +4,7 @@ Everything a Flutter developer needs to call the Core. The contract itself is `o
 (Swagger UI at `/docs` on local and staging). This page explains the flows and the rules.
 
 **The Dart client is generated** from `openapi.json` into `core_domain` (design section 4):
-models and calls. Generate from the `openapi.json` of the `core-api` release the app targets,
+models and calls. Generate from the `openapi.json` of the `khen-efi-api` release the app targets,
 commit the output, and let the app's CI regenerate and fail on any difference. Every operation
 has an `operationId` (`Notebook_mark`, `Profiles_list`...) and every body a named schema, so
 the generated names are stable. Write by hand only what the contract does not hold: the
@@ -14,7 +14,7 @@ offline queue, the session renewal (refresh, then exchange again) and a new `op_
 
 | File | What it is |
 | --- | --- |
-| `core-api.postman_collection.json` | Every endpoint, one folder per flow, each with real example responses (success and every refusal) |
+| `khen-efi-api.postman_collection.json` | Every endpoint, one folder per flow, each with real example responses (success and every refusal) |
 | `local.postman_environment.json` | Your machine: API on `localhost:3000`, Firebase Auth Emulator on `127.0.0.1:9099` |
 | `staging.postman_environment.json` | Staging: set `base_url` once the domain exists; sign in with the real Firebase app |
 | `examples.json` | The raw recorded calls the collection is built from. Do not edit |
@@ -34,7 +34,7 @@ are what the server really returns. Tokens in examples are cut short.
    use `servant_access_token`: sign in with a synced Church Admin user and put its access token
    there. `cohort_id` is the Core's id of a cohort.
 
-Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e docs/api/local.postman_environment.json`.
+Or all at once: `npx newman run docs/api/khen-efi-api.postman_collection.json -e docs/api/local.postman_environment.json`.
 
 ## The flows
 

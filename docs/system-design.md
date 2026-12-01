@@ -1,16 +1,19 @@
-# Spiritual Core: System Design
+# Khen Efi: System Design
 
 Version 1.6, 27 November 2026 (section 7: a profile written from the class link, accepted by the class servant; section 9: the servant may see the person's birth date and numbers). Version 1.5, 27 November 2026 (section 8: the owner's tree rules, see "The tree" below). Version 1.4, 26 November 2026 (sections 4, 15, 19 and 20: CI and deploy run as scripts on the owner's machine, with no hosted CI and no registry; the secrets' one source is an encrypted file per environment). Version 1.3, 26 November 2026 (sections 4, 13 and 19: every reminder is a push and the Flutter client is generated; section 15: secrets). Version 1.2, 22 November 2026: the monthly restore drill runs by itself. This is the reference for every repository of the project.
 Read the section you need; do not load the whole file for a small task.
-"Spiritual Core" is a working name. The Arabic original lives in the team's design doc.
+The product is **Khen Efi** («خين اتفي», a Coptic word), named on 1 December 2026; until then its
+working name was "Spiritual Core". The backend is Khen Efi Core, "the Core" in this document; the
+technical names (`core_app`, `coreEvents`, the `core:` refs) stay. The Arabic original lives in the
+team's design doc.
 
 ## 1. Summary and scope
 
-Spiritual Core is one backend with one database that owns the spiritual notebook and everything that grows from it: the personal rule, levels, the tree, the streak and medals. Two Flutter apps use it through one API. "Spiritual Core" is a working name.
+Khen Efi Core is one backend with one database that owns the spiritual notebook and everything that grows from it: the personal rule, levels, the tree, the streak and medals. Two Flutter apps use it through one API.
 
 | Component | Role | Status |
 | --- | --- | --- |
-| Spiritual Core | Backend and database: identity and profiles, notebook, rule, levels, tree, streak, medals, follow-up, notifications | New |
+| Khen Efi Core | Backend and database: identity and profiles, notebook, rule, levels, tree, streak, medals, follow-up, notifications | New |
 | Makhdoum app | Sign-in, several profiles on one account, daily notebook, a design per stage | New |
 | Church Admin | Stays on its own backend (Hasura, PostgreSQL, Firebase). The app also calls the Core for the servant's own notebook and for following his class | Exists, gets new screens |
 | E3traf (the confession app) | Source of the rules and logic that move into the Core. The app itself does not change and stays independent | Exists |
@@ -60,7 +63,7 @@ The system serves three groups from the same data: the makhdoum, the servant, an
 
 Every app enters through one door, the Core API, and only the Core reads and writes its database. Church Admin keeps its own backend and sends the Core a copy of people, classes and who serves whom. Figure 1 shows the whole system.
 
-![Figure 1. System architecture: apps, Firebase projects, the Core server, Church Admin's backend, Cloudflare, and delivery.](diagrams/01-system-architecture.png)
+![Figure 1. System architecture: apps, Firebase projects, the Core server, Church Admin's backend, Cloudflare, and delivery.](diagrams/01-system-architecture.svg)
 
 *Figure 1. System architecture: apps, Firebase projects, the Core server, Church Admin's backend, Cloudflare, and delivery.*
 
@@ -135,17 +138,17 @@ Three separate repositories, not a monorepo, because different people work on ea
 
 | Repository | Contains | Produces |
 | --- | --- | --- |
-| `core-infra` | Terraform, Ansible, Docker Compose | The servers and their setup |
-| `core-api` | The NestJS service, schema and migrations | A Docker image, `openapi.json` and Swagger UI with every release |
+| `khen-efi-infra` | Terraform, Ansible, Docker Compose | The servers and their setup |
+| `khen-efi-api` | The NestJS service, schema and migrations | A Docker image, `openapi.json` and Swagger UI with every release |
 | `makhdoum-app` | The Flutter app, `core_domain`, and the skins | The app, and the packages Church Admin pulls |
 
 ```
-core-infra/
+khen-efi-infra/
   terraform/                    # servers, DNS, buckets
   ansible/                      # server setup
   compose/                      # docker-compose.yml, Caddyfile
 
-core-api/
+khen-efi-api/
   src/modules/identity/
   src/modules/programs/
   src/modules/notebook/
@@ -168,9 +171,9 @@ makhdoum-app/
   packages/skin_servant/
 ```
 
-- **The contract:** `core-api` publishes `openapi.json` and Swagger UI at `/docs` on staging. This is the reference for anyone integrating, and a Postman collection can be imported from it.
+- **The contract:** `khen-efi-api` publishes `openapi.json` and Swagger UI at `/docs` on staging. This is the reference for anyone integrating, and a Postman collection can be imported from it.
 - **Breaking changes:** a CI check compares the new contract with the old one and rejects any removal or type change inside `/v1`. This protects released apps, which keep the client generated from the contract of their release.
-- **Flutter calls (decided 26 November 2026):** generated from `openapi.json` into `core_domain` (models and calls) and used by both apps; there is no repository for the client. The generator runs against the `openapi.json` of a pinned `core-api` release, and the app's CI fails when the generated code differs from what is committed. What is not in the contract stays hand-written in `core_domain`: the offline queue, the session renewal and the `op_id` of each write. Every operation has an `operationId` and every body a named schema, so the generated names are stable.
+- **Flutter calls (decided 26 November 2026):** generated from `openapi.json` into `core_domain` (models and calls) and used by both apps; there is no repository for the client. The generator runs against the `openapi.json` of a pinned `khen-efi-api` release, and the app's CI fails when the generated code differs from what is committed. What is not in the contract stays hand-written in `core_domain`: the offline queue, the session renewal and the `op_id` of each write. Every operation has an `operationId` and every body a named schema, so the generated names are stable.
 - **The cost:** a change that touches both the API and the app is two pull requests.
 - **Later:** the dashboard becomes a fourth repository, `core-admin`.
 
@@ -178,7 +181,7 @@ makhdoum-app/
 
 The Core is one service deployed as one unit and split into nine modules (the library added on 27 November 2026, owner). Each module owns its tables and exports one service. A new feature is a new module of the same shape. Figure 2 shows the path of a request, the modules, and what happens after the commit.
 
-![Figure 2. The application layer: the path of one request, the eight modules, the outbox and scheduled jobs.](diagrams/02-inside-core-api.png)
+![Figure 2. The application layer: the path of one request, the eight modules, the outbox and scheduled jobs.](diagrams/02-inside-core-api.svg)
 
 *Figure 2. The application layer: the path of one request, the eight modules, the outbox and scheduled jobs.*
 
@@ -233,7 +236,7 @@ The first task in the foundation work is a test that proves one profile cannot r
 
 Figure 3 shows the four flows that matter most, step by step. The colour of each step shows who performs it.
 
-![Figure 3. Sign-in and session, a day in the notebook, linking a child to his record, and the sync between Church Admin and the Core.](diagrams/03-main-flows.png)
+![Figure 3. Sign-in and session, a day in the notebook, linking a child to his record, and the sync between Church Admin and the Core.](diagrams/03-main-flows.svg)
 
 *Figure 3. Sign-in and session, a day in the notebook, linking a child to his record, and the sync between Church Admin and the Core.*
 
@@ -804,7 +807,7 @@ The server itself: Ubuntu 24.04, SSH by key only, a firewall that allows 22, 80 
 | What runs | Docker Compose | The four containers and their settings |
 
 ```
-core-infra/
+khen-efi-infra/
   terraform/
     modules/core-server/     # ovh_vps + DNS record + backup bucket
     envs/staging/            # applied now
@@ -841,8 +844,8 @@ The VPS price is the "from" price on OVHcloud's page, which does not break it do
 
 ### Secrets
 
-- All secrets of an environment are in one file, `core-infra/ansible/secrets.<env>.yml`, encrypted with `ansible-vault` and never in git: the one source (26 November 2026; GitHub Environments were planned and dropped with the hosted CI). The vault password is in the owner's password manager. Ansible writes the secrets to `.env` and `api.env` on the server, with mode 600, readable by the deploy user and root only. A release never carries secrets.
-- **A secrets service (for example Infisical) was considered on 26 November 2026 and not taken now.** On one server it cannot remove the secrets from the machine: the service needs its own credential there, and Docker keeps each container's environment on disk in plain text. Whoever is root on the server reads them in every case, and already reads the database. What it would add is central management, rotation and an audit of reads, at the cost of one more service the API depends on. It is worth taking when there are several servers or several people with access. Until then, secrets are rotated by the steps in `core-infra`'s README.
+- All secrets of an environment are in one file, `khen-efi-infra/ansible/secrets.<env>.yml`, encrypted with `ansible-vault` and never in git: the one source (26 November 2026; GitHub Environments were planned and dropped with the hosted CI). The vault password is in the owner's password manager. Ansible writes the secrets to `.env` and `api.env` on the server, with mode 600, readable by the deploy user and root only. A release never carries secrets.
+- **A secrets service (for example Infisical) was considered on 26 November 2026 and not taken now.** On one server it cannot remove the secrets from the machine: the service needs its own credential there, and Docker keeps each container's environment on disk in plain text. Whoever is root on the server reads them in every case, and already reads the database. What it would add is central management, rotation and an audit of reads, at the cost of one more service the API depends on. It is worth taking when there are several servers or several people with access. Until then, secrets are rotated by the steps in `khen-efi-infra`'s README.
 - The secrets are: database passwords, the service account key of the makhdoum Firebase project, the Integration API key, the shared secret with Church Admin's `coreEvents`, R2 keys, and the backup encryption key.
 - The backup encryption key has a second copy outside the repositories and the server, held by two people. Without it no backup can be opened.
 
@@ -852,15 +855,15 @@ CI and deploy run as scripts on the owner's machine (decided 26 November 2026, w
 
 1. **Before a merge into `staging`:** `npm run ci` runs every check: lint, type check, unit, integration and end-to-end tests, module boundaries, the OpenAPI and breaking-change checks, and the migrations against the schema. It starts the local database and the Auth Emulator if needed. A change is merged only when it passes.
 2. **Release to staging (`npm run release -- staging`):** the same checks again on a clean checkout of the tip of `staging`, with the contract compared against the commit staging runs now. Then the commit's source goes over SSH to the staging server, which builds the image there (`core-api:<sha>`), so the owner's machine needs no Docker.
-3. **Deploy on the server** (`core-infra`'s `compose/release/release.sh`): migrations as a one-off container, then `api` switches to the new image and must answer `/health` with the new version and the database up. If either fails, the previous image runs again. Caddy holds requests for the seconds this takes.
+3. **Deploy on the server** (`khen-efi-infra`'s `compose/release/release.sh`): migrations as a one-off container, then `api` switches to the new image and must answer `/health` with the new version and the database up. If either fails, the previous image runs again. Caddy holds requests for the seconds this takes.
 4. **Release to production (`npm run release -- production`):** only code already released on staging: the script finds the staging release whose code is exactly `main`'s, asks the owner to type `production`, and copies that same image from staging to production through the owner's machine. No rebuild.
 5. **Rollback (`npm run release -- rollback <env> <sha>`):** deploy an earlier image; each server keeps the last five. Migrations are written to stay compatible with the previous release (add before remove), so rolling back needs no database rollback.
 
-`npm run pipeline` runs the whole chain short of a release: `core-infra`'s checks (missing tools run in containers), every backend check, the end-to-end journey recorded into the Postman collection, the image build for linux/amd64, and a zip for the app developers (collection, environments, guide, `openapi.json`).
+`npm run pipeline` runs the whole chain short of a release: `khen-efi-infra`'s checks (missing tools run in containers), every backend check, the end-to-end journey recorded into the Postman collection, the image build for linux/amd64, and a zip for the app developers (collection, environments, guide, `openapi.json`).
 
 The cost: checks and releases depend on someone running them, and nothing stops a merge that skipped `npm run ci`. The release itself re-runs every check, so untested code never reaches a server.
 
-Daily work is pull requests into `staging`, which is the default branch of `core-api`. `main` is production and receives merges from `staging` only. An urgent production fix goes into `staging` first and is then merged into `main`, so the two branches never drift apart.
+Daily work is pull requests into `staging`, which is the default branch of `khen-efi-api`. `main` is production and receives merges from `staging` only. An urgent production fix goes into `staging` first and is then merged into `main`, so the two branches never drift apart.
 
 ### Jobs, local run, monitoring
 
@@ -1033,9 +1036,9 @@ Foundation is done when a new developer clones, runs locally, adds an endpoint i
 ### Current status, 21 November 2026
 
 - **Design:** agreed. This document is the reference.
-- **`core-infra`:** written (Terraform, Ansible, Docker Compose, backup job, README). It has passed static checks only and has not been applied to real accounts. It is not on GitHub yet.
+- **`khen-efi-infra`:** written (Terraform, Ansible, Docker Compose, backup job, README). It has passed static checks only and has not been applied to real accounts. It is not on GitHub yet.
 - **Accounts:** OVHcloud, Cloudflare and the domain do not exist yet. The domain can wait: staging answers on plain HTTP at the server's IP until then.
-- **`core-api`:** not started. It needs an empty repository, the staging server, and a Firebase project for the makhdoum app.
+- **`khen-efi-api`:** not started. It needs an empty repository, the staging server, and a Firebase project for the makhdoum app.
 
 ### Estimate for the backend
 

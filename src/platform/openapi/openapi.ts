@@ -8,7 +8,7 @@ const METHODS = ['get', 'put', 'post', 'delete', 'patch'] as const;
 /** The contract, generated from controllers and DTOs. Never written by hand. */
 export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
   const config = new DocumentBuilder()
-    .setTitle('Spiritual Core API')
+    .setTitle('Khen Efi Core API')
     .setDescription(
       'The one API of the Core. Conventions: errors share one shape (ErrorBodyDto), ' +
         'writes carry op_id, days are YYYY-MM-DD in Africa/Cairo. See docs/api-conventions.md.',

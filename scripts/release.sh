@@ -9,7 +9,7 @@
 #
 # Staging: every check runs on a clean checkout of the commit (scripts/ci.sh), with the
 # contract compared against what staging runs now; then the commit's source is sent to the
-# staging server, which builds the image and deploys it (core-infra compose/release/release.sh).
+# staging server, which builds the image and deploys it (khen-efi-infra compose/release/release.sh).
 # Production: no rebuild. The image staging built for the same code is copied from staging to
 # production through this machine, after you type "production" to approve.
 #
