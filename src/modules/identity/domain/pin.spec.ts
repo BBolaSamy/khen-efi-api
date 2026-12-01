@@ -8,7 +8,9 @@ describe('PIN', () => {
 
   it('is stored hashed with a salt, and verifies only the right PIN', () => {
     const stored = hashPin('2468');
-    expect(stored).not.toContain('2468');
+    // Only the kind, a random salt and the hash: never the PIN. (A substring check on '2468'
+    // failed whenever the random hex happened to hold those four characters.)
+    expect(stored).toMatch(/^scrypt:[0-9a-f]{32}:[0-9a-f]{64}$/);
     expect(hashPin('2468')).not.toBe(stored);
     expect(verifyPin('2468', stored)).toBe(true);
     expect(verifyPin('2469', stored)).toBe(false);

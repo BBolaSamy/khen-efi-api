@@ -9,7 +9,7 @@ import { FollowUpService } from '../application/follow-up.service';
 import {
   CohortListDto,
   CohortSummaryDto,
-  toCohortDto,
+  toCohortItemDto,
   toMemberSummaryDto,
   EncourageDto,
   EncourageResultDto,
@@ -29,7 +29,7 @@ export class CohortsController {
   @ApiOkResponse({ type: CohortListDto })
   async list(@Req() req: AuthRequest): Promise<CohortListDto> {
     const items = await this.followUp.cohorts(req.auth!.accountId);
-    return { items: items.map(toCohortDto), next_cursor: null };
+    return { items: items.map(toCohortItemDto), next_cursor: null };
   }
 
   /** Each member the caller may follow: marked today, the last 7 days, streak, level. */

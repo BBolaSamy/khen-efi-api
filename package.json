@@ -32,6 +32,7 @@
     "pipeline": "bash scripts/pipeline.sh",
     "firebase:check": "ts-node --transpile-only scripts/firebase-check.ts",
     "staging:smoke": "ts-node --transpile-only scripts/staging-smoke.ts",
+    "staging:full": "ts-node --transpile-only scripts/staging-full.ts",
     "emulator:auth": "npx --yes firebase-tools@15.30.2 emulators:start --only auth --project demo-makhdoum",
     "progress:rebuild": "ts-node --transpile-only scripts/rebuild-progress.ts",
     "test:e2e": "jest --config jest.e2e.config.ts --runInBand",

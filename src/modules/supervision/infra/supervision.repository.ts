@@ -212,6 +212,7 @@ export class SupervisionRepository {
       kind: c.kind,
       parentRef: c.parentRef,
       studyYear: c.studyYear,
+      updatedAt: c.updatedAt,
     }));
   }
 

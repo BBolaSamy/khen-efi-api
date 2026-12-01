@@ -543,6 +543,8 @@ describe('QA C-2 servants, the leader and the priest follow their people', () =>
         kind: 'servants',
         parent_ref: 'svc-prep',
         study_year: null,
+        deleted: false,
+        updated_at: expect.stringMatching(/^\d{4}-\d\d-\d\dT/),
       },
     ]);
     const servants = await get(leader, `/v1/cohorts/servants-${service}/summary`).expect(200);

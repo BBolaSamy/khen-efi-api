@@ -1,3 +1,5 @@
+import { parseCorsOrigins } from '../cors/cors';
+
 /**
  * Rate limits (S-076), each overridable with RATE_LIMIT_<NAME> (e.g.
  * RATE_LIMIT_EXCHANGE_PER_IP_PER_MINUTE=60). Counted per instance, in memory, except the
@@ -60,6 +62,8 @@ export interface AppConfig {
    */
   churchAdminEventsUrl?: string;
   churchAdminEventsSecret?: string;
+  /** Origins a browser app may call from (CORS_ORIGINS, comma-separated). Empty: no CORS. */
+  corsOrigins: string[];
   rateLimits: RateLimits;
 }
 
@@ -109,6 +113,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     integrationTenantId,
     churchAdminEventsUrl,
     churchAdminEventsSecret,
+    corsOrigins: parseCorsOrigins(env.CORS_ORIGINS, environment),
     rateLimits: rateLimits(env),
   };
 }

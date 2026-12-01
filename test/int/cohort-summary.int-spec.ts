@@ -119,6 +119,8 @@ describe('S-056 cohorts and class summary', () => {
       kind: 'class',
       parent_ref: 'svc-primary',
       study_year: 4,
+      deleted: false,
+      updated_at: expect.stringMatching(/^\d{4}-\d\d-\d\dT/),
     });
     const priest = await servantSession(app, 'uid-902', '902');
     const all = await http(app).get('/v1/cohorts').set('Authorization', priest).expect(200);
