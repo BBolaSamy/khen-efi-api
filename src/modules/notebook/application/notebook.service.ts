@@ -44,6 +44,7 @@ import {
 } from '../domain/rule';
 import { churchDayItems } from '../domain/church-day';
 import { DayMarked, DaysForgotten } from '../events';
+import { NotebookAdminCountsRepository, NotebookCounts } from '../infra/admin-counts.repository';
 import { DayLogRepository } from '../infra/day-log.repository';
 import { MarkEventRepository } from '../infra/mark-event.repository';
 import { RuleVersionRepository } from '../infra/rule-version.repository';
@@ -132,7 +133,18 @@ export class NotebookService {
     private readonly outbox: Outbox,
     private readonly sacramentDates: SacramentsService,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
+    private readonly adminCountsRepo: NotebookAdminCountsRepository,
   ) {}
+
+  /** The dashboard (S-101): marks, active profiles and complete days of a church, counted. */
+  adminCounts(
+    tenantId: string,
+    from: string,
+    to: string,
+    since: { day: Date; week: Date; month: Date },
+  ): Promise<NotebookCounts> {
+    return this.adminCountsRepo.counts(tenantId, from, to, since);
+  }
 
   /** NOTEBOOK_STATS (the restore check): the church's latest marked day. */
   latestDay(tenantId: string): Promise<string | null> {

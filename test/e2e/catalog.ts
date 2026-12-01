@@ -1028,6 +1028,22 @@ export const ENDPOINTS = {
     description:
       "Row counts per table for the admin's church, the last migration and the latest marked day: compare before and after a restore (docs/restore.md).",
   },
+  adminStats: {
+    key: 'adminStats',
+    folder: '12. Dashboard (core-admin)',
+    name: "The church's numbers per day",
+    method: 'GET',
+    path: '/v1/admin/stats?from=:from&to=:to',
+    target: 'api',
+    auth: true,
+    bearerVariable: admin,
+    description:
+      'Counts only, never a person: accounts, profiles and linked profiles; profiles that ' +
+      'marked their notebook today, in 7 and in 30 days; accounts that signed in in the same ' +
+      'windows; profiles per stage; and per Cairo day: sign-ins, new accounts and profiles, ' +
+      'marks, complete days, joins, link requests and medals. Query from and to (YYYY-MM-DD, ' +
+      'both included); default the last 30 days, at most 366.',
+  },
   adminPing: {
     key: 'adminPing',
     folder: '12. Dashboard (core-admin)',

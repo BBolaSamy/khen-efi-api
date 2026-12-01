@@ -3,6 +3,7 @@ import { ExampleModule } from './modules/example';
 import { FeaturesModule } from './modules/features';
 import { LibraryModule } from './modules/library';
 import { IdentityModule } from './modules/identity';
+import { InsightsModule } from './modules/insights';
 import { IntegrationModule } from './modules/integration';
 import { NotebookModule } from './modules/notebook';
 import { NotificationsModule } from './modules/notifications';
@@ -27,6 +28,7 @@ const TEMPLATE: Type[] = process.env.ENVIRONMENT === 'production' ? [] : [Exampl
     FeaturesModule,
     LibraryModule,
     IntegrationModule,
+    InsightsModule,
     ...TEMPLATE,
   ],
 })

@@ -32,6 +32,16 @@ export class MedalRepository {
     }));
   }
 
+  /** The dashboard (S-101): medals awarded per day in a church, by the day of the award. */
+  async awardedPerDay(tenantId: string, from: Day, to: Day): Promise<Map<Day, number>> {
+    const rows = await this.db.client.$queryRaw<{ day: string; n: number }[]>`
+      SELECT to_char(awarded_on, 'YYYY-MM-DD') AS day, count(*)::int AS n
+        FROM medal_award
+       WHERE tenant_id = ${tenantId}::uuid AND awarded_on BETWEEN ${from}::date AND ${to}::date
+       GROUP BY 1`;
+    return new Map(rows.map((r) => [r.day, r.n]));
+  }
+
   /** How many medals each profile holds (one query). */
   async countMany(profileIds: string[]): Promise<Map<string, number>> {
     if (profileIds.length === 0) return new Map();

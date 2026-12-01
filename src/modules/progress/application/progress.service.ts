@@ -160,6 +160,11 @@ export class ProgressService {
     private readonly medalList: MedalsService,
   ) {}
 
+  /** The dashboard (S-101): medals awarded per day in a church (system mode). */
+  medalsPerDay(tenantId: string, from: string, to: string): Promise<Map<string, number>> {
+    return this.medals.awardedPerDay(tenantId, from, to);
+  }
+
   /** Every medal of the profile with its date or its progress (a follower's view, S-057). */
   async medalsOf(profileId: string): Promise<MedalView[]> {
     return this.medalList.list(profileId);

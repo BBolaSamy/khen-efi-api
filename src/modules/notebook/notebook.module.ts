@@ -18,6 +18,7 @@ import { OpenItems } from './application/open-items';
 import { NotebookService } from './application/notebook.service';
 import { SacramentsService } from './application/sacraments.service';
 import { SundayReminders } from './application/sunday-reminders';
+import { NotebookAdminCountsRepository } from './infra/admin-counts.repository';
 import { DayLogRepository } from './infra/day-log.repository';
 import { MarkEventRepository } from './infra/mark-event.repository';
 import { RuleVersionRepository } from './infra/rule-version.repository';
@@ -41,6 +42,7 @@ import { SacramentRepository } from './infra/sacrament.repository';
     DayLogRepository,
     MarkEventRepository,
     RuleVersionRepository,
+    NotebookAdminCountsRepository,
   ],
   exports: [NotebookService, NOTEBOOK_READER, NOTEBOOK_RULES, NOTEBOOK_STATS, OPEN_ITEMS],
 })
