@@ -3,6 +3,7 @@ import { DevicesService } from './devices.service';
 import { EditRequestsService } from './edit-requests.service';
 import { LinkReviewService } from './link-review.service';
 import { AccountRepository } from '../infra/account.repository';
+import { IdentityAdminCountsRepository, IdentityCounts } from '../infra/admin-counts.repository';
 import { PersonRepository } from '../infra/person.repository';
 import { ProfileFactsService } from './profile-facts.service';
 import { ProfileContactRepository } from '../infra/profile-contact.repository';
@@ -30,7 +31,18 @@ export class IdentityService {
     private readonly persons: PersonRepository,
     private readonly accounts: AccountRepository,
     private readonly factsService: ProfileFactsService,
+    private readonly adminCountsRepo: IdentityAdminCountsRepository,
   ) {}
+
+  /** The dashboard (S-101): accounts, profiles, sign-ins, joins and link requests, counted. */
+  adminCounts(
+    tenantId: string,
+    from: string,
+    to: string,
+    since: { day: Date; week: Date; month: Date },
+  ): Promise<IdentityCounts> {
+    return this.adminCountsRepo.counts(tenantId, from, to, since);
+  }
 
   // Profiles, and what other modules attach to them.
 

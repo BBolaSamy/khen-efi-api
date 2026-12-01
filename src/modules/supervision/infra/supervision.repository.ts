@@ -154,6 +154,11 @@ export class SupervisionRepository {
     return rows.flatMap((r) => (r.cohortId ? [r.cohortId] : []));
   }
 
+  /** The dashboard (S-101): the church's active cohorts (services, classes, groups). */
+  activeCohortCount(tenantId: string): Promise<number> {
+    return this.db.client.cohort.count({ where: { tenantId, state: 'active' } });
+  }
+
   async cohortExists(cohortId: string): Promise<boolean> {
     return (await this.db.client.cohort.count({ where: { id: cohortId, state: 'active' } })) > 0;
   }

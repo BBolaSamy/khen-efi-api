@@ -45,6 +45,11 @@ export class SupervisionService {
     private readonly access: ServantAccess,
   ) {}
 
+  /** The dashboard (S-101): how many active cohorts the church has (system mode). */
+  activeCohortCount(tenantId: string): Promise<number> {
+    return this.repo.activeCohortCount(tenantId);
+  }
+
   /**
    * Runs as system work for the church of the servant (or priest) behind a Church Admin
    * session, with his profile and whether he holds the priest's role. 403 for anyone else.

@@ -108,6 +108,18 @@ export class EnrollmentRepository {
   }
 
   /** When the profile's first enrollment started. */
+  /** The dashboard (S-101): profiles of a church per stage of their current enrollment. */
+  async currentPerStage(tenantId: string): Promise<{ stage: string; profiles: number }[]> {
+    return this.db.client.$queryRaw<{ stage: string; profiles: number }[]>`
+      SELECT p.stage, count(DISTINCT e.profile_id)::int AS profiles
+        FROM enrollment e
+        JOIN program_version v ON v.id = e.program_version_id
+        JOIN program p ON p.id = v.program_id
+       WHERE e.tenant_id = ${tenantId}::uuid AND e.ended_at IS NULL
+       GROUP BY p.stage
+       ORDER BY p.stage`;
+  }
+
   async firstStartedAt(profileId: string): Promise<Date | null> {
     const row = await this.db.client.enrollment.findFirst({
       where: { profileId },

@@ -10,6 +10,7 @@
     "features": ["programs", "supervision"],
     "library": ["identity", "programs", "supervision"],
     "integration": ["identity", "programs", "notebook", "progress", "supervision", "notifications", "features"],
+    "insights": ["identity", "programs", "notebook", "progress", "supervision"],
     "example": []
   }
 }

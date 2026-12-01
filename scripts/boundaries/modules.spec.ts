@@ -19,11 +19,12 @@ const DESIGN_MODULES = [
   'features',
   'library',
   'integration',
+  'insights',
 ];
 const pascal = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 
 describe('module shape (design section 5)', () => {
-  it('has exactly the nine modules of the design, plus the template to copy', () => {
+  it('has exactly the ten modules of the design, plus the template to copy', () => {
     const folders = readdirSync(SRC).filter((f) => !f.startsWith('.'));
     expect(folders.sort()).toEqual([...DESIGN_MODULES, 'example'].sort());
   });

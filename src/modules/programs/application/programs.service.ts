@@ -41,6 +41,11 @@ export class ProgramsService implements OnModuleInit {
     private readonly outbox: Outbox,
   ) {}
 
+  /** The dashboard (S-101): profiles of a church per current stage (system mode). */
+  profilesPerStage(tenantId: string): Promise<{ stage: string; profiles: number }[]> {
+    return this.enrollments.currentPerStage(tenantId);
+  }
+
   onModuleInit(): void {
     this.identity.registerFacet('programs', (refs) => this.facets(refs));
     this.identity.onProfileCreated('programs.enroll', (p) => this.enroll(p, p.stage));

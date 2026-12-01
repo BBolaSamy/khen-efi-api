@@ -34,6 +34,7 @@ import { ProfilesService } from './application/profiles.service';
 import { IdentityService } from './application/identity.service';
 import { SessionService } from './application/session.service';
 import { AccountRepository } from './infra/account.repository';
+import { IdentityAdminCountsRepository } from './infra/admin-counts.repository';
 import { ClaimCodeRepository } from './infra/claim-code.repository';
 import { DeviceRepository } from './infra/device.repository';
 import { FirebaseVerifier } from './infra/firebase-verifier';
@@ -65,6 +66,7 @@ function controllers(): Type[] {
 @Module({
   controllers: controllers(),
   providers: [
+    IdentityAdminCountsRepository,
     IdentityService,
     SessionService,
     ExchangeService,

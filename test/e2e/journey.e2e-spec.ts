@@ -1620,6 +1620,20 @@ describe('M1 end to end', () => {
       // Nobody in this church has marked a day yet in the journey: latest_day is null.
       expect(integrity.body.tables).toContainEqual({ table: 'profile', rows: expect.any(Number) });
 
+      const stats = await api.call('adminStats', {
+        example: 'The last 30 days',
+        params: { from: addDays(today, -29), to: today },
+        bearer: adminBearer,
+      });
+      expect(stats.body.days).toHaveLength(30);
+      expect(stats.body.totals.profiles).toBeGreaterThan(0);
+      const badRange = await api.call('adminStats', {
+        example: '422 the end is before the start',
+        params: { from: today, to: addDays(today, -1) },
+        bearer: adminBearer,
+      });
+      expect(badRange.status).toBe(422);
+
       const ping = await api.call('adminPing', {
         example: 'No URL on this server: skipped',
         bearer: adminBearer,
