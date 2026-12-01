@@ -19,6 +19,7 @@ All names, numbers and ids on this page are invented.
 
 ## Contents
 
+0. [Start here: hand-off](#0-start-here-hand-off)
 1. [Environments](#1-environments)
 2. [Sign-in and the session](#2-sign-in-and-the-session)
 3. [Errors and conventions](#3-errors-and-conventions)
@@ -29,6 +30,436 @@ All names, numbers and ids on this page are invented.
 8. [Notifications](#8-notifications)
 9. [Library, edit requests, points board, fasting reminders](#9-library-edit-requests-points-board-fasting-reminders)
 10. [Screen-by-screen checklist](#10-screen-by-screen-checklist)
+
+---
+
+## 0. Start here: hand-off
+
+You already have the makhdoum app (`Peter-Eshak-Abdo/makhdoum`, branch `main`). This section
+says what to change in it, in order, so it runs against the real Core. Sections 1 to 9 are the
+reference; section 10 maps every screen of the app to its calls.
+
+- Line numbers are at commit `8ed0d2a`. Paths start at the repo root, with three short forms:
+  `core_domain/…` is `packages/core_domain/lib/src/…`, `skin_kit/…` is
+  `packages/skin_kit/lib/src/…`, `features/…` is `lib/features/…`. Every file name cited here is
+  unique in the repo, so later mentions give the file name alone.
+- Severity: **breaks** (the call fails, or the screen shows nothing or wrong data), **degrades**
+  (it works, but part of the screen or behaviour is lost), **cosmetic** (logs and labels only).
+
+### 0.1 What you get
+
+| What | Value |
+| --- | --- |
+| Staging `base_url` | `https://139-99-105-53.sslip.io` |
+| Swagger UI | `https://139-99-105-53.sslip.io/docs`. The contract is `openapi.json` |
+| Postman | `makhdoum-app.postman_collection.json` with `staging.postman_environment.json` (or `local.postman_environment.json`): see [Postman](#postman) |
+| Firebase project | `makhdoum-staging` (Google and Apple sign-in, FCM) |
+| `client_app` | `makhdoum-app` |
+| Test profiles | `POST /v1/dev/profiles` on local and staging, never from release builds: see [Test profiles](#test-profiles-local-and-staging) |
+| What this app's session may call | The scopes `profiles`, `notebook` and `devices`: every route on this page |
+
+- CORS does not apply: the mobile app is not a browser.
+- **Supervision is not this app's.** The servant tabs of `ServantShell`
+  (`features/servant/presentation/screens/servant_shell.dart`) belong to Church Admin. A
+  `makhdoum-app` session that calls a supervision route gets **403 `forbidden`** ("This client
+  app may not call this route"), and `ServantShell` opens only with a `supervision` feature
+  (`servant_shell.dart:18-20`) that the server never sends. In this app a servant gets the
+  learner shell in the servant skin and their own notebook ("I have a code",
+  [section 5.6](#56-i-have-a-code-a-servants-own-notebook)). Leave `ServantShell`,
+  `SupervisionApi` and `LeaderboardApi.forCohort` out of this app.
+
+### 0.2 Day one: point the app at staging
+
+1. **Run against staging.** The base URL is a dart-define (`lib/core/config.dart:6`), made the
+   base URI at `lib/bootstrap.dart:203-209`; every path is resolved against it
+   (`core_domain/platform/core_http.dart:106-107`).
+
+   ```sh
+   fvm flutter run -d <device> --dart-define=CORE_API_BASE_URL=https://139-99-105-53.sslip.io
+   ```
+
+   - **Drop `USE_MOCK_API`.** Mock mode (`config.dart:11`, `bootstrap.dart:129`) skips
+     Firebase (`bootstrap.dart:186`) and answers from `FakeCoreServer`
+     (`lib/core/di.dart:118-146`), which follows an older contract (section 0.5).
+   - `R2_ASSETS_BASE_URL` and `APP_LINK_DOMAIN` are optional. HTTPS already passes the release
+     check (`config.dart:28`).
+2. **Configure Firebase.** The repo has no `firebase_options.dart`, `google-services.json` or
+   `GoogleService-Info.plist` (open blocker B-07-1, `docs/STATUS.md:43`).
+   - Run `flutterfire configure --project=makhdoum-staging` for the Android app
+     `com.AndroidQuartz.makhdoum` (`android/app/build.gradle.kts:64`) and the iOS bundle
+     `com.AndroidQuartz.makhdoum` (`ios/Runner.xcodeproj/project.pbxproj:387`).
+   - Pass the generated options in `lib/platform/firebase_bootstrap.dart:8`:
+     `Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform)`. Today it runs
+     without options and a failure is only reported (`:9-13`), so the app runs signed out.
+     Without options Android also needs the Google Services Gradle plugin, which
+     `android/app/build.gradle.kts:5-8` does not apply.
+   - Keep the bootstrap options of `lib/main.dart:5-8` (`initFirebase: true`): they start
+     Firebase (`bootstrap.dart:186-188`) and wire the Firebase sign-out
+     (`bootstrap.dart:243-245`).
+   - In the Firebase console: add the Android SHA-1 and SHA-256 fingerprints (Google sign-in)
+     and the Sign in with Apple capability on iOS.
+3. **The client-app key.** In `core_domain/platform/core_config.dart:21-24` set
+   `ClientMode.makhdoum => 'makhdoum-app'` and `ClientMode.churchAdmin => 'church-admin'`. Today
+   `makhdoum` is refused: 422 on `client_app` ("client_app is not registered").
+4. **The exchange body.** In `core_domain/identity/data/auth_api.dart:18-22` send exactly
+   `{'id_token': idToken, 'client_app': config.appId}`. Drop `app` and `app_version`: an unknown
+   field is 422.
+5. **The profile list.** Do item 3 of section 0.4 (`profiles_api.dart:21` reads `profiles`; the
+   server sends `items`). Without it the app sees no profile and opens the joining flow.
+6. **A profile to work with.** Until joining is fixed, make one on your own account: sign in on
+   a debug build, paste the Firebase ID token into Postman (`id_token`), run the exchange, then
+   "Create a test profile" (`POST /v1/dev/profiles`). Restart the app: the picker shows the
+   profile and the home screen loads.
+
+Then go through section 0.4 in order.
+
+### 0.3 Where authentication plugs in
+
+The flow is built and mostly right. Walk it in this order; section 2 is the reference.
+
+1. **Firebase sign-in.** `features/auth/presentation/screens/sign_in_screen.dart:37` calls
+   `FirebaseAuth.instance.signInWithProvider` with Google (`:109`) or Apple (iOS only, `:115`),
+   then `SessionCubit.signedIn()` (`:40`). *Right as built*, once Firebase is configured (0.2).
+2. **The ID token.** `SessionCubit.signedIn`
+   (`core_domain/identity/state/session_cubit.dart:63-83`) takes it with
+   `fetchIdToken(forceRefresh: false)` (`:66`), which is `firebaseIdToken`
+   (`lib/platform/firebase_id_token.dart:16-20`), injected at `lib/bootstrap.dart:213`.
+   *Right as built.*
+3. **`POST /v1/auth/exchange`.** `AuthApi.exchange`
+   (`core_domain/identity/data/auth_api.dart:17-29`) sends it without a bearer. *Change* the
+   body and the key (0.2, steps 3 and 4). The answer is read by `TokenPair.fromJson`
+   (`core_domain/identity/domain/token_pair.dart:19-37`): `access_token`, `refresh_token`,
+   `expires_in`, `account_id`. *Right.* A refusal leaves the session `Unavailable`
+   (`session_cubit.dart:78-81`).
+4. **Token storage.** `SessionManager.storeTokens`
+   (`core_domain/identity/data/session_manager.dart:73-87`) writes four keys
+   (`session_keys.dart:2-5`) to `flutter_secure_storage` through `SecureStoreAdapter`
+   (`lib/platform/secure_store.dart:4-20`). `restore` reads them back at launch
+   (`session_manager.dart:46-71`, `session_cubit.dart:48-61`). *Right as built.* `account_id` is
+   stored too: you need it to leave a profile ([5.7](#57-leaving-a-profile)).
+   *Add* here: once `signedIn` reaches `Ready` (`session_cubit.dart:69-75`), register the device
+   (`POST /v1/devices`, [8.1](#81-register-the-device)) and keep its `id` in secure storage as
+   `device_id`. Register again at each launch with stored tokens and on FCM `onTokenRefresh`.
+5. **The bearer.** `CoreHttp` takes `validAccessToken()`
+   (`core_domain/platform/core_http.dart:113-116`) and sets `Authorization: Bearer`
+   (`:159-161`). It refreshes ahead when less than 60 seconds remain
+   (`session_manager.dart:103-107`). *Right as built.* *Change* the headers at
+   `core_http.dart:147-153`: send `X-App-Version` as `MAJOR.MINOR.PATCH` instead of
+   `X-Client-Version` (`lib/platform/app_version.dart:5` makes `0.1.0+1`: drop the `+1`). The
+   server ignores `X-Client-App`.
+6. **A 401 and the single-flight refresh.** A 401 on any path outside `/v1/auth/` calls
+   `refreshAfterUnauthorized` and replays the call once (`core_http.dart:215-235`).
+   `_refreshOnce` (`session_manager.dart:123-125`) runs one refresh; the other calls wait for it,
+   and a call whose token was already replaced retries with the new one (`:116-118`).
+   `AuthApi.refresh` sends `{refresh_token}` (`auth_api.dart:31-39`) and both new tokens are
+   stored (`session_manager.dart:142-143`). When the refresh is refused it exchanges a fresh
+   Firebase token (`:149-152`); when that fails too it clears the tokens and signs out
+   (`:164-169`). The offline queue pauses on `SessionExpired`
+   (`core_domain/notebook/data/offline_queue.dart:363-371`) and resumes once tokens are stored
+   (`core_domain/composition/core_domain_factory.dart:118`). *Right as built*: this is
+   [section 2.3](#23-handling-401). It does not tell `token_expired` from `unauthenticated`,
+   which is fine.
+7. **Sign-out.** `SessionCubit.signOut` (`session_cubit.dart:93-115`), called from «خروج»
+   through `lib/app.dart:363-373`, erases the local data, clears the tokens and signs out of
+   Firebase (`firebaseSignOut`, `firebase_id_token.dart:23-26`). *Right*, except the server
+   call: `AuthApi.logout` (`auth_api.dart:41-54`) posts `{refresh_token}` without a bearer to
+   `/v1/auth/logout`, which does not exist, and swallows the 404. The session lives on (its
+   refresh token works up to 30 days) and the phone keeps getting pushes. *Change* it to
+   `POST /v1/auth/sign-out` **with** the bearer and `{op_id, device_id}`
+   ([2.4](#24-sign-out-تسجيل-الخروج)), still called before the tokens are cleared
+   (`session_cubit.dart:96-98`). This is item 4 of section 0.4.
+8. **Account deletion.** *Not built.* Add «احذف حسابي» to the «الحساب» group of «حسابي»
+   (`features/profiles/presentation/screens/profile_screen.dart:441`), as
+   [2.5](#25-delete-the-account-احذف-حسابي) says: the user types `DELETE`, then
+   `DELETE /v1/account` with `{op_id, confirm}`. Then, in this order: clear the tokens and the
+   local data (what `signOut` does, without the server call), then
+   `FirebaseAuth.instance.currentUser!.delete()`; on `requires-recent-login`, re-authenticate
+   with `firebaseReauthenticate` (`firebase_id_token.dart:29-42`) and delete again. Clear the
+   tokens first: after a refused refresh `SessionManager` exchanges again by itself
+   (`session_manager.dart:149-152`), and an exchange after the deletion creates a new account.
+
+### 0.4 What to change in core_domain
+
+In priority order. Items 1 to 3 block sign-in and the profile list: do them first. Each item
+has an id (D-xx) that section 10 uses, the place in the app, what the app does, what the server
+does, and its severity.
+
+**Sign-in and the profile list**
+
+1. **D-01 Exchange body** (breaks). `core_domain/identity/data/auth_api.dart:18-22` sends
+   `{id_token, app, app_version}`. The server takes exactly `{id_token, client_app}` and refuses
+   unknown fields with 422 ([2.1](#21-exchange)).
+2. **D-02 Client-app key** (breaks). `core_domain/platform/core_config.dart:21-24` gives
+   `makhdoum`. The server knows `makhdoum-app`; anything else is 422 on `client_app`
+   ([2.1](#21-exchange)). The same value goes into `X-Client-App` (`core_http.dart:151`), which
+   the server ignores.
+3. **D-04 Profile list** (breaks). `core_domain/identity/data/profiles_api.dart:21` reads
+   `profiles`. The server answers `{items, next_cursor}` ([4.1](#41-the-profile-picker)), so the
+   app sees no profile and always opens the joining flow.
+
+**AuthApi and CoreHttp: every call**
+
+4. **D-03 Sign-out** (degrades). `auth_api.dart:41-54` posts `{refresh_token}` without a bearer
+   to `/v1/auth/logout` and swallows the 404. The server: `POST /v1/auth/sign-out` with the
+   bearer and `{op_id, device_id}`, 204 ([2.4](#24-sign-out-تسجيل-الخروج)).
+5. **D-07 App version header** (degrades). `core_http.dart:151-152` sends
+   `X-Client-Version: 0.1.0+1` (`lib/platform/app_version.dart:5`). The server reads
+   `X-App-Version` as `MAJOR.MINOR.PATCH`; without it `GET /v1/profiles` keeps features this
+   version cannot show ([1](#1-environments), [4.2](#42-features-which-tabs-to-show)).
+6. **D-52 Field errors** (degrades). `core_domain/platform/failures.dart:241-251` reads
+   `details.fields` as a map. The server sends an array of `{field, problems}`
+   ([3.1](#31-the-error-shape), [3.2](#32-codes-the-app-must-handle)). The join form loses its
+   per-field messages.
+7. **D-53 Waiting time** (degrades). `core_domain/platform/error_envelope.dart:87-92` reads
+   `details.retry_after` or a `Retry-After` header, else waits 60 seconds
+   (`failures.dart:253-258`). The server sends `details.retry_after_seconds` and no header
+   ([3.2](#32-codes-the-app-must-handle)). The PIN lockout (up to a day, [4.7](#47-pin)) and the
+   join limits show the wrong wait.
+8. **D-56 One `op_id` per user action** (degrades). Writes outside the mark queue make a new
+   `op_id` on every call (`profiles_api.dart:32`, `:41`, `:63`; `notifications_api.dart:58`,
+   `:78`; `devices_api.dart:29`), so a retry after a timeout is a second action. The server
+   wants one per user action, sent again on every retry ([3.3](#33-op_id-on-every-write)). The
+   mark queue already does it (`offline_queue.dart:164-165`).
+9. **D-21 Closed day** (cosmetic). `failures.dart:221-223` matches only the code
+   `day_not_editable`. The server answers **409 `conflict`** ([6.2](#62-mark-an-item)). The
+   queue drops the mark either way ([6.8](#68-offline-marks)); reload the day.
+10. **D-51 Trace id** (cosmetic). `error_envelope.dart:68` reads `error.request_id`. The server
+    puts `request_id` next to `error`, at the top ([3.1](#31-the-error-shape)). Log it in bug
+    reports.
+11. **D-54 Locked profile** (degrades). `failures.dart:229-231` turns 403 `profile_locked` into
+    a plain `Forbidden`. The server means: show the PIN screen, `POST …/unlock`, retry
+    ([4.7](#47-pin)).
+
+**ProfilesApi and the profile model**
+
+12. **D-05 Profile fields** (degrades). `core_domain/identity/domain/profile.dart:85-110` reads
+    `link_state`, `person_ref`, `birth_date`, `gender`, `photo_url`, `full_name`,
+    `school_year_label`, `cohort_name`, `church_name` and `servant_first_name`. A profile has
+    none of them, and the app ignores `pin_protected` ([4.1](#41-the-profile-picker)). The
+    account details come from `GET …/about` ([4.4](#44-the-account-screen-بياناتي)). Today the
+    «بياناتي» rows (`profile_screen.dart:318-360`) stay empty, and «محاسبة النفس», shown only
+    from `birth_date` (`shell.dart:378`, `exam_guide_screen.dart:83-86`), never shows.
+13. **D-06 Feature keys** (degrades). `core_domain/features/domain/feature_key.dart:1-12` knows
+    `notebook` and `supervision`. The server sends `notebook`, `library` and `leaderboard` (and
+    `competitions`, no screen yet), never `supervision`
+    ([4.2](#42-features-which-tabs-to-show)). Add `library` and `leaderboard`, and hide
+    «المكتبة» and «الترتيب» without them; today they hide only when the call is unavailable
+    (`shell.dart:440-443`, `journey_screen.dart:43`).
+14. **D-08 Join form** (breaks). `profiles_api.dart:26-29` posts the form to
+    `/v1/profiles/claim` with the body of `core_domain/identity/domain/claim_request.dart:72-89`.
+    The server: `POST /v1/profiles/join` ([5.1](#51-a-profile-the-person-writes-the-join-form),
+    [5.3](#53-joining-by-matching-no-form-or-a-parent-linking-a-child)). `gender` and
+    `birth_date` keep their names; map the rest:
+
+    | App field | Server field |
+    | --- | --- |
+    | `full_name` | `name` |
+    | `relation` | `role` (`self` or `guardian`) |
+    | `school_year {stage, grade}` | `study_year`, 1-18: primary 1-6, prep 7-9, secondary 10-12, university 13-18 |
+    | `phone`, `phone_owner`, `phones[]` | `phone`, `father_phone`, `mother_phone` |
+    | `twin_choice` | `choice`: one of the first names in `choices` |
+    | `cohort_hint` | `invite`: the class link's token |
+    | `sibling_token` | Not in the body: `POST /v1/profiles/suggestions/{id}/accept` |
+
+15. **D-57 Join `op_id`** (breaks).
+    `features/profiles/presentation/screens/link_claim_screen.dart:189` makes it from
+    `DateTime.now().microsecondsSinceEpoch`. The server wants a UUID, else 422 on `op_id`
+    ([3.3](#33-op_id-on-every-write)). Use `newRequestId()`
+    (`core_domain/platform/request_id.dart:5`) once per submit.
+16. **D-09 The code** (breaks). `profiles_api.dart:31-38` posts `{op_id, code}` to
+    `/v1/profiles/join`. The server takes the code at `POST /v1/profiles/claim`
+    ([5.6](#56-i-have-a-code-a-servants-own-notebook)). The two paths are swapped (items 14 and
+    16).
+17. **D-10 Join and claim answers** (breaks).
+    `core_domain/identity/domain/link_outcome.dart:56-89` expects `twin_choice`, a `profile`
+    object, `provisional`, `siblings` and `choices: [{token, first_name}]`. The join answers
+    `{outcome, profile_id, request_id, choices}`: `outcome` is `linked`, `pending`, `not_found`
+    or `which_one`, and `choices` a list of first names
+    ([5.3](#53-joining-by-matching-no-form-or-a-parent-linking-a-child)). The claim answers
+    `{profile_id, role}` with no `outcome` ([5.6](#56-i-have-a-code-a-servants-own-notebook));
+    today it falls to `UnknownOutcome` and «حصلت مشكلة» (`link_join_screen.dart:82-86`). After
+    either, reload `GET /v1/profiles` and open `profile_id`.
+18. **D-11 Delete a profile** (breaks). `profiles_api.dart:40-47` sends
+    `DELETE /v1/profiles/{p}`, which does not exist; `ProfilesCubit.delete`
+    (`core_domain/identity/state/profiles_cubit.dart:128-129`) fails before it erases anything.
+    The server: `DELETE …/data` with `{op_id, confirm}`, `confirm` being the first name
+    ([4.9](#49-delete-a-profiles-data)), or, for a guardian who leaves,
+    `DELETE …/links/{account_id}` ([5.7](#57-leaving-a-profile)).
+19. **D-12 Followers** (breaks). `profiles_api.dart:49-55` parses a bare list, and
+    `FollowerView` reads `first_name` (`core_domain/identity/domain/profiles_repository.dart:14-17`).
+    The server: `{items: [{name, role, permissions, last_viewed_at}], next_cursor}`, with `role`
+    `priest`, `service_leader` or `servant` ([4.6](#46-who-follows-me)). Add the first two to
+    `followerLine` (`profile_screen.dart:15-19`).
+20. **D-13 Change request** (breaks). `profiles_api.dart:57-69` posts `{op_id, field, note}` to
+    `…/change-requests`, which does not exist. The server: `POST …/edit-requests` with
+    `{op_id, changes, note}`, `changes` holding any of `name`, `birth_date`, `gender`,
+    `study_year`, `phone`, `father_phone`, `mother_phone`
+    ([9.2](#92-edit-requests-اطلب-تعديل-بياناتك)). The sheet «اطلب تعديل»
+    (`profile_screen.dart:83`) takes free text: it needs a field per change.
+
+**ProgramsApi**
+
+21. **D-14 Program** (degrades). `ProgramCatalog.fromJson`
+    (`core_domain/programs/domain/program_catalog.dart:36-46`, `:95-127`) reads
+    `items[].label/max/order/icon`, `levels` as `[{level, name}]`, `parts_per_level` and
+    `streak_milestones`. The server: `items[].key/type/target/core/reminder_time/calendar`,
+    `levels {count, parts_per_level, days_per_part, names}`,
+    `streak {counted_items, milestones}` and `tree` ([4.3](#43-the-program)). Level names come
+    out empty (`skin_kit/nota/nota_pages.dart:310`).
+22. **D-15 Item labels** (breaks). A label comes from the program's `label` (never sent) or the
+    table in `skin_kit/nota/nota_content.dart:7-30`, which lacks `prayer_midnight`,
+    `jesus_prayer`, `metanoia` and `fasting`. An item without a label is hidden
+    (`nota_content.dart:34-47`, used at `nota_home.dart:251`, `nota_notebook.dart:46`,
+    `nota_pages.dart:128`). The server sends 11 keys; labels live in the app
+    ([4.3](#43-the-program)). Add the four labels, and map `prayer_midnight` in
+    `features/agpeya/domain/core_hour_keys.dart:6-16` (it has `prayer_midnight1/2/3`), or the
+    midnight hour can never be marked from the Agpeya.
+
+**NotebookApi and the offline queue**
+
+23. **D-16 Tree** (degrades). `TreeSnapshot.fromJson`
+    (`core_domain/supervision/domain/person_summary.dart:35-53`) reads `thirst` as a string, and
+    `fallen`, `leaves` and `next_fruit`. The server: `thirst {level, state, hours, since,
+    dies_at}`, `shape`, `shape_part`, `shape_parts`, `endures_days`, `days_on_tree`,
+    `next_stage_from`, `planted_on` ([7.3](#73-the-tree)). The thirst state and the countdown
+    are lost on the day, progress and tree screens.
+24. **D-17 Progress block** (degrades). `ProgressSnapshot`
+    (`core_domain/notebook/domain/day_view.dart:12-51`) drops `longest_streak` and
+    `streak_milestone`, which every day answer carries ([6.2](#62-mark-an-item),
+    [7.1](#71-the-progress-block-home-screen)). The milestone celebration never fires.
+    (`Progress.fromJson`, `core_domain/progress/domain/progress.dart:45-46`, also reads
+    `complete_days_total` and `level_days_needed`, which never come.)
+25. **D-20 Sacrament answer** (cosmetic). `core_domain/notebook/domain/sacrament.dart:28-36`
+    reads `op_id`, which is not returned, and ignores `source`, `last_confession` and
+    `last_communion` ([7.6](#76-confession-and-communion)).
+
+**ProgressApi**
+
+26. **D-18 Medals** (breaks). `core_domain/progress/data/progress_api.dart:39-49` reads a bare
+    list. The server: `{earned, locked}` ([7.5](#75-medals)). «أوسمتي» shows none.
+27. **D-19 Next medals** (degrades). `progress_api.dart:21-37` calls `GET …/medals/next`, which
+    does not exist (hidden as `EndpointUnavailable`). The same data is `locked[].progress`
+    `{value, goal}` in `GET …/medals` ([7.5](#75-medals)).
+
+**LeaderboardApi**
+
+28. **D-34 Points board** (breaks). `core_domain/progress/domain/leaderboard.dart:12-78` reads
+    `members`, `first_name`, `total`, `me.gap_to_next`, `cohort_name` and `school_year_label`.
+    The server: `items [{rank, name, points, me, parts}]`, `me {rank, points, of}`,
+    `study_year`, `period`, `from`, `to`, `rules` ([9.3](#93-points-board-النقط-والترتيب)). The
+    board is empty.
+
+**LibraryApi**
+
+29. **D-31 Shelf** (breaks). `core_domain/library/data/library_api.dart:12` reads `books`. The
+    server: `items` ([9.1](#91-library-المكتبة)). The shelf is empty.
+30. **D-32 Book** (breaks). `core_domain/library/domain/library_book.dart:21-39` reads
+    `open_url`, `read_pages`, `servant_note` and `cover`. The server: `drive_url` (and
+    `drive_file_id`), `page`, `note`, no cover, plus `fresh`, `opened` and `finished`
+    ([9.1](#91-library-المكتبة)). A book has nothing to open.
+31. **D-33 Reading** (breaks). `library_api.dart:20-30` posts `{op_id, read_pages}` to
+    `…/library/{book}/progress`, which does not exist, and nothing calls it. The server:
+    `POST …/library/{book_id}/reading` with `{op_id, page, finished}`, all but `op_id`
+    optional ([9.1](#91-library-المكتبة)). Call it when a book is opened.
+
+**NotificationsApi**
+
+32. **D-24 Inbox item** (breaks). `core_domain/notifications/domain/inbox_item.dart:24-46` reads
+    `code`, `params` and a boolean `read`. The server: `kind`, `data` and `read_at`
+    ([8.3](#83-the-inbox-and-the-bell)). Every item looks unread and none opens by kind.
+33. **D-25 Bell counter** (degrades). `core_domain/notifications/domain/inbox_page.dart:16-34`
+    ignores `unread_count`; the bell looks at the loaded page (`inbox_state.dart:27`). The
+    counter is `unread_count` ([8.3](#83-the-inbox-and-the-bell)).
+34. **D-26 Mark read** (breaks). `notifications_api.dart:71-83` posts `{op_id, up_to}` to
+    `…/inbox/read` when the inbox opens (`inbox_screen.dart:22`); the route does not exist. The
+    server marks one at a time: `POST …/inbox/{item_id}/read` with `{op_id}`, when the item is
+    opened. There is no "mark all read" ([8.3](#83-the-inbox-and-the-bell)).
+35. **D-27 Read preferences** (degrades).
+    `core_domain/notifications/domain/notification_prefs.dart:102-147` expects a map of `hour_*`
+    settings. The server: `{items: [{kind, enabled, time}]}`
+    ([8.4](#84-notification-preferences)). The app always shows its defaults.
+36. **D-28 Save preferences** (breaks). `notifications_api.dart:53-69` sends the `hour_*` map
+    (`notification_prefs.dart:149-167`), which is 422. The server:
+    `{op_id, items: [{kind, enabled, time}]}` ([8.4](#84-notification-preferences)); the hour
+    of each prayer goes to `PUT …/item-reminders` ([8.5](#85-item-reminders)).
+
+**DevicesApi**
+
+37. **D-29 Register** (breaks). `core_domain/notifications/data/devices_api.dart:28-33` sends
+    `{op_id, token, platform, app}` and drops the answer. The server:
+    `{op_id, push_token, platform}`; keep the answer's `id` as `device_id`
+    ([8.1](#81-register-the-device)).
+38. **D-30 Unregister** (breaks). `devices_api.dart:44-47` deletes `/v1/devices/{FCM token}`.
+    The server takes the `id` from the register answer: `DELETE /v1/devices/{device_id}`
+    ([8.1](#81-register-the-device)). On sign-out, `device_id` in `POST /v1/auth/sign-out` does
+    the same.
+
+**RuleApi**
+
+39. **D-22 Rule** (breaks). `RuleView.fromJson`
+    (`core_domain/supervision/domain/rule_view.dart:46-65`) expects `weekdays` as a map and a
+    `profile_id`. The server: `weekdays: [{weekday, items: [{key, type, target, core}]}]`,
+    `source`, `set_by`, `effective_date`, `upcoming`
+    ([6.7](#67-the-rule-screen-and-the-upcoming-rule)). No screen reads it yet.
+
+**Operations the app never calls yet**
+
+| Operation | Section | Where it plugs in |
+| --- | --- | --- |
+| `POST /v1/devices`, also on FCM `onTokenRefresh` | [8.1](#81-register-the-device) | `PushAdapter` (`lib/platform/push.dart:7`) is never built. Start it after sign-in (0.3, step 4) once items 37 and 38 are done |
+| `POST /v1/auth/sign-out` | [2.4](#24-sign-out-تسجيل-الخروج) | Item 4 |
+| `DELETE /v1/account` | [2.5](#25-delete-the-account-احذف-حسابي) | «حسابي» (0.3, step 8) |
+| `DELETE /v1/devices/{device_id}` | [8.1](#81-register-the-device) | Optional: the sign-out already sends `device_id` |
+| `GET /v1/profiles/join-requests` | [5.4](#54-the-accounts-requests) | The app keeps waiting requests on the phone only (`ProfilesCubit.addPendingLink`, `linking_cubit.dart:125-129`) |
+| `GET /v1/profiles/suggestions`, `POST /v1/profiles/suggestions/{id}/accept` | [5.5](#55-sibling-suggestions-ده-كمان-ابنك) | The join form expects siblings inside the answer (`link_outcome.dart:64-66`) and sends a claim for them (`linking_cubit.dart:82-93`) |
+| The class link's `invite` | [5.0](#50-the-class-link) | `LinkClaimScreen.cohortHint` (`link_claim_screen.dart:17`) is never passed (`profile_gate.dart:104-113`): no deep link opens the join form. «انضمام بكود» takes «لينك أو كود», but its pattern (`link_join_screen.dart:45`) refuses an invite token (`<payload>.<signature>`). The class link belongs to the join form; only the short code goes to the claim |
+| `PUT /v1/profiles/{p}/pin`, `POST /v1/profiles/{p}/unlock` | [4.7](#47-pin) | The PIN is local only: set at `profile_screen.dart:180`, checked by `PinGate` (`pin_gate.dart:52`, `:99`); the lock icon comes from the local PIN (`profile_gate.dart:47`), not `pin_protected`. A local PIN does not lock the profile on the server, and a PIN set from another phone answers 403 `profile_locked` (item 11) |
+| `GET /v1/profiles/{p}/about` | [4.4](#44-the-account-screen-بياناتي) | «بياناتي» (item 12) |
+| `GET` / `PUT …/facts`; `GET` / `PUT` / `DELETE …/photo` | [4.5](#45-what-the-person-sets-deacon-married-photo) | «بياناتي» |
+| `GET …/edit-requests`, `POST …/edit-requests/{request_id}/withdraw` | [9.2](#92-edit-requests-اطلب-تعديل-بياناتك) | After item 20 |
+| `DELETE /v1/profiles/{p}/links/{account_id}` | [5.7](#57-leaving-a-profile) | «امسح البروفايل» offers only the deletion |
+| `GET /v1/profiles/{p}/days?from=&to=` | [6.9](#69-the-week-strip-and-the-day-map) | The week strip colours its days from cached days only (`nota_notebook.dart:183-202`) |
+| `GET /v1/profiles/{p}/rule` | [6.7](#67-the-rule-screen-and-the-upcoming-rule) | `RuleCubit` (`core_domain/supervision/state/rule_cubit.dart:50`) is never built; after item 39 |
+| `POST /v1/profiles/{p}/sacraments` | [7.6](#76-confession-and-communion) | `DayCubit.recordSacrament` (`core_domain/notebook/state/day_cubit.dart:179`) is never called |
+| `POST …/inbox/{item_id}/read` | [8.3](#83-the-inbox-and-the-bell) | Item 34 |
+| `PUT …/notification-prefs`; `GET` / `PUT …/item-reminders` | [8.4](#84-notification-preferences), [8.5](#85-item-reminders) | `PrefsCubit` is created (`lib/app.dart:93-95`) but no screen shows it. Do not wire `ReminderSync` (`lib/platform/reminder_sync.dart:24`): it schedules local notifications, and every reminder is a push from the server ([section 8](#8-notifications)) |
+| `POST …/library/{book_id}/reading` | [9.1](#91-library-المكتبة) | Item 31 |
+| `POST /v1/dev/profiles` | [1](#test-profiles-local-and-staging) | Optional, debug builds only |
+
+**Calls to routes that do not exist**
+
+| App call | Where | Instead |
+| --- | --- | --- |
+| `POST /v1/auth/logout` | `auth_api.dart:45` | `POST /v1/auth/sign-out` (item 4) |
+| `DELETE /v1/profiles/{p}` | `profiles_api.dart:43` | `DELETE …/data` or `DELETE …/links/{account_id}` (item 18) |
+| `POST /v1/profiles/{p}/change-requests` | `profiles_api.dart:65` | `POST …/edit-requests` (item 20) |
+| `GET /v1/profiles/{p}/medals/next` | `progress_api.dart:23` | `locked[].progress` of `GET …/medals` (item 27) |
+| `POST /v1/profiles/{p}/inbox/read` | `notifications_api.dart:76` | `POST …/inbox/{item_id}/read` (item 34) |
+| `POST /v1/profiles/{p}/library/{b}/progress` | `library_api.dart:27` | `POST …/library/{book_id}/reading` (item 31) |
+| `PUT /v1/profiles/{p}/rule` | `rule_api.dart:31` | None: the person cannot edit the rule ([6.7](#67-the-rule-screen-and-the-upcoming-rule)). Remove it |
+| `GET /v1/cohorts/{c}/leaderboard` | `leaderboard_api.dart:26` | None in this app (supervision). Remove it |
+| `GET /v1/cohorts/{c}/change-requests`, `POST /v1/change-requests/{id}/approve` and `/reject`, `POST /v1/people/{ref}/encouragements`, `GET` and `POST /v1/cohorts/{c}/library`, `DELETE /v1/cohorts/{c}/library/{b}` | `supervision_api.dart:111`, `:127`, `:136`, `:157`, `:177`, `:193` | None in this app: `SupervisionApi` is Church Admin's |
+
+Two more exist but are misused: `DELETE /v1/devices/{deviceId}` gets the FCM token (item 38),
+and `/v1/profiles/claim` and `/v1/profiles/join` are swapped (items 14 and 16).
+
+### 0.5 The mock server
+
+`core_domain/testing/fake_core_server.dart`, with its data in `mock_scenarios.dart`, answers in
+`USE_MOCK_API` mode. It encodes the contract proposed before the server existed
+(`docs/api/openapi.yaml` in the makhdoum repo, numbered E-xx), not the real one:
+`{"profiles": …}` (`fake_core_server.dart:315-319`), `/v1/auth/logout` (`:215`), the join form
+on `/v1/profiles/claim` (`:323`), `DELETE /v1/profiles/{p}` (`:382-397`), `…/change-requests`
+(`:418-419`), `…/inbox/read` (`:884`), and 401 `invalid_grant` on a refused refresh
+(`:195-200`; the server's code is `unauthenticated`). So a green mock run hides every
+difference in section 0.4.
+
+Update it to the real contract as you work through section 0.4. The answers to copy are the
+recorded examples in `makhdoum-app.postman_collection.json`: they come from the server's
+end-to-end tests, so their paths, bodies, status codes and error codes are what staging returns,
+refusals included. Add the routes the app starts to call (devices, sign-out, account, about,
+facts, photo, edit requests, join requests, suggestions, PIN and unlock, the day range, item
+reminders, book reading). Until it is done, test against staging, not the mock.
 
 ---
 
@@ -1347,44 +1778,117 @@ choose an icon or the screen to open. The calendar is the server's (E3traf's Cop
 
 ## 10. Screen-by-screen checklist
 
-`{p}` is the active `profile_id`; "today" is the Cairo date.
+`{p}` is the active `profile_id`; "today" is the Cairo date. The rows follow the existing app
+(commit `8ed0d2a`); file names are those of section 0, and "item N" is the list in
+[section 0.4](#04-what-to-change-in-core_domain).
 
-| Screen | Calls | Notes |
+### 10.1 Skins
+
+| `stage` (from `GET /v1/profiles`) | Skin | Package |
 | --- | --- | --- |
-| App start | Read stored tokens; `GET /v1/profiles` | 401 `token_expired`: refresh; refresh fails: sign-in screen |
-| Sign-in (Google / Apple) | Firebase sign-in; `POST /v1/auth/exchange`; `POST /v1/devices` | `client_app: "makhdoum-app"`. Keep `account_id` and `device_id` |
-| Opened from a class link / QR | Keep the `invite` token | Then the join form |
-| Join form («انضم لفصلك») | `POST /v1/profiles/join` with `invite`, `gender`, `study_year` | 422 per field; `linked`: reload profiles and open `profile_id` |
-| "Find me" without a link | `POST /v1/profiles/join` (name, birth date, phone, `role: "self"`) | Switch on `outcome`; twins: send `choice` with a new `op_id` |
-| Waiting for your servant | `GET /v1/profiles/join-requests` | Refresh on a `link` push or on pull |
-| "I have a code" | `POST /v1/profiles/claim` | 422: wrong, used or expired code |
-| Sibling suggestion | `GET /v1/profiles/suggestions`; `POST …/suggestions/{id}/accept` | First names only |
-| Profile picker | `GET /v1/profiles` (with `X-App-Version`) | Lock icon from `pin_protected`; tabs from `features` |
-| PIN screen | `POST /v1/profiles/{p}/unlock` | On any 403 `profile_locked`; 30 minutes; 429 countdown |
-| Home (tree, streak, level) | `GET /v1/profiles/{p}/progress`; `GET /v1/programs/{program_id}` (ETag) | Reload on foreground and after midnight Cairo |
-| Today's notebook | `GET /v1/profiles/{p}/days/{today}`; `POST …/days/{today}/marks` | Draw only from the answer; celebrate `streak_milestone` |
-| Week strip / day map | `GET /v1/profiles/{p}/days?from=&to=` (93 days at most); `GET …/days/{day}` | `editable` decides if the day can be marked |
-| Yesterday (late marks) | `GET …/days/{yesterday}`; `POST …/days/{yesterday}/marks` | Open all of today; then 409 |
-| Rule («قانوني») | `GET /v1/profiles/{p}/rule` | Read-only; show `upcoming` |
-| Confession / communion | `POST /v1/profiles/{p}/sacraments` | Communion: last 90 days; confession: today |
-| Medals | `GET /v1/profiles/{p}/medals` | Refresh on open; art by `key` |
-| Points board | `GET /v1/profiles/{p}/leaderboard?period=year` or `month` | Only with feature `leaderboard` |
-| Library | `GET /v1/profiles/{p}/library` | Only with feature `library` |
-| Book | Open `drive_url`; `POST …/library/{book_id}/reading` | The first call marks it opened |
-| Account («بياناتي») | `GET /v1/profiles/{p}/about`; `GET …/photo` (with the session) | Null fields: show what is there |
-| Deacon / married | `PUT /v1/profiles/{p}/facts` | Absent keeps, null clears |
-| Photo | `PUT …/photo?op_id=` (raw image, 300 KB at most); `DELETE …/photo` | Shrink first |
-| Request a change | `POST /v1/profiles/{p}/edit-requests`; `GET …/edit-requests`; `POST …/{request_id}/withdraw` | One waiting at a time (409) |
-| Who follows me | `GET /v1/profiles/{p}/followers` | |
-| Notification bell | `GET /v1/profiles/{p}/inbox` | Counter from `unread_count` |
-| Inbox | `GET …/inbox?cursor=`; `POST …/inbox/{item_id}/read` | Only a `next_cursor` the server gave |
-| Push tap | Switch to `data.profile_id`; `POST …/inbox/{data.inbox_item_id}/read`; open by `data.kind` | Section 8.2 |
-| Notification settings | `GET` / `PUT /v1/profiles/{p}/notification-prefs` | Hours `HH:00` Cairo |
-| Prayer reminders | `GET` / `PUT /v1/profiles/{p}/item-reminders` | `time: null` resets to the stage time |
-| Profile PIN settings | `PUT /v1/profiles/{p}/pin` | `pin: null` removes it |
-| Leave this profile | `DELETE /v1/profiles/{p}/links/{account_id}` | 409 on the last link |
-| Delete this profile's data | `DELETE /v1/profiles/{p}/data` (`confirm`: the first name) | For every account; reload profiles |
-| Sign out | `POST /v1/auth/sign-out` (`device_id`); Firebase sign-out | Clear tokens, queue and cache |
-| Delete my account | `DELETE /v1/account` (`confirm: "DELETE"`); delete the Firebase user | Final |
-| FCM token refresh | `POST /v1/devices` | Same `id` for the same token |
-| Back online | Replay the mark queue in order with the original `op_id`s | 409: drop the mark, reload the day |
+| `primary` | `primarySkin` | `skin_primary` |
+| `prep` | `prepSkin` | `skin_prep` |
+| `secondary` | `secondarySkin` | `skin_secondary` |
+| `university` | `universitySkin` | `skin_university` |
+| `servant` | `servantSkin` | `skin_servant` |
+| null or unknown | `universitySkin` | The fallback |
+
+- The map is `lib/core/skins.dart:25-31`, applied to the profile's `stage` at
+  `lib/app.dart:274`. The program's `skin` field is not read.
+- **All five skins share the skin_kit screens.** Each skin's home, notebook, tree, levels and
+  medals (`packages/skin_<stage>/lib/src/<stage>_skin.dart:35-47`) wrap the same views of
+  `skin_kit/nota/`: `NotaHomeView`, `NotaNotebookView`, `NotaTreeView`, `NotaLevelsView`,
+  `NotaMedalsView`. The other screens live in `features/`. A fix works for every stage.
+- Every profile, a servant's too, opens the learner `Shell` (`shell.dart:39`) with the tabs
+  «الرئيسية», «النوتة» (only with `notebook`), «الصلاة», «رحلتي» and «حسابي»
+  (`shell.dart:380-517`). `ServantShell` stays closed (section 0.1).
+
+### 10.2 Screens
+
+The state is one of: **works as built**; **fix D-xx (item N)**; **not wired yet** (the call is
+missing); **local content, no API**.
+
+**Entry and gates**
+
+| Screen (as the UI shows it) | Widget | Cubit / repository | Calls | State today | Notes |
+| --- | --- | --- | --- | --- | --- |
+| «أهلاً بيك» (sign-in) | `SignInScreen` (`sign_in_screen.dart:13`) | `SessionCubit.signedIn` | Firebase sign-in; `POST /v1/auth/exchange`; `POST /v1/devices` | Fix D-01, D-02 (items 1, 2); the device is not wired yet | `client_app: "makhdoum-app"`. Keep `account_id` and `device_id` |
+| App start: «مفيش نت، جرّب تاني», «محتاجين تدخل تاني» | `SessionGate` (`session_gate.dart:11`) | `SessionCubit.restore`, `SessionManager` | Read stored tokens; `POST /v1/auth/refresh`; `GET /v1/profiles` | Works as built; the list needs D-04 (item 3) | 401 `token_expired`: refresh; refresh fails: sign-in screen. «حسابك لسه بيتجهز» (`:40`) is Church Admin's `user_not_provisioned`: this app never gets it |
+| «حصلت مشكلة، جرّب تاني بعد شوية» (start-up error) | `StartupErrorApp` (`startup_error_app.dart:7`) | — | — | Local content, no API | Shown when start-up fails, for example a release build without `CORE_API_BASE_URL` |
+| «وضع تجريبي — مفيش بيانات حقيقية» (debug builds) | `ScenarioPickerScreen` (`scenario_picker_screen.dart:9`) | `SessionCubit.signedIn` | `FakeCoreServer` only | Local content, no API | Mock mode only (section 0.5) |
+| «مين هيستخدم التطبيق؟» (profile picker) | `ProfilePickerScreen` (`profile_picker_screen.dart:8`), from `profile_gate.dart:169` | `ProfilesCubit.refresh` → `ProfilesApi.load` | `GET /v1/profiles` (with `X-App-Version`) | Fix D-04, D-07, D-05, D-06 (items 3, 5, 12, 13) | One profile: open it; several: show the picker and remember the choice (as built, `profile_gate.dart:164-179`). Lock icon from `pin_protected` (today the local PIN, `:171`); tabs from `features`. Reload after any join, claim, unlink, data deletion, and on `forbidden` or `feature_disabled` |
+| «مين هيستخدم التطبيق؟» (add a profile: «أنا», «ابني أو بنتي», «معايا كود من الخادم») | `AddProfileChoiceScreen` (`add_profile_choice_screen.dart:6`) | — | — (opens the next two rows) | Works as built | With no profile yet, check `GET /v1/profiles/join-requests` first (not wired yet, [5.4](#54-the-accounts-requests)) |
+| «انضم لفصلك» (join form; sheet «مين فيهم؟»; «ضيف … كمان؟») | `LinkClaimScreen` (`link_claim_screen.dart:14`) | `LinkingCubit.submit`, `chooseTwin`, `addSibling` → `ProfilesApi.claim` | `POST /v1/profiles/join` with `invite`, `gender`, `study_year`; `GET /v1/profiles/suggestions`; `POST …/suggestions/{id}/accept` | Fix D-08, D-57, D-10 (items 14, 15, 17); suggestions not wired yet | 422 per field; `linked`: reload profiles and open `profile_id`. Without a class link (matching): switch on `outcome`; twins: send `choice` with a new `op_id`; the person's own profile sends `role: "self"`. Suggestions: first names only |
+| «انضمام بكود» ("I have a code") | `LinkJoinScreen` (`link_join_screen.dart:8`) | `LinkingCubit.join` → `ProfilesApi.join` | `POST /v1/profiles/claim` | Fix D-09, D-10 (items 16, 17) | 422: wrong, used or expired code. Then reload profiles: the profile has `stage: "servant"`. Only the short code goes here, never a class link |
+| «الرقم السري للبروفايل» (PIN) | `PinGate` (`pin_gate.dart:9`) | Local `PinService` | `POST /v1/profiles/{p}/unlock` | Not wired yet (item 11) | On any 403 `profile_locked`; 30 minutes; 429 countdown from `details.retry_after_seconds` |
+
+**The learner shell**
+
+| Screen (as the UI shows it) | Widget | Cubit / repository | Calls | State today | Notes |
+| --- | --- | --- | --- | --- | --- |
+| «صباح الخير يا …» / «مساء الخير يا …» (tab «الرئيسية»; bell «الإشعارات») | `NotaHomeView` (`nota_home.dart:24`) in each skin's home | `DayCubit`, `ProgressCubit`, `ProgramCubit`, `InboxCubit` (`nota_home.dart:45-48`) | `GET /v1/profiles/{p}/days/{today}`; `POST …/days/{today}/marks`; `GET …/progress`; `GET /v1/programs/{program_id}` (ETag); `GET …/inbox` | Fix D-14, D-15, D-16, D-17, D-25 (items 21-24, 33) | Draw only from the answer; celebrate `streak_milestone`. Reload on foreground and after midnight Cairo. The bell counter is `unread_count`. The program's ETag and 304 work as built |
+| «النوتة» (tab; the week strip) | `NotaNotebookView` (`nota_notebook.dart:27`) | `DayCubit` (`goTo`, `mark`), `ProgressCubit`, `ProgramCubit`, `NotebookRepository.cachedDay` | `GET …/days/{day}`; `POST …/days/{day}/marks`; `GET …/days?from=&to=` | Fix D-15, D-16, D-17 (items 22-24); the week strip is not wired yet | `editable` decides if the day can be marked. Yesterday is open all of today; then 409. Week strip: one range call (93 days at most); `complete` and `marked` give the dots |
+| «الصلاة» (tab) | `PrayScreen` (`pray_screen.dart:11`) | `DayCubit` (`shell.dart:424`), `LibraryCubit` (`shell.dart:439`) | `GET …/library` (the book count) | Local content, no API; the count needs D-31 (item 29) | A day item has no `meta`, so «النهارده: …» and today's passages (`shell.dart:252`, `:428`) never show |
+| «الأجبية» (the hours) | `AgpeyaHoursScreen` (`pray_screen.dart:193`) | — | — | Local content, no API | |
+| «صلاة باكر» … «صلاة النوم» (an hour) | `HourPrayerScreen` (`hour_prayer_screen.dart:13`), and the reader `AgpeyaReaderScreen` (`agpeya_reader_screen.dart:37`, sheets «فهرس الصلاة» and «شكل القراءة») | `DayCubit.mark` (`shell.dart:242-245`) | `POST …/days/{today}/marks` | Works as built; midnight: fix D-15 (item 22) | The text is local. "Prayed" marks the item at its `target`, only when today's rule holds it |
+| «{السفر} {الإصحاح}» (the Bible; sheets «اختر السفر», «اختر الإصحاح») | `BibleReaderScreen` (`bible_reader_screen.dart:15`) | `DayCubit.mark('bible', …)` (`shell.dart:275-284`) | `POST …/days/{today}/marks` | Works as built | The text is local. A chapter read sends the day's new total, at most `target` |
+| «السنكسار» | `SynaxariumScreen` (`synaxarium_screen.dart:10`) | `BundledSynaxariumSource` (`lib/app.dart:216`) | — | Local content, no API | |
+| «صلاة النوم» (night prayer) | `NightPrayerScreen` (`night_prayer_screen.dart:11`) | — | — | Local content, no API | |
+| «مواعيد الأصوام» | `FastsScreen` (`fasts_screen.dart:9`) | — | — | Local content, no API | The fast-day pushes come from the server ([9.4](#94-fasting-reminders)) |
+| «المكتبة» (and a book) | `LibraryScreen` (`library_screen.dart:12`) | `LibraryCubit.load` (`library_cubit.dart:42`) → `LibraryApi` | `GET /v1/profiles/{p}/library`; open `drive_url`; `POST …/library/{book_id}/reading` | Fix D-31, D-32, D-33, D-06 (items 29-31, 13) | Only with feature `library`. `fresh`: «جديد». The first reading call marks the book opened |
+| «الإشعارات» (inbox) | `InboxScreen` (`inbox_screen.dart:8`) | `InboxCubit` (`inbox_cubit.dart:54`, `:77`, `:98`) | `GET …/inbox?cursor=`; `POST …/inbox/{item_id}/read` | Fix D-24, D-25, D-26 (items 32-34) | The counter is `unread_count`. Send back only a `next_cursor` the server gave. Mark one read when it is opened; there is no "mark all read" |
+| «رحلتي» (tab) | `JourneyScreen` (`journey_screen.dart:12`) | `ProgressCubit`, `MedalsCubit`, `ProgramCubit`, `LeaderboardCubit` | `GET …/progress`; `GET …/medals`; `GET /v1/programs/{program_id}`; `GET …/leaderboard` | Fix D-14, D-16, D-18, D-34 (items 21, 23, 26, 28) | The board entry only with feature `leaderboard` (item 13) |
+| «شجرتي» | `NotaTreeView` (`nota_pages.dart:46`) | `ProgressCubit`, `DayCubit`, `ProgramCubit` | `GET …/progress`; `GET …/days/{today}`; the program's `tree.stages` | Fix D-16 (item 23) | Draw from the answer; never advance it on the phone. Read it again after a mark, on foreground and after midnight Cairo |
+| «مستوايا» | `NotaLevelsView` (`nota_pages.dart:271`) | `ProgressCubit`, `ProgramCubit` | `GET …/progress`; the program's `levels.names` | Fix D-14 (item 21) | «٤٧ من ١٢٠» from `complete_days` and `days_needed`. The level and the part move at midnight |
+| «أوسمتي» (and the medal sheet) | `NotaMedalsView` (`nota_pages.dart:423`); `showMedalDetail` (`medal_widgets.dart:280`) | `MedalsCubit`, `NextMedalsCubit` | `GET /v1/profiles/{p}/medals` | Fix D-18, D-19 (items 26, 27) | Refresh on open; names and art by `key`; skip a key you do not know |
+| «الترتيب» (sheet «إزاي بنحسب النقط؟») | `LeaderboardScreen` (`leaderboard_screen.dart:10`) | `LeaderboardCubit` → `LeaderboardApi.forProfile` | `GET /v1/profiles/{p}/leaderboard?period=year` or `month` | Fix D-34, D-06 (items 28, 13) | Only with feature `leaderboard` (never on a `servant` profile). «إزاي بنحسب النقط؟» from `rules`. `study_year` null: no board |
+
+**The account tab «حسابي»** (`ProfileScreen`, `profile_screen.dart:21`)
+
+| Screen (as the UI shows it) | Widget | Cubit / repository | Calls | State today | Notes |
+| --- | --- | --- | --- | --- | --- |
+| The header and «بياناتي» | `ProfileScreen` (`profile_screen.dart:318-360`) | The `Profile` from the list | `GET /v1/profiles/{p}/about`; `GET …/photo` (with the session) | Not wired yet (D-05, item 12) | Null fields: show what is there. `servants` is «خادمك». Read-only: changes go through «اطلب تعديل بياناتك» |
+| «اطلب تعديل بياناتك» (sheet «اطلب تعديل») | `ProfileScreen` (`profile_screen.dart:83`, `:360`) | `ProfilesRepository.requestChange` (`:96`) | `POST /v1/profiles/{p}/edit-requests`; `GET …/edit-requests`; `POST …/edit-requests/{request_id}/withdraw` | Fix D-13 (item 20); the list and withdraw are not wired yet | One waiting at a time (409). The decision arrives as an `edit_request` notification |
+| «مين بيتابعني» | `ProfileScreen` (`profile_screen.dart:368`) | `ProfilesRepository.followers` (`:66`) | `GET /v1/profiles/{p}/followers` | Fix D-12 (item 19) | Followers see progress only |
+| «الشكل» (night mode, font size, church colours) | `ProfileScreen` (`profile_screen.dart:384`) | `AppearanceCubit` | — | Local content, no API | |
+| «قفل البروفايل برقم سري» (sheet) | `ProfileScreen` (`profile_screen.dart:139`, `:445`) | Local `PinManager` (`:180`, `:199`) | `PUT /v1/profiles/{p}/pin` | Not wired yet | `pin: null` removes it. The server takes 4 to 6 digits; the sheet asks for 4 |
+| «بدّل البروفايل» (sheet) | `ProfileScreen` (`profile_screen.dart:451`, `:501`) | `ProfilesCubit.activate` (`:540`) | — (the list of `GET /v1/profiles`) | Works as built | Switching profile reloads everything. The lock comes from the local PIN (`:504`); use `pin_protected` |
+| «خروج» (sheet «تخرج من الحساب؟») | `ProfileScreen` (`profile_screen.dart:240`, `:455`) | `SessionCubit.signOut`, through `lib/app.dart:363-373` | `POST /v1/auth/sign-out` (`device_id`); Firebase sign-out | Fix D-03 (item 4) | Clear tokens, queue and cache (as built, `session_cubit.dart:99-113`). Keep the warning about unsent marks (`profile_screen.dart:227`) |
+| «امسح البروفايل» (sheet) | `ProfileScreen` (`profile_screen.dart:262`, `:459`) | `ProfilesCubit.delete` (`:274`) → `ProfilesApi.delete` | `DELETE /v1/profiles/{p}/data` (`confirm`: the first name) | Fix D-11 (item 18) | Show what goes, then ask for the first name. For every account; reload profiles |
+| «خزنتي» (tabs «ملاحظاتي», «المراجعة اليومية») | `VaultScreen` (`vault_screen.dart:14`) | `VaultCubit` over `SecureVault` (`lib/app.dart:321-330`) | — | Local content, no API | The person's writings stay on the phone; no endpoint takes them |
+| «اشكر» / «راجع نفسك» / «جهادي» (daily review) | `DailyReview` (`daily_review.dart:54`) | `VaultCubit` | — | Local content, no API | |
+| «محاسبة النفس» | `ExamGuideScreen` (`exam_guide_screen.dart:96`) | `VaultCubit` | — | Local content, no API | Its entry shows only for an adult by `birth_date` (`shell.dart:378`, `:507`), which no profile carries: decide it another way (item 12) |
+
+### 10.3 Work without a screen
+
+| What | Calls | State today | Notes |
+| --- | --- | --- | --- |
+| Back online | Replay the mark queue in order with the original `op_id`s | Works as built (`offline_queue.dart`) | 409: drop the mark, reload the day |
+| FCM token refresh | `POST /v1/devices` | Not wired yet (`PushAdapter`, item 37) | Same `id` for the same token |
+| Push tap | Switch to `data.profile_id`; `POST …/inbox/{data.inbox_item_id}/read`; open by `data.kind` | Not wired yet (`PushAdapter`) | [Section 8.2](#82-the-push-payload) |
+
+### 10.4 Screens the design still needs
+
+The guide documents these, and the app has no screen for them yet:
+
+- **Opened from a class link or QR:** keep the `invite` token and open «انضم لفصلك»
+  ([5.0](#50-the-class-link)).
+- **Waiting for your servant:** `GET /v1/profiles/join-requests`
+  ([5.4](#54-the-accounts-requests)). Refresh on a `link` push or on pull.
+- **Rule «قانوني»:** `GET /v1/profiles/{p}/rule`
+  ([6.7](#67-the-rule-screen-and-the-upcoming-rule)). Read-only; show `upcoming`.
+- **Confession and communion:** `POST /v1/profiles/{p}/sacraments`
+  ([7.6](#76-confession-and-communion)). Communion: the last 90 days; confession: today.
+- **Deacon, married and the photo**, inside «بياناتي»: `PUT /v1/profiles/{p}/facts` (absent
+  keeps, null clears); `PUT …/photo?op_id=` (the raw image, 300 KB at most: shrink it first) and
+  `DELETE …/photo` ([4.5](#45-what-the-person-sets-deacon-married-photo)).
+- **My edit requests**, with "withdraw": `GET …/edit-requests`,
+  `POST …/edit-requests/{request_id}/withdraw` ([9.2](#92-edit-requests-اطلب-تعديل-بياناتك)).
+- **Notification settings:** `GET` / `PUT /v1/profiles/{p}/notification-prefs`
+  ([8.4](#84-notification-preferences)). Hours are `HH:00` Cairo.
+- **Prayer reminders:** `GET` / `PUT /v1/profiles/{p}/item-reminders`
+  ([8.5](#85-item-reminders)). `time: null` goes back to the stage's time.
+- **Leave this profile** (a guardian): `DELETE /v1/profiles/{p}/links/{account_id}`
+  ([5.7](#57-leaving-a-profile)). 409 on the last link.
+- **Delete my account «احذف حسابي»:** `DELETE /v1/account` with `confirm: "DELETE"`, then delete
+  the Firebase user ([2.5](#25-delete-the-account-احذف-حسابي), section 0.3 step 8). Final.
