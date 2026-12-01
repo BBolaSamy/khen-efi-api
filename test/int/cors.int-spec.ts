@@ -25,11 +25,21 @@ describe('S-093 CORS: browser apps call only from the listed origins', () => {
       .options('/v1/profiles')
       .set('Origin', 'http://localhost:5173')
       .set('Access-Control-Request-Method', 'GET')
-      .set('Access-Control-Request-Headers', 'authorization,x-app-version')
+      .set(
+        'Access-Control-Request-Headers',
+        'authorization,x-app-version,x-request-id,x-client-app,x-client-version',
+      )
       .expect(204);
     expect(res.headers['access-control-allow-origin']).toBe('http://localhost:5173');
-    expect(res.headers['access-control-allow-headers']).toMatch(/Authorization/);
-    expect(res.headers['access-control-allow-headers']).toMatch(/X-App-Version/);
+    for (const header of [
+      'Authorization',
+      'X-App-Version',
+      'X-Request-Id',
+      'X-Client-App',
+      'X-Client-Version',
+    ]) {
+      expect(res.headers['access-control-allow-headers']).toContain(header);
+    }
     expect(res.headers['access-control-allow-credentials']).toBeUndefined();
   });
 

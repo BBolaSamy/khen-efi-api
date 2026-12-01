@@ -42,5 +42,9 @@ describe('S-093 CORS for browser apps', () => {
     expect(options.credentials).toBe(false);
     expect(options.exposedHeaders).toEqual(['ETag', 'X-Request-Id', 'Retry-After']);
     expect(options.allowedHeaders).not.toContain('X-Integration-Key');
+    // What the makhdoum repo's core_domain sends on every call (Church Admin's web build).
+    expect(options.allowedHeaders).toEqual(
+      expect.arrayContaining(['X-Request-Id', 'X-Client-App', 'X-Client-Version']),
+    );
   });
 });

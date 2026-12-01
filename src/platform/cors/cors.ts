@@ -40,7 +40,17 @@ export function corsOptions(allowed: readonly string[]): CorsOptions {
     origin: (origin, callback) =>
       callback(null, origin !== undefined && originAllowed(allowed, origin)),
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
-    allowedHeaders: ['Authorization', 'Content-Type', 'If-None-Match', 'X-App-Version'],
+    // The last three are sent by the makhdoum repo's core_domain package on every call
+    // (core_http.dart), which Church Admin's web build reuses; the API reads none of them.
+    allowedHeaders: [
+      'Authorization',
+      'Content-Type',
+      'If-None-Match',
+      'X-App-Version',
+      'X-Request-Id',
+      'X-Client-App',
+      'X-Client-Version',
+    ],
     exposedHeaders: ['ETag', 'X-Request-Id', 'Retry-After'],
     credentials: false,
     maxAge: 600,
