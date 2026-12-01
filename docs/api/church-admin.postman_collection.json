@@ -140,7 +140,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"kind\": \"identitytoolkit#SignupNewUserResponse\",\n  \"localId\": \"roX0XYpRTLr3VhjNq04c09TMykZN\",\n  \"idToken\": \"eyJhbGciOiJu…(example)\",\n  \"refreshToken\": \"eyJfQXV0aEVt…(example)\",\n  \"expiresIn\": \"3600\"\n}"
+              "body": "{\n  \"kind\": \"identitytoolkit#SignupNewUserResponse\",\n  \"localId\": \"GmASNMACBN57emWZPhQqXZmlMZ3S\",\n  \"idToken\": \"eyJhbGciOiJu…(example)\",\n  \"refreshToken\": \"eyJfQXV0aEVt…(example)\",\n  \"expiresIn\": \"3600\"\n}"
             },
             {
               "name": "Another guardian on the emulator",
@@ -192,7 +192,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"kind\": \"identitytoolkit#SignupNewUserResponse\",\n  \"localId\": \"216WEFtpv75fa8IsVZEmUpVAUDFW\",\n  \"idToken\": \"eyJhbGciOiJu…(example)\",\n  \"refreshToken\": \"eyJfQXV0aEVt…(example)\",\n  \"expiresIn\": \"3600\"\n}"
+              "body": "{\n  \"kind\": \"identitytoolkit#SignupNewUserResponse\",\n  \"localId\": \"tloACsnXBEupgDtwNo3K0MCz0H5w\",\n  \"idToken\": \"eyJhbGciOiJu…(example)\",\n  \"refreshToken\": \"eyJfQXV0aEVt…(example)\",\n  \"expiresIn\": \"3600\"\n}"
             },
             {
               "name": "A girl with her own phone, on the emulator",
@@ -244,7 +244,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"kind\": \"identitytoolkit#SignupNewUserResponse\",\n  \"localId\": \"GulvJkygxDrV4eOTcPkfbMNHypnp\",\n  \"idToken\": \"eyJhbGciOiJu…(example)\",\n  \"refreshToken\": \"eyJfQXV0aEVt…(example)\",\n  \"expiresIn\": \"3600\"\n}"
+              "body": "{\n  \"kind\": \"identitytoolkit#SignupNewUserResponse\",\n  \"localId\": \"kMIiq31ODjEHuSbR3VeIVCtXZ28g\",\n  \"idToken\": \"eyJhbGciOiJu…(example)\",\n  \"refreshToken\": \"eyJfQXV0aEVt…(example)\",\n  \"expiresIn\": \"3600\"\n}"
             },
             {
               "name": "Another anonymous user on the emulator",
@@ -296,7 +296,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"kind\": \"identitytoolkit#SignupNewUserResponse\",\n  \"localId\": \"SOj44AiYkNLHdrVyCxV79IgG6Ymf\",\n  \"idToken\": \"eyJhbGciOiJu…(example)\",\n  \"refreshToken\": \"eyJfQXV0aEVt…(example)\",\n  \"expiresIn\": \"3600\"\n}"
+              "body": "{\n  \"kind\": \"identitytoolkit#SignupNewUserResponse\",\n  \"localId\": \"j6WjJmYoO1NuhGa2hfOa3F2jdG7M\",\n  \"idToken\": \"eyJhbGciOiJu…(example)\",\n  \"refreshToken\": \"eyJfQXV0aEVt…(example)\",\n  \"expiresIn\": \"3600\"\n}"
             }
           ]
         }
@@ -364,7 +364,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGWYJ1Q6X6CD473HE90553"
+                  "value": "req_01M8QHQA4Z9EYFWF9H6SKMCVKT"
                 }
               ],
               "body": "{\n  \"status\": \"ok\",\n  \"version\": \"0.1.0\",\n  \"database\": \"up\"\n}"
@@ -476,14 +476,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"227-jgRcR8okMVm46Fhq1WT2NxdSfJ0\""
+                  "value": "W/\"227-y3YPaWGaDlf4ofMOIFny7njrhaM\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGWYJQYKX40SGMCT92EDD2"
+                  "value": "req_01M8QHQA5NFB7K8Z1YHSZ4T8E6"
                 }
               ],
-              "body": "{\n  \"access_token\": \"eyJhbGciOiJI…(example)\",\n  \"refresh_token\": \"3BDN76-oKG-x…(example)\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 900,\n  \"account_id\": \"01a22d0e-7a69-77cf-99bf-41bb41bec764\"\n}"
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJI…(example)\",\n  \"refresh_token\": \"YxHiyQqsFtRH…(example)\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 900,\n  \"account_id\": \"01a22f1b-a8c8-7c7a-90a3-86c3d0a813d6\"\n}"
             },
             {
               "name": "401 token from another Firebase project",
@@ -530,14 +530,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"98-LFUHpwmNnqA1N/akoR5gNf2wihE\""
+                  "value": "W/\"98-Wksb07t6QuhD+riUCaRLwNPh2Is\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGWYKNPHN5XM4C92WZX8D1"
+                  "value": "req_01M8QHQA6NQSVZVEC0GXM71HX4"
                 }
               ],
-              "body": "{\n  \"error\": {\n    \"code\": \"unauthenticated\",\n    \"message\": \"The Firebase token is not valid for this app\",\n    \"details\": {}\n  },\n  \"request_id\": \"req_01M8PGWYKNPHN5XM4C92WZX8D1\"\n}"
+              "body": "{\n  \"error\": {\n    \"code\": \"unauthenticated\",\n    \"message\": \"The Firebase token is not valid for this app\",\n    \"details\": {}\n  },\n  \"request_id\": \"req_01M8QHQA6NQSVZVEC0GXM71HX4\"\n}"
             },
             {
               "name": "403 Church Admin user not synced yet",
@@ -584,14 +584,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"a4-vG0GFPFjvogj35p5/a76dUJyG0g\""
+                  "value": "W/\"a4-YyJcaLm3CWoFKloaspBJBQuDqnk\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGWYKW6NHQ7PZ5209TQPN6"
+                  "value": "req_01M8QHQA6WHN829KY3JWRV90XW"
                 }
               ],
-              "body": "{\n  \"error\": {\n    \"code\": \"user_not_provisioned\",\n    \"message\": \"This user has not been synced from Church Admin yet\",\n    \"details\": {}\n  },\n  \"request_id\": \"req_01M8PGWYKW6NHQ7PZ5209TQPN6\"\n}"
+              "body": "{\n  \"error\": {\n    \"code\": \"user_not_provisioned\",\n    \"message\": \"This user has not been synced from Church Admin yet\",\n    \"details\": {}\n  },\n  \"request_id\": \"req_01M8QHQA6WHN829KY3JWRV90XW\"\n}"
             },
             {
               "name": "Church Admin: synced servant signed in",
@@ -638,14 +638,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"22c-63R32iuaGay1EWW867ew4PVL5ZY\""
+                  "value": "W/\"22c-RTgE3ENCdHqONKXbHXJYQkBPNxw\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGWYM80W60B65F94MJVN83"
+                  "value": "req_01M8QHQA7AG06TSDF5RP7A401E"
                 }
               ],
-              "body": "{\n  \"access_token\": \"eyJhbGciOiJI…(example)\",\n  \"refresh_token\": \"xasO_JIxgTHt…(example)\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 900,\n  \"account_id\": \"01a22d0e-7a85-797f-b40e-b7f8ec5864dc\"\n}"
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJI…(example)\",\n  \"refresh_token\": \"hVUQH5aG2H0l…(example)\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 900,\n  \"account_id\": \"01a22f1b-a8e7-7d6d-b8e4-4bc8969c2bc6\"\n}"
             },
             {
               "name": "422 unknown client_app",
@@ -692,14 +692,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"cd-eLEF9DWmW04qM74pPQSmDmd9yfw\""
+                  "value": "W/\"cd-NHFyGRoDeXjgp2TxYaEoskxh1U8\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGWYMJSJKRRQ721TWT29X6"
+                  "value": "req_01M8QHQA7NE2V4BGKYZK86GW6M"
                 }
               ],
-              "body": "{\n  \"error\": {\n    \"code\": \"validation_failed\",\n    \"message\": \"Unknown client app\",\n    \"details\": {\n      \"fields\": [\n        {\n          \"field\": \"client_app\",\n          \"problems\": [\n            \"client_app is not registered\"\n          ]\n        }\n      ]\n    }\n  },\n  \"request_id\": \"req_01M8PGWYMJSJKRRQ721TWT29X6\"\n}"
+              "body": "{\n  \"error\": {\n    \"code\": \"validation_failed\",\n    \"message\": \"Unknown client app\",\n    \"details\": {\n      \"fields\": [\n        {\n          \"field\": \"client_app\",\n          \"problems\": [\n            \"client_app is not registered\"\n          ]\n        }\n      ]\n    }\n  },\n  \"request_id\": \"req_01M8QHQA7NE2V4BGKYZK86GW6M\"\n}"
             },
             {
               "name": "Church Admin: servant provisioned by the sync",
@@ -746,14 +746,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"22c-tO4GQF/0X1gg/ZEGGmTpbgdnctw\""
+                  "value": "W/\"22c-M57rnLu+BCmZ11dMBTrSTu9ybLw\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0B37JP8890HAGASXC2J"
+                  "value": "req_01M8QHQBZS2JV6VWKBJCERDTZQ"
                 }
               ],
-              "body": "{\n  \"access_token\": \"eyJhbGciOiJI…(example)\",\n  \"refresh_token\": \"3xei-5MIu4Ks…(example)\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 900,\n  \"account_id\": \"01a22d0e-7a85-797f-b40e-b7f8ec5864dc\"\n}"
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJI…(example)\",\n  \"refresh_token\": \"z8ZJwdW8izmd…(example)\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 900,\n  \"account_id\": \"01a22f1b-a8e7-7d6d-b8e4-4bc8969c2bc6\"\n}"
             },
             {
               "name": "Makhdoum app: a second guardian",
@@ -800,14 +800,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"227-zruaxfm2+5qFZc74mYFZYxz3S3g\""
+                  "value": "W/\"227-3ORG6642reF562bd3V9VF1AjF/c\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0D8JYJS0Y4NJDH28GDE"
+                  "value": "req_01M8QHQC245J24ESFW714A98HS"
                 }
               ],
-              "body": "{\n  \"access_token\": \"eyJhbGciOiJI…(example)\",\n  \"refresh_token\": \"MgF_JDzLAZJJ…(example)\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 900,\n  \"account_id\": \"01a22d0e-81ad-75fa-804e-4cbf56c6faa9\"\n}"
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJI…(example)\",\n  \"refresh_token\": \"MKXX_9eCJjIo…(example)\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 900,\n  \"account_id\": \"01a22f1b-b04a-7586-936a-1d557bcfadf3\"\n}"
             },
             {
               "name": "Makhdoum app: her own account",
@@ -854,14 +854,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"227-147920niKzYVam9DSPO0D2mzm+I\""
+                  "value": "W/\"227-7UB0Y6MqMr55c8jMs8zpG3QtThE\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0GFK0X64W9K1CHGPYBZ"
+                  "value": "req_01M8QHQC5N1YG9K9XA35VCZPQW"
                 }
               ],
-              "body": "{\n  \"access_token\": \"eyJhbGciOiJI…(example)\",\n  \"refresh_token\": \"v0EEcMf8aio_…(example)\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 900,\n  \"account_id\": \"01a22d0e-8213-7a8e-a04b-57ddccb19a62\"\n}"
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJI…(example)\",\n  \"refresh_token\": \"8lsi8CEAMRLe…(example)\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 900,\n  \"account_id\": \"01a22f1b-b0ba-7fe0-b3af-6d66d9184213\"\n}"
             },
             {
               "name": "The dashboard (core-admin) signs in",
@@ -908,14 +908,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"204-MYDvUhlT/WOLonxhB5gNhQpUv14\""
+                  "value": "W/\"204-kOPArBUG8NEL9mt+n3M8IPsFW0Y\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0YEYX50QE88M99TMHH1"
+                  "value": "req_01M8QHQCM1YRC8K5AC85X42D8A"
                 }
               ],
-              "body": "{\n  \"access_token\": \"eyJhbGciOiJI…(example)\",\n  \"refresh_token\": \"veRPPEUSg0zw…(example)\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 900,\n  \"account_id\": \"01a22d0e-83c5-76cf-ad68-735e4f749af8\"\n}"
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJI…(example)\",\n  \"refresh_token\": \"95BEeTzfv42S…(example)\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 900,\n  \"account_id\": \"01a22f1b-b278-7415-8e77-c7b62f129699\"\n}"
             },
             {
               "name": "Makhdoum app: a second person signs in",
@@ -962,14 +962,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"227-RA74u8I00lBHID51/o4ue4HblLg\""
+                  "value": "W/\"227-pQgAAx3+XO4q/MG6a/aaqeke5lE\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX12QM3JT14Z1P7AZ0QWG"
+                  "value": "req_01M8QHQCRF6GZFC5SD7CZSZ7JG"
                 }
               ],
-              "body": "{\n  \"access_token\": \"eyJhbGciOiJI…(example)\",\n  \"refresh_token\": \"y6xNfCPflASJ…(example)\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 900,\n  \"account_id\": \"01a22d0e-845d-763f-b921-8d65a9bb58c1\"\n}"
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJI…(example)\",\n  \"refresh_token\": \"G0p4WjRrDalY…(example)\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 900,\n  \"account_id\": \"01a22f1b-b314-7a12-b9cd-9dbdee23628a\"\n}"
             }
           ]
         },
@@ -1055,7 +1055,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"refresh_token\": \"3BDN76-oKG-x…(example)\"\n}",
+                  "raw": "{\n  \"refresh_token\": \"YxHiyQqsFtRH…(example)\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1073,14 +1073,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"227-K8pg0wlx42/md4PWMdBRHnRzPVM\""
+                  "value": "W/\"227-/IlFUWFONlC8zLOp0hqhG0jGn6Y\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX12508CPWVABKZPBJRT0"
+                  "value": "req_01M8QHQCQWWG92EZHF4M2AQHSE"
                 }
               ],
-              "body": "{\n  \"access_token\": \"eyJhbGciOiJI…(example)\",\n  \"refresh_token\": \"vtgm5bG5B4Y0…(example)\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 900,\n  \"account_id\": \"01a22d0e-7a69-77cf-99bf-41bb41bec764\"\n}"
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJI…(example)\",\n  \"refresh_token\": \"dhbCFW4c5avg…(example)\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 900,\n  \"account_id\": \"01a22f1b-a8c8-7c7a-90a3-86c3d0a813d6\"\n}"
             },
             {
               "name": "401 old refresh token reused: the session is revoked",
@@ -1109,7 +1109,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"refresh_token\": \"3BDN76-oKG-x…(example)\"\n}",
+                  "raw": "{\n  \"refresh_token\": \"YxHiyQqsFtRH…(example)\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1127,14 +1127,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"8a-87bXeXD/CIyg5EJ5KM3AWgLCxxg\""
+                  "value": "W/\"8a-4E9s77XT3dS21k/Qgl3rIiJeeUc\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX12EZ2Z3WK7BXJ7BPCAJ"
+                  "value": "req_01M8QHQCR5ZQRR25K1WXZ9H7JZ"
                 }
               ],
-              "body": "{\n  \"error\": {\n    \"code\": \"unauthenticated\",\n    \"message\": \"The refresh token is not valid\",\n    \"details\": {}\n  },\n  \"request_id\": \"req_01M8PGX12EZ2Z3WK7BXJ7BPCAJ\"\n}"
+              "body": "{\n  \"error\": {\n    \"code\": \"unauthenticated\",\n    \"message\": \"The refresh token is not valid\",\n    \"details\": {}\n  },\n  \"request_id\": \"req_01M8QHQCR5ZQRR25K1WXZ9H7JZ\"\n}"
             },
             {
               "name": "401 session revoked: sign in again",
@@ -1163,7 +1163,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"refresh_token\": \"vtgm5bG5B4Y0…(example)\"\n}",
+                  "raw": "{\n  \"refresh_token\": \"dhbCFW4c5avg…(example)\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1181,14 +1181,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"8a-O2oXDyoI456MkowUxjHaUdLSO4E\""
+                  "value": "W/\"8a-p91En14ysT3TG5r6+FejKv6P33A\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX12JX82NJHZE0NWAVRJ5"
+                  "value": "req_01M8QHQCR9Y28PN9P1A496EX2H"
                 }
               ],
-              "body": "{\n  \"error\": {\n    \"code\": \"unauthenticated\",\n    \"message\": \"The refresh token is not valid\",\n    \"details\": {}\n  },\n  \"request_id\": \"req_01M8PGX12JX82NJHZE0NWAVRJ5\"\n}"
+              "body": "{\n  \"error\": {\n    \"code\": \"unauthenticated\",\n    \"message\": \"The refresh token is not valid\",\n    \"details\": {}\n  },\n  \"request_id\": \"req_01M8QHQCR9Y28PN9P1A496EX2H\"\n}"
             }
           ]
         },
@@ -1260,7 +1260,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"op_id\": \"54c7ea07-8999-44de-9bfb-505fd37bcdc4\",\n  \"device_id\": \"01a22d0e-846f-72a4-8b50-268393811e07\"\n}",
+                  "raw": "{\n  \"op_id\": \"d6223727-e695-48e2-91af-8a99c33075d7\",\n  \"device_id\": \"01a22f1b-b329-7498-9640-361bf78d2af8\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1274,7 +1274,7 @@
               "header": [
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX149AD2J1PNM63QMDS1W"
+                  "value": "req_01M8QHQCT33B3JGAQTAWWCTJ2N"
                 }
               ],
               "body": ""
@@ -1348,14 +1348,14 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/v1/cohorts/01a22d0e-80ca-7d35-8b9e-5ad84d826209/link-requests",
+                  "raw": "{{base_url}}/v1/cohorts/01a22f1b-af5c-7edf-bee9-fc0719eef912/link-requests",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "v1",
                     "cohorts",
-                    "01a22d0e-80ca-7d35-8b9e-5ad84d826209",
+                    "01a22f1b-af5c-7edf-bee9-fc0719eef912",
                     "link-requests"
                   ]
                 }
@@ -1370,14 +1370,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"8d-5p+i9HIVuHsBAKmc2LIIoOV9zEA\""
+                  "value": "W/\"8d-Mrd0JeIK0x3navaSTRCEdjSksJ4\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0E17326WV4TS93ZG1Y1"
+                  "value": "req_01M8QHQC310BFB9QDMTJP2KANW"
                 }
               ],
-              "body": "{\n  \"error\": {\n    \"code\": \"forbidden\",\n    \"message\": \"This client app may not call this route\",\n    \"details\": {}\n  },\n  \"request_id\": \"req_01M8PGX0E17326WV4TS93ZG1Y1\"\n}"
+              "body": "{\n  \"error\": {\n    \"code\": \"forbidden\",\n    \"message\": \"This client app may not call this route\",\n    \"details\": {}\n  },\n  \"request_id\": \"req_01M8QHQC310BFB9QDMTJP2KANW\"\n}"
             },
             {
               "name": "Provisional links and a pending request",
@@ -1394,14 +1394,14 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/v1/cohorts/01a22d0e-80ca-7d35-8b9e-5ad84d826209/link-requests",
+                  "raw": "{{base_url}}/v1/cohorts/01a22f1b-af5c-7edf-bee9-fc0719eef912/link-requests",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "v1",
                     "cohorts",
-                    "01a22d0e-80ca-7d35-8b9e-5ad84d826209",
+                    "01a22f1b-af5c-7edf-bee9-fc0719eef912",
                     "link-requests"
                   ]
                 }
@@ -1416,14 +1416,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"44b-RQavVXFSWqa6Ag65GOv8nmtiKBo\""
+                  "value": "W/\"44b-AXkxM9636iuJcx88YutsxN+Fuu8\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0E278PP9HCX0GVWW437"
+                  "value": "req_01M8QHQC32WR6XDT6X8BHBDBXF"
                 }
               ],
-              "body": "{\n  \"items\": [\n    {\n      \"id\": \"01a22d0e-817b-7224-821f-61526914a6d8\",\n      \"state\": \"provisional\",\n      \"tier\": \"high\",\n      \"twin\": false,\n      \"source\": \"join\",\n      \"typed\": {\n        \"name\": \"مينا عادل فهيم\",\n        \"birth_date\": \"2015-03-14\"\n      },\n      \"held\": [\n        {\n          \"person_ref\": \"5512\",\n          \"name\": \"مينا عادل فهيم\",\n          \"birth_date\": \"2015-03-14\",\n          \"phone_matches\": \"father\"\n        }\n      ],\n      \"created_at\": \"2026-11-30T15:24:15.099Z\",\n      \"written\": null\n    },\n    {\n      \"id\": \"01a22d0e-8193-7b94-95e9-d1918e7aaa25\",\n      \"state\": \"provisional\",\n      \"tier\": \"high\",\n      \"twin\": false,\n      \"source\": \"sibling\",\n      \"typed\": {\n        \"name\": \"مريم عادل فهيم\",\n        \"birth_date\": \"2017-01-01\"\n      },\n      \"held\": [\n        {\n          \"person_ref\": \"5514\",\n          \"name\": \"مريم عادل فهيم\",\n          \"birth_date\": \"2017-01-01\",\n          \"phone_matches\": null\n        }\n      ],\n      \"created_at\": \"2026-11-30T15:24:15.123Z\",\n      \"written\": null\n    },\n    {\n      \"id\": \"01a22d0e-819d-7b1f-a9f6-59263892b673\",\n      \"state\": \"pending\",\n      \"tier\": \"medium\",\n      \"twin\": false,\n      \"source\": \"join\",\n      \"typed\": {\n        \"name\": \"كيرلس نبيل سمعان\",\n        \"birth_date\": \"2015-03-14\"\n      },\n      \"held\": [\n        {\n          \"person_ref\": \"5520\",\n          \"name\": \"كيرلس نبيل سمعان\",\n          \"birth_date\": \"2015-03-14\",\n          \"phone_matches\": null\n        }\n      ],\n      \"created_at\": \"2026-11-30T15:24:15.133Z\",\n      \"written\": null\n    }\n  ],\n  \"next_cursor\": null\n}"
+              "body": "{\n  \"items\": [\n    {\n      \"id\": \"01a22f1b-b013-78a6-9401-89a5027c52f4\",\n      \"state\": \"provisional\",\n      \"tier\": \"high\",\n      \"twin\": false,\n      \"source\": \"join\",\n      \"typed\": {\n        \"name\": \"مينا عادل فهيم\",\n        \"birth_date\": \"2015-03-14\"\n      },\n      \"held\": [\n        {\n          \"person_ref\": \"5512\",\n          \"name\": \"مينا عادل فهيم\",\n          \"birth_date\": \"2015-03-14\",\n          \"phone_matches\": \"father\"\n        }\n      ],\n      \"created_at\": \"2026-12-01T00:57:53.427Z\",\n      \"written\": null\n    },\n    {\n      \"id\": \"01a22f1b-b02f-7249-8a93-a0253c8559f7\",\n      \"state\": \"provisional\",\n      \"tier\": \"high\",\n      \"twin\": false,\n      \"source\": \"sibling\",\n      \"typed\": {\n        \"name\": \"مريم عادل فهيم\",\n        \"birth_date\": \"2017-01-01\"\n      },\n      \"held\": [\n        {\n          \"person_ref\": \"5514\",\n          \"name\": \"مريم عادل فهيم\",\n          \"birth_date\": \"2017-01-01\",\n          \"phone_matches\": null\n        }\n      ],\n      \"created_at\": \"2026-12-01T00:57:53.455Z\",\n      \"written\": null\n    },\n    {\n      \"id\": \"01a22f1b-b039-74fb-a433-9d89a759cfa4\",\n      \"state\": \"pending\",\n      \"tier\": \"medium\",\n      \"twin\": false,\n      \"source\": \"join\",\n      \"typed\": {\n        \"name\": \"كيرلس نبيل سمعان\",\n        \"birth_date\": \"2015-03-14\"\n      },\n      \"held\": [\n        {\n          \"person_ref\": \"5520\",\n          \"name\": \"كيرلس نبيل سمعان\",\n          \"birth_date\": \"2015-03-14\",\n          \"phone_matches\": null\n        }\n      ],\n      \"created_at\": \"2026-12-01T00:57:53.465Z\",\n      \"written\": null\n    }\n  ],\n  \"next_cursor\": null\n}"
             }
           ]
         },
@@ -1494,20 +1494,20 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/v1/link-requests/01a22d0e-819d-7b1f-a9f6-59263892b673/approve",
+                  "raw": "{{base_url}}/v1/link-requests/01a22f1b-b039-74fb-a433-9d89a759cfa4/approve",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "v1",
                     "link-requests",
-                    "01a22d0e-819d-7b1f-a9f6-59263892b673",
+                    "01a22f1b-b039-74fb-a433-9d89a759cfa4",
                     "approve"
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"op_id\": \"013638f5-c81a-45bb-858a-376ac649686a\"\n}",
+                  "raw": "{\n  \"op_id\": \"f6201e96-d868-4764-8df2-b14ea66be026\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1525,14 +1525,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"166-j1wZPhtuC+jqc62K8eArBv1d13E\""
+                  "value": "W/\"166-uiXgfFVtBTeX9WSIbxGkSsEsK9U\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0FCDS1WZ5RJFJDCFC1V"
+                  "value": "req_01M8QHQC4CZ53TTHHX87PP2ENF"
                 }
               ],
-              "body": "{\n  \"id\": \"01a22d0e-819d-7b1f-a9f6-59263892b673\",\n  \"state\": \"approved\",\n  \"tier\": \"medium\",\n  \"twin\": false,\n  \"source\": \"join\",\n  \"typed\": {\n    \"name\": \"كيرلس نبيل سمعان\",\n    \"birth_date\": \"2015-03-14\"\n  },\n  \"held\": [\n    {\n      \"person_ref\": \"5520\",\n      \"name\": \"كيرلس نبيل سمعان\",\n      \"birth_date\": \"2015-03-14\",\n      \"phone_matches\": null\n    }\n  ],\n  \"created_at\": \"2026-11-30T15:24:15.133Z\",\n  \"written\": null\n}"
+              "body": "{\n  \"id\": \"01a22f1b-b039-74fb-a433-9d89a759cfa4\",\n  \"state\": \"approved\",\n  \"tier\": \"medium\",\n  \"twin\": false,\n  \"source\": \"join\",\n  \"typed\": {\n    \"name\": \"كيرلس نبيل سمعان\",\n    \"birth_date\": \"2015-03-14\"\n  },\n  \"held\": [\n    {\n      \"person_ref\": \"5520\",\n      \"name\": \"كيرلس نبيل سمعان\",\n      \"birth_date\": \"2015-03-14\",\n      \"phone_matches\": null\n    }\n  ],\n  \"created_at\": \"2026-12-01T00:57:53.465Z\",\n  \"written\": null\n}"
             }
           ]
         },
@@ -1603,20 +1603,20 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/v1/link-requests/01a22d0e-8193-7b94-95e9-d1918e7aaa25/reject",
+                  "raw": "{{base_url}}/v1/link-requests/01a22f1b-b02f-7249-8a93-a0253c8559f7/reject",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "v1",
                     "link-requests",
-                    "01a22d0e-8193-7b94-95e9-d1918e7aaa25",
+                    "01a22f1b-b02f-7249-8a93-a0253c8559f7",
                     "reject"
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"op_id\": \"3c52ccd4-6a9c-457e-bf7a-a8c82898ecd3\"\n}",
+                  "raw": "{\n  \"op_id\": \"ca8f1c1a-0d02-4707-b8df-e7e4cc164b6e\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1634,14 +1634,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"15f-r5xaXG8mvIh6DOXf87Pfed7QYTk\""
+                  "value": "W/\"15f-6xZIaf248GimaoSwhk5ft3nfpYM\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0EFE7YVXG1JKJV49QQG"
+                  "value": "req_01M8QHQC3KCX4JJBQ7DG8F7YQX"
                 }
               ],
-              "body": "{\n  \"id\": \"01a22d0e-8193-7b94-95e9-d1918e7aaa25\",\n  \"state\": \"rejected\",\n  \"tier\": \"high\",\n  \"twin\": false,\n  \"source\": \"sibling\",\n  \"typed\": {\n    \"name\": \"مريم عادل فهيم\",\n    \"birth_date\": \"2017-01-01\"\n  },\n  \"held\": [\n    {\n      \"person_ref\": \"5514\",\n      \"name\": \"مريم عادل فهيم\",\n      \"birth_date\": \"2017-01-01\",\n      \"phone_matches\": null\n    }\n  ],\n  \"created_at\": \"2026-11-30T15:24:15.123Z\",\n  \"written\": null\n}"
+              "body": "{\n  \"id\": \"01a22f1b-b02f-7249-8a93-a0253c8559f7\",\n  \"state\": \"rejected\",\n  \"tier\": \"high\",\n  \"twin\": false,\n  \"source\": \"sibling\",\n  \"typed\": {\n    \"name\": \"مريم عادل فهيم\",\n    \"birth_date\": \"2017-01-01\"\n  },\n  \"held\": [\n    {\n      \"person_ref\": \"5514\",\n      \"name\": \"مريم عادل فهيم\",\n      \"birth_date\": \"2017-01-01\",\n      \"phone_matches\": null\n    }\n  ],\n  \"created_at\": \"2026-12-01T00:57:53.455Z\",\n  \"written\": null\n}"
             }
           ]
         },
@@ -1713,21 +1713,21 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/v1/cohorts/01a22d0e-80ca-7d35-8b9e-5ad84d826209/link-requests/approve-all",
+                  "raw": "{{base_url}}/v1/cohorts/01a22f1b-af5c-7edf-bee9-fc0719eef912/link-requests/approve-all",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "v1",
                     "cohorts",
-                    "01a22d0e-80ca-7d35-8b9e-5ad84d826209",
+                    "01a22f1b-af5c-7edf-bee9-fc0719eef912",
                     "link-requests",
                     "approve-all"
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"op_id\": \"1f36f96b-633e-4be9-8e7f-6a06bb432b6a\"\n}",
+                  "raw": "{\n  \"op_id\": \"e60b556a-690f-4bbc-8c82-31ac60b51510\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1749,7 +1749,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0EYTWFWVNTGY1H46RFH"
+                  "value": "req_01M8QHQC40PRBQTM64VPB7G2X0"
                 }
               ],
               "body": "{\n  \"approved\": 1\n}"
@@ -1834,20 +1834,20 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/v1/cohorts/01a22d0e-80ca-7d35-8b9e-5ad84d826209/invite",
+                  "raw": "{{base_url}}/v1/cohorts/01a22f1b-af5c-7edf-bee9-fc0719eef912/invite",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "v1",
                     "cohorts",
-                    "01a22d0e-80ca-7d35-8b9e-5ad84d826209",
+                    "01a22f1b-af5c-7edf-bee9-fc0719eef912",
                     "invite"
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"op_id\": \"7063ac7a-8996-4ab9-a8c2-a9c4364bbbe1\"\n}",
+                  "raw": "{\n  \"op_id\": \"ca8da1db-4a15-4d1f-8304-fe0273a07776\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1865,14 +1865,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"eb-juf5dsSrduF9iM1EoJSEGCA81xk\""
+                  "value": "W/\"eb-qfBKhndBDDfoLcQ5X1lZtOi4wiI\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0FS4SDZFYKYM1W7E7FB"
+                  "value": "req_01M8QHQC4Y3SXXENCYKWNFPG3T"
                 }
               ],
-              "body": "{\n  \"token\": \"eyJ0IjoiMDE5…(example)\",\n  \"expires_at\": \"2026-12-30T15:24:15.226Z\"\n}"
+              "body": "{\n  \"token\": \"eyJ0IjoiMDE5…(example)\",\n  \"expires_at\": \"2026-12-31T00:57:53.567Z\"\n}"
             }
           ]
         },
@@ -1954,20 +1954,20 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/v1/profiles/01a22d0e-8115-7f23-9dfa-74b3bcd19f0b/claim-code",
+                  "raw": "{{base_url}}/v1/profiles/01a22f1b-afae-7e2f-a4d2-e693cc410f6d/claim-code",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "v1",
                     "profiles",
-                    "01a22d0e-8115-7f23-9dfa-74b3bcd19f0b",
+                    "01a22f1b-afae-7e2f-a4d2-e693cc410f6d",
                     "claim-code"
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"op_id\": \"4fa65528-2f1e-4e9f-ae90-2afd947b8af4\"\n}",
+                  "raw": "{\n  \"op_id\": \"ecd4c232-3a5d-446c-beed-1aa4204d4821\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1985,14 +1985,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"3c-xBQACM0/nrVglbmlD2/PUOQCzg8\""
+                  "value": "W/\"3c-lzta3B/qxZB3xWVcKKeCsL4YS+Q\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0HN6QRJEY7TQ1VEESSV"
+                  "value": "req_01M8QHQC6XWRHA2WMSB479AZZD"
                 }
               ],
-              "body": "{\n  \"code\": \"YN6F-CUHC\",\n  \"expires_at\": \"2026-11-30T15:34:15.288Z\"\n}"
+              "body": "{\n  \"code\": \"JV2D-FNYT\",\n  \"expires_at\": \"2026-12-01T01:07:53.632Z\"\n}"
             }
           ]
         },
@@ -2046,14 +2046,14 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/v1/cohorts/01a22d0e-80ca-7d35-8b9e-5ad84d826209/edit-requests",
+                  "raw": "{{base_url}}/v1/cohorts/01a22f1b-af5c-7edf-bee9-fc0719eef912/edit-requests",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "v1",
                     "cohorts",
-                    "01a22d0e-80ca-7d35-8b9e-5ad84d826209",
+                    "01a22f1b-af5c-7edf-bee9-fc0719eef912",
                     "edit-requests"
                   ]
                 }
@@ -2068,14 +2068,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"1c6-yCzwkSSVu+x2CNTg7NO+vPPX7EU\""
+                  "value": "W/\"1c6-3n80pstt6lsc+2Y8iGo2kmxLR2U\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0V8DN4H68TDS694P645"
+                  "value": "req_01M8QHQCGTCD7Z8AD8G0YCAZ3M"
                 }
               ],
-              "body": "{\n  \"items\": [\n    {\n      \"id\": \"01a22d0e-8360-7a6d-a00d-f88aec2a108e\",\n      \"person_ref\": \"5512\",\n      \"display_name\": \"مينا عادل فهيم\",\n      \"state\": \"pending\",\n      \"changes\": {\n        \"study_year\": 5,\n        \"father_phone\": \"+201112345678\"\n      },\n      \"current\": {\n        \"name\": \"مينا عادل فهيم\",\n        \"gender\": \"male\",\n        \"birth_date\": \"2015-03-14\",\n        \"study_year\": 4,\n        \"father_phone\": null,\n        \"mother_phone\": null\n      },\n      \"note\": \"نجحت وطلعت خامسة\",\n      \"applied_in\": null,\n      \"reason\": null,\n      \"created_at\": \"2026-11-30T15:24:15.584Z\"\n    }\n  ]\n}"
+              "body": "{\n  \"items\": [\n    {\n      \"id\": \"01a22f1b-b210-75dc-a26c-ceafba5d4c36\",\n      \"person_ref\": \"5512\",\n      \"display_name\": \"مينا عادل فهيم\",\n      \"state\": \"pending\",\n      \"changes\": {\n        \"study_year\": 5,\n        \"father_phone\": \"+201112345678\"\n      },\n      \"current\": {\n        \"name\": \"مينا عادل فهيم\",\n        \"gender\": \"male\",\n        \"birth_date\": \"2015-03-14\",\n        \"study_year\": 4,\n        \"father_phone\": null,\n        \"mother_phone\": null\n      },\n      \"note\": \"نجحت وطلعت خامسة\",\n      \"applied_in\": null,\n      \"reason\": null,\n      \"created_at\": \"2026-12-01T00:57:53.936Z\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -2146,20 +2146,20 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/v1/edit-requests/01a22d0e-8360-7a6d-a00d-f88aec2a108e/approve",
+                  "raw": "{{base_url}}/v1/edit-requests/01a22f1b-b210-75dc-a26c-ceafba5d4c36/approve",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "v1",
                     "edit-requests",
-                    "01a22d0e-8360-7a6d-a00d-f88aec2a108e",
+                    "01a22f1b-b210-75dc-a26c-ceafba5d4c36",
                     "approve"
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"op_id\": \"82c232e4-1308-4d09-a117-6f6e198ca73d\"\n}",
+                  "raw": "{\n  \"op_id\": \"1dcce1dd-ebfe-4801-8dc2-ac9a46e88cba\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -2177,14 +2177,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"1c5-qmGXapNuiGPun5hiDmmdnTTrzU4\""
+                  "value": "W/\"1c5-pTGdZ3CTJbjJmVo5t6IJn0S5L08\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0VJYST80ZV53F0JVKV3"
+                  "value": "req_01M8QHQCH4KTA96VNFXGNM1T69"
                 }
               ],
-              "body": "{\n  \"id\": \"01a22d0e-8360-7a6d-a00d-f88aec2a108e\",\n  \"person_ref\": \"5512\",\n  \"display_name\": \"مينا عادل فهيم\",\n  \"state\": \"approved\",\n  \"changes\": {\n    \"study_year\": 5,\n    \"father_phone\": \"+201112345678\"\n  },\n  \"current\": {\n    \"name\": \"مينا عادل فهيم\",\n    \"gender\": \"male\",\n    \"birth_date\": \"2015-03-14\",\n    \"study_year\": 4,\n    \"father_phone\": null,\n    \"mother_phone\": null\n  },\n  \"note\": \"نجحت وطلعت خامسة\",\n  \"applied_in\": \"church_admin\",\n  \"reason\": null,\n  \"created_at\": \"2026-11-30T15:24:15.584Z\"\n}"
+              "body": "{\n  \"id\": \"01a22f1b-b210-75dc-a26c-ceafba5d4c36\",\n  \"person_ref\": \"5512\",\n  \"display_name\": \"مينا عادل فهيم\",\n  \"state\": \"approved\",\n  \"changes\": {\n    \"study_year\": 5,\n    \"father_phone\": \"+201112345678\"\n  },\n  \"current\": {\n    \"name\": \"مينا عادل فهيم\",\n    \"gender\": \"male\",\n    \"birth_date\": \"2015-03-14\",\n    \"study_year\": 4,\n    \"father_phone\": null,\n    \"mother_phone\": null\n  },\n  \"note\": \"نجحت وطلعت خامسة\",\n  \"applied_in\": \"church_admin\",\n  \"reason\": null,\n  \"created_at\": \"2026-12-01T00:57:53.936Z\"\n}"
             }
           ]
         },
@@ -2255,20 +2255,20 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/v1/edit-requests/01a22d0e-8380-79e2-9fd1-ab715ffe4c5f/reject",
+                  "raw": "{{base_url}}/v1/edit-requests/01a22f1b-b232-7d6b-9a1c-f96932fcdcba/reject",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "v1",
                     "edit-requests",
-                    "01a22d0e-8380-79e2-9fd1-ab715ffe4c5f",
+                    "01a22f1b-b232-7d6b-9a1c-f96932fcdcba",
                     "reject"
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"op_id\": \"ada693a1-1ea3-4e61-9eba-61bede301674\",\n  \"reason\": \"كلمني الأول\"\n}",
+                  "raw": "{\n  \"op_id\": \"b0857615-3c4d-4e08-b98e-3b0c1906ab87\",\n  \"reason\": \"كلمني الأول\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -2286,14 +2286,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"1b1-z1wjta2HEx2i/wLYOamjDOcq3WU\""
+                  "value": "W/\"1b1-Lw9nuqbww6rUtUyUNKeBWiMuv0k\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0W26TG9TG8YV4B6B5ZY"
+                  "value": "req_01M8QHQCHNCJTWMWCZVCYE9WWZ"
                 }
               ],
-              "body": "{\n  \"id\": \"01a22d0e-8380-79e2-9fd1-ab715ffe4c5f\",\n  \"person_ref\": \"5512\",\n  \"display_name\": \"مينا عادل فهيم\",\n  \"state\": \"rejected\",\n  \"changes\": {\n    \"name\": \"مينا عادل فهيم جرجس\"\n  },\n  \"current\": {\n    \"name\": \"مينا عادل فهيم\",\n    \"gender\": \"male\",\n    \"birth_date\": \"2015-03-14\",\n    \"study_year\": 4,\n    \"father_phone\": null,\n    \"mother_phone\": null\n  },\n  \"note\": null,\n  \"applied_in\": null,\n  \"reason\": \"كلمني الأول\",\n  \"created_at\": \"2026-11-30T15:24:15.616Z\"\n}"
+              "body": "{\n  \"id\": \"01a22f1b-b232-7d6b-9a1c-f96932fcdcba\",\n  \"person_ref\": \"5512\",\n  \"display_name\": \"مينا عادل فهيم\",\n  \"state\": \"rejected\",\n  \"changes\": {\n    \"name\": \"مينا عادل فهيم جرجس\"\n  },\n  \"current\": {\n    \"name\": \"مينا عادل فهيم\",\n    \"gender\": \"male\",\n    \"birth_date\": \"2015-03-14\",\n    \"study_year\": 4,\n    \"father_phone\": null,\n    \"mother_phone\": null\n  },\n  \"note\": null,\n  \"applied_in\": null,\n  \"reason\": \"كلمني الأول\",\n  \"created_at\": \"2026-12-01T00:57:53.970Z\"\n}"
             }
           ]
         }
@@ -2401,7 +2401,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX05R4GD364DJ14X78GXG"
+                  "value": "req_01M8QHQBTBKP0XNXT3W36KR0Y4"
                 }
               ],
               "body": "{\n  \"ref\": \"svc-primary\",\n  \"applied\": true,\n  \"state\": \"active\"\n}"
@@ -2460,7 +2460,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX066SAAPT13YSZ71M85R"
+                  "value": "req_01M8QHQBTREBX23XB61VQD8SHJ"
                 }
               ],
               "body": "{\n  \"ref\": \"class-4a\",\n  \"applied\": true,\n  \"state\": \"active\"\n}"
@@ -2558,14 +2558,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"8f-Jwdtvj87eYWUmCaXh+Mqa1+y520\""
+                  "value": "W/\"8f-dn/ieYSoR9TT9USEX8BgeUiMeXE\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX05PSSHT2SR13VHHG6K5"
+                  "value": "req_01M8QHQBT9SKPH8PG9SF5K951M"
                 }
               ],
-              "body": "{\n  \"error\": {\n    \"code\": \"unauthenticated\",\n    \"message\": \"A valid integration key is required\",\n    \"details\": {}\n  },\n  \"request_id\": \"req_01M8PGX05PSSHT2SR13VHHG6K5\"\n}"
+              "body": "{\n  \"error\": {\n    \"code\": \"unauthenticated\",\n    \"message\": \"A valid integration key is required\",\n    \"details\": {}\n  },\n  \"request_id\": \"req_01M8QHQBT9SKPH8PG9SF5K951M\"\n}"
             },
             {
               "name": "Person 5512",
@@ -2621,7 +2621,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX06F6P3225D42Z2XC6PB"
+                  "value": "req_01M8QHQBV1G5Z3DY3R4FNC51H2"
                 }
               ],
               "body": "{\n  \"person_ref\": \"5512\",\n  \"applied\": true,\n  \"state\": \"active\"\n}"
@@ -2680,7 +2680,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0717R9JMHMDZSV86G6R"
+                  "value": "req_01M8QHQBVKJRF2TQMQXJQAG402"
                 }
               ],
               "body": "{\n  \"person_ref\": \"5514\",\n  \"applied\": true,\n  \"state\": \"active\"\n}"
@@ -2739,7 +2739,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX07AX25JXWA73D952NTH"
+                  "value": "req_01M8QHQBVYJ719S3NXS6AQS69R"
                 }
               ],
               "body": "{\n  \"person_ref\": \"5520\",\n  \"applied\": true,\n  \"state\": \"active\"\n}"
@@ -2798,7 +2798,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX07NKZF1NSNHCBHSK970"
+                  "value": "req_01M8QHQBWAXAH88GPDGK1A0HT2"
                 }
               ],
               "body": "{\n  \"person_ref\": \"5530\",\n  \"applied\": true,\n  \"state\": \"active\"\n}"
@@ -2857,7 +2857,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX07Z89M9Q7ZZCM0MB1TC"
+                  "value": "req_01M8QHQBWN91SNEABN9PV9GP92"
                 }
               ],
               "body": "{\n  \"person_ref\": \"7001\",\n  \"applied\": true,\n  \"state\": \"active\"\n}"
@@ -2916,7 +2916,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX088PTFPVTXW1VHQQHWR"
+                  "value": "req_01M8QHQBX0XTBCMZ11EDKZQJXF"
                 }
               ],
               "body": "{\n  \"person_ref\": \"7002\",\n  \"applied\": true,\n  \"state\": \"active\"\n}"
@@ -2975,7 +2975,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX08JEZT094J0BJA2MRB9"
+                  "value": "req_01M8QHQBXB8BQ7Y0NGDBAQPABB"
                 }
               ],
               "body": "{\n  \"person_ref\": \"900\",\n  \"applied\": true,\n  \"state\": \"active\"\n}"
@@ -3034,7 +3034,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0XR1PCEFP04H1DDGW1H"
+                  "value": "req_01M8QHQCKBHWVW9B1T62HPFVD0"
                 }
               ],
               "body": "{\n  \"person_ref\": \"admin-1\",\n  \"applied\": true,\n  \"state\": \"active\"\n}"
@@ -3140,7 +3140,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX08R0BYC0WP0RTA2BB72"
+                  "value": "req_01M8QHQBXHERXP11P89RR1PDF8"
                 }
               ],
               "body": "{\n  \"ref\": \"m-5512\",\n  \"applied\": true,\n  \"state\": \"active\"\n}"
@@ -3199,7 +3199,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX095MGHW4N7MEY5QQ694"
+                  "value": "req_01M8QHQBXXT21ABKE0ZCTR538M"
                 }
               ],
               "body": "{\n  \"ref\": \"m-5514\",\n  \"applied\": true,\n  \"state\": \"active\"\n}"
@@ -3258,7 +3258,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX09F3XRRS7SV22Z4K8S8"
+                  "value": "req_01M8QHQBY8GBTX0NMA6FNTPV65"
                 }
               ],
               "body": "{\n  \"ref\": \"m-5520\",\n  \"applied\": true,\n  \"state\": \"active\"\n}"
@@ -3317,7 +3317,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX09TFMNAAQHSA2QZ62WR"
+                  "value": "req_01M8QHQBYJ2X7WEAB4V36FP4DX"
                 }
               ],
               "body": "{\n  \"ref\": \"m-5530\",\n  \"applied\": true,\n  \"state\": \"active\"\n}"
@@ -3376,7 +3376,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0A4FBF09HCJYNYEHSV3"
+                  "value": "req_01M8QHQBYW35ZF2TKG3CTE9WC5"
                 }
               ],
               "body": "{\n  \"ref\": \"a-900\",\n  \"applied\": true,\n  \"state\": \"active\"\n}"
@@ -3435,7 +3435,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0RFJTDRKKQ0KYYWJC8E"
+                  "value": "req_01M8QHQCDQXKHAN1DXP89998N8"
                 }
               ],
               "body": "{\n  \"ref\": \"a-900-priest\",\n  \"applied\": true,\n  \"state\": \"active\"\n}"
@@ -3472,7 +3472,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"updated_at\": \"2026-11-21T09:00:00Z\",\n  \"kind\": \"priest\",\n  \"person_ref\": \"900\",\n  \"deleted\": true\n}",
+                  "raw": "{\n  \"updated_at\": \"2026-11-21T10:00:00Z\",\n  \"kind\": \"priest\",\n  \"person_ref\": \"900\",\n  \"deleted\": true\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -3490,14 +3490,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"33-Yd2JzEVRGYR0hnf3d1co2ztm3y4\""
+                  "value": "W/\"37-kQ8wo8eXLM0El0dFwvw9EEwtWhk\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0TN89W4HBBEX8VQM4JH"
+                  "value": "req_01M8QHQCG0VRVV1QD9QHCGH4XX"
                 }
               ],
-              "body": "{\n  \"ref\": \"a-900-priest\",\n  \"applied\": false,\n  \"state\": null\n}"
+              "body": "{\n  \"ref\": \"a-900-priest\",\n  \"applied\": true,\n  \"state\": \"removed\"\n}"
             }
           ]
         },
@@ -3600,7 +3600,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0AE7QB7BZNPVQTVQ1DY"
+                  "value": "req_01M8QHQBZ49ZQ1YY8K1PNVV11K"
                 }
               ],
               "body": "{\n  \"uid\": \"uid-early\",\n  \"applied\": true,\n  \"state\": \"waiting_for_person\"\n}"
@@ -3659,7 +3659,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0AMXBGH4JDEHS79EY2F"
+                  "value": "req_01M8QHQBZBCC5JSD99G154AB54"
                 }
               ],
               "body": "{\n  \"uid\": \"uid-servant-e2e\",\n  \"applied\": true,\n  \"state\": \"provisioned\"\n}"
@@ -3718,7 +3718,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0Y02WT13DZ656Q6RH3W"
+                  "value": "req_01M8QHQCKJPFME24T4SQVGJYNS"
                 }
               ],
               "body": "{\n  \"uid\": \"uid-admin-e2e\",\n  \"applied\": true,\n  \"state\": \"provisioned\"\n}"
@@ -3804,7 +3804,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"sacraments\": [\n    {\n      \"kind\": \"confession\",\n      \"date\": \"2026-11-27\"\n    }\n  ]\n}",
+                  "raw": "{\n  \"sacraments\": [\n    {\n      \"kind\": \"confession\",\n      \"date\": \"2026-11-28\"\n    }\n  ]\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -3826,7 +3826,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0QCM7TS192XHXM5FXC0"
+                  "value": "req_01M8QHQCCMSNSC29BBERJTH1Y4"
                 }
               ],
               "body": "{\n  \"person_ref\": \"5512\",\n  \"added\": 1,\n  \"waiting\": false\n}"
@@ -3864,7 +3864,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"sacraments\": [\n    {\n      \"kind\": \"communion\",\n      \"date\": \"2026-11-28\"\n    }\n  ]\n}",
+                  "raw": "{\n  \"sacraments\": [\n    {\n      \"kind\": \"communion\",\n      \"date\": \"2026-11-29\"\n    }\n  ]\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -3886,7 +3886,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0QJMNDX0P45AAGB9PV1"
+                  "value": "req_01M8QHQCCWNM9PDHND8C96GJ59"
                 }
               ],
               "body": "{\n  \"person_ref\": \"p-not-yet\",\n  \"added\": 0,\n  \"waiting\": true\n}"
@@ -3968,7 +3968,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"run_id\": \"f531477b-cc39-4356-9666-20abfd89cb00\",\n  \"kind\": \"cohort\",\n  \"items\": [\n    {\n      \"ref\": \"svc-primary\",\n      \"updated_at\": \"2026-11-21T09:00:00Z\"\n    },\n    {\n      \"ref\": \"class-4a\",\n      \"updated_at\": \"2026-11-21T09:00:00Z\"\n    },\n    {\n      \"ref\": \"class-9z\",\n      \"updated_at\": \"2026-11-21T09:00:00Z\"\n    }\n  ],\n  \"last_page\": true\n}",
+                  "raw": "{\n  \"run_id\": \"f79e69c8-cd81-464d-9229-02de659faf61\",\n  \"kind\": \"cohort\",\n  \"items\": [\n    {\n      \"ref\": \"svc-primary\",\n      \"updated_at\": \"2026-11-21T09:00:00Z\"\n    },\n    {\n      \"ref\": \"class-4a\",\n      \"updated_at\": \"2026-11-21T09:00:00Z\"\n    },\n    {\n      \"ref\": \"class-9z\",\n      \"updated_at\": \"2026-11-21T09:00:00Z\"\n    }\n  ],\n  \"last_page\": true\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -3990,7 +3990,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0QSVZHH9V9M0KPD8A2Q"
+                  "value": "req_01M8QHQCD3J349WY8XCR7PA9DT"
                 }
               ],
               "body": "{\n  \"missing\": [\n    \"class-9z\"\n  ],\n  \"stale\": [],\n  \"extra\": [],\n  \"done\": true\n}"
@@ -4068,7 +4068,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0R1FME5WTTN4EQ9RV6A"
+                  "value": "req_01M8QHQCDBC1V4SQNZ3SD6A04J"
                 }
               ],
               "body": "{\n  \"people\": 7,\n  \"users\": 2,\n  \"cohorts\": 2,\n  \"assignments\": 5\n}"
@@ -4148,7 +4148,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0R5RS5CEPPZ0V1Z6D7K"
+                  "value": "req_01M8QHQCDEASN7E9J8DXPFAZF2"
                 }
               ],
               "body": "{\n  \"status\": \"skipped\",\n  \"http_status\": null,\n  \"error\": \"no URL configured\"\n}"
@@ -4240,14 +4240,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"c0-YRQTGka6Xzece/5kgrTRiVN6mJQ\""
+                  "value": "W/\"c0-ZEy/a+yqpV09AJKnojWdRWnPqA8\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0JEGDE9A050Z5DAB4SY"
+                  "value": "req_01M8QHQC7PHEQVF04KKYAMC4HJ"
                 }
               ],
-              "body": "{\n  \"items\": [\n    {\n      \"id\": \"01a22d0e-80ca-7d35-8b9e-5ad84d826209\",\n      \"ref\": \"class-4a\",\n      \"name\": \"فصل رابعة ابتدائي\",\n      \"kind\": \"class\",\n      \"parent_ref\": \"svc-primary\",\n      \"study_year\": 4\n    }\n  ],\n  \"next_cursor\": null\n}"
+              "body": "{\n  \"items\": [\n    {\n      \"id\": \"01a22f1b-af5c-7edf-bee9-fc0719eef912\",\n      \"ref\": \"class-4a\",\n      \"name\": \"فصل رابعة ابتدائي\",\n      \"kind\": \"class\",\n      \"parent_ref\": \"svc-primary\",\n      \"study_year\": 4\n    }\n  ],\n  \"next_cursor\": null\n}"
             }
           ]
         },
@@ -4301,14 +4301,14 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/v1/cohorts/01a22d0e-80ca-7d35-8b9e-5ad84d826209/summary",
+                  "raw": "{{base_url}}/v1/cohorts/01a22f1b-af5c-7edf-bee9-fc0719eef912/summary",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "v1",
                     "cohorts",
-                    "01a22d0e-80ca-7d35-8b9e-5ad84d826209",
+                    "01a22f1b-af5c-7edf-bee9-fc0719eef912",
                     "summary"
                   ]
                 }
@@ -4323,14 +4323,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"333-f7tL9OfLbYGRDKZCEqPDB9OblDI\""
+                  "value": "W/\"333-i4WHjtmwnh7AzigIEbqwKv/G18o\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0JQHWMB5P0YY9TM325D"
+                  "value": "req_01M8QHQC7XCSAABHNB1ND9Y2WK"
                 }
               ],
-              "body": "{\n  \"cohort_id\": \"01a22d0e-80ca-7d35-8b9e-5ad84d826209\",\n  \"day\": \"2026-11-30\",\n  \"items\": [\n    {\n      \"person_ref\": \"5512\",\n      \"linked\": true,\n      \"marked_today\": false,\n      \"complete_days_7d\": 0,\n      \"streak\": 0,\n      \"level\": 1,\n      \"part\": 1,\n      \"needs_encouragement\": true,\n      \"tree_thirst_state\": \"none\",\n      \"last_communion\": null\n    },\n    {\n      \"person_ref\": \"5514\",\n      \"linked\": false,\n      \"marked_today\": false,\n      \"complete_days_7d\": 0,\n      \"streak\": 0,\n      \"level\": 1,\n      \"part\": 1,\n      \"needs_encouragement\": false,\n      \"tree_thirst_state\": \"none\",\n      \"last_communion\": null\n    },\n    {\n      \"person_ref\": \"5520\",\n      \"linked\": true,\n      \"marked_today\": false,\n      \"complete_days_7d\": 0,\n      \"streak\": 0,\n      \"level\": 1,\n      \"part\": 1,\n      \"needs_encouragement\": true,\n      \"tree_thirst_state\": \"none\",\n      \"last_communion\": null\n    },\n    {\n      \"person_ref\": \"5530\",\n      \"linked\": true,\n      \"marked_today\": false,\n      \"complete_days_7d\": 0,\n      \"streak\": 0,\n      \"level\": 1,\n      \"part\": 1,\n      \"needs_encouragement\": true,\n      \"tree_thirst_state\": \"none\",\n      \"last_communion\": null\n    }\n  ]\n}"
+              "body": "{\n  \"cohort_id\": \"01a22f1b-af5c-7edf-bee9-fc0719eef912\",\n  \"day\": \"2026-12-01\",\n  \"items\": [\n    {\n      \"person_ref\": \"5512\",\n      \"linked\": true,\n      \"marked_today\": false,\n      \"complete_days_7d\": 0,\n      \"streak\": 0,\n      \"level\": 1,\n      \"part\": 1,\n      \"needs_encouragement\": true,\n      \"tree_thirst_state\": \"none\",\n      \"last_communion\": null\n    },\n    {\n      \"person_ref\": \"5514\",\n      \"linked\": false,\n      \"marked_today\": false,\n      \"complete_days_7d\": 0,\n      \"streak\": 0,\n      \"level\": 1,\n      \"part\": 1,\n      \"needs_encouragement\": false,\n      \"tree_thirst_state\": \"none\",\n      \"last_communion\": null\n    },\n    {\n      \"person_ref\": \"5520\",\n      \"linked\": true,\n      \"marked_today\": false,\n      \"complete_days_7d\": 0,\n      \"streak\": 0,\n      \"level\": 1,\n      \"part\": 1,\n      \"needs_encouragement\": true,\n      \"tree_thirst_state\": \"none\",\n      \"last_communion\": null\n    },\n    {\n      \"person_ref\": \"5530\",\n      \"linked\": true,\n      \"marked_today\": false,\n      \"complete_days_7d\": 0,\n      \"streak\": 0,\n      \"level\": 1,\n      \"part\": 1,\n      \"needs_encouragement\": true,\n      \"tree_thirst_state\": \"none\",\n      \"last_communion\": null\n    }\n  ]\n}"
             }
           ]
         },
@@ -4410,7 +4410,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0K7VK4PPTCPCFN5D5CG"
+                  "value": "req_01M8QHQC8CWCZBHXA5CW4KMM52"
                 }
               ],
               "body": "{\n  \"person_ref\": \"5512\",\n  \"linked\": true,\n  \"stage\": \"primary\",\n  \"level\": 1,\n  \"part\": 1,\n  \"streak\": 0,\n  \"longest_streak\": 0,\n  \"tree\": {\n    \"stage\": 0,\n    \"thirsty\": false,\n    \"thirst_state\": \"none\",\n    \"thirst_level\": 0\n  },\n  \"complete_days_7d\": 0,\n  \"complete_days_30d\": 0,\n  \"medals\": 0,\n  \"last_confession\": null,\n  \"last_communion\": null,\n  \"needs_encouragement\": true,\n  \"contact\": {\n    \"birth_date\": \"2015-03-14\",\n    \"phone\": null,\n    \"father_phone\": null,\n    \"mother_phone\": null\n  }\n}"
@@ -4452,14 +4452,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"96-o8GDsqx6P0a8NW/sgRT3V4wG5AQ\""
+                  "value": "W/\"96-8aJrwjNJ7ZsVwYErHg80eCJKqyk\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0KP9TP4GV0M12RZ9386"
+                  "value": "req_01M8QHQC8W0DGRTXWDEVM8FSDV"
                 }
               ],
-              "body": "{\n  \"error\": {\n    \"code\": \"person_not_synced\",\n    \"message\": \"This person has not reached the Core yet\",\n    \"details\": {}\n  },\n  \"request_id\": \"req_01M8PGX0KP9TP4GV0M12RZ9386\"\n}"
+              "body": "{\n  \"error\": {\n    \"code\": \"person_not_synced\",\n    \"message\": \"This person has not reached the Core yet\",\n    \"details\": {}\n  },\n  \"request_id\": \"req_01M8QHQC8W0DGRTXWDEVM8FSDV\"\n}"
             }
           ]
         },
@@ -4514,7 +4514,7 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/v1/people/5512/days/2026-11-30",
+                  "raw": "{{base_url}}/v1/people/5512/days/2026-12-01",
                   "host": [
                     "{{base_url}}"
                   ],
@@ -4523,7 +4523,7 @@
                     "people",
                     "5512",
                     "days",
-                    "2026-11-30"
+                    "2026-12-01"
                   ]
                 }
               },
@@ -4537,14 +4537,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"4c4-s29Ynd+n69OaY39rXL6krx0zXdE\""
+                  "value": "W/\"4c4-B+L1O6PSsRZlAAarZ9frA4fAB44\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0KWA9EBAH2A26NGDJ1D"
+                  "value": "req_01M8QHQC91Q0EHXADDWE60W90R"
                 }
               ],
-              "body": "{\n  \"day\": \"2026-11-30\",\n  \"editable\": false,\n  \"items\": [\n    {\n      \"key\": \"prayer_prime\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_terce\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_sext\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_none\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_vespers\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_compline\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_midnight\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"bible\",\n      \"type\": \"count\",\n      \"target\": 2,\n      \"value\": 0,\n      \"core\": true\n    },\n    {\n      \"key\": \"jesus_prayer\",\n      \"type\": \"count\",\n      \"target\": 50,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"metanoia\",\n      \"type\": \"count\",\n      \"target\": 12,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"fasting\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    }\n  ],\n  \"complete\": false,\n  \"progress\": {\n    \"streak\": 0,\n    \"longest_streak\": 0,\n    \"level\": 1,\n    \"part\": 1,\n    \"complete_days\": 0,\n    \"days_needed\": 120,\n    \"tree\": {\n      \"stage\": 0,\n      \"shape\": null,\n      \"shape_part\": null,\n      \"shape_parts\": null,\n      \"endures_days\": null,\n      \"days_on_tree\": 0,\n      \"next_stage_from\": null,\n      \"thirst\": {\n        \"level\": 0,\n        \"state\": \"none\",\n        \"hours\": null,\n        \"since\": null,\n        \"dies_at\": null\n      },\n      \"thirsty\": false,\n      \"fruits\": 0,\n      \"branches\": 0,\n      \"dead\": false,\n      \"planted_on\": null\n    }\n  }\n}"
+              "body": "{\n  \"day\": \"2026-12-01\",\n  \"editable\": false,\n  \"items\": [\n    {\n      \"key\": \"prayer_prime\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_terce\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_sext\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_none\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_vespers\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_compline\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_midnight\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"bible\",\n      \"type\": \"count\",\n      \"target\": 2,\n      \"value\": 0,\n      \"core\": true\n    },\n    {\n      \"key\": \"jesus_prayer\",\n      \"type\": \"count\",\n      \"target\": 50,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"metanoia\",\n      \"type\": \"count\",\n      \"target\": 12,\n      \"value\": 0,\n      \"core\": false\n    },\n    {\n      \"key\": \"fasting\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"value\": 0,\n      \"core\": false\n    }\n  ],\n  \"complete\": false,\n  \"progress\": {\n    \"streak\": 0,\n    \"longest_streak\": 0,\n    \"level\": 1,\n    \"part\": 1,\n    \"complete_days\": 0,\n    \"days_needed\": 120,\n    \"tree\": {\n      \"stage\": 0,\n      \"shape\": null,\n      \"shape_part\": null,\n      \"shape_parts\": null,\n      \"endures_days\": null,\n      \"days_on_tree\": 0,\n      \"next_stage_from\": null,\n      \"thirst\": {\n        \"level\": 0,\n        \"state\": \"none\",\n        \"hours\": null,\n        \"since\": null,\n        \"dies_at\": null\n      },\n      \"thirsty\": false,\n      \"fruits\": 0,\n      \"branches\": 0,\n      \"dead\": false,\n      \"planted_on\": null\n    }\n  }\n}"
             }
           ]
         },
@@ -4608,7 +4608,7 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/v1/people/5512/days?from=2026-11-24&to=2026-11-30",
+                  "raw": "{{base_url}}/v1/people/5512/days?from=2026-11-25&to=2026-12-01",
                   "host": [
                     "{{base_url}}"
                   ],
@@ -4621,11 +4621,11 @@
                   "query": [
                     {
                       "key": "from",
-                      "value": "2026-11-24"
+                      "value": "2026-11-25"
                     },
                     {
                       "key": "to",
-                      "value": "2026-11-30"
+                      "value": "2026-12-01"
                     }
                   ]
                 }
@@ -4640,14 +4640,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"17e-yJjtd7Ohnvf8htsiscMe//Y3nKE\""
+                  "value": "W/\"17e-m4u3eua3VpNBcYCmAdRJ5xaTr7I\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0M8E2MVRG1SKWNYRTZ1"
+                  "value": "req_01M8QHQC9HWJ8HF4NTRN113A8T"
                 }
               ],
-              "body": "{\n  \"items\": [\n    {\n      \"day\": \"2026-11-24\",\n      \"complete\": false,\n      \"marked\": false\n    },\n    {\n      \"day\": \"2026-11-25\",\n      \"complete\": false,\n      \"marked\": false\n    },\n    {\n      \"day\": \"2026-11-26\",\n      \"complete\": false,\n      \"marked\": false\n    },\n    {\n      \"day\": \"2026-11-27\",\n      \"complete\": false,\n      \"marked\": false\n    },\n    {\n      \"day\": \"2026-11-28\",\n      \"complete\": false,\n      \"marked\": false\n    },\n    {\n      \"day\": \"2026-11-29\",\n      \"complete\": false,\n      \"marked\": false\n    },\n    {\n      \"day\": \"2026-11-30\",\n      \"complete\": false,\n      \"marked\": false\n    }\n  ]\n}"
+              "body": "{\n  \"items\": [\n    {\n      \"day\": \"2026-11-25\",\n      \"complete\": false,\n      \"marked\": false\n    },\n    {\n      \"day\": \"2026-11-26\",\n      \"complete\": false,\n      \"marked\": false\n    },\n    {\n      \"day\": \"2026-11-27\",\n      \"complete\": false,\n      \"marked\": false\n    },\n    {\n      \"day\": \"2026-11-28\",\n      \"complete\": false,\n      \"marked\": false\n    },\n    {\n      \"day\": \"2026-11-29\",\n      \"complete\": false,\n      \"marked\": false\n    },\n    {\n      \"day\": \"2026-11-30\",\n      \"complete\": false,\n      \"marked\": false\n    },\n    {\n      \"day\": \"2026-12-01\",\n      \"complete\": false,\n      \"marked\": false\n    }\n  ]\n}"
             }
           ]
         },
@@ -4727,7 +4727,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0MHNGVD2DMT2HHNRFBH"
+                  "value": "req_01M8QHQC9WAF0XN3FBPAG1AQTS"
                 }
               ],
               "body": "{\n  \"earned\": [],\n  \"locked\": [\n    {\n      \"key\": \"streak_7\",\n      \"category\": \"streak\",\n      \"grade\": \"bronze\",\n      \"condition\": {\n        \"type\": \"longest_streak\",\n        \"at_least\": 7\n      },\n      \"progress\": {\n        \"value\": 0,\n        \"goal\": 7\n      }\n    },\n    {\n      \"key\": \"streak_30\",\n      \"category\": \"streak\",\n      \"grade\": \"silver\",\n      \"condition\": {\n        \"type\": \"longest_streak\",\n        \"at_least\": 30\n      },\n      \"progress\": {\n        \"value\": 0,\n        \"goal\": 30\n      }\n    },\n    {\n      \"key\": \"streak_100\",\n      \"category\": \"streak\",\n      \"grade\": \"gold\",\n      \"condition\": {\n        \"type\": \"longest_streak\",\n        \"at_least\": 100\n      },\n      \"progress\": {\n        \"value\": 0,\n        \"goal\": 100\n      }\n    },\n    {\n      \"key\": \"streak_365\",\n      \"category\": \"streak\",\n      \"grade\": \"diamond\",\n      \"condition\": {\n        \"type\": \"longest_streak\",\n        \"at_least\": 365\n      },\n      \"progress\": {\n        \"value\": 0,\n        \"goal\": 365\n      }\n    },\n    {\n      \"key\": \"complete_10\",\n      \"category\": \"complete_days\",\n      \"grade\": \"bronze\",\n      \"condition\": {\n        \"type\": \"complete_days\",\n        \"at_least\": 10\n      },\n      \"progress\": {\n        \"value\": 0,\n        \"goal\": 10\n      }\n    },\n    {\n      \"key\": \"complete_50\",\n      \"category\": \"complete_days\",\n      \"grade\": \"silver\",\n      \"condition\": {\n        \"type\": \"complete_days\",\n        \"at_least\": 50\n      },\n      \"progress\": {\n        \"value\": 0,\n        \"goal\": 50\n      }\n    },\n    {\n      \"key\": \"complete_200\",\n      \"category\": \"complete_days\",\n      \"grade\": \"gold\",\n      \"condition\": {\n        \"type\": \"complete_days\",\n        \"at_least\": 200\n      },\n      \"progress\": {\n        \"value\": 0,\n        \"goal\": 200\n      }\n    },\n    {\n      \"key\": \"complete_500\",\n      \"category\": \"complete_days\",\n      \"grade\": \"diamond\",\n      \"condition\": {\n        \"type\": \"complete_days\",\n        \"at_least\": 500\n      },\n      \"progress\": {\n        \"value\": 0,\n        \"goal\": 500\n      }\n    },\n    {\n      \"key\": \"tree_seedling\",\n      \"category\": \"tree\",\n      \"grade\": \"silver\",\n      \"condition\": {\n        \"type\": \"tree_stage\",\n        \"at_least\": 9\n      },\n      \"progress\": {\n        \"value\": 0,\n        \"goal\": 9\n      }\n    },\n    {\n      \"key\": \"tree_big\",\n      \"category\": \"tree\",\n      \"grade\": \"gold\",\n      \"condition\": {\n        \"type\": \"tree_stage\",\n        \"at_least\": 16\n      },\n      \"progress\": {\n        \"value\": 0,\n        \"goal\": 16\n      }\n    },\n    {\n      \"key\": \"fruit_1\",\n      \"category\": \"fruits\",\n      \"grade\": \"bronze\",\n      \"condition\": {\n        \"type\": \"tree_stage\",\n        \"at_least\": 21\n      },\n      \"progress\": {\n        \"value\": 0,\n        \"goal\": 21\n      }\n    },\n    {\n      \"key\": \"fruit_10\",\n      \"category\": \"fruits\",\n      \"grade\": \"silver\",\n      \"condition\": {\n        \"type\": \"tree_stage\",\n        \"at_least\": 30\n      },\n      \"progress\": {\n        \"value\": 0,\n        \"goal\": 30\n      }\n    },\n    {\n      \"key\": \"level_2\",\n      \"category\": \"level\",\n      \"grade\": \"silver\",\n      \"condition\": {\n        \"type\": \"level\",\n        \"at_least\": 2\n      },\n      \"progress\": {\n        \"value\": 1,\n        \"goal\": 2\n      }\n    },\n    {\n      \"key\": \"level_8\",\n      \"category\": \"level\",\n      \"grade\": \"diamond\",\n      \"condition\": {\n        \"type\": \"level\",\n        \"at_least\": 8\n      },\n      \"progress\": {\n        \"value\": 1,\n        \"goal\": 8\n      }\n    }\n  ]\n}"
@@ -4810,7 +4810,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0N1B2F8KW5G5Y3R05TN"
+                  "value": "req_01M8QHQCAEBDT1X52EQAZZW81V"
                 }
               ],
               "body": "{\n  \"source\": \"program\",\n  \"set_by\": {\n    \"kind\": \"program\",\n    \"name\": null\n  },\n  \"effective_date\": null,\n  \"weekdays\": [\n    {\n      \"weekday\": 0,\n      \"items\": [\n        {\n          \"key\": \"prayer_prime\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": true\n        },\n        {\n          \"key\": \"prayer_terce\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_sext\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_none\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_vespers\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_compline\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": true\n        },\n        {\n          \"key\": \"prayer_midnight\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"bible\",\n          \"type\": \"count\",\n          \"target\": 2,\n          \"core\": true\n        },\n        {\n          \"key\": \"jesus_prayer\",\n          \"type\": \"count\",\n          \"target\": 50,\n          \"core\": false\n        },\n        {\n          \"key\": \"metanoia\",\n          \"type\": \"count\",\n          \"target\": 12,\n          \"core\": false\n        },\n        {\n          \"key\": \"fasting\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        }\n      ]\n    },\n    {\n      \"weekday\": 1,\n      \"items\": [\n        {\n          \"key\": \"prayer_prime\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": true\n        },\n        {\n          \"key\": \"prayer_terce\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_sext\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_none\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_vespers\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_compline\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": true\n        },\n        {\n          \"key\": \"prayer_midnight\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"bible\",\n          \"type\": \"count\",\n          \"target\": 2,\n          \"core\": true\n        },\n        {\n          \"key\": \"jesus_prayer\",\n          \"type\": \"count\",\n          \"target\": 50,\n          \"core\": false\n        },\n        {\n          \"key\": \"metanoia\",\n          \"type\": \"count\",\n          \"target\": 12,\n          \"core\": false\n        },\n        {\n          \"key\": \"fasting\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        }\n      ]\n    },\n    {\n      \"weekday\": 2,\n      \"items\": [\n        {\n          \"key\": \"prayer_prime\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": true\n        },\n        {\n          \"key\": \"prayer_terce\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_sext\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_none\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_vespers\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_compline\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": true\n        },\n        {\n          \"key\": \"prayer_midnight\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"bible\",\n          \"type\": \"count\",\n          \"target\": 2,\n          \"core\": true\n        },\n        {\n          \"key\": \"jesus_prayer\",\n          \"type\": \"count\",\n          \"target\": 50,\n          \"core\": false\n        },\n        {\n          \"key\": \"metanoia\",\n          \"type\": \"count\",\n          \"target\": 12,\n          \"core\": false\n        },\n        {\n          \"key\": \"fasting\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        }\n      ]\n    },\n    {\n      \"weekday\": 3,\n      \"items\": [\n        {\n          \"key\": \"prayer_prime\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": true\n        },\n        {\n          \"key\": \"prayer_terce\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_sext\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_none\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_vespers\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_compline\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": true\n        },\n        {\n          \"key\": \"prayer_midnight\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"bible\",\n          \"type\": \"count\",\n          \"target\": 2,\n          \"core\": true\n        },\n        {\n          \"key\": \"jesus_prayer\",\n          \"type\": \"count\",\n          \"target\": 50,\n          \"core\": false\n        },\n        {\n          \"key\": \"metanoia\",\n          \"type\": \"count\",\n          \"target\": 12,\n          \"core\": false\n        },\n        {\n          \"key\": \"fasting\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        }\n      ]\n    },\n    {\n      \"weekday\": 4,\n      \"items\": [\n        {\n          \"key\": \"prayer_prime\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": true\n        },\n        {\n          \"key\": \"prayer_terce\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_sext\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_none\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_vespers\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_compline\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": true\n        },\n        {\n          \"key\": \"prayer_midnight\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"bible\",\n          \"type\": \"count\",\n          \"target\": 2,\n          \"core\": true\n        },\n        {\n          \"key\": \"jesus_prayer\",\n          \"type\": \"count\",\n          \"target\": 50,\n          \"core\": false\n        },\n        {\n          \"key\": \"metanoia\",\n          \"type\": \"count\",\n          \"target\": 12,\n          \"core\": false\n        },\n        {\n          \"key\": \"fasting\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        }\n      ]\n    },\n    {\n      \"weekday\": 5,\n      \"items\": [\n        {\n          \"key\": \"prayer_prime\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": true\n        },\n        {\n          \"key\": \"prayer_terce\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_sext\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_none\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_vespers\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_compline\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": true\n        },\n        {\n          \"key\": \"prayer_midnight\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"bible\",\n          \"type\": \"count\",\n          \"target\": 2,\n          \"core\": true\n        },\n        {\n          \"key\": \"jesus_prayer\",\n          \"type\": \"count\",\n          \"target\": 50,\n          \"core\": false\n        },\n        {\n          \"key\": \"metanoia\",\n          \"type\": \"count\",\n          \"target\": 12,\n          \"core\": false\n        },\n        {\n          \"key\": \"fasting\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        }\n      ]\n    },\n    {\n      \"weekday\": 6,\n      \"items\": [\n        {\n          \"key\": \"prayer_prime\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": true\n        },\n        {\n          \"key\": \"prayer_terce\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_sext\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_none\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_vespers\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"prayer_compline\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": true\n        },\n        {\n          \"key\": \"prayer_midnight\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        },\n        {\n          \"key\": \"bible\",\n          \"type\": \"count\",\n          \"target\": 2,\n          \"core\": true\n        },\n        {\n          \"key\": \"jesus_prayer\",\n          \"type\": \"count\",\n          \"target\": 50,\n          \"core\": false\n        },\n        {\n          \"key\": \"metanoia\",\n          \"type\": \"count\",\n          \"target\": 12,\n          \"core\": false\n        },\n        {\n          \"key\": \"fasting\",\n          \"type\": \"check\",\n          \"target\": 1,\n          \"core\": false\n        }\n      ]\n    }\n  ],\n  \"offered_items\": [\n    {\n      \"key\": \"prayer_prime\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_terce\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_sext\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_none\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_vespers\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_compline\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_midnight\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"core\": false\n    },\n    {\n      \"key\": \"bible\",\n      \"type\": \"count\",\n      \"target\": 2,\n      \"core\": true\n    },\n    {\n      \"key\": \"jesus_prayer\",\n      \"type\": \"count\",\n      \"target\": 50,\n      \"core\": false\n    },\n    {\n      \"key\": \"metanoia\",\n      \"type\": \"count\",\n      \"target\": 12,\n      \"core\": false\n    },\n    {\n      \"key\": \"fasting\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"core\": false\n    }\n  ],\n  \"upcoming\": null\n}"
@@ -4897,7 +4897,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"op_id\": \"0de13556-957d-49c3-b3aa-91e9d1bc8da2\",\n  \"effective_date\": \"2026-11-30\",\n  \"weekdays\": [\n    {\n      \"weekday\": 0,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    },\n    {\n      \"weekday\": 1,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    },\n    {\n      \"weekday\": 2,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    },\n    {\n      \"weekday\": 3,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    },\n    {\n      \"weekday\": 4,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    },\n    {\n      \"weekday\": 5,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    },\n    {\n      \"weekday\": 6,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    }\n  ]\n}",
+                  "raw": "{\n  \"op_id\": \"2b3d3adf-c667-4a88-b4cc-214f5f007bb0\",\n  \"effective_date\": \"2026-12-01\",\n  \"weekdays\": [\n    {\n      \"weekday\": 0,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    },\n    {\n      \"weekday\": 1,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    },\n    {\n      \"weekday\": 2,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    },\n    {\n      \"weekday\": 3,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    },\n    {\n      \"weekday\": 4,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    },\n    {\n      \"weekday\": 5,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    },\n    {\n      \"weekday\": 6,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    }\n  ]\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -4915,14 +4915,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"563-RTD8DTMKgElJReMuKA87K1UvB9U\""
+                  "value": "W/\"563-Q3vj04LZaU6uU0WFDBTxF+tjYiM\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0NEXSHKFDSNGZDSS18D"
+                  "value": "req_01M8QHQCAS10TSRKCFGVMCDHMB"
                 }
               ],
-              "body": "{\n  \"source\": \"personal\",\n  \"set_by\": {\n    \"kind\": \"account\",\n    \"name\": \"بيشوي سمير حنا\"\n  },\n  \"effective_date\": \"2026-11-30\",\n  \"weekdays\": [\n    {\n      \"weekday\": 0,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"type\": \"count\",\n          \"target\": 3,\n          \"core\": true\n        }\n      ]\n    },\n    {\n      \"weekday\": 1,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"type\": \"count\",\n          \"target\": 3,\n          \"core\": true\n        }\n      ]\n    },\n    {\n      \"weekday\": 2,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"type\": \"count\",\n          \"target\": 3,\n          \"core\": true\n        }\n      ]\n    },\n    {\n      \"weekday\": 3,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"type\": \"count\",\n          \"target\": 3,\n          \"core\": true\n        }\n      ]\n    },\n    {\n      \"weekday\": 4,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"type\": \"count\",\n          \"target\": 3,\n          \"core\": true\n        }\n      ]\n    },\n    {\n      \"weekday\": 5,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"type\": \"count\",\n          \"target\": 3,\n          \"core\": true\n        }\n      ]\n    },\n    {\n      \"weekday\": 6,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"type\": \"count\",\n          \"target\": 3,\n          \"core\": true\n        }\n      ]\n    }\n  ],\n  \"offered_items\": [\n    {\n      \"key\": \"prayer_prime\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_terce\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_sext\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_none\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_vespers\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_compline\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_midnight\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"core\": false\n    },\n    {\n      \"key\": \"bible\",\n      \"type\": \"count\",\n      \"target\": 2,\n      \"core\": true\n    },\n    {\n      \"key\": \"jesus_prayer\",\n      \"type\": \"count\",\n      \"target\": 50,\n      \"core\": false\n    },\n    {\n      \"key\": \"metanoia\",\n      \"type\": \"count\",\n      \"target\": 12,\n      \"core\": false\n    },\n    {\n      \"key\": \"fasting\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"core\": false\n    }\n  ],\n  \"upcoming\": null\n}"
+              "body": "{\n  \"source\": \"personal\",\n  \"set_by\": {\n    \"kind\": \"account\",\n    \"name\": \"بيشوي سمير حنا\"\n  },\n  \"effective_date\": \"2026-12-01\",\n  \"weekdays\": [\n    {\n      \"weekday\": 0,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"type\": \"count\",\n          \"target\": 3,\n          \"core\": true\n        }\n      ]\n    },\n    {\n      \"weekday\": 1,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"type\": \"count\",\n          \"target\": 3,\n          \"core\": true\n        }\n      ]\n    },\n    {\n      \"weekday\": 2,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"type\": \"count\",\n          \"target\": 3,\n          \"core\": true\n        }\n      ]\n    },\n    {\n      \"weekday\": 3,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"type\": \"count\",\n          \"target\": 3,\n          \"core\": true\n        }\n      ]\n    },\n    {\n      \"weekday\": 4,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"type\": \"count\",\n          \"target\": 3,\n          \"core\": true\n        }\n      ]\n    },\n    {\n      \"weekday\": 5,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"type\": \"count\",\n          \"target\": 3,\n          \"core\": true\n        }\n      ]\n    },\n    {\n      \"weekday\": 6,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"type\": \"count\",\n          \"target\": 3,\n          \"core\": true\n        }\n      ]\n    }\n  ],\n  \"offered_items\": [\n    {\n      \"key\": \"prayer_prime\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_terce\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_sext\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_none\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_vespers\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"core\": false\n    },\n    {\n      \"key\": \"prayer_compline\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"core\": true\n    },\n    {\n      \"key\": \"prayer_midnight\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"core\": false\n    },\n    {\n      \"key\": \"bible\",\n      \"type\": \"count\",\n      \"target\": 2,\n      \"core\": true\n    },\n    {\n      \"key\": \"jesus_prayer\",\n      \"type\": \"count\",\n      \"target\": 50,\n      \"core\": false\n    },\n    {\n      \"key\": \"metanoia\",\n      \"type\": \"count\",\n      \"target\": 12,\n      \"core\": false\n    },\n    {\n      \"key\": \"fasting\",\n      \"type\": \"check\",\n      \"target\": 1,\n      \"core\": false\n    }\n  ],\n  \"upcoming\": null\n}"
             },
             {
               "name": "422 a rule that starts in the past",
@@ -4956,7 +4956,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"op_id\": \"e18748dc-e9f2-4eeb-95d5-e951ddb990c9\",\n  \"effective_date\": \"2026-11-29\",\n  \"weekdays\": [\n    {\n      \"weekday\": 0,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    },\n    {\n      \"weekday\": 1,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    },\n    {\n      \"weekday\": 2,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    },\n    {\n      \"weekday\": 3,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    },\n    {\n      \"weekday\": 4,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    },\n    {\n      \"weekday\": 5,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    },\n    {\n      \"weekday\": 6,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    }\n  ]\n}",
+                  "raw": "{\n  \"op_id\": \"8b129a01-63ce-4468-a4ba-d720e11ce42d\",\n  \"effective_date\": \"2026-11-30\",\n  \"weekdays\": [\n    {\n      \"weekday\": 0,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    },\n    {\n      \"weekday\": 1,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    },\n    {\n      \"weekday\": 2,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    },\n    {\n      \"weekday\": 3,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    },\n    {\n      \"weekday\": 4,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    },\n    {\n      \"weekday\": 5,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    },\n    {\n      \"weekday\": 6,\n      \"items\": [\n        {\n          \"key\": \"bible\",\n          \"target\": 3\n        }\n      ]\n    }\n  ]\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -4974,14 +4974,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"e2-HyZV0tPl+Lso754u8vQydlK9hmU\""
+                  "value": "W/\"e2-MWXLG81tWKzUSAqqPOzbSmoLw/Y\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0P2W290WVC66SMTXXRX"
+                  "value": "req_01M8QHQCBCH44SP5HB8VNPA92V"
                 }
               ],
-              "body": "{\n  \"error\": {\n    \"code\": \"validation_failed\",\n    \"message\": \"A rule starts today or later\",\n    \"details\": {\n      \"fields\": [\n        {\n          \"field\": \"effective_date\",\n          \"problems\": [\n            \"effective_date is before 2026-11-30\"\n          ]\n        }\n      ]\n    }\n  },\n  \"request_id\": \"req_01M8PGX0P2W290WVC66SMTXXRX\"\n}"
+              "body": "{\n  \"error\": {\n    \"code\": \"validation_failed\",\n    \"message\": \"A rule starts today or later\",\n    \"details\": {\n      \"fields\": [\n        {\n          \"field\": \"effective_date\",\n          \"problems\": [\n            \"effective_date is before 2026-12-01\"\n          ]\n        }\n      ]\n    }\n  },\n  \"request_id\": \"req_01M8QHQCBCH44SP5HB8VNPA92V\"\n}"
             }
           ]
         },
@@ -5065,7 +5065,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"op_id\": \"ee128ade-3840-413e-a6ca-6e7a15a0739a\",\n  \"level\": 2,\n  \"part\": 1\n}",
+                  "raw": "{\n  \"op_id\": \"f0959fcc-f230-4f9d-b6b3-c3bd32a9c176\",\n  \"level\": 2,\n  \"part\": 1\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -5083,14 +5083,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"53-oDxfLVl+gd0cF7aNmeA8lB/Rkso\""
+                  "value": "W/\"53-8ljDSFdX8/bsVq3KLilFOQ1Puqw\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0PD98MQDPTCR85PZ8PR"
+                  "value": "req_01M8QHQCBPQQK41K1M3CCTK30K"
                 }
               ],
-              "body": "{\n  \"level\": 2,\n  \"part\": 1,\n  \"level_since\": \"2026-12-01\",\n  \"complete_days\": 0,\n  \"days_needed\": 120\n}"
+              "body": "{\n  \"level\": 2,\n  \"part\": 1,\n  \"level_since\": \"2026-12-02\",\n  \"complete_days\": 0,\n  \"days_needed\": 120\n}"
             }
           ]
         },
@@ -5161,20 +5161,20 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/v1/cohorts/01a22d0e-80ca-7d35-8b9e-5ad84d826209/encourage",
+                  "raw": "{{base_url}}/v1/cohorts/01a22f1b-af5c-7edf-bee9-fc0719eef912/encourage",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "v1",
                     "cohorts",
-                    "01a22d0e-80ca-7d35-8b9e-5ad84d826209",
+                    "01a22f1b-af5c-7edf-bee9-fc0719eef912",
                     "encourage"
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"op_id\": \"c4d05109-1b32-4202-860b-6d30ac30dab1\",\n  \"person_refs\": [\n    \"5512\",\n    \"5530x\"\n  ],\n  \"text\": \"وحشتنا يا بطل\"\n}",
+                  "raw": "{\n  \"op_id\": \"ea27b90f-6a76-4464-baf2-acf90b8ba704\",\n  \"person_refs\": [\n    \"5512\",\n    \"5530x\"\n  ],\n  \"text\": \"وحشتنا يا بطل\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -5196,7 +5196,7 @@
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0PY75D04SHK3A982AJ6"
+                  "value": "req_01M8QHQCC84JQ1YWSGZGZ2G7VQ"
                 }
               ],
               "body": "{\n  \"sent\": [\n    \"5512\"\n  ],\n  \"skipped\": [\n    {\n      \"person_ref\": \"5530x\",\n      \"reason\": \"outside_assignment\"\n    }\n  ]\n}"
@@ -5291,14 +5291,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"2e1-YGYwgsK4NChabxwL35aF6CaRMZo\""
+                  "value": "W/\"2df-I3uvhUOiklRY+RZhFud3Po+fxMw\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0X7KWXXVCVXYCAZFB1G"
+                  "value": "req_01M8QHQCJSWRDM4HDTKTF3X09N"
                 }
               ],
-              "body": "{\n  \"study_year\": 4,\n  \"period\": \"year\",\n  \"from\": \"2026-09-11\",\n  \"to\": \"2026-11-30\",\n  \"study_years\": [\n    3,\n    4,\n    8\n  ],\n  \"rules\": {\n    \"mark\": 1,\n    \"complete_day\": 2,\n    \"finished_book\": 10\n  },\n  \"items\": [\n    {\n      \"rank\": 1,\n      \"name\": \"مينا عادل\",\n      \"points\": 10,\n      \"me\": false,\n      \"parts\": {\n        \"items_done\": 0,\n        \"items_points\": 0,\n        \"complete_days\": 0,\n        \"complete_days_points\": 0,\n        \"books\": 1,\n        \"books_points\": 10\n      },\n      \"person_ref\": \"5512\"\n    },\n    {\n      \"rank\": 2,\n      \"name\": \"جورج سامي\",\n      \"points\": 0,\n      \"me\": false,\n      \"parts\": {\n        \"items_done\": 0,\n        \"items_points\": 0,\n        \"complete_days\": 0,\n        \"complete_days_points\": 0,\n        \"books\": 0,\n        \"books_points\": 0\n      },\n      \"person_ref\": \"5530\"\n    },\n    {\n      \"rank\": 2,\n      \"name\": \"كيرلس نبيل\",\n      \"points\": 0,\n      \"me\": false,\n      \"parts\": {\n        \"items_done\": 0,\n        \"items_points\": 0,\n        \"complete_days\": 0,\n        \"complete_days_points\": 0,\n        \"books\": 0,\n        \"books_points\": 0\n      },\n      \"person_ref\": \"5520\"\n    }\n  ]\n}"
+              "body": "{\n  \"study_year\": 4,\n  \"period\": \"year\",\n  \"from\": \"2026-09-11\",\n  \"to\": \"2026-12-01\",\n  \"study_years\": [\n    4,\n    8\n  ],\n  \"rules\": {\n    \"mark\": 1,\n    \"complete_day\": 2,\n    \"finished_book\": 10\n  },\n  \"items\": [\n    {\n      \"rank\": 1,\n      \"name\": \"مينا عادل\",\n      \"points\": 10,\n      \"me\": false,\n      \"parts\": {\n        \"items_done\": 0,\n        \"items_points\": 0,\n        \"complete_days\": 0,\n        \"complete_days_points\": 0,\n        \"books\": 1,\n        \"books_points\": 10\n      },\n      \"person_ref\": \"5512\"\n    },\n    {\n      \"rank\": 2,\n      \"name\": \"جورج سامي\",\n      \"points\": 0,\n      \"me\": false,\n      \"parts\": {\n        \"items_done\": 0,\n        \"items_points\": 0,\n        \"complete_days\": 0,\n        \"complete_days_points\": 0,\n        \"books\": 0,\n        \"books_points\": 0\n      },\n      \"person_ref\": \"5530\"\n    },\n    {\n      \"rank\": 2,\n      \"name\": \"كيرلس نبيل\",\n      \"points\": 0,\n      \"me\": false,\n      \"parts\": {\n        \"items_done\": 0,\n        \"items_points\": 0,\n        \"complete_days\": 0,\n        \"complete_days_points\": 0,\n        \"books\": 0,\n        \"books_points\": 0\n      },\n      \"person_ref\": \"5520\"\n    }\n  ]\n}"
             }
           ]
         }
@@ -5396,7 +5396,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"op_id\": \"3ccd871c-9485-4442-9a07-ec72cf5b0798\",\n  \"title\": \"بستان الرهبان\",\n  \"drive_url\": \"https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view\"\n}",
+                  "raw": "{\n  \"op_id\": \"24e6ef18-8e83-4140-8c3c-d26f0202be6b\",\n  \"title\": \"بستان الرهبان\",\n  \"drive_url\": \"https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -5414,14 +5414,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"80-7Y01Jua6uOs9TuEaTvae/0NWbsM\""
+                  "value": "W/\"80-AETFMjJgBtHCmLItuoY31VRopKc\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0R92E98KFTE7FGWFEQG"
+                  "value": "req_01M8QHQCDJV5N0Z5GS1NP6RZV5"
                 }
               ],
-              "body": "{\n  \"error\": {\n    \"code\": \"forbidden\",\n    \"message\": \"Only the priest adds books\",\n    \"details\": {}\n  },\n  \"request_id\": \"req_01M8PGX0R92E98KFTE7FGWFEQG\"\n}"
+              "body": "{\n  \"error\": {\n    \"code\": \"forbidden\",\n    \"message\": \"Only the priest adds books\",\n    \"details\": {}\n  },\n  \"request_id\": \"req_01M8QHQCDJV5N0Z5GS1NP6RZV5\"\n}"
             },
             {
               "name": "A book for the whole church, with a push",
@@ -5454,7 +5454,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"op_id\": \"77f0eec6-b5cf-421b-8010-e25a3cea59d5\",\n  \"title\": \"بستان الرهبان\",\n  \"author\": \"آباء البرية\",\n  \"category\": \"سير القديسين\",\n  \"pages\": 240,\n  \"note\": \"اقرأوا فصل كل يوم\",\n  \"drive_url\": \"https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing\",\n  \"stages\": [],\n  \"notify\": true,\n  \"notify_text\": \"كتاب جميل للصوم، اقروه سوا\"\n}",
+                  "raw": "{\n  \"op_id\": \"898ec5d6-7ab6-4bb4-99da-bfcc57d2bfba\",\n  \"title\": \"بستان الرهبان\",\n  \"author\": \"آباء البرية\",\n  \"category\": \"سير القديسين\",\n  \"pages\": 240,\n  \"note\": \"اقرأوا فصل كل يوم\",\n  \"drive_url\": \"https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing\",\n  \"stages\": [],\n  \"notify\": true,\n  \"notify_text\": \"كتاب جميل للصوم، اقروه سوا\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -5472,14 +5472,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"1ec-2v0GG9GFi3VcljXPmjiOGS3XPAM\""
+                  "value": "W/\"1ec-nQIYqZqMGwqvU3tu5NOOo3Xf3nA\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0RPAZH6PZA6R5F5BT73"
+                  "value": "req_01M8QHQCE019AJQWCG98X0G6RJ"
                 }
               ],
-              "body": "{\n  \"id\": \"974ccde4-878f-4ec5-a198-bd4e7ede2b70\",\n  \"title\": \"بستان الرهبان\",\n  \"author\": \"آباء البرية\",\n  \"category\": \"سير القديسين\",\n  \"pages\": 240,\n  \"note\": \"اقرأوا فصل كل يوم\",\n  \"drive_url\": \"https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing\",\n  \"drive_file_id\": \"1AbCdEfGhIjKlMnOpQrStUvWxYz\",\n  \"stages\": [],\n  \"added_at\": \"2026-11-30T15:24:15.516Z\",\n  \"opened_count\": 0,\n  \"finished_count\": 0,\n  \"notify_text\": \"كتاب جميل للصوم، اقروه سوا\"\n}"
+              "body": "{\n  \"id\": \"fb2262d2-3d7d-4bb3-b1d8-31100271eed9\",\n  \"title\": \"بستان الرهبان\",\n  \"author\": \"آباء البرية\",\n  \"category\": \"سير القديسين\",\n  \"pages\": 240,\n  \"note\": \"اقرأوا فصل كل يوم\",\n  \"drive_url\": \"https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing\",\n  \"drive_file_id\": \"1AbCdEfGhIjKlMnOpQrStUvWxYz\",\n  \"stages\": [],\n  \"added_at\": \"2026-12-01T00:57:53.862Z\",\n  \"opened_count\": 0,\n  \"finished_count\": 0,\n  \"notify_text\": \"كتاب جميل للصوم، اقروه سوا\"\n}"
             },
             {
               "name": "422 not a Google Drive file",
@@ -5512,7 +5512,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"op_id\": \"775d0d31-7263-4fee-998d-008fb238f2a0\",\n  \"title\": \"كتاب\",\n  \"drive_url\": \"https://example.com/book.pdf\"\n}",
+                  "raw": "{\n  \"op_id\": \"f57e12b4-8803-4c74-b22f-04bae6bf725d\",\n  \"title\": \"كتاب\",\n  \"drive_url\": \"https://example.com/book.pdf\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -5530,14 +5530,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"eb-7WkA8J5JD+xGvpHwWuu+DyNJGmY\""
+                  "value": "W/\"eb-0LDjQNolcftiTkCsrbejGRRpSZM\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0RY8QE35GCXC8HS3E9D"
+                  "value": "req_01M8QHQCE9R706C1JWDR1XMY3H"
                 }
               ],
-              "body": "{\n  \"error\": {\n    \"code\": \"validation_failed\",\n    \"message\": \"Not a Google Drive file link\",\n    \"details\": {\n      \"fields\": [\n        {\n          \"field\": \"drive_url\",\n          \"problems\": [\n            \"drive_url must be a link to one Google Drive file\"\n          ]\n        }\n      ]\n    }\n  },\n  \"request_id\": \"req_01M8PGX0RY8QE35GCXC8HS3E9D\"\n}"
+              "body": "{\n  \"error\": {\n    \"code\": \"validation_failed\",\n    \"message\": \"Not a Google Drive file link\",\n    \"details\": {\n      \"fields\": [\n        {\n          \"field\": \"drive_url\",\n          \"problems\": [\n            \"drive_url must be a link to one Google Drive file\"\n          ]\n        }\n      ]\n    }\n  },\n  \"request_id\": \"req_01M8QHQCE9R706C1JWDR1XMY3H\"\n}"
             }
           ]
         },
@@ -5611,14 +5611,14 @@
                 },
                 {
                   "key": "etag",
-                  "value": "W/\"1f8-/DmesUrirn+e3X667x2xpq3igFM\""
+                  "value": "W/\"1f8-NGnB3qJuiq3a3++z3437A5yXUhc\""
                 },
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0T7MK1FMR2ZBA2D7P15"
+                  "value": "req_01M8QHQCFJY87VJ6T08NQHC2N3"
                 }
               ],
-              "body": "{\n  \"items\": [\n    {\n      \"id\": \"974ccde4-878f-4ec5-a198-bd4e7ede2b70\",\n      \"title\": \"بستان الرهبان\",\n      \"author\": \"آباء البرية\",\n      \"category\": \"سير القديسين\",\n      \"pages\": 240,\n      \"note\": \"اقرأوا فصل كل يوم\",\n      \"drive_url\": \"https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing\",\n      \"drive_file_id\": \"1AbCdEfGhIjKlMnOpQrStUvWxYz\",\n      \"stages\": [],\n      \"added_at\": \"2026-11-30T15:24:15.516Z\",\n      \"opened_count\": 1,\n      \"finished_count\": 1,\n      \"notify_text\": \"كتاب جميل للصوم، اقروه سوا\"\n    }\n  ]\n}"
+              "body": "{\n  \"items\": [\n    {\n      \"id\": \"fb2262d2-3d7d-4bb3-b1d8-31100271eed9\",\n      \"title\": \"بستان الرهبان\",\n      \"author\": \"آباء البرية\",\n      \"category\": \"سير القديسين\",\n      \"pages\": 240,\n      \"note\": \"اقرأوا فصل كل يوم\",\n      \"drive_url\": \"https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing\",\n      \"drive_file_id\": \"1AbCdEfGhIjKlMnOpQrStUvWxYz\",\n      \"stages\": [],\n      \"added_at\": \"2026-12-01T00:57:53.862Z\",\n      \"opened_count\": 1,\n      \"finished_count\": 1,\n      \"notify_text\": \"كتاب جميل للصوم، اقروه سوا\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -5672,7 +5672,7 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/v1/library/books/974ccde4-878f-4ec5-a198-bd4e7ede2b70",
+                  "raw": "{{base_url}}/v1/library/books/fb2262d2-3d7d-4bb3-b1d8-31100271eed9",
                   "host": [
                     "{{base_url}}"
                   ],
@@ -5680,7 +5680,7 @@
                     "v1",
                     "library",
                     "books",
-                    "974ccde4-878f-4ec5-a198-bd4e7ede2b70"
+                    "fb2262d2-3d7d-4bb3-b1d8-31100271eed9"
                   ]
                 }
               },
@@ -5690,7 +5690,7 @@
               "header": [
                 {
                   "key": "x-request-id",
-                  "value": "req_01M8PGX0TFFMFEH1BJNJ43GPDQ"
+                  "value": "req_01M8QHQCFTVGXJ9GCQT7ZAN1JS"
                 }
               ],
               "body": ""
