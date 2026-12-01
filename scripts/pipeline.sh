@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The whole local pipeline, infrastructure and backend, in one command (design section 15:
-# no hosted CI). The end product is the hand-off for the app developers: the Postman
+# GitHub Actions runs the checks; this also packages). The end product is the hand-off for the app developers: the Postman
 # collection with real recorded responses, its environments, the guide and openapi.json,
 # zipped in out/.
 #

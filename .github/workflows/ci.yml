@@ -1,0 +1,59 @@
+# The CI on GitHub (S-099): the same `npm run ci` you run locally, on every push and pull
+# request, with the same embedded PostgreSQL 18 and Firebase Auth Emulator. No secrets: the
+# tests need none, and releases stay on the owner's machine (`npm run release`).
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: npm run ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # openapi:breaking compares the contract with the staging branch's openapi.json.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.19'
+          cache: npm
+
+      # The Firebase Auth Emulator runs on Java 21.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - run: npm ci
+
+      - name: npm run ci
+        env:
+          # A pull request is compared with the branch it merges into; a push with staging.
+          OPENAPI_BASE_REF: origin/${{ github.base_ref || 'staging' }}
+        run: npm run ci
+
+      - name: Logs of the database and the emulator
+        if: failure()
+        run: tail -n 80 .ci-db.log .ci-emulator.log || true
+
+  image:
+    name: Docker image (linux/amd64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker build
+        run: docker build --build-arg "APP_VERSION=${GITHUB_SHA::7}" -t khen-efi-api:ci .

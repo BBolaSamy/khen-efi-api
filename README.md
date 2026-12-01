@@ -32,8 +32,9 @@ Start with `CLAUDE.md` (rules and commands) and `docs/system-design.md` (the des
    npm run db:check-schema
    ```
 
-`npm run check:all` runs all of them in order and stops at the first failure. There is no
-hosted CI (design section 15): `npm run ci` is the CI, run before every merge into `staging`.
+`npm run check:all` runs all of them in order and stops at the first failure. `npm run ci` is the
+CI, run before every merge into `staging`; GitHub Actions runs it again on every push and pull
+request (`.github/workflows/ci.yml`, design section 15).
 It starts the local database and the Auth Emulator if they are not running, then runs
 `check:all`.
 

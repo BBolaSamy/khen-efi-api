@@ -105,7 +105,7 @@ the fields it reads locally (the "notice" pattern); the type string is the contr
 | 12 Church Admin integration, `coreEvents` | `integration`; `docs/church-admin-sync.md`, `docs/church-admin-events.md` |
 | 13 Notifications and jobs (every hour item reminders, 00:00, 20:00, Sunday 12:00 Cairo); every reminder a push | `notifications` (`application/item-reminders.ts`, `application/fast-reminders.ts` with the calendar in `platform/time/coptic.ts`, ported from E3traf, S-089); jobs in `notebook`, `progress`, `integration` with `@CairoCron` |
 | 15 Jobs inside the service, heartbeats, health | `platform/jobs`, `platform/health` |
-| 15 CI and deploy: local scripts, no hosted CI, image built on staging | `npm run ci` (`scripts/ci.sh`), `npm run release` (`scripts/release.sh`), `docs/release.md`; the server half is khen-efi-infra's `compose/release/release.sh` |
+| 15 CI and deploy: checks on GitHub Actions and locally, releases by local scripts, image built on staging | `.github/workflows/ci.yml` (every push and pull request), `npm run ci` (`scripts/ci.sh`), `npm run release` (`scripts/release.sh`), `docs/release.md`; the server half is khen-efi-infra's `compose/release/release.sh` |
 | 16 Restore | `docs/restore.md` (the monthly drill runs by itself on the production server with the drill key; khen-efi-infra's job) |
 | 17 Security, rate limits, load | `docs/security.md`, `docs/load-test.md` |
 | 18 Data model | `db/schema.prisma`; tables above |

@@ -1,6 +1,6 @@
 # Khen Efi: System Design
 
-Version 1.6, 27 November 2026 (section 7: a profile written from the class link, accepted by the class servant; section 9: the servant may see the person's birth date and numbers). Version 1.5, 27 November 2026 (section 8: the owner's tree rules, see "The tree" below). Version 1.4, 26 November 2026 (sections 4, 15, 19 and 20: CI and deploy run as scripts on the owner's machine, with no hosted CI and no registry; the secrets' one source is an encrypted file per environment). Version 1.3, 26 November 2026 (sections 4, 13 and 19: every reminder is a push and the Flutter client is generated; section 15: secrets). Version 1.2, 22 November 2026: the monthly restore drill runs by itself. This is the reference for every repository of the project.
+Version 1.7, 1 December 2026 (section 15: GitHub Actions runs `npm run ci` again on every push, the repository being public; releases stay on the owner's machine). Version 1.6, 27 November 2026 (section 7: a profile written from the class link, accepted by the class servant; section 9: the servant may see the person's birth date and numbers). Version 1.5, 27 November 2026 (section 8: the owner's tree rules, see "The tree" below). Version 1.4, 26 November 2026 (sections 4, 15, 19 and 20: CI and deploy run as scripts on the owner's machine, with no hosted CI and no registry; the secrets' one source is an encrypted file per environment). Version 1.3, 26 November 2026 (sections 4, 13 and 19: every reminder is a push and the Flutter client is generated; section 15: secrets). Version 1.2, 22 November 2026: the monthly restore drill runs by itself. This is the reference for every repository of the project.
 Read the section you need; do not load the whole file for a small task.
 The product is **Khen Efi** («خين اتفي», a Coptic word), named on 1 December 2026; until then its
 working name was "Spiritual Core". The backend is Khen Efi Core, "the Core" in this document; the
@@ -129,7 +129,7 @@ The backend is one NestJS service on a VPS, with PostgreSQL and Caddy in one Doc
 | Skin assets | Cloudflare R2 | A bucket separate from backups. Artwork is downloaded on first use |
 | Infrastructure as code | Terraform and Ansible | Terraform for servers, DNS and buckets. Ansible for the server itself |
 | Tests | Jest | Unit tests for engine rules, integration tests on a real PostgreSQL |
-| CI/CD | Scripts on the owner's machine: `npm run ci` and `npm run release` (26 November 2026; was GitHub Actions and GitHub Container Registry) | The staging server builds the image from the commit's source; production receives the same image over SSH. No hosted CI, no registry |
+| CI/CD | GitHub Actions runs `npm run ci` on every push and pull request (1 December 2026, on the public repository); releases are scripts on the owner's machine: `npm run release` (26 November 2026; was GitHub Actions and GitHub Container Registry) | The staging server builds the image from the commit's source; production receives the same image over SSH. No registry, and no secret on GitHub |
 | Logs | Docker logs with rotation, Sentry for errors | Structured JSON with `request_id` and `profile_id` |
 
 ### Repositories
@@ -851,7 +851,7 @@ The VPS price is the "from" price on OVHcloud's page, which does not break it do
 
 ### Pipeline and branches
 
-CI and deploy run as scripts on the owner's machine (decided 26 November 2026, when the hosted CI's free minutes ran out). There is no hosted CI and no image registry; the steps and their order are the same as before.
+Deploy runs as scripts on the owner's machine (decided 26 November 2026, when the hosted CI's free minutes ran out), and there is no image registry. Since 1 December 2026 the repositories are on GitHub, `khen-efi-api` public, so GitHub Actions runs the checks again for free: `npm run ci` on every push and pull request (`.github/workflows/ci.yml`, with an image build), and `khen-efi-infra`'s `scripts/check.sh` (`.github/workflows/checks.yml`). The workflows hold no secret and deploy nothing.
 
 1. **Before a merge into `staging`:** `npm run ci` runs every check: lint, type check, unit, integration and end-to-end tests, module boundaries, the OpenAPI and breaking-change checks, and the migrations against the schema. It starts the local database and the Auth Emulator if needed. A change is merged only when it passes.
 2. **Release to staging (`npm run release -- staging`):** the same checks again on a clean checkout of the tip of `staging`, with the contract compared against the commit staging runs now. Then the commit's source goes over SSH to the staging server, which builds the image there (`core-api:<sha>`), so the owner's machine needs no Docker.
@@ -861,7 +861,7 @@ CI and deploy run as scripts on the owner's machine (decided 26 November 2026, w
 
 `npm run pipeline` runs the whole chain short of a release: `khen-efi-infra`'s checks (missing tools run in containers), every backend check, the end-to-end journey recorded into the Postman collection, the image build for linux/amd64, and a zip for the app developers (collection, environments, guide, `openapi.json`).
 
-The cost: checks and releases depend on someone running them, and nothing stops a merge that skipped `npm run ci`. The release itself re-runs every check, so untested code never reaches a server.
+The cost: releases depend on someone running them. A local merge that skipped `npm run ci` shows red on GitHub after the push, and the release itself re-runs every check, so untested code never reaches a server.
 
 Daily work is pull requests into `staging`, which is the default branch of `khen-efi-api`. `main` is production and receives merges from `staging` only. An urgent production fix goes into `staging` first and is then merged into `main`, so the two branches never drift apart.
 
@@ -1005,7 +1005,7 @@ Each decision has a known cost, and the alternative is named so that it can be c
 | Flutter API client | Generated from `openapi.json` into `core_domain` (26 November 2026; was written by hand) | Written by hand; or generated into its own repository | One generator to keep in step, but models and calls never drift from the contract and nothing is typed twice; no extra repository |
 | Reminders | Push from the server only (26 November 2026; were local at prayer times) | Local notifications scheduled on the device | No reminder reaches a phone with no connection at that hour, but no Android alarm restrictions, no iOS limit of 64, and no reminder for an item already done |
 | Secrets | One encrypted file per environment, written to `.env` and `api.env` by Ansible (26 November 2026; was GitHub Environments) | A secrets service such as Infisical | Rotation is by hand, but there is no extra service; the secrets are on the server either way |
-| CI and deploy | Scripts on the owner's machine; the staging server builds the image and passes it to production (26 November 2026; was GitHub Actions and GitHub Container Registry) | Hosted CI with a registry | Checks and releases wait for someone to run them, and staging spends a few minutes of CPU per build, but there are no CI minutes to pay for, no registry, and no Docker needed on the owner's machine |
+| CI and deploy | Checks on GitHub Actions (1 December 2026, a public repository: no minutes to pay for); releases are scripts on the owner's machine; the staging server builds the image and passes it to production (26 November 2026; was GitHub Actions and GitHub Container Registry) | Hosted CI with a registry | Checks and releases wait for someone to run them, and staging spends a few minutes of CPU per build, but there are no CI minutes to pay for, no registry, and no Docker needed on the owner's machine |
 | Branches | `staging` deploys to staging, `main` to production | `main` to staging and tags to production | Two long-lived branches to keep in step, but the path to production is a simple merge with approval |
 
 ## 20. Delivery plan and current status

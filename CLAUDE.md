@@ -75,7 +75,8 @@ The owner wants the whole backlog built without being asked at each step. `/buil
 - Do not wait for approval of a plan. Write the acceptance lines as tests first, then the code.
 - A story is done when every Backend line has a passing test and `npm run ci` is green (lint,
   typecheck, unit, integration, e2e, boundary and OpenAPI checks). Then merge it and take the
-  next one. There is no hosted CI: `npm run ci` is the gate (design section 15).
+  next one. `npm run ci` is the gate: run it before a merge; GitHub Actions runs it again on
+  every push and pull request (`.github/workflows/ci.yml`, design section 15).
 - Releasing (`npm run release`) is the owner's step; never run it unless asked in the session.
 - Never merge red, and never get to green by weakening a test.
 - Commit messages: imperative, story id first (`S-014 accept marks with op_id`).
