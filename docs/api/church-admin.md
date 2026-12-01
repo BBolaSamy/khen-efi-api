@@ -1418,12 +1418,61 @@ The `coreEvents` function
 
 ## The dashboard (core-admin)
 
-A separate web dashboard, `core-admin`, lets the church's admins switch features on or off (for
-the church, a stage or a service) and change church settings. It signs in with Church Admin's
-Firebase users (`client_app: core-admin`); the admin permission comes from `admin: true` in
-the user sync ([B4](#b4-users)). Its routes (`/v1/admin/*`) are not part of Church Admin.
+The Khen Efi dashboard (`core-admin`, repository `khen-efi-admin`) is a web app for the church's
+admins. It is not part of Church Admin: its routes are `/v1/admin/*`, scope `admin`, and only a
+`core-admin` session reaches them.
 
-The dashboard is a web app too, so the same CORS rule applies to it: the API answers it only
-from an origin in its `CORS_ORIGINS` setting, with the bearer token only, no cookies
-([the web build](#b-day-one-point-the-app-at-staging)). Send the Core team its real web address
-to add.
+**Who gets in.** A Church Admin user (email and password on `church-data-admin`) whose sync
+says `state: approved` and `admin: true` ([B4](#b4-users)). The dashboard exchanges his ID token
+with `client_app: "core-admin"`, exactly as in [A1](#a1-sign-in-and-the-session). A user never
+synced gets **403 `user_not_provisioned`**; a user synced without `admin: true` gets a session,
+and every admin route answers **403 `forbidden`**. The admin manages the church of the profile
+his account opens as "self".
+
+| Screen | Route | What it answers |
+| --- | --- | --- |
+| Numbers | `GET /v1/admin/stats?from=&to=` | Counts only, never a person: below |
+| Users | `GET /v1/admin/people?q=&stage=&linked=&cursor=&limit=` | The church's people, by name, 50 a page: below |
+| Features | `GET /v1/admin/features` | The church, each stage and each service against every feature, with the level that decided it |
+| | `PUT /v1/admin/church/features/{key}` | `{ "op_id": "…", "enabled": true }`: the default for everyone |
+| | `PUT /v1/admin/stages/{stage}/features/{key}` | The same for a stage; beats the church |
+| | `PUT /v1/admin/cohorts/{id}/features/{key}` | The same for a service; beats the stage. Turning a feature off deletes nothing |
+| Settings | `GET` / `PUT /v1/admin/settings/{key}` | `min_independent_study_year`: from this study year a child may have his own account (default 6) |
+| System | `GET /v1/admin/integrity` | Row counts per table, the last migration and the latest marked day ([restore drill](../restore.md)) |
+| | `POST /v1/admin/church-admin/ping` | A signed `ping` to your coreEvents function now: `delivered`, `failed` (still 200) or `skipped` (no URL on the server) |
+
+### The numbers (`GET /v1/admin/stats`)
+
+`from` and `to` are Cairo days, both included; without them, the last 30 days; at most 366.
+"Today", "7 days" and "30 days" always end today, whatever the range.
+
+| Field | Counts |
+| --- | --- |
+| `totals.accounts` | Accounts that open at least one of the church's profiles. An account that signed in and never joined belongs to no church and is counted nowhere |
+| `totals.profiles`, `linked_profiles` | Active profiles, and those at least one account opens |
+| `totals.cohorts` | Active services, classes and groups |
+| `active_profiles.{day,week,month}` | Profiles that sent at least one mark today, in the last 7 days, in the last 30 days |
+| `active_accounts.{day,week,month}` | The church's accounts that signed in or renewed a session in the same windows |
+| `profiles_per_stage` | Profiles per stage of their current enrollment; `stage: null` for the rest |
+| `days[]` | One row per day of the range, oldest first, zero when nothing happened: `active_profiles`, `sign_ins` (sessions started), `new_accounts`, `new_profiles`, `marks` (by when they arrived), `complete_days` (by the day itself), `joins` (a profile opened by an account), `link_requests` (typed in the app, whatever the result), `medals` (by the day awarded) |
+
+### The users list (`GET /v1/admin/people`)
+
+Each row: `name` as Church Admin holds it, `person_ref`, `stage`, `cohorts` (names),
+`linked` and `accounts`, `created_at` (in the Core since), `linked_at`, and `last_active_day`
+(the Cairo day of the latest mark, or `null`). Never a birth date, a phone number, a mark or
+anything written. Filters: `q` (part of the name), `stage`, `linked=yes|no`; `next_cursor`
+gives the next page, `total` counts every match.
+
+Each person shown is a read of another person's data: the Core writes one `access_log` row per
+person per page, with the admin's own profile as the reader (`what: admin_people`), as for a
+servant's reads ([A14](#a14-privacy-what-is-logged)).
+
+### Browser rules
+
+The dashboard is a web app, so the same CORS rule applies to it: the API answers it only from
+an origin in its `CORS_ORIGINS` setting, with the bearer token only, no cookies
+([the web build](#b-day-one-point-the-app-at-staging)). On staging it is served from
+`https://admin.139-99-105-53.sslip.io`, which is in that list. That address must also be an
+**authorized domain of `church-data-admin`** in Firebase (Authentication, Settings,
+Authorized domains): only your team can add it.
