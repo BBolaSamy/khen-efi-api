@@ -1,5 +1,8 @@
 import type { Config } from 'jest';
 
+// Tests run in the servers' time zone (the image sets TZ=Africa/Cairo) on any machine (S-099).
+process.env.TZ = 'Africa/Cairo';
+
 // Integration tests: a real PostgreSQL (docker compose or `npm run db:local`).
 // globalSetup applies every migration to the test database as core_owner.
 const config: Config = {
