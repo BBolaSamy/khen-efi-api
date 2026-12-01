@@ -116,6 +116,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-078 | done | local | Integrity report per church (#148); docs/restore.md: monthly drill on the production server (core-infra job), never on staging (design 16) |
 | S-079 | done | local | Webhook on client_app (#149); same sender, target per delivery |
 | S-081 | done | local | Days range, about, medal progress, a child's medals and days for the servant, thirst and last communion in the class list |
+| S-097 | done | local | The product is Khen Efi (owner, 1 Dec 2026): this repository is khen-efi-api, Swagger says "Khen Efi Core API", the guides, Postman and the design doc carry the name; the contract and internal names stay (`/v1`, `client_app`, `coreEvents`, `core:`, the token issuer, the database roles) |
 | S-096 | done | local | Church Admin's screens and the dashboard tested live through a temporary switch of their sign-in project (owner, 1 Dec 2026): 48/48 steps, all 83 endpoints on 8e5d532; settings back as before, test data removed. The live test hides tokens in failure messages |
 | S-095 | done | local | Hand-off: each guide opens with "Start here" (where sign-in plugs into the existing makhdoum code and the shared `core_domain`, the fixes in order, file:line at makhdoum `8ed0d2a`) and maps every screen of the existing app and skins to its calls |
 | S-094 | done | local | The CORS preflight allows `X-Request-Id`, `X-Client-App` and `X-Client-Version`, which `core_domain` sends on every call |

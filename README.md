@@ -1,6 +1,6 @@
-# core-api
+# khen-efi-api
 
-The backend of Spiritual Core: one NestJS service and one PostgreSQL 18 database.
+The backend of Khen Efi («خين اتفي»), called the Core: one NestJS service and one PostgreSQL 18 database.
 Start with `CLAUDE.md` (rules and commands) and `docs/system-design.md` (the design).
 
 ## Run locally, from clone to a green test run
@@ -42,7 +42,7 @@ It starts the local database and the Auth Emulator if they are not running, then
 `npm run pipeline` runs everything, infrastructure and backend, and ends with the hand-off for
 the app developers:
 
-1. core-infra's checks (`../core-infra/scripts/check.sh`; tools not installed run in containers)
+1. khen-efi-infra's checks (`../khen-efi-infra/scripts/check.sh`, or `../core-infra` in a checkout under the old name; tools not installed run in containers)
 2. every backend check, then the end-to-end journey recorded into the Postman collection
 3. the Docker image, built for linux/amd64 as the servers run it
 4. two packages, one per team, each with only its own guide and collection:
@@ -67,9 +67,9 @@ Refresh it after an API change with `npm run postman:record`.
 ## Image
 
 ```
-docker build --build-arg APP_VERSION=$(git rev-parse --short HEAD) -t core-api .
-docker run --rm --env-file .env -e PORT=3000 -p 3000:3000 core-api            # the service
-docker run --rm --env-file .env core-api node scripts/migrate.mjs              # migrations
+docker build --build-arg APP_VERSION=$(git rev-parse --short HEAD) -t khen-efi-api .
+docker run --rm --env-file .env -e PORT=3000 -p 3000:3000 khen-efi-api            # the service
+docker run --rm --env-file .env khen-efi-api node scripts/migrate.mjs              # migrations
 ```
 
 The image runs as the non-root `node` user and listens on `PORT`.

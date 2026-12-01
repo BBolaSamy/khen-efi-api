@@ -1,4 +1,4 @@
-# Local development only. Staging and production use core-infra/compose.
+# Local development only. Staging and production use khen-efi-infra/compose.
 name: core-api-local
 
 services:

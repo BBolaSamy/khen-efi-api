@@ -5,11 +5,11 @@ stay on production's own machines: **real data is never moved to the staging ser
 
 | Drill | When | Where | Who runs it |
 | --- | --- | --- | --- |
-| Monthly restore | The 2nd of each month, 03:00 Cairo, by itself | A throwaway database inside the backup container, on the production server | core-infra's `compose/backup/restore-drill.sh`, from cron |
-| Worst-case rebuild | Once before launch | A new production server built from Terraform and Ansible | By hand, following core-infra's README, "Restore a backup" |
+| Monthly restore | The 2nd of each month, 03:00 Cairo, by itself | A throwaway database inside the backup container, on the production server | khen-efi-infra's `compose/backup/restore-drill.sh`, from cron |
+| Worst-case rebuild | Once before launch | A new production server built from Terraform and Ansible | By hand, following khen-efi-infra's README, "Restore a backup" |
 
 This page is what to compare and how. The backup, the restore and the job itself are
-core-infra's.
+khen-efi-infra's.
 
 ## What is compared
 
@@ -66,7 +66,7 @@ needs nobody. The owner chose this on 22 November 2026 (design section 16).
 ## The worst-case rebuild (once before launch)
 
 1. Take `GET /v1/admin/integrity` on the current production API and keep it (`before.json`).
-2. Build a new server from Terraform and Ansible, restore the latest backup there (core-infra's
+2. Build a new server from Terraform and Ansible, restore the latest backup there (khen-efi-infra's
    README), start the API on it, and time the whole run.
 3. Take the same report on the new server (`after.json`) and compare:
 

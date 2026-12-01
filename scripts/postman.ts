@@ -1,7 +1,7 @@
 // Builds the Postman collection and environments from the endpoint catalog and the
 // responses recorded by the end-to-end suite. Run after `npm run test:e2e`:
 //   npm run test:e2e && npm run postman
-// Output: docs/api/core-api.postman_collection.json, docs/api/*.postman_environment.json
+// Output: docs/api/khen-efi-api.postman_collection.json, docs/api/*.postman_environment.json
 import { readFileSync, writeFileSync } from 'node:fs';
 import type { Recorded } from '../test/e2e/client';
 import { App, Endpoint, ENDPOINTS, FOLDERS } from '../test/e2e/catalog';
@@ -144,7 +144,7 @@ function request(endpoint: Endpoint, examples: Recorded[]) {
 }
 
 const DESCRIPTION = [
-  'The API of Spiritual Core, as the makhdoum app and Church Admin call it.',
+  'The API of Khen Efi Core, as the makhdoum app and Church Admin call it.',
   '',
   'Start: pick the "Core local" environment, run "0. Local setup", then "2. Auth / Exchange".',
   'Tokens, profile_id and program_id are stored by the requests themselves; `today` is set to',
@@ -176,7 +176,7 @@ const APP_COLLECTIONS: { app: App; file: string; name: string; description: stri
   {
     app: 'makhdoum-app',
     file: 'docs/api/makhdoum-app.postman_collection.json',
-    name: 'Spiritual Core API: makhdoum app',
+    name: 'Khen Efi Core API: makhdoum app',
     description: [
       'Every call the makhdoum app makes, with saved examples recorded from the end-to-end tests.',
       'Guide: docs/api/makhdoum-app.md.',
@@ -185,7 +185,7 @@ const APP_COLLECTIONS: { app: App; file: string; name: string; description: stri
   {
     app: 'church-admin',
     file: 'docs/api/church-admin.postman_collection.json',
-    name: 'Spiritual Core API: Church Admin',
+    name: 'Khen Efi Core API: Church Admin',
     description: [
       'Every call the Church Admin app and its backend make, with saved examples recorded from',
       'the end-to-end tests. Folder 10 uses the integration key, never the app.',
@@ -205,7 +205,7 @@ function main(): void {
   const endpoints = Object.values(ENDPOINTS) as Endpoint[];
 
   const collection = {
-    info: { name: 'Spiritual Core API', description: DESCRIPTION, schema: SCHEMA },
+    info: { name: 'Khen Efi Core API', description: DESCRIPTION, schema: SCHEMA },
     auth: { type: 'bearer', bearer: [{ key: 'token', value: '{{access_token}}', type: 'string' }] },
     event: [
       {
@@ -233,7 +233,7 @@ function main(): void {
     })),
   };
   writeFileSync(
-    'docs/api/core-api.postman_collection.json',
+    'docs/api/khen-efi-api.postman_collection.json',
     `${JSON.stringify(collection, null, 2)}\n`,
   );
 
@@ -282,7 +282,7 @@ function main(): void {
     'docs/api/staging.postman_environment.json',
     `${JSON.stringify(
       environment('Core staging', {
-        // The staging VPS's sslip.io name until the domain exists (core-infra README).
+        // The staging VPS's sslip.io name until the domain exists (khen-efi-infra README).
         base_url: process.env.STAGING_BASE_URL ?? 'https://139-99-105-53.sslip.io',
       }),
       null,

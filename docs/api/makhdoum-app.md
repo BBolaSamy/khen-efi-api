@@ -1,4 +1,8 @@
-# Makhdoum app: API integration guide
+# Khen Efi, the makhdoum app: API integration guide
+
+Since 1 December 2026 the product is **Khen Efi** («خين اتفي», a Coptic word): the app is shown
+as Khen Efi, and the backend is Khen Efi Core, "the Core" on this page. The technical names
+stay as they were (`makhdoum-app`, `church-admin`, `coreEvents`, `X-Core-*`, the `core:` refs).
 
 For the Flutter developer of the makhdoum app (the app a person uses for their spiritual
 notebook). With this page and the Postman collection you can build every screen of the app.

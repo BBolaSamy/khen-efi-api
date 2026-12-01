@@ -7,19 +7,25 @@
 #   npm run pipeline
 #
 # Stages, each must pass before the next:
-#   1. infra    core-infra's scripts/check.sh (Terraform, Ansible, Compose, shellcheck)
+#   1. infra    khen-efi-infra's scripts/check.sh (Terraform, Ansible, Compose, shellcheck)
 #   2. backend  every check of `npm run ci`, then the end-to-end journey recorded into the
 #               Postman collection (npm run postman:record), on the same database and emulator
 #   3. image    the Docker image built for linux/amd64, as the servers run it
 #   4. package  out/makhdoum-app-<date>-<commit>.zip and out/church-admin-<date>-<commit>.zip
 #
-# Needs Node, Java 21 (the Auth Emulator) and Docker running. core-infra is expected next to
+# Needs Node, Java 21 (the Auth Emulator) and Docker running. khen-efi-infra (or core-infra, its old name) is expected next to
 # this repository; set CORE_INFRA_DIR to point elsewhere.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$PATH:$HOME/.docker/bin:/Applications/Docker.app/Contents/Resources/bin"
 
-INFRA="${CORE_INFRA_DIR:-../core-infra}"
+INFRA="${CORE_INFRA_DIR:-}"
+if [ -z "$INFRA" ]; then
+  # The repository was core-infra before 1 December 2026; either checkout name works.
+  for candidate in ../khen-efi-infra ../core-infra; do
+    if [ -x "$candidate/scripts/check.sh" ]; then INFRA="$candidate" && break; fi
+  done
+fi
 started_at=$SECONDS
 timings=()
 
@@ -33,7 +39,7 @@ stage() {
 }
 stage_done() { timings+=("$1 $((SECONDS - stage_started))s"); }
 
-[ -x "$INFRA/scripts/check.sh" ] || die "core-infra not found at $INFRA (set CORE_INFRA_DIR)"
+[ -x "$INFRA/scripts/check.sh" ] || die "khen-efi-infra not found next to this repository (set CORE_INFRA_DIR)"
 command -v docker >/dev/null 2>&1 || die "Docker is not installed"
 docker info >/dev/null 2>&1 || die "Docker is not running: open Docker Desktop and try again"
 
@@ -44,7 +50,7 @@ if [ -n "$(git status --porcelain -- . ':!docs/api' ':!openapi.json')" ]; then
   version="$version-dirty"
 fi
 
-stage "1/4 infra (core-infra)"
+stage "1/4 infra (khen-efi-infra)"
 bash "$INFRA/scripts/check.sh"
 stage_done infra
 
@@ -67,7 +73,7 @@ package() {
   cp "docs/api/$app.postman_collection.json" "docs/api/$app.md" docs/api/local.postman_environment.json \
     docs/api/staging.postman_environment.json openapi.json "$out/"
   cat >"$out/HANDOFF.md" <<EOF
-# Core API for $title
+# Khen Efi Core API for $title
 
 Commit \`$version\`, built $(date -u +%Y-%m-%dT%H:%MZ) by \`npm run pipeline\`: every check
 passed and every example in the collection is a real response recorded from the end-to-end

@@ -1,6 +1,6 @@
-# core-api
+# khen-efi-api
 
-The backend of Spiritual Core: one NestJS service and one PostgreSQL database that own the
+The backend of Khen Efi («خين اتفي»), called the Core: one NestJS service and one PostgreSQL database that own the
 spiritual notebook (rule, daily marks, streak, tree, levels, medals) and who may follow whom.
 Two Flutter apps call it: the makhdoum app and Church Admin.
 
