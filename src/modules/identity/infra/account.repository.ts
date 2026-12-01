@@ -122,15 +122,11 @@ export class AccountRepository {
     return out;
   }
 
+  /**
+   * Church Admin's admin permission, kept as it arrives with the user sync (B4). It no longer
+   * opens the dashboard: that has its own users (S-106, owner 1 Dec 2026).
+   */
   async setAdmin(accountId: string, admin: boolean): Promise<void> {
     await this.db.client.account.update({ where: { id: accountId }, data: { admin } });
-  }
-
-  async isAdmin(accountId: string): Promise<boolean> {
-    const row = await this.db.client.account.findUnique({
-      where: { id: accountId },
-      select: { admin: true, state: true },
-    });
-    return row?.admin === true && row.state === 'active';
   }
 }

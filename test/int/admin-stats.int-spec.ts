@@ -6,8 +6,9 @@ import { RateLimiter } from '../../src/platform/rate-limit/rate-limiter';
 import { addDays, cairoToday, dayToDate } from '../../src/platform/time/day';
 import { signedInAccount } from './auth';
 import { asSystem, ownerClient, resetDatabase } from './db';
-import { CHURCH_ADMIN_PROJECT, clearEmulator, signedIn } from './firebase-tokens';
+import { CHURCH_ADMIN_PROJECT, clearEmulator } from './firebase-tokens';
 import { http } from './http';
+import { systemAdminSession } from './system-admin';
 import { CHURCH_ID, integrationPut, personBody } from './integration';
 
 const AT = '2026-12-01T09:00:00Z';
@@ -44,11 +45,7 @@ describe('S-101 the dashboard numbers: aggregate counts for the admin church', (
       admin: true,
       updated_at: AT,
     }).expect(200);
-    const res = await http(app)
-      .post('/v1/auth/exchange')
-      .send({ id_token: await signedIn(CHURCH_ADMIN_PROJECT, 'uid-800'), client_app: 'core-admin' })
-      .expect(200);
-    admin = `Bearer ${res.body.access_token as string}`;
+    admin = (await systemAdminSession(app)).bearer;
 
     // A guardian joins his child and marks twice today.
     const guardian = await signedInAccount(app, owner);
@@ -98,8 +95,11 @@ describe('S-101 the dashboard numbers: aggregate counts for the admin church', (
     await owner.$disconnect();
   });
 
+  // Two churches on the server: the system admin names the one he looks at (S-106).
   const stats = (query = '', bearer = admin) =>
-    http(app).get(`/v1/admin/stats${query}`).set('Authorization', bearer);
+    http(app)
+      .get(`/v1/admin/stats${query}${query ? '&' : '?'}church=${CHURCH_ID}`)
+      .set('Authorization', bearer);
 
   it('counts the church: totals, active windows and stages', async () => {
     const res = await stats(`?from=${today}&to=${today}`).expect(200);
@@ -109,7 +109,8 @@ describe('S-101 the dashboard numbers: aggregate counts for the admin church', (
       today,
       totals: { accounts: 2, profiles: 2, linked_profiles: 2, cohorts: 1 },
       active_profiles: { day: 1, week: 1, month: 1 },
-      active_accounts: { day: 2, week: 2, month: 2 },
+      // The servant 800 is synced but never signed in; the dashboard's admin is no church's.
+      active_accounts: { day: 1, week: 1, month: 1 },
     });
     expect(res.body.profiles_per_stage).toEqual(
       expect.arrayContaining([
@@ -125,7 +126,7 @@ describe('S-101 the dashboard numbers: aggregate counts for the admin church', (
       {
         day: today,
         active_profiles: 1,
-        sign_ins: 2,
+        sign_ins: 1,
         new_accounts: 2,
         new_profiles: 2,
         marks: 2,

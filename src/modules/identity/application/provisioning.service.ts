@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { ClientApps } from '../../../platform/auth/client-apps';
-import type { AdminAccess } from '../../../platform/auth/admin-access';
 import { CoreError } from '../../../platform/errors/core-error';
 import { logger } from '../../../platform/logging/logger';
 import { AccountRepository } from '../infra/account.repository';
@@ -15,7 +14,7 @@ export const CHURCH_ADMIN_APP = 'church-admin';
  * Runs in system mode (the integration request).
  */
 @Injectable()
-export class ProvisioningService implements AdminAccess {
+export class ProvisioningService {
   constructor(
     private readonly clientApps: ClientApps,
     private readonly accounts: AccountRepository,
@@ -52,12 +51,6 @@ export class ProvisioningService implements AdminAccess {
   /** Church Admin Firebase uids of the users behind these profiles (system mode). */
   async churchAdminUids(profileIds: string[]): Promise<Map<string, string>> {
     return this.accounts.selfSubjects(profileIds, await this.provider());
-  }
-
-  /** ADMIN_ACCESS: the church of an account that holds the admin permission. */
-  async adminChurch(accountId: string): Promise<string | null> {
-    if (!(await this.accounts.isAdmin(accountId))) return null;
-    return (await this.accounts.selfProfile(accountId))?.tenantId ?? null;
   }
 
   private async provider(): Promise<string> {

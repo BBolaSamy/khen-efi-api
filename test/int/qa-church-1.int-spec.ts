@@ -449,7 +449,8 @@ describe('QA C-1 the sync from Church Admin', () => {
       .expect(401);
     expect((await exchange('uid-777')).status).toBe(401);
 
-    // Approved again, with the admin permission: Church Admin and the dashboard.
+    // Approved again, with Church Admin's admin permission: Church Admin opens again; the
+    // dashboard does not, it has its own users (S-106, owner 1 Dec 2026).
     await put('users/uid-777', {
       person_ref: '778',
       state: 'approved',
@@ -457,18 +458,7 @@ describe('QA C-1 the sync from Church Admin', () => {
       updated_at: at(24),
     }).expect(200);
     expect((await exchange('uid-777')).status).toBe(200);
-    const dash = await exchange('uid-777', 'core-admin');
-    expect(dash.status).toBe(200);
-    const dashBearer = `Bearer ${dash.body.access_token as string}`;
-    await http(app).get('/v1/admin/features').set('Authorization', dashBearer).expect(200);
-    // The admin permission removed: the dashboard refuses him at once.
-    await put('users/uid-777', {
-      person_ref: '778',
-      state: 'approved',
-      admin: false,
-      updated_at: at(25),
-    }).expect(200);
-    await http(app).get('/v1/admin/features').set('Authorization', dashBearer).expect(403);
+    expect((await exchange('uid-777', 'core-admin')).status).toBe(403);
   });
 
   it('the nightly reconciliation does not report records Church Admin deleted with deleted: true', async () => {

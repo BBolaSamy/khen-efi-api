@@ -46,6 +46,14 @@ export class SystemWork {
     return this.uow.openSystem(tenantId, fn, { timeoutMs: REQUEST_SYSTEM_TIMEOUT_MS });
   }
 
+  /** Every church, by name (the dashboard's picker, S-106). No personal data, no RLS. */
+  async tenants(): Promise<{ id: string; name: string }[]> {
+    return this.prisma.tenant.findMany({
+      select: { id: true, name: true },
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+    });
+  }
+
   /** Every tenant id. The tenant table holds no personal data and has no RLS. */
   async tenantIds(): Promise<string[]> {
     const rows = await this.prisma.tenant.findMany({

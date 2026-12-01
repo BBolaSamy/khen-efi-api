@@ -22,6 +22,11 @@ export class StatsQueryDto {
   @IsOptional()
   @IsString()
   to?: string;
+
+  @ApiPropertyOptional({ description: 'The church (GET /v1/admin/churches); optional with one' })
+  @IsOptional()
+  @IsString()
+  church?: string;
 }
 
 export class StatsTotalsDto {

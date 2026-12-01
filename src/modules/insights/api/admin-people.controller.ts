@@ -36,6 +36,11 @@ export class PeopleQueryDto {
   @MaxLength(500)
   cursor?: string;
 
+  @ApiPropertyOptional({ description: 'The church (GET /v1/admin/churches); optional with one' })
+  @IsOptional()
+  @IsString()
+  church?: string;
+
   @ApiPropertyOptional({ example: 50, minimum: 1, maximum: 100 })
   @IsOptional()
   @Type(() => Number)

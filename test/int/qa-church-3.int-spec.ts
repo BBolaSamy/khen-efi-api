@@ -7,8 +7,9 @@ import { RateLimiter } from '../../src/platform/rate-limit/rate-limiter';
 import { cairoToday } from '../../src/platform/time/day';
 import { signedInAccount } from './auth';
 import { asSystem, ownerClient, resetDatabase } from './db';
-import { CHURCH_ADMIN_PROJECT, clearEmulator, signedIn } from './firebase-tokens';
+import { CHURCH_ADMIN_PROJECT, clearEmulator } from './firebase-tokens';
 import { http } from './http';
+import { systemAdminSession } from './system-admin';
 import { CHURCH_ID, integrationPut, personBody, servantSession } from './integration';
 
 const AT = '2026-11-21T09:00:00Z';
@@ -166,15 +167,9 @@ describe('QA C-3 link requests, edit requests, the library and the board from Ch
         person_ref: string;
       }[]
     ).find((i) => i.person_ref === ref);
+  /** The dashboard: a system admin with his own password (S-106). */
   async function dashboard() {
-    const res = await http(app)
-      .post('/v1/auth/exchange')
-      .send({
-        id_token: await signedIn(CHURCH_ADMIN_PROJECT, 'uid-800'),
-        client_app: 'core-admin',
-      })
-      .expect(200);
-    return `Bearer ${res.body.access_token as string}`;
+    return (await systemAdminSession(app)).bearer;
   }
   /** A namesake of Mina born the same day, in class 9 (another family). */
   async function namesake() {

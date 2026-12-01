@@ -5,6 +5,7 @@ import { AddressInfo } from 'node:net';
 import { createApp } from '../../src/bootstrap';
 import { DEV_TENANT_ID } from '../../src/modules/identity';
 import { NotebookService } from '../../src/modules/notebook';
+import { SystemAdminsService } from '../../src/modules/identity/application/system-admins.service';
 import { TrafficCounter } from '../../src/modules/insights/application/traffic-counter';
 import { NightlyClose } from '../../src/modules/notebook/application/nightly-close';
 import { SystemWork } from '../../src/platform/database/system-work';
@@ -60,6 +61,14 @@ describe('M1 end to end', () => {
   });
 
   const churchAdminToken = () => emulatorIdToken(CHURCH_ADMIN_PROJECT, 'uid-servant-e2e');
+  /** Invented: the dashboard's own users have a password (S-106). */
+  const E2E_ADMIN_PASSWORD = 'invented-e2e-pass-1';
+  /** Another system admin, made straight through the service (not part of the recording). */
+  const systemAdminSessionE2e = async (email: string) => {
+    const admins = app.get(SystemAdminsService);
+    const invite = await admins.createInvite(null, email, 'admin');
+    return admins.acceptInvite(invite.token, E2E_ADMIN_PASSWORD);
+  };
 
   describe('1. health', () => {
     it('answers without a token', async () => {
@@ -1519,41 +1528,89 @@ describe('M1 end to end', () => {
       expect(followed.body.items).toContainEqual(expect.objectContaining({ person_ref: '5512' }));
     });
 
-    it('the dashboard switches features and settings, and checks integrity', async () => {
-      await person('admin-1', {
-        name: 'القس يوحنا فايز',
-        study_year: null,
-        family_ref: null,
-        phones: {},
-      });
-      await sync(
-        'integrationUser',
-        'Approved user with the admin permission',
-        { uid: 'uid-admin-e2e' },
-        {
-          person_ref: 'admin-1',
-          state: 'approved',
-          admin: true,
-        },
-      );
-      await emulatorUser(CHURCH_ADMIN_PROJECT, 'uid-admin-e2e');
-      const session = await api.call('exchange', {
-        example: 'The dashboard (core-admin) signs in',
+    it('the dashboard: its own sign-in, its admins, switches, settings and numbers', async () => {
+      // The dashboard has its own users (S-106): a Firebase token never opens it.
+      const viaFirebase = await api.call('exchange', {
+        example: '403 the dashboard signs in with its own password',
         body: {
           id_token: emulatorIdToken(CHURCH_ADMIN_PROJECT, 'uid-admin-e2e'),
           client_app: 'core-admin',
         },
       });
+      expect(viaFirebase.status).toBe(403);
+      // The first owner: the server command makes his invite; he chooses his password.
+      const ownerEmail = 'owner.e2e@example.test';
+      const invite = await app.get(SystemAdminsService).createInvite(null, ownerEmail, 'owner');
+      const accepted = await api.call('adminAcceptInvite', {
+        example: 'The owner chooses his password',
+        body: { token: invite.token, password: E2E_ADMIN_PASSWORD },
+      });
+      expect(accepted.status).toBe(200);
+      const wrong = await api.call('adminSignIn', {
+        example: '401 a wrong password',
+        body: { email: ownerEmail, password: 'not-the-password' },
+      });
+      expect(wrong.status).toBe(401);
+      const session = await api.call('adminSignIn', {
+        example: 'Email and password',
+        body: { email: ownerEmail, password: E2E_ADMIN_PASSWORD },
+      });
       const adminBearer = session.body.access_token as string;
+      const me = await api.call('adminMe', { example: 'The owner', bearer: adminBearer });
+      expect(me.body).toMatchObject({ email: ownerEmail, role: 'owner' });
+      const churches = await api.call('adminChurches', {
+        example: 'Every church on the server',
+        bearer: adminBearer,
+      });
+      expect(churches.body.items.map((c: { id: string }) => c.id)).toContain(CHURCH);
+      const helper = await api.call('adminInvite', {
+        example: 'The owner invites an admin',
+        body: { op_id: randomUUID(), email: 'helper.e2e@example.test' },
+        bearer: adminBearer,
+      });
+      expect(helper.status).toBe(201);
+      const admins = await api.call('adminList', {
+        example: 'The admins and the pending invites',
+        bearer: adminBearer,
+      });
+      expect(admins.body.invites).toHaveLength(1);
+      const revoked = await api.call('adminRevokeInvite', {
+        example: 'The owner takes the invite back',
+        params: { invite_id: helper.body.id },
+        bearer: adminBearer,
+      });
+      expect(revoked.status).toBe(204);
+      const changedPassword = await api.call('adminChangePassword', {
+        example: 'A new password: a new session',
+        body: {
+          op_id: randomUUID(),
+          current_password: E2E_ADMIN_PASSWORD,
+          new_password: `${E2E_ADMIN_PASSWORD}-2`,
+        },
+        bearer: adminBearer,
+      });
+      expect(changedPassword.status).toBe(200);
+      const owned = changedPassword.body.access_token as string;
+      const otherAdmin = (await systemAdminSessionE2e('second.e2e@example.test')).accountId;
+      const disabled = await api.call('adminSetState', {
+        example: 'The owner disables an admin',
+        params: { account_id: otherAdmin },
+        body: { op_id: randomUUID(), state: 'disabled' },
+        bearer: owned,
+      });
+      expect(disabled.body).toMatchObject({ state: 'disabled' });
+
       const refused = await api.call('adminFeatures', {
         example: '403 a Church Admin session',
+        params: { church: CHURCH },
         bearer: servantBearer,
       });
       expect(refused.status).toBe(403);
 
       const table = await api.call('adminFeatures', {
+        params: { church: CHURCH },
         example: 'Church, stages and services',
-        bearer: adminBearer,
+        bearer: owned,
       });
       expect(table.body.features.map((f: { key: string }) => f.key)).toEqual([
         'competitions',
@@ -1568,9 +1625,9 @@ describe('M1 end to end', () => {
       ).id;
       const on = await api.call('setServiceFeature', {
         example: 'Competitions on for one service',
-        params: { cohort_id: service, feature_key: 'competitions' },
+        params: { church: CHURCH, cohort_id: service, feature_key: 'competitions' },
         body: { op_id: randomUUID(), enabled: true },
-        bearer: adminBearer,
+        bearer: owned,
       });
       expect(on.body).toEqual({
         scope: 'service',
@@ -1580,58 +1637,59 @@ describe('M1 end to end', () => {
       });
       const stage = await api.call('setStageFeature', {
         example: 'Competitions on for the prep stage',
-        params: { stage: 'prep', feature_key: 'competitions' },
+        params: { church: CHURCH, stage: 'prep', feature_key: 'competitions' },
         body: { op_id: randomUUID(), enabled: true },
-        bearer: adminBearer,
+        bearer: owned,
       });
       expect(stage.status).toBe(200);
       const church = await api.call('setChurchFeature', {
         example: 'Competitions off for the church (the default)',
-        params: { feature_key: 'competitions' },
+        params: { church: CHURCH, feature_key: 'competitions' },
         body: { op_id: randomUUID(), enabled: false },
-        bearer: adminBearer,
+        bearer: owned,
       });
       expect(church.status).toBe(200);
 
       const setting = await api.call('getSetting', {
         example: 'The minimum study year for an own account',
-        params: { setting_key: 'min_independent_study_year' },
-        bearer: adminBearer,
+        params: { church: CHURCH, setting_key: 'min_independent_study_year' },
+        bearer: owned,
       });
       expect(setting.body).toEqual({ key: 'min_independent_study_year', value: 6 });
       const changed = await api.call('setSetting', {
         example: 'From the first prep year',
-        params: { setting_key: 'min_independent_study_year' },
+        params: { church: CHURCH, setting_key: 'min_independent_study_year' },
         body: { op_id: randomUUID(), value: 7 },
-        bearer: adminBearer,
+        bearer: owned,
       });
       expect(changed.body.value).toBe(7);
       const bad = await api.call('setSetting', {
         example: '422 a value that does not fit',
-        params: { setting_key: 'min_independent_study_year' },
+        params: { church: CHURCH, setting_key: 'min_independent_study_year' },
         body: { op_id: randomUUID(), value: 'seven' },
-        bearer: adminBearer,
+        bearer: owned,
       });
       expect(bad.status).toBe(422);
 
       const integrity = await api.call('integrity', {
+        params: { church: CHURCH },
         example: 'Row counts for the restore drill',
-        bearer: adminBearer,
+        bearer: owned,
       });
       // Nobody in this church has marked a day yet in the journey: latest_day is null.
       expect(integrity.body.tables).toContainEqual({ table: 'profile', rows: expect.any(Number) });
 
       const stats = await api.call('adminStats', {
         example: 'The last 30 days',
-        params: { from: addDays(today, -29), to: today },
-        bearer: adminBearer,
+        params: { church: CHURCH, from: addDays(today, -29), to: today },
+        bearer: owned,
       });
       expect(stats.body.days).toHaveLength(30);
       expect(stats.body.totals.profiles).toBeGreaterThan(0);
       const badRange = await api.call('adminStats', {
         example: '422 the end is before the start',
-        params: { from: today, to: addDays(today, -1) },
-        bearer: adminBearer,
+        params: { church: CHURCH, from: today, to: addDays(today, -1) },
+        bearer: owned,
       });
       expect(badRange.status).toBe(422);
 
@@ -1639,15 +1697,15 @@ describe('M1 end to end', () => {
       const traffic = await api.call('adminTraffic', {
         example: 'The last 7 days',
         params: { from: addDays(today, -6), to: today },
-        bearer: adminBearer,
+        bearer: owned,
       });
       expect(traffic.body.days).toHaveLength(7);
       expect(traffic.body.days[6].requests).toBeGreaterThan(0);
 
       const people = await api.call('adminPeople', {
         example: 'The first page',
-        params: { limit: '50' },
-        bearer: adminBearer,
+        params: { church: CHURCH, limit: '50' },
+        bearer: owned,
       });
       expect(people.body.total).toBeGreaterThan(0);
       expect(people.body.items[0]).toEqual(
@@ -1655,8 +1713,9 @@ describe('M1 end to end', () => {
       );
 
       const ping = await api.call('adminPing', {
+        params: { church: CHURCH },
         example: 'No URL on this server: skipped',
-        bearer: adminBearer,
+        bearer: owned,
       });
       expect(ping.body).toEqual({
         status: 'skipped',

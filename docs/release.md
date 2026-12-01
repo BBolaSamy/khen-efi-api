@@ -36,6 +36,10 @@ The server's half is `khen-efi-infra`'s `compose/release/release.sh`, installed 
 4. After the first release, register the real Firebase project ids in `client_app` (see the
    README, "Client apps"). Staging's makhdoum project is `makhdoum-staging`; Church Admin and
    the dashboard (`core-admin`) use `church-data-admin`. Done on staging on 1 December 2026.
+   The dashboard no longer signs in with Firebase (S-106): its first owner runs, once,
+   `ssh deploy@<ip> 'docker exec -e ADMIN_URL=https://admin.<host> core-api-1 node dist/main.js
+   system-admin invite --owner <his email>'`, opens the link it prints (24 hours, works once)
+   and chooses his password. The same command gives a new link to an owner who lost his.
 5. Then test the live server end to end: `npm run staging:smoke -- <base url> <makhdoum key.json>
    <integration key>` (a real sign-in, the notebook, sign-out, account deletion, and the
    integration API with invented records; it cleans up after itself).

@@ -5,8 +5,9 @@ import { RateLimiter } from '../../src/platform/rate-limit/rate-limiter';
 import { signedInAccount } from './auth';
 import { ownerClient, resetDatabase } from './db';
 import { FakeChurchAdmin } from './fake-church-admin';
-import { CHURCH_ADMIN_PROJECT, clearEmulator, signedIn } from './firebase-tokens';
+import { CHURCH_ADMIN_PROJECT, clearEmulator } from './firebase-tokens';
 import { http } from './http';
+import { systemAdminSession } from './system-admin';
 import { integrationPut, personBody } from './integration';
 
 const SECRET = 'admin-ping-int-secret-0123456789abcdef';
@@ -38,11 +39,7 @@ describe('S-100 the dashboard pings Church Admin with an admin session', () => {
       admin: true,
       updated_at: AT,
     }).expect(200);
-    const res = await http(app)
-      .post('/v1/auth/exchange')
-      .send({ id_token: await signedIn(CHURCH_ADMIN_PROJECT, 'uid-800'), client_app: 'core-admin' })
-      .expect(200);
-    admin = `Bearer ${res.body.access_token as string}`;
+    admin = (await systemAdminSession(app)).bearer;
   });
 
   beforeEach(() => {

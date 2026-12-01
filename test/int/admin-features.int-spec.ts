@@ -6,8 +6,9 @@ import { RateLimiter } from '../../src/platform/rate-limit/rate-limiter';
 import { cairoToday } from '../../src/platform/time/day';
 import { signedInAccount } from './auth';
 import { asSystem, ownerClient, resetDatabase } from './db';
-import { CHURCH_ADMIN_PROJECT, clearEmulator, signedIn } from './firebase-tokens';
+import { CHURCH_ADMIN_PROJECT, clearEmulator } from './firebase-tokens';
 import { http } from './http';
+import { systemAdminSession } from './system-admin';
 import { CHURCH_ID, integrationPut, personBody, servantSession } from './integration';
 
 const AT = '2026-11-21T09:00:00Z';
@@ -64,14 +65,8 @@ describe('S-072 admin endpoints and change log', () => {
 
   const stored = <T>(fn: (tx: Prisma.TransactionClient) => Promise<T>) =>
     asSystem(owner, CHURCH_ID, fn);
-  /** The dashboard: Church Admin's user, signed in to the core-admin client app. */
-  const dashboard = async (uid: string) => {
-    const res = await http(app)
-      .post('/v1/auth/exchange')
-      .send({ id_token: await signedIn(CHURCH_ADMIN_PROJECT, uid), client_app: 'core-admin' })
-      .expect(200);
-    return `Bearer ${res.body.access_token as string}`;
-  };
+  /** The dashboard: a system admin with his own password (S-106), not a Church Admin user. */
+  const dashboard = async () => (await systemAdminSession(app)).bearer;
   const setService = (bearer: string, key: string, enabled: boolean, opId = randomUUID()) =>
     http(app)
       .put(`/v1/admin/cohorts/${service}/features/${key}`)
@@ -79,7 +74,7 @@ describe('S-072 admin endpoints and change log', () => {
       .send({ op_id: opId, enabled });
 
   it('returns services against features with their effective state', async () => {
-    const admin = await dashboard('uid-800');
+    const admin = await dashboard();
     const res = await http(app).get('/v1/admin/features').set('Authorization', admin).expect(200);
     expect(res.body.features.map((f: { key: string }) => f.key)).toEqual([
       'competitions',
@@ -106,7 +101,7 @@ describe('S-072 admin endpoints and change log', () => {
   });
 
   it('switches a service, logs who and what, emits feature.changed; the same op_id once', async () => {
-    const admin = await dashboard('uid-800');
+    const admin = await dashboard();
     const opId = randomUUID();
     const res = await setService(admin, 'competitions', true, opId).expect(200);
     expect(res.body).toEqual({
@@ -158,7 +153,8 @@ describe('S-072 admin endpoints and change log', () => {
       state: 'approved',
       updated_at: AT,
     }).expect(200);
-    const notAdmin = await dashboard('uid-900');
+    // An account of the dashboard's app that is no system admin.
+    const notAdmin = (await signedInAccount(app, owner, 'core-admin')).bearer;
     const res = await http(app)
       .get('/v1/admin/features')
       .set('Authorization', notAdmin)
@@ -185,7 +181,7 @@ describe('S-072 admin endpoints and change log', () => {
       .set('Authorization', guardian.bearer)
       .send({ op_id: randomUUID(), item: 'bible', value: 2 })
       .expect(200);
-    const admin = await dashboard('uid-800');
+    const admin = await dashboard();
     await setService(admin, 'notebook', false).expect(200);
     await http(app)
       .get(`/v1/profiles/${mina}/days/${today}`)

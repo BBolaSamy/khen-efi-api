@@ -1,6 +1,6 @@
 # Khen Efi: System Design
 
-Version 1.8, 1 December 2026 (sections 5, 10, 11 and 18: the dashboard is built, `khen-efi-admin`; its numbers, users list and traffic come from a tenth module, `insights`, read-only, owner). Version 1.7, 1 December 2026 (section 15: every push is checked on the owner's machine first, `npm run pre-pr` and a pre-push hook; GitHub Actions holds the same checks, run by hand only to save the quota; releases stay on the owner's machine). Version 1.6, 27 November 2026 (section 7: a profile written from the class link, accepted by the class servant; section 9: the servant may see the person's birth date and numbers). Version 1.5, 27 November 2026 (section 8: the owner's tree rules, see "The tree" below). Version 1.4, 26 November 2026 (sections 4, 15, 19 and 20: CI and deploy run as scripts on the owner's machine, with no hosted CI and no registry; the secrets' one source is an encrypted file per environment). Version 1.3, 26 November 2026 (sections 4, 13 and 19: every reminder is a push and the Flutter client is generated; section 15: secrets). Version 1.2, 22 November 2026: the monthly restore drill runs by itself. This is the reference for every repository of the project.
+Version 1.9, 1 December 2026 (sections 7, 10, 11 and 18: the dashboard has its own users, system admins with an email and a password on the server, apart from Church Admin and Firebase; they see every church; owner). Version 1.8, 1 December 2026 (sections 5, 10, 11 and 18: the dashboard is built, `khen-efi-admin`; its numbers, users list and traffic come from a tenth module, `insights`, read-only, owner). Version 1.7, 1 December 2026 (section 15: every push is checked on the owner's machine first, `npm run pre-pr` and a pre-push hook; GitHub Actions holds the same checks, run by hand only to save the quota; releases stay on the owner's machine). Version 1.6, 27 November 2026 (section 7: a profile written from the class link, accepted by the class servant; section 9: the servant may see the person's birth date and numbers). Version 1.5, 27 November 2026 (section 8: the owner's tree rules, see "The tree" below). Version 1.4, 26 November 2026 (sections 4, 15, 19 and 20: CI and deploy run as scripts on the owner's machine, with no hosted CI and no registry; the secrets' one source is an encrypted file per environment). Version 1.3, 26 November 2026 (sections 4, 13 and 19: every reminder is a push and the Flutter client is generated; section 15: secrets). Version 1.2, 22 November 2026: the monthly restore drill runs by itself. This is the reference for every repository of the project.
 Read the section you need; do not load the whole file for a small task.
 The product is **Khen Efi** («خين اتفي», a Coptic word), named on 1 December 2026; until then its
 working name was "Spiritual Core". The backend is Khen Efi Core, "the Core" in this document; the
@@ -284,6 +284,8 @@ The two apps are on two separate Firebase projects. The Core accepts both and gi
 - **A servant who is also a guardian** has a separate account in the makhdoum app. Accounts are not merged. If he wants his servant notebook in the makhdoum app, he takes a code from Church Admin and enters it there, so the same profile is linked to both accounts.
 - **No SMS anywhere.** Sign-in is Google or Apple through Firebase Auth, and communication is push plus an in-app inbox. A child does not need a Google or Apple account: he is a profile under his guardian's account. If phone sign-in is wanted later, it is one more identity provider and nothing else changes.
 
+- **The dashboard is apart (owner, 1 December 2026):** its users are system admins with an email and a password on the server, not Church Admin users and not Firebase users (section 10). Their sessions are the same Core sessions, for the client app `core-admin`.
+
 ### Linking a makhdoum to his record
 
 There is no invite code per child. The guardian enters the child's data once on first sign-in, the Core matches it against Church Admin's data, and the class servant reviews. Matching runs once per link; after that everything goes by `person_ref`.
@@ -500,7 +502,7 @@ The most specific level wins: the service setting beats the stage, and the stage
 
 - A web app in the repository `khen-efi-admin` (the design's `core-admin`), Arabic and right to left, served by Caddy on each server under its own name. It is an ordinary client of the Core API, registered in `client_app` as `core-admin`.
 - Beyond the switches and the settings it shows the church's numbers (counts only), its users list (name, stage, class, linked, last active day: each person shown is written to `access_log`) and the API's traffic per day (no IP, no user, kept 400 days). These reads live in the `insights` module (section 5).
-- Sign-in with a Church Admin account and the same token exchange. The admin permission comes from the general permissions in Church Admin, so there is no third user system.
+- Sign-in (owner, 1 December 2026, replacing "a Church Admin account"): the dashboard is the system's own panel, not Church Admin's. Its users are system admins with an email and a password kept on the server (scrypt), in `system_admin`; Church Admin's admin permission does not open it, and no Firebase token does. The first owner gets an invite link from a command on the server; an owner invites and disables the others. A system admin sees every church and picks one.
 - One screen at first: a table with services as rows and features as columns, a switch in each cell.
 - It also holds general settings. The first is the minimum study year for an independent account.
 
@@ -529,7 +531,7 @@ There is one API for all clients. The difference between them is scopes only.
 | Supervision | `GET /v1/cohorts`, `GET /v1/cohorts/{id}/summary`, `GET /v1/people/{ref}/summary`, `GET /v1/people/{ref}/days/{day}`, `GET /v1/cohorts/{id}/link-requests`, `POST /v1/link-requests/{id}/approve`, `POST /v1/cohorts/{id}/invite` | Church Admin |
 | Notifications | `POST /v1/devices`, `GET /v1/profiles/{id}/inbox`, `PUT /v1/profiles/{id}/notification-prefs` | Makhdoum app (devices); both apps (inbox) |
 | Integration | `PUT /v1/integration/people/{ref}`, `PUT /v1/integration/users/{uid}`, `PUT /v1/integration/cohorts/{ref}`, `PUT /v1/integration/assignments/{ref}`, `PUT /v1/integration/people/{ref}/sacraments`, `POST /v1/integration/reconcile` | Church Admin's backend only |
-| Admin | `GET /v1/admin/features`, `PUT /v1/admin/cohorts/{id}/features/{key}`, `GET /v1/admin/stats`, `GET /v1/admin/people`, `GET /v1/admin/traffic`, `POST /v1/admin/church-admin/ping` | The dashboard (`khen-efi-admin`) |
+| Admin | `POST /v1/admin/auth/sign-in`, `POST /v1/admin/auth/accept-invite`, `GET /v1/admin/me`, `GET /v1/admin/admins`, `POST /v1/admin/invites`, `GET /v1/admin/churches`, `GET /v1/admin/features`, `PUT /v1/admin/cohorts/{id}/features/{key}`, `GET /v1/admin/stats`, `GET /v1/admin/people`, `GET /v1/admin/traffic`, `POST /v1/admin/church-admin/ping` | The dashboard (`khen-efi-admin`) |
 
 ### Rules of the API
 
@@ -960,6 +962,7 @@ Every table that holds a person's data carries `tenant_id` (the church) and `pro
 | Identity | `device` | Account, push token, platform (makhdoum app) |
 | Identity | `profile` | Name, birth date, gender, `person_ref`, state |
 | Identity | `account_profile` | Account, profile, role (self or guardian) |
+| Identity | `system_admin`, `system_admin_invite` | The dashboard's users: email, password hash (scrypt), role (owner or admin), lockout; invites by the hash of their token. No church, no profile |
 | Identity | `link_request` | A match waiting for servant review |
 | Programs | `program` | The stage and its skin |
 | Programs | `program_version` | Level ladder, items, tree thresholds, definition of a complete day |

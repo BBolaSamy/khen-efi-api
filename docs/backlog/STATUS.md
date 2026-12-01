@@ -21,6 +21,7 @@ when green; they are listed here so a person reads them afterwards.
 
 | PR | Story | Why |
 | --- | --- | --- |
+| local | S-106 | Authentication: password sign-in, scrypt hashes, invites, lockout; ADMIN_ACCESS now system admins; the exchange refuses core-admin; access_log.reader_profile_id nullable |
 | local (design 1.6) | S-080 | Written join: profile_contact (numbers kept as written, RLS), new profiles with person_ref core:…, servant reach checked by the request's cohort |
 | local (design 1.5) | tree rules | The owner's tree (27 Nov 2026): progress keeps tree_stage_days; thirst worked out at each read from the instant; programs v5; medal conditions moved |
 | local (design 1.4) | S-009 | Release path: scripts/release.sh, core-infra compose/release/release.sh (migrations, switch, health, rollback) |
@@ -116,6 +117,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-078 | done | local | Integrity report per church (#148); docs/restore.md: monthly drill on the production server (core-infra job), never on staging (design 16) |
 | S-079 | done | local | Webhook on client_app (#149); same sender, target per delivery |
 | S-081 | done | local | Days range, about, medal progress, a child's medals and days for the servant, thirst and last communion in the class list |
+| S-106 | done | local | The dashboard's own users (owner, 1 Dec 2026): system admins with email and password on the server, invites by an owner, every church with `?church=`; Church Admin's admin flag opens nothing; first owner by the server command (#229, #230) |
 | S-105 | done | local | The dashboard released and tested live on staging (owner, 1 Dec 2026): 4d82943 on staging, khen-efi-admin on `https://admin.139-99-105-53.sslip.io` (khen-efi-infra I-18), 24/24 live steps, test data removed (docs/release.md, step 5) |
 | S-104 | done | local | The API's traffic per Cairo day (owner, 1 Dec 2026): `request_count` with app, route template and status class, no IP or user, kept 400 days; `GET /v1/admin/traffic` (#228) |
 | S-102 | done | local | The dashboard's users list `GET /v1/admin/people`: name, stage, classes, linked, last active day; each person shown written to access_log (#226, owner 1 Dec 2026) |

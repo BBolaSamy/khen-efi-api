@@ -72,6 +72,11 @@ export class InsightsService {
     private readonly counter: TrafficCounter,
   ) {}
 
+  /** Every church on the server, for the dashboard's picker (S-106). */
+  churches(accountId: string) {
+    return this.admin.churches(accountId);
+  }
+
   /**
    * The API's traffic for the dashboard (S-104): the server's counts per day, app and route.
    * Admins only; nothing in it belongs to a church or a person.
@@ -82,9 +87,7 @@ export class InsightsService {
     now = new Date(),
   ): Promise<TrafficSummary & { from: Day; to: Day }> {
     const { from, to } = this.range(query, now);
-    const rows = await this.admin.run(accountId, 'admin.traffic', () =>
-      this.counter.read(from, to),
-    );
+    const rows = await this.admin.runGlobal(accountId, () => this.counter.read(from, to));
     return { from, to, ...summarize(rows, daysOf(from, to)) };
   }
 
@@ -99,7 +102,7 @@ export class InsightsService {
 
   async stats(
     accountId: string,
-    query: { from?: string; to?: string },
+    query: { from?: string; to?: string; church?: string },
     now = new Date(),
   ): Promise<Stats> {
     const today = cairoToday(now);
@@ -110,55 +113,67 @@ export class InsightsService {
       week: cairoDayStart(addDays(today, -6)),
       month: cairoDayStart(addDays(today, -29)),
     };
-    return this.admin.run(accountId, 'admin.stats', async (tenantId) => {
-      const people = await this.identity.adminCounts(tenantId, from, to, since);
-      const notebook = await this.notebook.adminCounts(tenantId, from, to, since);
-      const medals = await this.progress.medalsPerDay(tenantId, from, to);
-      const stages = await this.programs.profilesPerStage(tenantId);
-      const cohorts = await this.supervision.activeCohortCount(tenantId);
-      const staged = stages.reduce((n, s) => n + s.profiles, 0);
-      return {
-        from,
-        to,
-        today,
-        totals: {
-          accounts: people.totals.accounts,
-          profiles: people.totals.profiles,
-          linked_profiles: people.totals.linkedProfiles,
-          cohorts,
-        },
-        active_profiles: notebook.activeProfiles,
-        active_accounts: people.activeAccounts,
-        profiles_per_stage: [
-          ...stages,
-          ...(people.totals.profiles > staged
-            ? [{ stage: null, profiles: people.totals.profiles - staged }]
-            : []),
-        ],
-        days: fillDays(from, to, {
-          active_profiles: notebook.perDay.activeProfiles,
-          sign_ins: people.perDay.signIns,
-          new_accounts: people.perDay.newAccounts,
-          new_profiles: people.perDay.newProfiles,
-          marks: notebook.perDay.marks,
-          complete_days: notebook.perDay.completeDays,
-          joins: people.perDay.joins,
-          link_requests: people.perDay.linkRequests,
-          medals,
-        }),
-      };
-    });
+    return this.admin.run(
+      accountId,
+      'admin.stats',
+      async (tenantId) => {
+        const people = await this.identity.adminCounts(tenantId, from, to, since);
+        const notebook = await this.notebook.adminCounts(tenantId, from, to, since);
+        const medals = await this.progress.medalsPerDay(tenantId, from, to);
+        const stages = await this.programs.profilesPerStage(tenantId);
+        const cohorts = await this.supervision.activeCohortCount(tenantId);
+        const staged = stages.reduce((n, s) => n + s.profiles, 0);
+        return {
+          from,
+          to,
+          today,
+          totals: {
+            accounts: people.totals.accounts,
+            profiles: people.totals.profiles,
+            linked_profiles: people.totals.linkedProfiles,
+            cohorts,
+          },
+          active_profiles: notebook.activeProfiles,
+          active_accounts: people.activeAccounts,
+          profiles_per_stage: [
+            ...stages,
+            ...(people.totals.profiles > staged
+              ? [{ stage: null, profiles: people.totals.profiles - staged }]
+              : []),
+          ],
+          days: fillDays(from, to, {
+            active_profiles: notebook.perDay.activeProfiles,
+            sign_ins: people.perDay.signIns,
+            new_accounts: people.perDay.newAccounts,
+            new_profiles: people.perDay.newProfiles,
+            marks: notebook.perDay.marks,
+            complete_days: notebook.perDay.completeDays,
+            joins: people.perDay.joins,
+            link_requests: people.perDay.linkRequests,
+            medals,
+          }),
+        };
+      },
+      query.church,
+    );
   }
 
   /**
    * The church's people for the dashboard (S-102): the name Church Admin holds, the stage,
    * the classes, whether an account opens the profile, and the last day it marked. Never a
    * birth date, a number or the notebook itself. Each person shown is written to access_log
-   * as read by the admin (design section 9).
+   * as read by the system admin, who has no profile (design section 9, S-106).
    */
   async people(
     accountId: string,
-    query: { q?: string; stage?: string; linked?: 'yes' | 'no'; cursor?: string; limit?: number },
+    query: {
+      q?: string;
+      stage?: string;
+      linked?: 'yes' | 'no';
+      cursor?: string;
+      limit?: number;
+      church?: string;
+    },
   ): Promise<PeoplePage> {
     const after = query.cursor ? decodeCursor(query.cursor) : undefined;
     if (after === null)
@@ -166,49 +181,52 @@ export class InsightsService {
         fields: [{ field: 'cursor', problems: ['is not one this list gave'] }],
       });
     const limit = query.limit ?? PEOPLE_PAGE;
-    return this.admin.run(accountId, 'admin.people', async (tenantId) => {
-      const reader = await this.identity.selfProfile(accountId);
-      if (!reader) throw new CoreError('forbidden', 'The admin has no profile of his own');
-      const onlyIds = query.stage
-        ? await this.programs.profileIdsInStage(tenantId, query.stage)
-        : null;
-      const page = await this.identity.adminPeople(tenantId, {
-        q: query.q?.trim() || undefined,
-        linked: query.linked === undefined ? undefined : query.linked === 'yes',
-        onlyIds,
-        after,
-        limit: limit + 1,
-      });
-      const rows = page.rows.slice(0, limit);
-      const ids = rows.map((r) => r.profileId);
-      const stages = await this.programs.stagesOf(ids);
-      const cohorts = await this.supervision.cohortNamesOf(ids);
-      const lastMarks = await this.notebook.lastMarkDays(ids);
-      await this.supervision.logAdminReads(
-        { tenantId, profileId: reader.profileId, accountId },
-        ids,
-        'admin_people',
-      );
-      const last = rows[rows.length - 1];
-      return {
-        items: rows.map((r) => ({
-          profile_id: r.profileId,
-          person_ref: r.personRef,
-          name: r.name,
-          stage: stages.get(r.profileId) ?? null,
-          cohorts: cohorts.get(r.profileId) ?? [],
-          linked: r.accounts > 0,
-          accounts: r.accounts,
-          created_at: r.createdAt.toISOString(),
-          linked_at: r.linkedAt?.toISOString() ?? null,
-          last_active_day: lastMarks.get(r.profileId) ?? null,
-        })),
-        total: page.total,
-        next_cursor:
-          page.rows.length > limit && last
-            ? encodeCursor({ name: last.name, profileId: last.profileId })
-            : null,
-      };
-    });
+    return this.admin.run(
+      accountId,
+      'admin.people',
+      async (tenantId) => {
+        const onlyIds = query.stage
+          ? await this.programs.profileIdsInStage(tenantId, query.stage)
+          : null;
+        const page = await this.identity.adminPeople(tenantId, {
+          q: query.q?.trim() || undefined,
+          linked: query.linked === undefined ? undefined : query.linked === 'yes',
+          onlyIds,
+          after,
+          limit: limit + 1,
+        });
+        const rows = page.rows.slice(0, limit);
+        const ids = rows.map((r) => r.profileId);
+        const stages = await this.programs.stagesOf(ids);
+        const cohorts = await this.supervision.cohortNamesOf(ids);
+        const lastMarks = await this.notebook.lastMarkDays(ids);
+        await this.supervision.logAdminReads(
+          { tenantId, profileId: null, accountId },
+          ids,
+          'admin_people',
+        );
+        const last = rows[rows.length - 1];
+        return {
+          items: rows.map((r) => ({
+            profile_id: r.profileId,
+            person_ref: r.personRef,
+            name: r.name,
+            stage: stages.get(r.profileId) ?? null,
+            cohorts: cohorts.get(r.profileId) ?? [],
+            linked: r.accounts > 0,
+            accounts: r.accounts,
+            created_at: r.createdAt.toISOString(),
+            linked_at: r.linkedAt?.toISOString() ?? null,
+            last_active_day: lastMarks.get(r.profileId) ?? null,
+          })),
+          total: page.total,
+          next_cursor:
+            page.rows.length > limit && last
+              ? encodeCursor({ name: last.name, profileId: last.profileId })
+              : null,
+        };
+      },
+      query.church,
+    );
   }
 }

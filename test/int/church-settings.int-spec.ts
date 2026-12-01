@@ -5,8 +5,9 @@ import { createApp } from '../../src/bootstrap';
 import { RateLimiter } from '../../src/platform/rate-limit/rate-limiter';
 import { signedInAccount } from './auth';
 import { ownerClient, resetDatabase } from './db';
-import { CHURCH_ADMIN_PROJECT, clearEmulator, signedIn } from './firebase-tokens';
+import { CHURCH_ADMIN_PROJECT, clearEmulator } from './firebase-tokens';
 import { http } from './http';
+import { systemAdminSession } from './system-admin';
 import { integrationPut, personBody } from './integration';
 
 const AT = '2026-11-21T09:00:00Z';
@@ -35,11 +36,7 @@ describe('S-073 church settings', () => {
       personBody({ name: 'بيشوي سمير حنا', study_year: null, family_ref: null, phones: {} }),
     );
     await put('users/uid-800', { person_ref: '800', state: 'approved', admin: true });
-    const res = await http(app)
-      .post('/v1/auth/exchange')
-      .send({ id_token: await signedIn(CHURCH_ADMIN_PROJECT, 'uid-800'), client_app: 'core-admin' })
-      .expect(200);
-    admin = `Bearer ${res.body.access_token as string}`;
+    admin = (await systemAdminSession(app)).bearer;
   });
 
   afterAll(async () => {

@@ -35,7 +35,17 @@
     "/v1/admin/integrity": {
       "get": {
         "operationId": "Integrity_report",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "church",
+            "required": false,
+            "in": "query",
+            "description": "Optional with one church",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -226,6 +236,425 @@
         ],
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/v1/admin/auth/sign-in": {
+      "post": {
+        "operationId": "SystemAdmins_signIn",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminSignInDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionTokensDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/auth/accept-invite": {
+      "post": {
+        "operationId": "SystemAdmins_accept",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptInviteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionTokensDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/me": {
+      "get": {
+        "operationId": "SystemAdmins_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemAdminMeDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/me/password": {
+      "put": {
+        "operationId": "SystemAdmins_changePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionTokensDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/admins": {
+      "get": {
+        "operationId": "SystemAdmins_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemAdminsDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/invites": {
+      "post": {
+        "operationId": "SystemAdmins_invite",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInviteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuedInviteDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/invites/{inviteId}": {
+      "delete": {
+        "operationId": "SystemAdmins_revokeInvite",
+        "parameters": [
+          {
+            "name": "inviteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/admins/{accountId}/state": {
+      "put": {
+        "operationId": "SystemAdmins_setState",
+        "parameters": [
+          {
+            "name": "accountId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAdminStateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemAdminDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
         ]
       }
     },
@@ -3831,7 +4260,17 @@
     "/v1/admin/features": {
       "get": {
         "operationId": "AdminFeatures_table",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "church",
+            "required": false,
+            "in": "query",
+            "description": "The church (GET /v1/admin/churches); optional when the server has only one",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -3882,6 +4321,15 @@
             "name": "key",
             "required": true,
             "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "church",
+            "required": false,
+            "in": "query",
+            "description": "The church (GET /v1/admin/churches); optional when the server has only one",
             "schema": {
               "type": "string"
             }
@@ -3958,6 +4406,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "church",
+            "required": false,
+            "in": "query",
+            "description": "The church (GET /v1/admin/churches); optional when the server has only one",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -4031,6 +4488,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "church",
+            "required": false,
+            "in": "query",
+            "description": "The church (GET /v1/admin/churches); optional when the server has only one",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -4096,6 +4562,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "church",
+            "required": false,
+            "in": "query",
+            "description": "The church (GET /v1/admin/churches); optional when the server has only one",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -4146,6 +4621,15 @@
             "name": "key",
             "required": true,
             "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "church",
+            "required": false,
+            "in": "query",
+            "description": "The church (GET /v1/admin/churches); optional when the server has only one",
             "schema": {
               "type": "string"
             }
@@ -5025,7 +5509,17 @@
     "/v1/admin/church-admin/ping": {
       "post": {
         "operationId": "AdminChurchAdmin_ping",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "church",
+            "required": false,
+            "in": "query",
+            "description": "Optional with one church",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -5033,6 +5527,52 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PingResultDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/churches": {
+      "get": {
+        "operationId": "AdminChurches_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChurchesDto"
                 }
               }
             }
@@ -5089,6 +5629,15 @@
             "description": "Last day (Cairo), included",
             "schema": {
               "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "church",
+            "required": false,
+            "in": "query",
+            "description": "The church (GET /v1/admin/churches); optional with one",
+            "schema": {
               "type": "string"
             }
           }
@@ -5182,6 +5731,15 @@
             }
           },
           {
+            "name": "church",
+            "required": false,
+            "in": "query",
+            "description": "The church (GET /v1/admin/churches); optional with one",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "limit",
             "required": false,
             "in": "query",
@@ -5256,6 +5814,15 @@
             "description": "Last day (Cairo), included",
             "schema": {
               "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "church",
+            "required": false,
+            "in": "query",
+            "description": "The church (GET /v1/admin/churches); optional with one",
+            "schema": {
               "type": "string"
             }
           }
@@ -5481,6 +6048,256 @@
         },
         "required": [
           "op_id"
+        ]
+      },
+      "AdminSignInDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "admin@example.org"
+          },
+          "password": {
+            "type": "string",
+            "example": "the password",
+            "format": "password"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "AcceptInviteDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The token of the invite link"
+          },
+          "password": {
+            "type": "string",
+            "description": "8 to 200 characters",
+            "format": "password"
+          }
+        },
+        "required": [
+          "token",
+          "password"
+        ]
+      },
+      "SystemAdminMeDto": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "example": "admin@example.org"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "admin"
+            ]
+          }
+        },
+        "required": [
+          "account_id",
+          "email",
+          "role"
+        ]
+      },
+      "ChangePasswordDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "description": "Client-made UUID"
+          },
+          "current_password": {
+            "type": "string",
+            "format": "password"
+          },
+          "new_password": {
+            "type": "string",
+            "description": "8 to 200 characters",
+            "format": "password"
+          }
+        },
+        "required": [
+          "op_id",
+          "current_password",
+          "new_password"
+        ]
+      },
+      "SystemAdminDto": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "example": "admin@example.org"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "admin"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "disabled"
+            ]
+          },
+          "last_sign_in_at": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_id",
+          "email",
+          "role",
+          "state",
+          "last_sign_in_at",
+          "created_at"
+        ]
+      },
+      "PendingInviteDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "admin"
+            ]
+          },
+          "expires_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "role",
+          "expires_at"
+        ]
+      },
+      "SystemAdminsDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SystemAdminDto"
+            }
+          },
+          "invites": {
+            "description": "Pending invites; empty for an admin",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PendingInviteDto"
+            }
+          }
+        },
+        "required": [
+          "items",
+          "invites"
+        ]
+      },
+      "CreateInviteDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "description": "Client-made UUID"
+          },
+          "email": {
+            "type": "string",
+            "example": "helper@example.org"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "owner"
+            ],
+            "default": "admin"
+          }
+        },
+        "required": [
+          "op_id",
+          "email"
+        ]
+      },
+      "IssuedInviteDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "admin"
+            ]
+          },
+          "token": {
+            "type": "string",
+            "description": "Shown once: the dashboard makes the link from it. Only its hash is kept"
+          },
+          "expires_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "role",
+          "token",
+          "expires_at"
+        ]
+      },
+      "SetAdminStateDto": {
+        "type": "object",
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "description": "Client-made UUID"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "disabled"
+            ]
+          }
+        },
+        "required": [
+          "op_id",
+          "state"
         ]
       },
       "ProfileDto": {
@@ -10675,6 +11492,37 @@
           "status",
           "http_status",
           "error"
+        ]
+      },
+      "ChurchDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "01937000-0000-7000-8000-00000000c4a1"
+          },
+          "name": {
+            "type": "string",
+            "example": "الكنيسة"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "ChurchesDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChurchDto"
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "StatsTotalsDto": {

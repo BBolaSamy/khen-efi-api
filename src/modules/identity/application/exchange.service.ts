@@ -47,6 +47,14 @@ export class ExchangeService {
       });
     }
 
+    // The dashboard's users have their own password (S-106): no Firebase token opens it.
+    if (app.signIn === 'password') {
+      throw new CoreError(
+        'forbidden',
+        'This app signs in with its own email and password: POST /v1/admin/auth/sign-in',
+      );
+    }
+
     // Verified outside any transaction: it may fetch Google's public keys.
     let uid: string;
     try {

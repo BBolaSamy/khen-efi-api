@@ -40,7 +40,7 @@ Every module has `<name>.module.ts`, `index.ts`, `events.ts`, `api/`, `applicati
 
 | Module | Depends on | Tables in the design | Also owns (added by stories) |
 | --- | --- | --- | --- |
-| `identity` | nothing | `account`, `account_identity`, `device`, `profile`, `account_profile`, `link_request` | `session`, `refresh_token` (the Core session, 7), `person_phone` (phones as HMAC, 7), `profile_contact` (numbers a person wrote, S-080), `edit_request` (a person's change, decided by the servant, S-083), `profile_photo` (the photo the person sets, S-087), `claim_code` (servant's code, 7), `profile_unlock` (PIN, 7), `tenant` (the church, 17) |
+| `identity` | nothing | `account`, `account_identity`, `device`, `profile`, `account_profile`, `link_request` | `session`, `refresh_token` (the Core session, 7), `person_phone` (phones as HMAC, 7), `profile_contact` (numbers a person wrote, S-080), `edit_request` (a person's change, decided by the servant, S-083), `profile_photo` (the photo the person sets, S-087), `claim_code` (servant's code, 7), `profile_unlock` (PIN, 7), `tenant` (the church, 17), `system_admin`, `system_admin_invite` (the dashboard's own users, S-106) |
 | `programs` | identity | `program`, `program_version`, `enrollment` | |
 | `notebook` | identity, programs, progress | `rule_version`, `day_log`, `mark_event`, `sacrament_event` | |
 | `progress` | programs | `progress`, `medal_def`, `medal_award` | |
@@ -65,7 +65,7 @@ forbids.
 | Port (`src/platform/...`) | Provided by | Used by |
 | --- | --- | --- |
 | `auth/profile-access` (`PROFILE_ACCESS`) | identity | the auth guard |
-| `auth/admin-access` (`ADMIN_ACCESS`) | identity | platform's `AdminWork` (`auth/admin-work`), used by the integrity report, features and the dashboard's ping (S-100) |
+| `auth/admin-access` (`ADMIN_ACCESS`) | identity (its system admins, S-106) | platform's `AdminWork` (`auth/admin-work`: the admin check and the church a route works on), used by the integrity report, features, integration's ping and insights |
 | `ports/feature-gate` (`FEATURE_GATE`) | features | identity (the picker), notifications, supervision (a servant's person routes and board), library (the servants' list): section 10 |
 | `ports/church-settings` (`CHURCH_SETTINGS`) | features | identity (minimum study year, 7) |
 | `ports/notebook-reader`, `ports/notebook-rules` | notebook | supervision (follower reads, set rule, 9; the points of the board, S-086; "marked" after a mark taken back, and the digest's sacrament dates) |

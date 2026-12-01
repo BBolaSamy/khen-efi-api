@@ -30,6 +30,9 @@ import { PeopleService } from './application/people.service';
 import { PhoneHasher } from './application/phone-hasher';
 import { PinService } from './application/pin.service';
 import { ProvisioningService } from './application/provisioning.service';
+import { SystemAdminsService } from './application/system-admins.service';
+import { SystemAdminsController } from './api/system-admins.controller';
+import { SystemAdminRepository } from './infra/system-admin.repository';
 import { ProfilesService } from './application/profiles.service';
 import { IdentityService } from './application/identity.service';
 import { SessionService } from './application/session.service';
@@ -50,6 +53,7 @@ import { UnlockRepository } from './infra/unlock.repository';
 function controllers(): Type[] {
   const base: Type[] = [
     AuthController,
+    SystemAdminsController,
     ProfilesController,
     JoinController,
     ClaimController,
@@ -67,6 +71,8 @@ function controllers(): Type[] {
 @Module({
   controllers: controllers(),
   providers: [
+    SystemAdminsService,
+    SystemAdminRepository,
     IdentityAdminCountsRepository,
     AdminPeopleRepository,
     IdentityService,
@@ -96,7 +102,7 @@ function controllers(): Type[] {
     DeviceRepository,
     UnlockRepository,
     { provide: PROFILE_ACCESS, useExisting: ProfilesService },
-    { provide: ADMIN_ACCESS, useExisting: ProvisioningService },
+    { provide: ADMIN_ACCESS, useExisting: SystemAdminsService },
     SessionRepository,
     AccountRepository,
     ProfileRepository,

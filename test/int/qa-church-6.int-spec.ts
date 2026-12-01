@@ -8,8 +8,9 @@ import { RateLimiter } from '../../src/platform/rate-limit/rate-limiter';
 import { addDays, cairoToday } from '../../src/platform/time/day';
 import { signedInAccount } from './auth';
 import { asSystem, ownerClient, resetDatabase } from './db';
-import { CHURCH_ADMIN_PROJECT, clearEmulator, signedIn } from './firebase-tokens';
+import { CHURCH_ADMIN_PROJECT, clearEmulator } from './firebase-tokens';
 import { http } from './http';
+import { systemAdminSession } from './system-admin';
 import { CHURCH_ID, integrationPut, personBody, servantSession } from './integration';
 
 const AT = '2026-11-21T09:00:00Z';
@@ -102,7 +103,7 @@ describe('QA C-6 the dashboard: features, settings, integrity', () => {
     prepService = await cohortId('svc-prep');
     primaryService = await cohortId('svc-primary');
     class8 = await cohortId('class-8');
-    admin = await dashboard('uid-800');
+    admin = await dashboard();
     servant = await servantSession(app, 'uid-900', '900');
     mina = await join({ name: 'مينا عادل فهيم', birth_date: '2015-03-14', phone: '01012345678' });
     youssef = await join({
@@ -126,12 +127,9 @@ describe('QA C-6 the dashboard: features, settings, integrity', () => {
   async function deliverAll() {
     for (let i = 0; i < 5; i++) await app.get(OutboxWorker).drain(500);
   }
-  async function dashboard(uid: string) {
-    const res = await http(app)
-      .post('/v1/auth/exchange')
-      .send({ id_token: await signedIn(CHURCH_ADMIN_PROJECT, uid), client_app: 'core-admin' })
-      .expect(200);
-    return `Bearer ${res.body.access_token as string}`;
+  /** The dashboard: a system admin with his own password (S-106), not a Church Admin user. */
+  async function dashboard() {
+    return (await systemAdminSession(app)).bearer;
   }
   async function join(entry: object): Promise<Person> {
     const guardian = await signedInAccount(app, owner);
@@ -258,8 +256,8 @@ describe('QA C-6 the dashboard: features, settings, integrity', () => {
     // A class is not a service.
     await switchTo(`cohorts/${class8}/features/library`, false).expect(404);
     await switchTo('cohorts/not-an-id/features/library', false).expect(404);
-    // A Church Admin user without the admin permission, on the dashboard: 403.
-    const plain = await dashboard('uid-900');
+    // An account of the dashboard's app that is no system admin: 403.
+    const plain = (await signedInAccount(app, owner, 'core-admin')).bearer;
     await get(plain, '/v1/admin/features').expect(403);
     // A Church Admin session has no admin scope, nor a makhdoum's: 403.
     await get(servant, '/v1/admin/features').expect(403);
@@ -338,7 +336,8 @@ describe('QA C-6 the dashboard: features, settings, integrity', () => {
       .send({ op_id: randomUUID(), item: 'prayer_prime', value: 1 })
       .expect(200);
 
-    const res = await get(admin, '/v1/admin/integrity').expect(200);
+    // Two churches now: the system admin names his (S-106).
+    const res = await get(admin, `/v1/admin/integrity?church=${CHURCH_ID}`).expect(200);
     expect(res.body).toMatchObject({
       latest_day: addDays(today, -1),
       migration: expect.stringMatching(/^\d{14}_/),
