@@ -72,6 +72,12 @@ package() {
   mkdir -p "$out"
   cp "docs/api/$app.postman_collection.json" "docs/api/$app.md" docs/api/local.postman_environment.json \
     docs/api/staging.postman_environment.json openapi.json "$out/"
+  # Church Admin's backend developer also gets his one-page brief (S-098).
+  local brief="docs/api/$app-backend.md" brief_row=""
+  if [ -f "$brief" ]; then
+    cp "$brief" "$out/"
+    brief_row="| \`$app-backend.md\` | The one-page brief for the backend developer: what he gets, builds and sends back |"
+  fi
   cat >"$out/HANDOFF.md" <<EOF
 # Khen Efi Core API for $title
 
@@ -86,6 +92,7 @@ journey.
 | \`staging.postman_environment.json\` | Base URL and variables for the staging server |
 | \`local.postman_environment.json\` | The same for a backend running on your own machine |
 | \`openapi.json\` | The contract. Swagger UI on staging: \`<base_url>/docs\` |
+$brief_row
 EOF
   (cd out && zip -qr "$(basename "$out").zip" "$(basename "$out")")
   rm -rf "$out"
