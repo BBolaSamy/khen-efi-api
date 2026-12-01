@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CD from your own machine (design section 15: there is no hosted CI and no registry).
+# CD from your own machine (design section 15: no registry, and GitHub Actions never deploys).
 #
 #   npm run release -- staging                  # the tip of the local `staging` branch
 #   npm run release -- production               # what `main` holds, already proven on staging

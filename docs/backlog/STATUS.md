@@ -116,6 +116,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-078 | done | local | Integrity report per church (#148); docs/restore.md: monthly drill on the production server (core-infra job), never on staging (design 16) |
 | S-079 | done | local | Webhook on client_app (#149); same sender, target per delivery |
 | S-081 | done | local | Days range, about, medal progress, a child's medals and days for the servant, thirst and last communion in the class list |
+| S-099 | done | local | GitHub Actions (owner, 1 Dec 2026): `npm run ci` with the embedded PostgreSQL and the Auth Emulator, and a Docker image build, on every push and pull request; no secrets, no deploy |
 | S-098 | done | local | `docs/api/church-admin-backend.md`: the one-page brief for Church Admin's backend, in its package; both secrets go to it at once (staging's `coreEvents` secret made ahead of the URL, khen-efi-infra I-14) |
 | S-097 | done | local | The product is Khen Efi (owner, 1 Dec 2026): this repository is khen-efi-api, Swagger says "Khen Efi Core API", the guides, Postman and the design doc carry the name; the contract and internal names stay (`/v1`, `client_app`, `coreEvents`, `core:`, the token issuer, the database roles) |
 | S-096 | done | local | Church Admin's screens and the dashboard tested live through a temporary switch of their sign-in project (owner, 1 Dec 2026): 48/48 steps, all 83 endpoints on 8e5d532; settings back as before, test data removed. The live test hides tokens in failure messages |

@@ -1,7 +1,7 @@
 # Release (S-009)
 
-CI and deploy run on your own machine (design section 15, version 1.4). There is no hosted CI
-and no image registry. Two commands:
+Deploy runs on your own machine (design section 15). There is no image registry, and GitHub
+Actions only checks (it runs `npm run ci` on every push): it holds no secret and deploys nothing. Two commands:
 
 | Command | What it does |
 | --- | --- |
