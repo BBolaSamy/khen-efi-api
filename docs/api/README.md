@@ -17,6 +17,7 @@ offline queue, the session renewal (refresh, then exchange again) and a new `op_
 | `khen-efi-api.postman_collection.json` | Every endpoint, one folder per flow, each with real example responses (success and every refusal) |
 | `local.postman_environment.json` | Your machine: API on `localhost:3000`, Firebase Auth Emulator on `127.0.0.1:9099` |
 | `staging.postman_environment.json` | Staging: set `base_url` once the domain exists; sign in with the real Firebase app |
+| `church-admin-backend.md` | The one-page brief for Church Admin's backend developer: what he gets, builds and sends back |
 | `examples.json` | The raw recorded calls the collection is built from. Do not edit |
 
 The examples are recorded from the end-to-end test suite (`npm run postman:record`), so they

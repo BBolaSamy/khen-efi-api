@@ -199,17 +199,19 @@ His own notebook:
 
 ### For the backend developer
 
+- **Start with [church-admin-backend.md](church-admin-backend.md):** your part on one page.
 - **What you get:** the Core's base URL per environment (staging
-  `https://139-99-105-53.sslip.io`, Swagger UI at `/docs`) and the integration key. The Core
-  team hands the key over privately. Keep it in the backend's secrets: never in the app, never
-  in the repository ([B1](#b1-the-rules-of-the-sync)).
+  `https://139-99-105-53.sslip.io`, Swagger UI at `/docs`), the integration key and the
+  `coreEvents` secret. The Core team hands both secrets over privately, in one message, before
+  you start. Keep them in the backend's secrets: never in the app, never in the repository
+  ([B1](#b1-the-rules-of-the-sync)).
 - **The first sync:** in the order of [B8](#b8-the-first-migration) (cohorts, people, users,
   memberships, servant assignments and the priest, then sacrament dates), then the counts, a
   reconciliation and a ping. Sync the app developer's test servant early: until his user is
   synced as `approved`, his sign-in answers 403 `user_not_provisioned` ([B4](#b4-users)).
 - **What the Core team needs from you:** your `coreEvents` function's URL for each environment.
-  The shared secret that signs its messages (32 characters or more) is exchanged privately,
-  like the key; both sides hold the same value
+  You already hold the secret that signs its messages, so you can build and deploy the
+  function at once; both sides hold the same value
   ([B11](#b11-the-other-direction-the-coreevents-function)).
 - **Your checklist:** [B12](#b12-checklist-for-the-backend-developer).
 
