@@ -101,8 +101,8 @@ in the ID token), not Church Admin's own user id.
 `state` is `approved`, `pending` or `disabled`. Only `approved` can sign in to the Core; any
 other state disables the account and ends its sessions (an access token already issued lives
 out its 15 minutes). The email is not kept. `admin` (optional) is `true` when the user holds
-Church Admin's admin permission: he may use the dashboard (`core-admin`). Absent means `false`,
-so send it every time. Answer: `state` is `provisioned`, `waiting_for_person` (202) or
+Church Admin's admin permission. The Core keeps it; since 1 December 2026 it opens nothing (the
+dashboard has its own users, S-106). Absent means `false`. Answer: `state` is `provisioned`, `waiting_for_person` (202) or
 `disabled`.
 
 ## Memberships and assignments
