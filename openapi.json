@@ -7606,9 +7606,18 @@
           "op_id"
         ]
       },
-      "CohortDto": {
+      "CohortItemDto": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "description": "The Core's id of the cohort, for the other cohort routes"
+          },
+          "ref": {
+            "type": "string",
+            "example": "class-4a",
+            "description": "Church Admin's own id"
+          },
           "name": {
             "type": "string",
             "example": "فصل رابعة ابتدائي"
@@ -7618,35 +7627,41 @@
             "enum": [
               "service",
               "class",
-              "group"
+              "group",
+              "servants"
             ],
-            "example": "class"
+            "example": "class",
+            "description": "servants: the servants of a service, for its leader and the priest"
           },
           "parent_ref": {
             "type": "object",
             "nullable": true,
-            "example": "svc-primary",
-            "description": "The parent service"
+            "example": "svc-primary"
           },
           "study_year": {
             "type": "object",
             "nullable": true,
-            "example": 4,
-            "description": "Sets the stage of members"
+            "example": 4
           },
           "deleted": {
             "type": "boolean",
             "example": false,
-            "description": "True archives the cohort"
+            "description": "Always false here: archived cohorts are not listed"
           },
           "updated_at": {
             "type": "string",
-            "example": "2026-11-21T09:30:00Z"
+            "example": "2026-11-21T09:30:00.000Z",
+            "description": "When the Core last stored a change to this cohort"
           }
         },
         "required": [
+          "id",
+          "ref",
           "name",
           "kind",
+          "parent_ref",
+          "study_year",
+          "deleted",
           "updated_at"
         ]
       },
@@ -7656,7 +7671,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CohortDto"
+              "$ref": "#/components/schemas/CohortItemDto"
             }
           },
           "next_cursor": {
@@ -10040,6 +10055,50 @@
           "uid",
           "applied",
           "state"
+        ]
+      },
+      "CohortDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "فصل رابعة ابتدائي"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "service",
+              "class",
+              "group"
+            ],
+            "example": "class"
+          },
+          "parent_ref": {
+            "type": "object",
+            "nullable": true,
+            "example": "svc-primary",
+            "description": "The parent service"
+          },
+          "study_year": {
+            "type": "object",
+            "nullable": true,
+            "example": 4,
+            "description": "Sets the stage of members"
+          },
+          "deleted": {
+            "type": "boolean",
+            "example": false,
+            "description": "True archives the cohort"
+          },
+          "updated_at": {
+            "type": "string",
+            "example": "2026-11-21T09:30:00Z"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "updated_at"
         ]
       },
       "CohortSyncDto": {

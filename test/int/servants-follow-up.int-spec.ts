@@ -103,6 +103,8 @@ describe('S-065 servants follow-up', () => {
         kind: 'servants',
         parent_ref: 'svc-primary',
         study_year: null,
+        deleted: false,
+        updated_at: expect.stringMatching(/^\d{4}-\d\d-\d\dT/),
       },
     ]);
     const priest = (await get('902', '/v1/cohorts').expect(200)).body.items;

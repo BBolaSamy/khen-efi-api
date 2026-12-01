@@ -13,7 +13,8 @@ import {
 import type { MemberSummary } from '../application/follow-up.service';
 import type { CohortRow } from '../domain/cohort';
 
-export class CohortDto {
+/** One cohort in the list. Its own name: the integration body is `CohortDto` (S-093). */
+export class CohortItemDto {
   @ApiProperty({ description: "The Core's id of the cohort, for the other cohort routes" })
   id!: string;
   @ApiProperty({ example: 'class-4a', description: "Church Admin's own id" }) ref!: string;
@@ -26,10 +27,20 @@ export class CohortDto {
   kind!: string;
   @ApiProperty({ nullable: true, example: 'svc-primary' }) parent_ref!: string | null;
   @ApiProperty({ nullable: true, example: 4 }) study_year!: number | null;
+  @ApiProperty({
+    example: false,
+    description: 'Always false here: archived cohorts are not listed',
+  })
+  deleted!: boolean;
+  @ApiProperty({
+    example: '2026-11-21T09:30:00.000Z',
+    description: 'When the Core last stored a change to this cohort',
+  })
+  updated_at!: string;
 }
 
 export class CohortListDto {
-  @ApiProperty({ type: [CohortDto] }) items!: CohortDto[];
+  @ApiProperty({ type: [CohortItemDto] }) items!: CohortItemDto[];
   @ApiProperty({ nullable: true, example: null }) next_cursor!: string | null;
 }
 
@@ -60,7 +71,7 @@ export class CohortSummaryDto {
   @ApiProperty({ type: [MemberSummaryDto] }) items!: MemberSummaryDto[];
 }
 
-export function toCohortDto(c: CohortRow): CohortDto {
+export function toCohortItemDto(c: CohortRow): CohortItemDto {
   return {
     id: c.id,
     ref: c.ref,
@@ -68,6 +79,8 @@ export function toCohortDto(c: CohortRow): CohortDto {
     kind: c.kind,
     parent_ref: c.parentRef,
     study_year: c.studyYear,
+    deleted: false,
+    updated_at: c.updatedAt.toISOString(),
   };
 }
 

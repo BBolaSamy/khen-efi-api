@@ -4,6 +4,7 @@ import express, { type Express } from 'express';
 import { SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { APP_CONFIG, AppConfig } from './platform/config/config';
+import { corsOptions } from './platform/cors/cors';
 import { ErrorFilter } from './platform/errors/error.filter';
 import { createValidationPipe } from './platform/errors/validation';
 import { logger } from './platform/logging/logger';
@@ -25,6 +26,8 @@ export function configureApp(app: INestApplication): void {
   );
   app.useGlobalPipes(createValidationPipe());
   app.useGlobalFilters(new ErrorFilter());
+  // Browser apps call only from the origins in CORS_ORIGINS; without it, no CORS headers (S-093).
+  if (config.corsOrigins.length > 0) app.enableCors(corsOptions(config.corsOrigins));
   app.enableShutdownHooks();
   if (config.environment !== 'production') {
     SwaggerModule.setup('docs', app, () => buildOpenApiDocument(app));

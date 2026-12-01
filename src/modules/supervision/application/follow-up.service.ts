@@ -43,6 +43,7 @@ function servantsCohort(c: CohortRow): CohortRow {
     kind: 'servants',
     parentRef: c.ref,
     studyYear: null,
+    updatedAt: c.updatedAt,
   };
 }
 
