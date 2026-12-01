@@ -38,6 +38,18 @@ The server's half is `core-infra`'s `compose/release/release.sh`, installed at
 5. Then test the live server end to end: `npm run staging:smoke -- <base url> <makhdoum key.json>
    <integration key>` (a real sign-in, the notebook, sign-out, account deletion, and the
    integration API with invented records; it cleans up after itself).
+   For the whole contract, run `INTEGRATION_KEY=<key> npm run staging:full -- <base url>
+   <makhdoum key.json> [church-admin key.json]`. It calls every endpoint of `openapi.json` as
+   the apps do, prints which ones it reached, and removes what it made. The key comes from the
+   environment so it stays out of logs; read it with
+   `ssh deploy@<ip> 'grep ^INTEGRATION_API_KEY= /opt/core/api.env' | cut -d= -f2-`.
+   - Without a key of Church Admin's Firebase project, the servant and dashboard routes are
+     only checked to refuse a makhdoum session.
+   - What the API cannot remove (archived people and cohorts, disabled users, logs) is listed in
+     `out/full-run-<time>.json`.
+   - Joining is limited to 20 attempts a day per IP, and one run makes 5 (8 with Church
+     Admin), so run it at most a few times a day. First on staging on 1 December 2026: 35/35
+     steps, 50 endpoints fully and 33 refusals only.
 
 Your machine needs Node, Java 21 (the Auth Emulator) and `git`. It does not need Docker: the
 staging server builds the image.
