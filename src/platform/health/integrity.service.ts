@@ -1,10 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
-import { ADMIN_ACCESS, AdminAccess } from '../auth/admin-access';
+import { AdminWork } from '../auth/admin-work';
 import { Db } from '../database/db';
-import { SystemWork } from '../database/system-work';
-import { UnitOfWork } from '../database/unit-of-work';
-import { CoreError } from '../errors/core-error';
 import { NOTEBOOK_STATS, NotebookStats } from '../ports/notebook-stats';
 
 export interface IntegrityReport {
@@ -24,21 +21,14 @@ export interface IntegrityReport {
  */
 @Injectable()
 export class IntegrityService {
-  private access?: AdminAccess;
-
   constructor(
-    private readonly uow: UnitOfWork,
-    private readonly system: SystemWork,
+    private readonly admin: AdminWork,
     private readonly db: Db,
     private readonly moduleRef: ModuleRef,
   ) {}
 
   async report(accountId: string, now = new Date()): Promise<IntegrityReport> {
-    this.access ??= this.moduleRef.get<AdminAccess>(ADMIN_ACCESS, { strict: false });
-    const tenantId = await this.uow.run({ accountId }, () => this.access!.adminChurch(accountId));
-    if (!tenantId)
-      throw new CoreError('forbidden', "Only a holder of Church Admin's admin permission");
-    return this.system.forTenantInRequest(tenantId, 'admin.integrity', async () => {
+    return this.admin.run(accountId, 'admin.integrity', async (tenantId) => {
       const tx = this.db.client;
       const names = await tx.$queryRaw<{ table_name: string }[]>`
         SELECT c.table_name FROM information_schema.columns c
