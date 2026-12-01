@@ -84,6 +84,8 @@ model ClientApp {
   key               String   @id
   name              String
   firebaseProjectId String   @map("firebase_project_id")
+  /// How its users sign in (S-106): firebase (the apps) or password (the dashboard).
+  signIn            String   @default("firebase") @map("sign_in")
   scopes            String[] @default([])
   accountCreation   String   @map("account_creation")
   /// S-079: where an external project receives events, signed with its own secret.
@@ -108,15 +110,18 @@ model Account {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
+  systemAdmin     SystemAdmin?        @relation("system_admin")
+  adminsInvited   SystemAdmin[]       @relation("system_admin_inviter")
+  invitesMade     SystemAdminInvite[] @relation("system_admin_invite_creator")
   identities      AccountIdentity[]
   profiles        AccountProfile[]
   sessions        Session[]
   ruleVersions    RuleVersion[]
   devices         Device[]
-  linkRequests    LinkRequest[]      @relation("requester")
-  decisions       LinkRequest[]      @relation("decider")
-  claimsMade      ClaimCode[]        @relation("claim_creator")
-  claimsUsed      ClaimCode[]        @relation("claim_user")
+  linkRequests    LinkRequest[]       @relation("requester")
+  decisions       LinkRequest[]       @relation("decider")
+  claimsMade      ClaimCode[]         @relation("claim_creator")
+  claimsUsed      ClaimCode[]         @relation("claim_user")
   featureChanges  FeatureChangeLog[]
   settingsChanged ChurchSetting[]
   editRequests    EditRequest[]
@@ -762,7 +767,7 @@ model AccessLog {
   id              BigInt   @id @default(autoincrement())
   tenantId        String   @map("tenant_id") @db.Uuid
   profileId       String   @map("profile_id") @db.Uuid
-  readerProfileId String   @map("reader_profile_id") @db.Uuid
+  readerProfileId String?  @map("reader_profile_id") @db.Uuid
   readerAccountId String   @map("reader_account_id") @db.Uuid
   what            String
   detail          String?
@@ -1023,4 +1028,42 @@ model RequestCount {
 
   @@id([day, clientApp, method, route, statusClass])
   @@map("request_count")
+}
+
+/// S-106: the dashboard's own users, staff of the platform (no church, no profile).
+model SystemAdmin {
+  accountId      String    @id @map("account_id") @db.Uuid
+  email          String    @unique
+  passwordHash   String    @map("password_hash")
+  role           String    @default("admin")
+  invitedBy      String?   @map("invited_by") @db.Uuid
+  failedAttempts Int       @default(0) @map("failed_attempts")
+  lockedUntil    DateTime? @map("locked_until") @db.Timestamptz(6)
+  lastSignInAt   DateTime? @map("last_sign_in_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  account Account  @relation("system_admin", fields: [accountId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  inviter Account? @relation("system_admin_inviter", fields: [invitedBy], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@map("system_admin")
+}
+
+/// S-106: an invite to the dashboard; only the SHA-256 of its token is kept.
+model SystemAdminInvite {
+  id        String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  email     String
+  role      String    @default("admin")
+  tokenHash String    @unique @map("token_hash")
+  opId      String?   @map("op_id") @db.Uuid
+  createdBy String?   @map("created_by") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+
+  creator Account? @relation("system_admin_invite_creator", fields: [createdBy], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@unique([createdBy, opId], map: "system_admin_invite_op_key")
+  @@map("system_admin_invite")
 }

@@ -65,7 +65,7 @@ export class SupervisionService {
    * transaction as the read (design section 9).
    */
   logAdminReads(
-    reader: { tenantId: string; profileId: string; accountId: string },
+    reader: { tenantId: string; profileId: string | null; accountId: string },
     profileIds: string[],
     what: string,
   ): Promise<void> {

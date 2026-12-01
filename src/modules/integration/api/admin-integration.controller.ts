@@ -1,5 +1,12 @@
-import { Controller, HttpCode, Post, Req } from '@nestjs/common';
-import { ApiBearerAuth, ApiHeader, ApiOkResponse, ApiProperty, ApiTags } from '@nestjs/swagger';
+import { Controller, HttpCode, Post, Query, Req } from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiHeader,
+  ApiOkResponse,
+  ApiProperty,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
 import type { AuthRequest } from '../../../platform/auth/auth-request';
 import { IntegrationRoute, RequireScopes } from '../../../platform/auth/decorators';
 import { NoTransaction } from '../../../platform/database/transaction.interceptor';
@@ -48,8 +55,9 @@ export class AdminChurchAdminController {
   @Post('ping')
   @HttpCode(200)
   @ApiOkResponse({ type: PingResultDto })
-  async ping(@Req() req: AuthRequest): Promise<PingResultDto> {
-    const r = await this.events.pingAsAdmin(req.auth!.accountId);
+  @ApiQuery({ name: 'church', required: false, description: 'Optional with one church' })
+  async ping(@Req() req: AuthRequest, @Query('church') church?: string): Promise<PingResultDto> {
+    const r = await this.events.pingAsAdmin(req.auth!.accountId, church);
     return { status: r.status, http_status: r.httpStatus, error: r.error };
   }
 }

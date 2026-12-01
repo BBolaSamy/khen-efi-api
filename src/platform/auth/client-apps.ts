@@ -7,6 +7,8 @@ export interface ClientAppRecord {
   firebaseProjectId: string;
   scopes: string[];
   accountCreation: 'on_first_sign_in' | 'provisioned';
+  /** How its users sign in (S-106): a Firebase token, or the dashboard's own password. */
+  signIn: 'firebase' | 'password';
 }
 
 /** A client app that receives events (S-079). */
@@ -31,6 +33,7 @@ export class ClientApps {
       firebaseProjectId: row.firebaseProjectId,
       scopes: row.scopes,
       accountCreation: row.accountCreation as ClientAppRecord['accountCreation'],
+      signIn: row.signIn as ClientAppRecord['signIn'],
     };
   }
 

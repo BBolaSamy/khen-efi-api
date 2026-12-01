@@ -1055,7 +1055,7 @@ the Core sees in his ID token), not Church Admin's own user id.
 | `person_ref` | The person this user is |
 | `state` | `approved`, `pending` or `disabled`. **Only `approved` can sign in to the Core** |
 | `email` | Accepted and dropped: the Core keeps no email |
-| `admin` | Optional, `true` when the user holds Church Admin's admin permission: he may use the dashboard (core-admin) |
+| `admin` | Optional, `true` when the user holds Church Admin's admin permission. Accepted and kept; since 1 December 2026 it opens nothing in the Core: the dashboard has its own users |
 
 Answers:
 
@@ -1418,16 +1418,20 @@ The `coreEvents` function
 
 ## The dashboard (core-admin)
 
-The Khen Efi dashboard (`core-admin`, repository `khen-efi-admin`) is a web app for the church's
-admins. It is not part of Church Admin: its routes are `/v1/admin/*`, scope `admin`, and only a
-`core-admin` session reaches them.
+The Khen Efi dashboard (`core-admin`, repository `khen-efi-admin`) is the system's own panel, for
+its system admins. **It is not part of Church Admin and Church Admin's users cannot open it**
+(owner, 1 December 2026): its users have an email and a password kept by the Core, an owner
+invites the others, and a system admin sees every church. Nothing in this guide needs it; it is
+described here so you know what it is.
 
-**Who gets in.** A Church Admin user (email and password on `church-data-admin`) whose sync
-says `state: approved` and `admin: true` ([B4](#b4-users)). The dashboard exchanges his ID token
-with `client_app: "core-admin"`, exactly as in [A1](#a1-sign-in-and-the-session). A user never
-synced gets **403 `user_not_provisioned`**; a user synced without `admin: true` gets a session,
-and every admin route answers **403 `forbidden`**. The admin manages the church of the profile
-his account opens as "self".
+**Who gets in.** `POST /v1/admin/auth/sign-in` with `{ "email", "password" }` gives an ordinary
+Core session for the client app `core-admin` (renewed at `/v1/auth/refresh`, ended at
+`/v1/auth/sign-out`). The first owner chooses his password from an invite link made on the
+server; an owner invites more from the dashboard (`POST /v1/admin/invites`), and the invited
+person chooses a password (`POST /v1/admin/auth/accept-invite`). A Firebase token never opens it:
+`POST /v1/auth/exchange` with `client_app: "core-admin"` answers **403**. The routes about one
+church take `?church=<id>` (`GET /v1/admin/churches`); with one church on the server it is the
+default.
 
 | Screen | Route | What it answers |
 | --- | --- | --- |
@@ -1465,14 +1469,12 @@ anything written. Filters: `q` (part of the name), `stage`, `linked=yes|no`; `ne
 gives the next page, `total` counts every match.
 
 Each person shown is a read of another person's data: the Core writes one `access_log` row per
-person per page, with the admin's own profile as the reader (`what: admin_people`), as for a
-servant's reads ([A14](#a14-privacy-what-is-logged)).
+person per page, with the system admin's account as the reader and no reader profile
+(`what: admin_people`), as for a servant's reads ([A14](#a14-privacy-what-is-logged)).
 
 ### Browser rules
 
 The dashboard is a web app, so the same CORS rule applies to it: the API answers it only from
 an origin in its `CORS_ORIGINS` setting, with the bearer token only, no cookies
 ([the web build](#b-day-one-point-the-app-at-staging)). On staging it is served from
-`https://admin.139-99-105-53.sslip.io`, which is in that list. That address must also be an
-**authorized domain of `church-data-admin`** in Firebase (Authentication, Settings,
-Authorized domains): only your team can add it.
+`https://admin.139-99-105-53.sslip.io`, which is in that list. It uses no Firebase project.

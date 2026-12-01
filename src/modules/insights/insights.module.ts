@@ -4,6 +4,7 @@ import { NotebookModule } from '../notebook';
 import { ProgramsModule } from '../programs';
 import { ProgressModule } from '../progress';
 import { SupervisionModule } from '../supervision';
+import { AdminChurchesController } from './api/admin-churches.controller';
 import { AdminPeopleController } from './api/admin-people.controller';
 import { AdminStatsController } from './api/admin-stats.controller';
 import { AdminTrafficController } from './api/admin-traffic.controller';
@@ -19,7 +20,12 @@ import { RequestCountRepository } from './infra/request-count.repository';
  */
 @Module({
   imports: [IdentityModule, ProgramsModule, NotebookModule, ProgressModule, SupervisionModule],
-  controllers: [AdminStatsController, AdminPeopleController, AdminTrafficController],
+  controllers: [
+    AdminChurchesController,
+    AdminStatsController,
+    AdminPeopleController,
+    AdminTrafficController,
+  ],
   providers: [InsightsService, TrafficCounter, RequestCountRepository],
   exports: [InsightsService],
 })

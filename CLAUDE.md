@@ -130,6 +130,7 @@ npm run firebase:check -- <key>   # the real Firebase project: key, FCM, push se
 npm run staging:smoke -- <url> <key> [integration key]  # a live server end to end, cleans up
 INTEGRATION_KEY=<key> npm run staging:full -- <url> <key> [church-admin key]  # every endpoint live
 npm run release -- staging        # owner only: checks, build on staging, deploy (docs/release.md)
+node dist/main.js system-admin invite [--owner] <email>   # on a server: a dashboard invite link (S-106)
 npm run release -- production     # owner only: same image to production, typed approval
 ```
 

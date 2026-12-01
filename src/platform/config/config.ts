@@ -16,6 +16,8 @@ export const DEFAULT_RATE_LIMITS = {
   unlock_per_ip_per_minute: 30,
   encourage_per_servant_per_day: 5,
   integration_per_minute: 1200,
+  admin_sign_in_per_ip_per_minute: 20,
+  admin_sign_in_per_email_per_minute: 10,
 };
 
 export type RateLimits = typeof DEFAULT_RATE_LIMITS;

@@ -6,8 +6,9 @@ import { RateLimiter } from '../../src/platform/rate-limit/rate-limiter';
 import { cairoToday } from '../../src/platform/time/day';
 import { signedInAccount } from './auth';
 import { asSystem, ownerClient, resetDatabase } from './db';
-import { CHURCH_ADMIN_PROJECT, clearEmulator, signedIn } from './firebase-tokens';
+import { CHURCH_ADMIN_PROJECT, clearEmulator } from './firebase-tokens';
 import { http } from './http';
+import { systemAdminSession } from './system-admin';
 import { CHURCH_ID, integrationPut, personBody } from './integration';
 
 const AT = '2026-12-01T09:00:00Z';
@@ -63,12 +64,9 @@ describe('S-102 the dashboard users list', () => {
       cohort_ref: 'class-4a',
     });
     await put('users/uid-800', { person_ref: '800', state: 'approved', admin: true });
-    const res = await http(app)
-      .post('/v1/auth/exchange')
-      .send({ id_token: await signedIn(CHURCH_ADMIN_PROJECT, 'uid-800'), client_app: 'core-admin' })
-      .expect(200);
-    admin = `Bearer ${res.body.access_token as string}`;
-    adminAccount = res.body.account_id as string;
+    const dashboardAdmin = await systemAdminSession(app);
+    admin = dashboardAdmin.bearer;
+    adminAccount = dashboardAdmin.accountId;
 
     const guardian = await signedInAccount(app, owner);
     mina = (

@@ -4,6 +4,7 @@ import { EditRequestsService } from './edit-requests.service';
 import { LinkReviewService } from './link-review.service';
 import { AccountRepository } from '../infra/account.repository';
 import { IdentityAdminCountsRepository, IdentityCounts } from '../infra/admin-counts.repository';
+import { SystemAdminsService } from './system-admins.service';
 import { AdminPeopleQuery, AdminPeopleRepository } from '../infra/admin-people.repository';
 import { PersonRepository } from '../infra/person.repository';
 import { ProfileFactsService } from './profile-facts.service';
@@ -34,7 +35,16 @@ export class IdentityService {
     private readonly factsService: ProfileFactsService,
     private readonly adminCountsRepo: IdentityAdminCountsRepository,
     private readonly adminPeopleRepo: AdminPeopleRepository,
+    private readonly systemAdmins: SystemAdminsService,
   ) {}
+
+  /**
+   * The server command (S-106): an invite link to the dashboard, for the first owner or one
+   * who lost his password. Nobody signed in makes it, so it lasts 24 hours.
+   */
+  systemAdminInvite(email: string, role: 'owner' | 'admin') {
+    return this.systemAdmins.createInvite(null, email, role);
+  }
 
   /** The dashboard (S-102): a page of the church's people, name and links only. */
   adminPeople(tenantId: string, query: AdminPeopleQuery) {

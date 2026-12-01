@@ -36,8 +36,8 @@ export class AdminFeaturesService {
     private readonly outbox: Outbox,
   ) {}
 
-  async table(accountId: string) {
-    return this.asAdmin(accountId, 'admin.features', async (tenantId) => {
+  async table(accountId: string, church?: string) {
+    return this.asAdmin(accountId, 'admin.features', church, async (tenantId) => {
       const catalog = await this.repo.catalog();
       const rules = (await this.repo.rules([tenantId])).get(tenantId) ?? [];
       const cells = (place: { stage: string | null; serviceIds: string[] }) =>
@@ -69,8 +69,9 @@ export class AdminFeaturesService {
   async set(
     accountId: string,
     input: { scope: Scope; ref: string; key: string; enabled: boolean; opId: string },
+    church?: string,
   ) {
-    return this.asAdmin(accountId, 'admin.set-feature', async (tenantId) => {
+    return this.asAdmin(accountId, 'admin.set-feature', church, async (tenantId) => {
       if (!(await this.repo.catalog()).some((f) => f.key === input.key)) {
         throw new CoreError('not_found', 'Unknown feature');
       }
@@ -113,8 +114,16 @@ export class AdminFeaturesService {
     });
   }
 
-  /** Runs as system work for the admin's church; 403 without the admin permission. */
-  asAdmin<T>(accountId: string, reason: string, fn: (tenantId: string) => Promise<T>) {
-    return this.adminWork.run(accountId, reason, fn);
+  /**
+   * Runs as system work for the church a system admin works on (`?church=`, or the only one);
+   * 403 for anyone else (S-106).
+   */
+  asAdmin<T>(
+    accountId: string,
+    reason: string,
+    church: string | undefined,
+    fn: (tenantId: string) => Promise<T>,
+  ) {
+    return this.adminWork.run(accountId, reason, fn, church);
   }
 }

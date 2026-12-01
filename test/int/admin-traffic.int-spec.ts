@@ -7,8 +7,9 @@ import { RateLimiter } from '../../src/platform/rate-limit/rate-limiter';
 import { addDays, cairoToday, dayToDate } from '../../src/platform/time/day';
 import { signedInAccount } from './auth';
 import { ownerClient, resetDatabase } from './db';
-import { CHURCH_ADMIN_PROJECT, clearEmulator, signedIn } from './firebase-tokens';
+import { CHURCH_ADMIN_PROJECT, clearEmulator } from './firebase-tokens';
 import { http } from './http';
+import { systemAdminSession } from './system-admin';
 import { integrationPut, personBody } from './integration';
 
 const AT = '2026-12-01T09:00:00Z';
@@ -47,11 +48,7 @@ describe('S-104 API traffic: counts per day, no IP and no user', () => {
       admin: true,
       updated_at: AT,
     }).expect(200);
-    const res = await http(app)
-      .post('/v1/auth/exchange')
-      .send({ id_token: await signedIn(CHURCH_ADMIN_PROJECT, 'uid-800'), client_app: 'core-admin' })
-      .expect(200);
-    admin = `Bearer ${res.body.access_token as string}`;
+    admin = (await systemAdminSession(app)).bearer;
     await counter.flush();
     await owner.requestCount.deleteMany();
   });

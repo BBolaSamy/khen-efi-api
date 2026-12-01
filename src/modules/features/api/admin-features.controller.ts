@@ -1,9 +1,10 @@
-import { Body, Controller, Get, Param, Put, Req } from '@nestjs/common';
+import { Body, Controller, Get, Param, Put, Query, Req } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiExtraModels,
   ApiOkResponse,
   ApiProperty,
+  ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
 import { IsBoolean, IsUUID } from 'class-validator';
@@ -67,7 +68,14 @@ export class FeatureTableDto {
   @ApiProperty({ type: [FeatureTableRowDto] }) rows!: FeatureTableRowDto[];
 }
 
-/** The dashboard (core-admin): scope admin, and Church Admin's admin permission. */
+/** The church a system admin works on (S-106): optional when the server has one church. */
+export const CHURCH_QUERY = {
+  name: 'church',
+  required: false,
+  description: 'The church (GET /v1/admin/churches); optional when the server has only one',
+} as const;
+
+/** The dashboard (core-admin): scope admin, a system admin of the dashboard (S-106). */
 @ApiTags('admin')
 @ApiExtraModels(FeatureCellDto)
 @ApiBearerAuth()
@@ -80,38 +88,49 @@ export class AdminFeaturesController {
   /** The church, each stage and each service against every feature, with its effective state. */
   @Get('features')
   @ApiOkResponse({ type: FeatureTableDto })
-  async table(@Req() req: AuthRequest): Promise<FeatureTableDto> {
-    return this.admin.table(req.auth!.accountId);
+  @ApiQuery(CHURCH_QUERY)
+  async table(@Req() req: AuthRequest, @Query('church') church?: string): Promise<FeatureTableDto> {
+    return this.admin.table(req.auth!.accountId, church);
   }
 
   @Put('church/features/:key')
   @ApiOkResponse({ type: FeatureStateDto })
-  setChurch(@Req() req: AuthRequest, @Param('key') key: string, @Body() body: SetFeatureDto) {
-    return this.set(req, 'church', '', key, body);
+  @ApiQuery(CHURCH_QUERY)
+  setChurch(
+    @Req() req: AuthRequest,
+    @Param('key') key: string,
+    @Body() body: SetFeatureDto,
+    @Query('church') church?: string,
+  ) {
+    return this.set(req, 'church', '', key, body, church);
   }
 
   @Put('stages/:stage/features/:key')
   @ApiOkResponse({ type: FeatureStateDto })
+  @ApiQuery(CHURCH_QUERY)
   setStage(
     @Req() req: AuthRequest,
     @Param('stage') stage: string,
     @Param('key') key: string,
     @Body() body: SetFeatureDto,
+    @Query('church') church?: string,
   ) {
-    return this.set(req, 'stage', stage, key, body);
+    return this.set(req, 'stage', stage, key, body, church);
   }
 
   /** A service's switch: beats its stage and the church. */
   @Put('cohorts/:cohortId/features/:key')
   @ApiOkResponse({ type: FeatureStateDto })
+  @ApiQuery(CHURCH_QUERY)
   setService(
     @Req() req: AuthRequest,
     @Param('cohortId') cohortId: string,
     @Param('key') key: string,
     @Body() body: SetFeatureDto,
+    @Query('church') church?: string,
   ) {
     if (!/^[0-9a-f-]{36}$/i.test(cohortId)) throw new CoreError('not_found', 'Unknown service');
-    return this.set(req, 'service', cohortId, key, body);
+    return this.set(req, 'service', cohortId, key, body, church);
   }
 
   private async set(
@@ -120,14 +139,13 @@ export class AdminFeaturesController {
     ref: string,
     key: string,
     body: SetFeatureDto,
+    church?: string,
   ): Promise<FeatureStateDto> {
-    const r = await this.admin.set(req.auth!.accountId, {
-      scope,
-      ref,
-      key,
-      enabled: body.enabled,
-      opId: body.op_id,
-    });
+    const r = await this.admin.set(
+      req.auth!.accountId,
+      { scope, ref, key, enabled: body.enabled, opId: body.op_id },
+      church,
+    );
     return { scope: r.scope, ref: r.ref, feature_key: r.key, enabled: r.enabled };
   }
 }

@@ -64,10 +64,13 @@ export class CoreEventsService implements OnModuleInit {
     return { id, status };
   }
 
-  /** The dashboard's ping (S-100): the church of the admin's session, with its result. */
-  pingAsAdmin(accountId: string, now = new Date()) {
-    return this.admin.run(accountId, 'admin.church-admin-ping', (tenantId) =>
-      this.ping(tenantId, now),
+  /** The dashboard's ping (S-100): a system admin's chosen church (S-106), with its result. */
+  pingAsAdmin(accountId: string, church?: string, now = new Date()) {
+    return this.admin.run(
+      accountId,
+      'admin.church-admin-ping',
+      (tenantId) => this.ping(tenantId, now),
+      church,
     );
   }
 

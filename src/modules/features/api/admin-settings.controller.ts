@@ -1,5 +1,5 @@
-import { Body, Controller, Get, Param, Put, Req } from '@nestjs/common';
-import { ApiBearerAuth, ApiOkResponse, ApiProperty, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, Param, Put, Req, Query } from '@nestjs/common';
+import { ApiBearerAuth, ApiOkResponse, ApiProperty, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { Allow, IsUUID } from 'class-validator';
 import type { AuthRequest } from '../../../platform/auth/auth-request';
 import { RequireScopes } from '../../../platform/auth/decorators';
@@ -8,6 +8,7 @@ import { CoreError } from '../../../platform/errors/core-error';
 import { ChurchSettingsService } from '../application/church-settings.service';
 import { isSettingKey, SETTINGS } from '../domain/settings';
 import { AdminFeaturesService } from '../application/admin-features.service';
+import { CHURCH_QUERY } from './admin-features.controller';
 
 export class SettingDto {
   @ApiProperty({ example: 'min_independent_study_year' }) key!: string;
@@ -38,9 +39,14 @@ export class AdminSettingsController {
 
   @Get()
   @ApiOkResponse({ type: SettingDto })
-  async get(@Req() req: AuthRequest, @Param('key') key: string): Promise<SettingDto> {
+  @ApiQuery(CHURCH_QUERY)
+  async get(
+    @Req() req: AuthRequest,
+    @Param('key') key: string,
+    @Query('church') church?: string,
+  ): Promise<SettingDto> {
     if (!isSettingKey(key)) throw new CoreError('not_found', 'Unknown setting');
-    return this.admin.asAdmin(req.auth!.accountId, 'admin.settings', async (tenantId) => ({
+    return this.admin.asAdmin(req.auth!.accountId, 'admin.settings', church, async (tenantId) => ({
       key,
       value: await this.settings.get(tenantId, key),
     }));
@@ -48,20 +54,27 @@ export class AdminSettingsController {
 
   /** Sets a value; it must fit the key's type (422 otherwise). The same value again is harmless. */
   @Put()
+  @ApiQuery(CHURCH_QUERY)
   @ApiOkResponse({ type: SettingDto })
   async set(
     @Req() req: AuthRequest,
     @Param('key') key: string,
     @Body() body: SetSettingDto,
+    @Query('church') church?: string,
   ): Promise<SettingDto> {
     if (!isSettingKey(key)) throw new CoreError('not_found', 'Unknown setting');
-    return this.admin.asAdmin(req.auth!.accountId, 'admin.set-setting', async (tenantId) => {
-      if (!(await this.settings.set(tenantId, key, body.value, req.auth!.accountId))) {
-        throw new CoreError('validation_failed', `${key} must be ${SETTINGS[key].rule}`, {
-          fields: [{ field: 'value', problems: [`value must be ${SETTINGS[key].rule}`] }],
-        });
-      }
-      return { key, value: await this.settings.get(tenantId, key) };
-    });
+    return this.admin.asAdmin(
+      req.auth!.accountId,
+      'admin.set-setting',
+      church,
+      async (tenantId) => {
+        if (!(await this.settings.set(tenantId, key, body.value, req.auth!.accountId))) {
+          throw new CoreError('validation_failed', `${key} must be ${SETTINGS[key].rule}`, {
+            fields: [{ field: 'value', problems: [`value must be ${SETTINGS[key].rule}`] }],
+          });
+        }
+        return { key, value: await this.settings.get(tenantId, key) };
+      },
+    );
   }
 }

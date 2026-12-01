@@ -6,8 +6,9 @@ import { RateLimiter } from '../../src/platform/rate-limit/rate-limiter';
 import { cairoToday } from '../../src/platform/time/day';
 import { signedInAccount } from './auth';
 import { asSystem, ownerClient, resetDatabase } from './db';
-import { CHURCH_ADMIN_PROJECT, clearEmulator, signedIn } from './firebase-tokens';
+import { CHURCH_ADMIN_PROJECT, clearEmulator } from './firebase-tokens';
 import { http } from './http';
+import { systemAdminSession } from './system-admin';
 import { CHURCH_ID, integrationPut, personBody } from './integration';
 
 const AT = '2026-11-21T09:00:00Z';
@@ -53,11 +54,7 @@ describe('S-078 restore check', () => {
       .set('Authorization', guardian.bearer)
       .send({ op_id: randomUUID(), item: 'bible', value: 1 })
       .expect(200);
-    const res = await http(app)
-      .post('/v1/auth/exchange')
-      .send({ id_token: await signedIn(CHURCH_ADMIN_PROJECT, 'uid-800'), client_app: 'core-admin' })
-      .expect(200);
-    admin = `Bearer ${res.body.access_token as string}`;
+    admin = (await systemAdminSession(app)).bearer;
   });
 
   afterAll(async () => {

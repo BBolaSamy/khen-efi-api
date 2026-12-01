@@ -1,5 +1,5 @@
-import { Controller, Get, Req } from '@nestjs/common';
-import { ApiBearerAuth, ApiOkResponse, ApiProperty, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Query, Req } from '@nestjs/common';
+import { ApiBearerAuth, ApiOkResponse, ApiProperty, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { AuthRequest } from '../auth/auth-request';
 import { RequireScopes } from '../auth/decorators';
 import { NoTransaction } from '../database/transaction.interceptor';
@@ -19,7 +19,7 @@ export class IntegrityDto {
   @ApiProperty({ type: [TableCountDto] }) tables!: TableCountDto[];
 }
 
-/** The restore drill (docs/restore.md): the dashboard's admin, scope admin. */
+/** The restore drill (docs/restore.md): a system admin of the dashboard, scope admin. */
 @ApiTags('admin')
 @ApiBearerAuth()
 @RequireScopes('admin')
@@ -31,8 +31,9 @@ export class IntegrityController {
   /** Row counts per table for the admin's church and the latest marked day. */
   @Get()
   @ApiOkResponse({ type: IntegrityDto })
-  async report(@Req() req: AuthRequest): Promise<IntegrityDto> {
-    const r = await this.integrity.report(req.auth!.accountId);
+  @ApiQuery({ name: 'church', required: false, description: 'Optional with one church' })
+  async report(@Req() req: AuthRequest, @Query('church') church?: string): Promise<IntegrityDto> {
+    const r = await this.integrity.report(req.auth!.accountId, church);
     return {
       checked_at: r.checkedAt.toISOString(),
       migration: r.migration,
