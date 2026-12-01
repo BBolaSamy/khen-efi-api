@@ -5,6 +5,7 @@ import { AddressInfo } from 'node:net';
 import { createApp } from '../../src/bootstrap';
 import { DEV_TENANT_ID } from '../../src/modules/identity';
 import { NotebookService } from '../../src/modules/notebook';
+import { TrafficCounter } from '../../src/modules/insights/application/traffic-counter';
 import { NightlyClose } from '../../src/modules/notebook/application/nightly-close';
 import { SystemWork } from '../../src/platform/database/system-work';
 import { addDays, cairoDayStart, cairoToday, dayToDate } from '../../src/platform/time/day';
@@ -1633,6 +1634,15 @@ describe('M1 end to end', () => {
         bearer: adminBearer,
       });
       expect(badRange.status).toBe(422);
+
+      await app.get(TrafficCounter).flush();
+      const traffic = await api.call('adminTraffic', {
+        example: 'The last 7 days',
+        params: { from: addDays(today, -6), to: today },
+        bearer: adminBearer,
+      });
+      expect(traffic.body.days).toHaveLength(7);
+      expect(traffic.body.days[6].requests).toBeGreaterThan(0);
 
       const people = await api.call('adminPeople', {
         example: 'The first page',

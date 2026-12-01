@@ -5234,6 +5234,73 @@
           "admin"
         ]
       }
+    },
+    "/v1/admin/traffic": {
+      "get": {
+        "operationId": "AdminTraffic_traffic",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "First day (Cairo), included",
+            "schema": {
+              "example": "2026-11-02",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Last day (Cairo), included",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrafficDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
     }
   },
   "info": {
@@ -10906,6 +10973,138 @@
           "items",
           "total",
           "next_cursor"
+        ]
+      },
+      "TrafficDayDto": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "requests": {
+            "type": "number",
+            "example": 5230
+          },
+          "client_errors": {
+            "type": "number",
+            "example": 41,
+            "description": "Answers 400 to 499"
+          },
+          "server_errors": {
+            "type": "number",
+            "example": 0,
+            "description": "Answers 500 to 599"
+          },
+          "avg_ms": {
+            "type": "number",
+            "example": 38,
+            "description": "Average time to answer, milliseconds"
+          }
+        },
+        "required": [
+          "day",
+          "requests",
+          "client_errors",
+          "server_errors",
+          "avg_ms"
+        ]
+      },
+      "TrafficAppDto": {
+        "type": "object",
+        "properties": {
+          "client_app": {
+            "type": "string",
+            "example": "makhdoum-app",
+            "description": "The session's client app; \"integration\" for the server key; \"none\" without"
+          },
+          "requests": {
+            "type": "number",
+            "example": 4100
+          }
+        },
+        "required": [
+          "client_app",
+          "requests"
+        ]
+      },
+      "TrafficRouteDto": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "example": "POST"
+          },
+          "route": {
+            "type": "string",
+            "example": "/v1/profiles/:profileId/days/:day/marks",
+            "description": "The route template, never the path; \"(unknown)\" when no route matched"
+          },
+          "requests": {
+            "type": "number",
+            "example": 2100
+          },
+          "client_errors": {
+            "type": "number",
+            "example": 12
+          },
+          "server_errors": {
+            "type": "number",
+            "example": 0
+          },
+          "avg_ms": {
+            "type": "number",
+            "example": 45
+          }
+        },
+        "required": [
+          "method",
+          "route",
+          "requests",
+          "client_errors",
+          "server_errors",
+          "avg_ms"
+        ]
+      },
+      "TrafficDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "example": "2026-11-02"
+          },
+          "to": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "days": {
+            "description": "Every day of the range, oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrafficDayDto"
+            }
+          },
+          "apps": {
+            "description": "Busiest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrafficAppDto"
+            }
+          },
+          "routes": {
+            "description": "Busiest first, at most 50",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrafficRouteDto"
+            }
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "days",
+          "apps",
+          "routes"
         ]
       },
       "ErrorCode": {

@@ -8,7 +8,9 @@ import { AdminWork } from '../../../platform/auth/admin-work';
 import { CoreError } from '../../../platform/errors/core-error';
 import { addDays, cairoDayStart, cairoToday, type Day } from '../../../platform/time/day';
 import { decodeCursor, encodeCursor } from '../domain/cursor';
-import { fillDays, parseRange } from '../domain/range';
+import { daysOf, fillDays, parseRange } from '../domain/range';
+import { summarize, TrafficSummary } from '../domain/traffic';
+import { TrafficCounter } from './traffic-counter';
 
 export interface PersonItem {
   profile_id: string;
@@ -67,7 +69,33 @@ export class InsightsService {
     private readonly notebook: NotebookService,
     private readonly progress: ProgressService,
     private readonly supervision: SupervisionService,
+    private readonly counter: TrafficCounter,
   ) {}
+
+  /**
+   * The API's traffic for the dashboard (S-104): the server's counts per day, app and route.
+   * Admins only; nothing in it belongs to a church or a person.
+   */
+  async traffic(
+    accountId: string,
+    query: { from?: string; to?: string },
+    now = new Date(),
+  ): Promise<TrafficSummary & { from: Day; to: Day }> {
+    const { from, to } = this.range(query, now);
+    const rows = await this.admin.run(accountId, 'admin.traffic', () =>
+      this.counter.read(from, to),
+    );
+    return { from, to, ...summarize(rows, daysOf(from, to)) };
+  }
+
+  private range(query: { from?: string; to?: string }, now: Date): { from: Day; to: Day } {
+    const range = parseRange(query.from, query.to, cairoToday(now));
+    if (!range.ok)
+      throw new CoreError('validation_failed', `${range.field} ${range.problem}`, {
+        fields: [{ field: range.field, problems: [range.problem] }],
+      });
+    return { from: range.from, to: range.to };
+  }
 
   async stats(
     accountId: string,
@@ -75,12 +103,7 @@ export class InsightsService {
     now = new Date(),
   ): Promise<Stats> {
     const today = cairoToday(now);
-    const range = parseRange(query.from, query.to, today);
-    if (!range.ok)
-      throw new CoreError('validation_failed', `${range.field} ${range.problem}`, {
-        fields: [{ field: range.field, problems: [range.problem] }],
-      });
-    const { from, to } = range;
+    const { from, to } = this.range(query, now);
     // "Today", "the last 7 days" and "the last 30 days" end now, whatever the range.
     const since = {
       day: cairoDayStart(today),

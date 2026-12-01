@@ -1009,3 +1009,18 @@ model ProfilePhoto {
   @@unique([profileId, tenantId], map: "profile_photo_profile_id_tenant_id_key")
   @@map("profile_photo")
 }
+
+/// S-104: the API's traffic per Cairo day (the dashboard). Counts only: no IP, no user, no
+/// path; the route is its template. Kept 400 days.
+model RequestCount {
+  day         DateTime @db.Date
+  clientApp   String   @map("client_app")
+  method      String
+  route       String
+  statusClass Int      @map("status_class") @db.SmallInt
+  requests    Int      @default(0)
+  totalMs     BigInt   @default(0) @map("total_ms")
+
+  @@id([day, clientApp, method, route, statusClass])
+  @@map("request_count")
+}

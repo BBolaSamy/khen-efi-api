@@ -1,6 +1,6 @@
 # Khen Efi: System Design
 
-Version 1.7, 1 December 2026 (section 15: every push is checked on the owner's machine first, `npm run pre-pr` and a pre-push hook; GitHub Actions holds the same checks, run by hand only to save the quota; releases stay on the owner's machine). Version 1.6, 27 November 2026 (section 7: a profile written from the class link, accepted by the class servant; section 9: the servant may see the person's birth date and numbers). Version 1.5, 27 November 2026 (section 8: the owner's tree rules, see "The tree" below). Version 1.4, 26 November 2026 (sections 4, 15, 19 and 20: CI and deploy run as scripts on the owner's machine, with no hosted CI and no registry; the secrets' one source is an encrypted file per environment). Version 1.3, 26 November 2026 (sections 4, 13 and 19: every reminder is a push and the Flutter client is generated; section 15: secrets). Version 1.2, 22 November 2026: the monthly restore drill runs by itself. This is the reference for every repository of the project.
+Version 1.8, 1 December 2026 (sections 5, 10, 11 and 18: the dashboard is built, `khen-efi-admin`; its numbers, users list and traffic come from a tenth module, `insights`, read-only, owner). Version 1.7, 1 December 2026 (section 15: every push is checked on the owner's machine first, `npm run pre-pr` and a pre-push hook; GitHub Actions holds the same checks, run by hand only to save the quota; releases stay on the owner's machine). Version 1.6, 27 November 2026 (section 7: a profile written from the class link, accepted by the class servant; section 9: the servant may see the person's birth date and numbers). Version 1.5, 27 November 2026 (section 8: the owner's tree rules, see "The tree" below). Version 1.4, 26 November 2026 (sections 4, 15, 19 and 20: CI and deploy run as scripts on the owner's machine, with no hosted CI and no registry; the secrets' one source is an encrypted file per environment). Version 1.3, 26 November 2026 (sections 4, 13 and 19: every reminder is a push and the Flutter client is generated; section 15: secrets). Version 1.2, 22 November 2026: the monthly restore drill runs by itself. This is the reference for every repository of the project.
 Read the section you need; do not load the whole file for a small task.
 The product is **Khen Efi** («خين اتفي», a Coptic word), named on 1 December 2026; until then its
 working name was "Spiritual Core". The backend is Khen Efi Core, "the Core" in this document; the
@@ -179,7 +179,7 @@ makhdoum-app/
 
 ## 5. Inside the Core API
 
-The Core is one service deployed as one unit and split into nine modules (the library added on 27 November 2026, owner). Each module owns its tables and exports one service. A new feature is a new module of the same shape. Figure 2 shows the path of a request, the modules, and what happens after the commit.
+The Core is one service deployed as one unit and split into ten modules (the library added on 27 November 2026, insights on 1 December 2026, owner). Each module owns its tables and exports one service. A new feature is a new module of the same shape. Figure 2 shows the path of a request, the modules, and what happens after the commit.
 
 ![Figure 2. The application layer: the path of one request, the eight modules, the outbox and scheduled jobs.](diagrams/02-inside-core-api.svg)
 
@@ -198,6 +198,7 @@ The Core is one service deployed as one unit and split into nine modules (the li
 | `features` | Feature keys and switching them per scope | `feature`, `feature_setting`, `feature_change_log` | `programs`, `supervision` | `feature.changed` |
 | `library` | The church library: books as Google Drive links (no file kept), for the whole church or chosen stages; each profile's reading | `library_book`, `library_reading` | `identity`, `programs`, `supervision` | `library.book_added` |
 | `integration` | Sync from Church Admin, reconciliation, outgoing events | `sync_state`, `webhook_delivery` | all of the above | none |
+| `insights` | The dashboard's reads: the church's numbers per day and its users list, aggregated from the other modules' services; the API's traffic per day | `request_count` | `identity`, `programs`, `notebook`, `progress`, `supervision` | none |
 
 `platform` is not a module. It holds the transaction and row-level security, the auth guard, the outbox, the scheduler and logging, with two tables: `client_app` and `outbox`. Every module depends on it; it depends on none of them.
 
@@ -495,9 +496,10 @@ The most specific level wins: the service setting beats the stage, and the stage
 6. Admin endpoints with their own scope: `GET /v1/admin/features` and `PUT /v1/admin/cohorts/{id}/features/{key}`. Until the dashboard exists they are called from a script.
 7. A log of every change: who turned what on or off, and when.
 
-### Later: the dashboard
+### The dashboard (built 1 December 2026)
 
-- A web app in a repository named `core-admin`. It is an ordinary client of the Core API, registered in `client_app`.
+- A web app in the repository `khen-efi-admin` (the design's `core-admin`), Arabic and right to left, served by Caddy on each server under its own name. It is an ordinary client of the Core API, registered in `client_app` as `core-admin`.
+- Beyond the switches and the settings it shows the church's numbers (counts only), its users list (name, stage, class, linked, last active day: each person shown is written to `access_log`) and the API's traffic per day (no IP, no user, kept 400 days). These reads live in the `insights` module (section 5).
 - Sign-in with a Church Admin account and the same token exchange. The admin permission comes from the general permissions in Church Admin, so there is no third user system.
 - One screen at first: a table with services as rows and features as columns, a switch in each cell.
 - It also holds general settings. The first is the minimum study year for an independent account.
@@ -527,7 +529,7 @@ There is one API for all clients. The difference between them is scopes only.
 | Supervision | `GET /v1/cohorts`, `GET /v1/cohorts/{id}/summary`, `GET /v1/people/{ref}/summary`, `GET /v1/people/{ref}/days/{day}`, `GET /v1/cohorts/{id}/link-requests`, `POST /v1/link-requests/{id}/approve`, `POST /v1/cohorts/{id}/invite` | Church Admin |
 | Notifications | `POST /v1/devices`, `GET /v1/profiles/{id}/inbox`, `PUT /v1/profiles/{id}/notification-prefs` | Makhdoum app (devices); both apps (inbox) |
 | Integration | `PUT /v1/integration/people/{ref}`, `PUT /v1/integration/users/{uid}`, `PUT /v1/integration/cohorts/{ref}`, `PUT /v1/integration/assignments/{ref}`, `PUT /v1/integration/people/{ref}/sacraments`, `POST /v1/integration/reconcile` | Church Admin's backend only |
-| Admin | `GET /v1/admin/features`, `PUT /v1/admin/cohorts/{id}/features/{key}` | The dashboard, later |
+| Admin | `GET /v1/admin/features`, `PUT /v1/admin/cohorts/{id}/features/{key}`, `GET /v1/admin/stats`, `GET /v1/admin/people`, `GET /v1/admin/traffic`, `POST /v1/admin/church-admin/ping` | The dashboard (`khen-efi-admin`) |
 
 ### Rules of the API
 
@@ -976,6 +978,7 @@ Every table that holds a person's data carries `tenant_id` (the church) and `pro
 | Notifications | `notification_pref`, `inbox_item` | Each profile's preferences and inbox |
 | Features | `feature`, `feature_setting`, `feature_change_log` | Feature keys, their state per scope, and the change log |
 | Integration | `sync_state`, `webhook_delivery` | Sync bookkeeping, and every outgoing event with its attempts |
+| Insights | `request_count` | The API's requests per day, client app, route template and status class, with the total time. No IP, no user, no path; kept 400 days |
 | System | `client_app` | Registered client apps and their scopes |
 | System | `outbox` | Events handled by the worker inside the service |
 
