@@ -50,6 +50,13 @@ The server's half is `core-infra`'s `compose/release/release.sh`, installed at
    - Joining is limited to 20 attempts a day per IP, and one run makes 5 (8 with Church
      Admin), so run it at most a few times a day. First on staging on 1 December 2026: 35/35
      steps, 50 endpoints fully and 33 refusals only.
+   - Without Church Admin's key, its screens can still be tested live: point `church-admin` and
+     `core-admin` in `client_app` at the makhdoum project for the run only, pass the makhdoum
+     key twice, and point them back at the end (in a shell `trap`, so a failure puts them back
+     too). On 1 December 2026, with the owner's approval: 48/48 steps, all 83 endpoints live.
+   - The dashboard's switches are put back by value, as explicit rows (the API cannot remove
+     one). Delete the `feature_setting` and `church_setting` rows the run wrote, and the
+     `core:` profiles of people who wrote their own, when you clean the test data.
 
 Your machine needs Node, Java 21 (the Auth Emulator) and `git`. It does not need Docker: the
 staging server builds the image.

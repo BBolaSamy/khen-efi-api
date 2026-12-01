@@ -173,9 +173,16 @@ const integrationHeaders = (key = INTEGRATION_KEY) => ({ 'X-Integration-Key': ke
 const sync = (path: string, body: unknown) =>
   call('PUT', `/v1/integration/${path}`, { headers: integrationHeaders(), body });
 
+/** A body for a failure message, with every token cut to its first characters. */
+const TOKEN_KEYS = /^(access_token|refresh_token|id_token|idToken|token)$/;
+const redacted = (body: unknown) =>
+  JSON.stringify(body, (key, value: unknown) =>
+    TOKEN_KEYS.test(key) && typeof value === 'string' ? `${value.slice(0, 8)}…` : value,
+  );
+
 /** The status and the start of the body, for a failure message. */
 const said = (r: Reply) =>
-  `${r.status} ${typeof r.body === 'object' ? JSON.stringify(r.body).slice(0, 300) : String(r.body)}`;
+  `${r.status} ${typeof r.body === 'object' ? redacted(r.body).slice(0, 300) : String(r.body)}`;
 
 function expectStatus(r: Reply, status: number, what: string): void {
   expect(r.status === status, `${what}: expected ${status}, got ${said(r)}`);
@@ -467,14 +474,20 @@ async function main(): Promise<void> {
         body: { id_token: token, client_app: 'unknown-app' },
       });
       expectStatus(app, 422, 'an unknown client_app');
+      // When both apps share one Firebase project on this server (a temporary switch for this
+      // test), the guardian's account already exists and Church Admin rightly opens it; the
+      // refusal to check is then a user who never signed in anywhere and was never synced.
+      if (churchAdmin && churchAdmin.project === makhdoum.project) {
+        const fresh = await churchAdmin.idToken(`${RUN}-never-synced`);
+        const never = await call('POST', '/v1/auth/exchange', {
+          body: { id_token: fresh, client_app: 'church-admin' },
+        });
+        expectError(never, 403, 'user_not_provisioned', 'a user Church Admin never synced');
+        return '401, 422, 403 user_not_provisioned';
+      }
       const other = await call('POST', '/v1/auth/exchange', {
         body: { id_token: token, client_app: 'church-admin' },
       });
-      // A makhdoum token is not Church Admin's, unless both apps share a project on this server.
-      if (churchAdmin?.project === makhdoum.project) {
-        expectError(other, 403, 'user_not_provisioned', 'a user Church Admin never synced');
-        return '401, 422, 403 user_not_provisioned';
-      }
       expectError(other, 401, 'unauthenticated', "a token of another app's project");
       return '401, 422, 401';
     });
