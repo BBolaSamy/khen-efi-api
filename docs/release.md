@@ -44,7 +44,8 @@ The server's half is `khen-efi-infra`'s `compose/release/release.sh`, installed 
    <integration key>` (a real sign-in, the notebook, sign-out, account deletion, and the
    integration API with invented records; it cleans up after itself).
    For the whole contract, run `INTEGRATION_KEY=<key> npm run staging:full -- <base url>
-   <makhdoum key.json> [church-admin key.json]`. It calls every endpoint of `openapi.json` as
+   <makhdoum key.json> [church-admin key.json]` (add `ADMIN_EMAIL` and `ADMIN_PASSWORD` of a
+   dashboard admin for its part, S-106). It calls every endpoint of `openapi.json` as
    the apps do, prints which ones it reached, and removes what it made. The key comes from the
    environment so it stays out of logs; read it with
    `ssh deploy@<ip> 'grep ^INTEGRATION_API_KEY= /opt/core/api.env' | cut -d= -f2-`.

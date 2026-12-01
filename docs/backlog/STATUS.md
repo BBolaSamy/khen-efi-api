@@ -117,6 +117,7 @@ when green; they are listed here so a person reads them afterwards.
 | S-078 | done | local | Integrity report per church (#148); docs/restore.md: monthly drill on the production server (core-infra job), never on staging (design 16) |
 | S-079 | done | local | Webhook on client_app (#149); same sender, target per delivery |
 | S-081 | done | local | Days range, about, medal progress, a child's medals and days for the servant, thirst and last communion in the class list |
+| S-107 | done | local | `npm run staging:full` signs in to the dashboard with ADMIN_EMAIL and ADMIN_PASSWORD of a system admin (S-106) and names the run's church; without them it checks only that a Firebase token is refused |
 | S-106 | done | local | The dashboard's own users (owner, 1 Dec 2026): system admins with email and password on the server, invites by an owner, every church with `?church=`; Church Admin's admin flag opens nothing; first owner by the server command (#229, #230) |
 | S-105 | done | local | The dashboard released and tested live on staging (owner, 1 Dec 2026): 4d82943 on staging, khen-efi-admin on `https://admin.139-99-105-53.sslip.io` (khen-efi-infra I-18), 24/24 live steps, test data removed (docs/release.md, step 5) |
 | S-104 | done | local | The API's traffic per Cairo day (owner, 1 Dec 2026): `request_count` with app, route template and status class, no IP or user, kept 400 days; `GET /v1/admin/traffic` (#228) |

@@ -6,9 +6,11 @@
 //
 // - The integration key comes from the environment, never from argv, so it stays out of process
 //   lists and logs. On a server: ssh deploy@<ip> 'grep ^INTEGRATION_API_KEY= /opt/core/api.env'.
-// - The Church Admin and dashboard parts run only with a key of the Firebase project that the
-//   church-admin client app points to. Without it, each of their routes is still called once from
-//   a makhdoum session and must refuse it (403).
+// - The Church Admin part runs only with a key of the Firebase project that the church-admin
+//   client app points to. Without it, each of its routes is still called once from a makhdoum
+//   session and must refuse it (403).
+// - The dashboard has its own users (S-106): ADMIN_EMAIL and ADMIN_PASSWORD of a system admin,
+//   from the environment. Without them it only checks that a Firebase token is refused.
 // - A key argument "emulator:<project id>" uses the Firebase Auth Emulator
 //   (FIREBASE_AUTH_EMULATOR_HOST), to try this script on a local service first.
 // - Every ref and cohort name carries one run prefix (full-<time>); people keep invented Arabic
@@ -36,6 +38,10 @@ const BASE = baseArg.replace(/\/$/, '');
 const STAMP = Date.now();
 const RUN = `full-${STAMP}`;
 const INTEGRATION_KEY = process.env.INTEGRATION_KEY ?? '';
+// The dashboard has its own users (S-106): a system admin's email and password, from the
+// environment like the key. Without them its part only checks that Firebase is refused.
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? '';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? '';
 const OUT_DIR = process.env.FULL_RUN_OUT ?? 'out';
 
 // ---------------------------------------------------------------------------------------------
@@ -440,6 +446,10 @@ async function main(): Promise<void> {
   let d: Session | undefined;
   let servant: Session | undefined;
   let admin: Session | undefined;
+  let adminChurch: string | undefined;
+  /** The dashboard's routes about one church (S-106). */
+  const inChurch = (path: string) =>
+    `${path}${path.includes('?') ? '&' : '?'}church=${need(adminChurch, "the run's church")}`;
   let mina = '';
   let mariam = '';
   let programId = '';
@@ -1666,36 +1676,44 @@ async function main(): Promise<void> {
     });
     await step('the dashboard: features, a setting, integrity (each put back)', async () => {
       const s = need(servant, 'the servant');
-      const person = await sync(`people/${REF.admin}`, {
-        name: 'القس يوحنا فايز',
-        gender: 'male',
-        study_year: null,
-        family_ref: null,
-        phones: {},
-        updated_at: T0,
+      // The dashboard has its own users (S-106): a Firebase token never opens it.
+      const viaFirebase = await call('POST', '/v1/auth/exchange', {
+        body: { id_token: await ca.idToken(REF.uidServant), client_app: 'core-admin' },
       });
-      expectStatus(person, 200, 'admin person');
-      made.integration.people.push(REF.admin);
-      const user = await sync(`users/${REF.uidAdmin}`, {
-        person_ref: REF.admin,
-        state: 'approved',
-        admin: true,
-        updated_at: T0,
+      expectStatus(viaFirebase, 403, 'the dashboard refuses a Firebase token');
+      if (!ADMIN_EMAIL || !ADMIN_PASSWORD)
+        return 'refuses Firebase; set ADMIN_EMAIL and ADMIN_PASSWORD (a dashboard admin) for the rest';
+      const signedIn = await call('POST', '/v1/admin/auth/sign-in', {
+        body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
       });
-      expectStatus(user, 200, 'admin user');
-      made.integration.users.push(REF.uidAdmin);
-      admin = await signIn(ca, REF.uidAdmin, 'core-admin', 'dashboard admin');
+      expectStatus(signedIn, 200, 'the dashboard sign-in');
+      admin = {
+        access: signedIn.body.access_token,
+        refresh: signedIn.body.refresh_token,
+        account: signedIn.body.account_id,
+      };
+      // A system admin sees every church: this run's is the one that holds its first person.
+      const churches = await call('GET', inChurch('/v1/admin/churches'), { token: admin.access });
+      for (const c of (churches.body?.items ?? []) as { id: string }[]) {
+        const found = await call(
+          'GET',
+          `/v1/admin/people?church=${c.id}&q=${encodeURIComponent('مينا عادل فهيم')}`,
+          { token: admin.access },
+        );
+        if ((found.body?.total ?? 0) > 0) adminChurch = c.id;
+      }
+      need(adminChurch, "the run's church");
       const token = admin.access;
-      const refused = await call('GET', '/v1/admin/features', { token: s.access });
+      const refused = await call('GET', inChurch('/v1/admin/features'), { token: s.access });
       expectStatus(refused, 403, 'a Church Admin session');
-      const table = await call('GET', '/v1/admin/features', { token });
+      const table = await call('GET', inChurch('/v1/admin/features'), { token });
       const keys = ((table.body?.features ?? []) as { key: string }[]).map((f) => f.key);
       expect(keys.includes('notebook'), `features ${said(table)}`);
       type Cell = { enabled: boolean; source: string };
       type Row = { scope: string; ref: string; name: string; features: Record<string, Cell> };
       const rows = table.body.rows as Row[];
       const put = (path: string, enabled: boolean) =>
-        call('PUT', path, { token, body: { op_id: randomUUID(), enabled } });
+        call('PUT', inChurch(path), { token, body: { op_id: randomUUID(), enabled } });
 
       // The church: switched, and put back at the end.
       const churchWas = need(
@@ -1748,27 +1766,27 @@ async function main(): Promise<void> {
 
       // A setting.
       const key = 'min_independent_study_year';
-      const setting = await call('GET', `/v1/admin/settings/${key}`, { token });
+      const setting = await call('GET', inChurch(`/v1/admin/settings/${key}`), { token });
       expect(typeof setting.body?.value === 'number', `setting ${said(setting)}`);
       const was = setting.body.value as number;
       restore.push(async () => {
-        await call('PUT', `/v1/admin/settings/${key}`, {
+        await call('PUT', inChurch(`/v1/admin/settings/${key}`), {
           token,
           body: { op_id: randomUUID(), value: was },
         });
       });
       const next = was >= 12 ? was - 1 : was + 1;
-      const changed = await call('PUT', `/v1/admin/settings/${key}`, {
+      const changed = await call('PUT', inChurch(`/v1/admin/settings/${key}`), {
         token,
         body: { op_id: randomUUID(), value: next },
       });
       expect(changed.body?.value === next, `changed ${said(changed)}`);
-      const bad = await call('PUT', `/v1/admin/settings/${key}`, {
+      const bad = await call('PUT', inChurch(`/v1/admin/settings/${key}`), {
         token,
         body: { op_id: randomUUID(), value: 'seven' },
       });
       expectStatus(bad, 422, 'a value that does not fit');
-      const integrity = await call('GET', '/v1/admin/integrity', { token });
+      const integrity = await call('GET', inChurch('/v1/admin/integrity'), { token });
       expect(
         integrity.body?.tables?.some((t: { table: string }) => t.table === 'profile'),
         `integrity ${said(integrity)}`,
@@ -1779,14 +1797,19 @@ async function main(): Promise<void> {
       );
     });
     await step('the dashboard: every switch and the setting back as they were', async () => {
-      const token = need(admin, 'the admin').access;
-      const before = await call('GET', '/v1/admin/features', { token });
-      const settingBefore = await call('GET', '/v1/admin/settings/min_independent_study_year', {
-        token,
-      });
+      if (!admin) return 'not run: no dashboard admin (ADMIN_EMAIL, ADMIN_PASSWORD)';
+      const token = admin.access;
+      const before = await call('GET', inChurch('/v1/admin/features'), { token });
+      const settingBefore = await call(
+        'GET',
+        inChurch('/v1/admin/settings/min_independent_study_year'),
+        {
+          token,
+        },
+      );
       for (const undo of restore.splice(0).reverse()) await undo();
-      const after = await call('GET', '/v1/admin/features', { token });
-      const setting = await call('GET', '/v1/admin/settings/min_independent_study_year', {
+      const after = await call('GET', inChurch('/v1/admin/features'), { token });
+      const setting = await call('GET', inChurch('/v1/admin/settings/min_independent_study_year'), {
         token,
       });
       expectStatus(after, 200, 'features after');
