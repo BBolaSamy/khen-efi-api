@@ -45,8 +45,10 @@ the app developers:
 1. core-infra's checks (`../core-infra/scripts/check.sh`; tools not installed run in containers)
 2. every backend check, then the end-to-end journey recorded into the Postman collection
 3. the Docker image, built for linux/amd64 as the servers run it
-4. `out/core-api-mobile-<date>-<commit>.zip`: the collection, its environments, the guide,
-   `openapi.json` and a `HANDOFF.md`
+4. two packages, one per team, each with only its own guide and collection:
+   `out/makhdoum-app-<date>-<commit>.zip` (`docs/api/makhdoum-app.md`) and
+   `out/church-admin-<date>-<commit>.zip` (`docs/api/church-admin.md`, the app and its
+   backend), each with the environments, `openapi.json` and a `HANDOFF.md`
 
 Needs Node, Java 21 and Docker running. If it says the collection or the contract changed,
 commit `docs/api` and `openapi.json`.

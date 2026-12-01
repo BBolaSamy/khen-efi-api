@@ -11,7 +11,7 @@
 #   2. backend  every check of `npm run ci`, then the end-to-end journey recorded into the
 #               Postman collection (npm run postman:record), on the same database and emulator
 #   3. image    the Docker image built for linux/amd64, as the servers run it
-#   4. package  out/core-api-mobile-<date>-<commit>.zip
+#   4. package  out/makhdoum-app-<date>-<commit>.zip and out/church-admin-<date>-<commit>.zip
 #
 # Needs Node, Java 21 (the Auth Emulator) and Docker running. core-infra is expected next to
 # this repository; set CORE_INFRA_DIR to point elsewhere.
@@ -57,13 +57,17 @@ docker build --platform linux/amd64 -t core-api:pipeline --build-arg "APP_VERSIO
 stage_done image
 
 stage "4/4 package for the app developers"
-out="out/core-api-mobile-$(date +%Y%m%d)-$commit"
-rm -rf "$out" "$out.zip"
-mkdir -p "$out"
-cp docs/api/core-api.postman_collection.json docs/api/local.postman_environment.json \
-  docs/api/staging.postman_environment.json docs/api/README.md openapi.json "$out/"
-cat >"$out/HANDOFF.md" <<EOF
-# Core API for the app developers
+# One package per app (S-091): each team gets only its own guide and collection.
+# package <app key> <title>
+package() {
+  local app="$1" title="$2" out
+  out="out/$app-$(date +%Y%m%d)-$commit"
+  rm -rf "$out" "$out.zip"
+  mkdir -p "$out"
+  cp "docs/api/$app.postman_collection.json" "docs/api/$app.md" docs/api/local.postman_environment.json \
+    docs/api/staging.postman_environment.json openapi.json "$out/"
+  cat >"$out/HANDOFF.md" <<EOF
+# Core API for $title
 
 Commit \`$version\`, built $(date -u +%Y-%m-%dT%H:%MZ) by \`npm run pipeline\`: every check
 passed and every example in the collection is a real response recorded from the end-to-end
@@ -71,23 +75,25 @@ journey.
 
 | File | Use |
 | --- | --- |
-| \`core-api.postman_collection.json\` | Import into Postman: every request, grouped by flow, with recorded responses |
+| \`$app.md\` | The guide: start here |
+| \`$app.postman_collection.json\` | Import into Postman: this app's requests, grouped by flow, with recorded responses |
 | \`staging.postman_environment.json\` | Base URL and variables for the staging server |
 | \`local.postman_environment.json\` | The same for a backend running on your own machine |
-| \`README.md\` | The guide: sign-in, profiles, the notebook, offline marks, errors, the generated client |
-| \`openapi.json\` | The contract. Generate the Dart client into \`core_domain\` from this file |
-
-Until the staging server is up, a Postman mock server made from this collection answers with
-the recorded examples (Postman: the collection's menu, "Mock collection").
+| \`openapi.json\` | The contract. Swagger UI on staging: \`<base_url>/docs\` |
 EOF
-name="$(basename "$out")"
-(cd out && zip -qr "$name.zip" "$name")
-rm -rf "$out"
+  (cd out && zip -qr "$(basename "$out").zip" "$(basename "$out")")
+  rm -rf "$out"
+  packages+=("$PWD/$out.zip")
+}
+packages=()
+package makhdoum-app "the makhdoum app"
+package church-admin "Church Admin (the app and its backend)"
 stage_done package
 
 printf '\n==================== done in %ss ====================\n' "$((SECONDS - started_at))"
 printf '  %s\n' "${timings[@]}"
-printf '\nHand-off: %s\n' "$PWD/$out.zip"
+printf '\nHand-off:\n'
+printf '  %s\n' "${packages[@]}"
 if [ -n "$(git status --porcelain -- docs/api openapi.json)" ]; then
   printf 'The collection or the contract changed: commit docs/api and openapi.json.\n'
 fi

@@ -4,7 +4,7 @@
 // Output: docs/api/core-api.postman_collection.json, docs/api/*.postman_environment.json
 import { readFileSync, writeFileSync } from 'node:fs';
 import type { Recorded } from '../test/e2e/client';
-import { Endpoint, ENDPOINTS, FOLDERS } from '../test/e2e/catalog';
+import { App, Endpoint, ENDPOINTS, FOLDERS } from '../test/e2e/catalog';
 
 const SCHEMA = 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json';
 const STATUS_TEXT: Record<number, string> = {
@@ -154,6 +154,50 @@ const DESCRIPTION = [
   'Guide: docs/api/README.md. Contract: openapi.json, Swagger UI at /docs (not in production).',
 ].join('\n');
 
+/** Whose collection each folder goes to, unless the endpoint names its own `apps`. */
+const FOLDER_APPS: Record<string, App[]> = {
+  '0. Local setup': ['makhdoum-app', 'church-admin'],
+  '1. Health': ['makhdoum-app', 'church-admin'],
+  '2. Auth': ['makhdoum-app', 'church-admin'],
+  '3. Profiles': ['makhdoum-app'],
+  '4. Programs': ['makhdoum-app'],
+  '5. Notebook': ['makhdoum-app'],
+  '6. Progress': ['makhdoum-app'],
+  '7. Notifications': ['makhdoum-app'],
+  '8. Linking (makhdoum app)': ['makhdoum-app'],
+  '9. Church Admin: links and invites': ['church-admin'],
+  '10. Integration (Church Admin backend)': ['church-admin'],
+  '11. Church Admin: follow-up': ['church-admin'],
+  '12. Dashboard (core-admin)': [],
+  '13. Library': ['makhdoum-app', 'church-admin'],
+};
+
+const APP_COLLECTIONS: { app: App; file: string; name: string; description: string[] }[] = [
+  {
+    app: 'makhdoum-app',
+    file: 'docs/api/makhdoum-app.postman_collection.json',
+    name: 'Spiritual Core API: makhdoum app',
+    description: [
+      'Every call the makhdoum app makes, with saved examples recorded from the end-to-end tests.',
+      'Guide: docs/api/makhdoum-app.md.',
+    ],
+  },
+  {
+    app: 'church-admin',
+    file: 'docs/api/church-admin.postman_collection.json',
+    name: 'Spiritual Core API: Church Admin',
+    description: [
+      'Every call the Church Admin app and its backend make, with saved examples recorded from',
+      'the end-to-end tests. Folder 10 uses the integration key, never the app.',
+      'Guide: docs/api/church-admin.md.',
+    ],
+  },
+];
+
+function appsOf(endpoint: Endpoint): App[] {
+  return endpoint.apps ?? FOLDER_APPS[endpoint.folder] ?? [];
+}
+
 function main(): void {
   const recorded = (
     JSON.parse(readFileSync('docs/api/examples.json', 'utf8')) as { examples: Recorded[] }
@@ -193,6 +237,30 @@ function main(): void {
     `${JSON.stringify(collection, null, 2)}\n`,
   );
 
+  // One collection per app, for its own developer (S-091): only the folders and requests it uses.
+  for (const target of APP_COLLECTIONS) {
+    const own = {
+      ...collection,
+      info: {
+        ...collection.info,
+        name: target.name,
+        description: [...target.description, '', DESCRIPTION].join('\n'),
+      },
+      item: FOLDERS.map((folder) => ({
+        name: folder,
+        item: endpoints
+          .filter((e) => e.folder === folder && appsOf(e).includes(target.app))
+          .map((e) =>
+            request(
+              e,
+              recorded.filter((r) => r.key === e.key),
+            ),
+          ),
+      })).filter((f) => f.item.length > 0),
+    };
+    writeFileSync(target.file, `${JSON.stringify(own, null, 2)}\n`);
+  }
+
   const environment = (name: string, values: Record<string, string>) => ({
     name,
     values: VARIABLES.map((key) => ({ key, value: values[key] ?? '', enabled: true })),
@@ -213,7 +281,10 @@ function main(): void {
   writeFileSync(
     'docs/api/staging.postman_environment.json',
     `${JSON.stringify(
-      environment('Core staging', { base_url: 'https://api.staging.CHANGE-ME' }),
+      environment('Core staging', {
+        // The staging VPS's sslip.io name until the domain exists (core-infra README).
+        base_url: process.env.STAGING_BASE_URL ?? 'https://139-99-105-53.sslip.io',
+      }),
       null,
       2,
     )}\n`,

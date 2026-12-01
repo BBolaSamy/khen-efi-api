@@ -5300,7 +5300,7 @@
               "rejected"
             ],
             "example": "pending",
-            "description": "pending: waits for the servant. approved: open profile_id. rejected: ask your servant"
+            "description": "pending: waits for the servant. provisional: linked at once, open profile_id; the servant has not confirmed yet. approved: open profile_id. rejected: ask your servant"
           },
           "source": {
             "type": "string",
@@ -5314,7 +5314,7 @@
           "profile_id": {
             "type": "string",
             "nullable": true,
-            "description": "The profile, once approved"
+            "description": "The profile, once provisional or approved"
           },
           "name": {
             "type": "string",
@@ -5404,7 +5404,7 @@
               "male",
               "female"
             ],
-            "description": "A profile written from a class link (with invite and study_year): it waits for the class servant, who links it to a suggested person or makes a new profile. Default role: self"
+            "description": "A profile written from a class link (with invite and study_year): it opens at once (outcome linked; the class link is the servant approval). It continues the person Church Admin holds when that is safe, or is a new profile in the class. Default role: self"
           },
           "study_year": {
             "type": "number",

@@ -130,7 +130,8 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
    - `which_one`: twins. Show `choices` (first names only) and send the join again with
      `choice` and a **new** `op_id`.
 3. The answer never contains a name (except the twin choices) or anything that was not typed.
-4. Five attempts per account per day (`429 rate_limited` after that).
+4. Five attempts per account per day, and 20 per network address per day (`429 rate_limited`
+   after that). The account's limit always answers `retry_after_seconds: 86400`.
 4b. A child with his own phone links his own account with `role: self`; below the church's
    minimum study year (default sixth primary) that is refused (422, field `role`) and a
    guardian links him.
@@ -145,7 +146,9 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
    `mother_phone`. It **opens at once** (`outcome: linked` with `profile_id`): the class link is
    the servant's approval. It continues the person Church Admin holds when that is safe, or is
    a new profile on its school year's stage, in the class. `GET /v1/profiles/join-requests`
-   lists the account's requests (`pending`, `approved` with `profile_id`, `rejected`). Half a profile (gender without study_year),
+   lists the account's last 20 requests, newest first: `pending`, `provisional` with
+   `profile_id` (linked at once, the servant has not confirmed yet), `approved` with
+   `profile_id`, or `rejected`. Half a profile (gender without study_year),
    no class link, a name of fewer than two words (or more than six), or a number that is not
    an Egyptian mobile: 422 with the field.
 7. **"I have a code":** a servant who is also a parent opens his servant notebook here with the
@@ -177,7 +180,10 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
   complete days of the last 7, streak, level, `needs_encouragement`, `tree_thirst_state`
   (`last_day`: «النهارده آخر يوم لشجرته») and `last_communion`). `marked_today` agrees with the
   notebook: a mark taken back to 0 is not a mark. Join on `person_ref` with the names Church
-  Admin already has.
+  Admin already has. A `person_ref` that starts with `core:` is someone who joined from a class
+  link: Church Admin does not hold him, so it has no name for him (show «انضم من الأبلكيشن»).
+  The Core gives his name in two places only: the board (`name`, the first two names) and his
+  edit requests (`display_name`).
 - `GET /v1/people/{ref}/summary` and `.../days/{day}`: read-only, progress only. The summary's
   `contact` (birth date, numbers the person wrote) is optional: show what is there.
 - `GET /v1/people/{ref}/days?from=&to=` («آخر ٧ أيام») and `GET /v1/people/{ref}/medals`
@@ -190,7 +196,9 @@ Or all at once: `npx newman run docs/api/core-api.postman_collection.json -e doc
   template. Unlinked people are reported back in `skipped`. The same `op_id` again answers
   the first result, sends nothing and does not count against the 5 a day.
 - Every read of someone else's data is logged; the makhdoum sees his followers with
-  `GET /v1/profiles/{id}/followers`.
+  `GET /v1/profiles/{id}/followers`. `docs/routes.md` marks `GET /v1/cohorts/{id}/link-requests`
+  as reading another person's data for its access rule, but it writes no `access_log`: it shows
+  what a guardian typed, not notebook data (assumption 116).
 
 ### The dashboard (core-admin)
 
@@ -214,7 +222,7 @@ cohort not yet synced answers **202** and is applied when it arrives.
 | `PUT /v1/integration/cohorts/{ref}` | name, kind (service, class, group), parent_ref, study_year |
 | `PUT /v1/integration/people/{ref}` | name, gender, birth_date, study_year, family_ref, phones (self, father, mother), deleted |
 | `PUT /v1/integration/assignments/{ref}` | kind (membership, servant, priest), person_ref, cohort_ref, scope, permissions, deleted |
-| `PUT /v1/integration/users/{uid}` | person_ref, state (approved, pending, disabled); the email is not kept |
+| `PUT /v1/integration/users/{uid}` | person_ref, state (approved, pending, disabled), admin (`true`: may use the dashboard; absent means `false`); the email is not kept |
 | `PUT /v1/integration/people/{ref}/sacraments` | confession and communion dates |
 | `POST /v1/integration/reconcile` | every ref and its updated_at, per kind, in pages |
 
@@ -225,6 +233,8 @@ Messages from the Core to Church Admin (`coreEvents`): `docs/church-admin-events
 - `pin_protected` in the profile list shows a lock. A call on a locked profile answers
   **403 `profile_locked`**: show the PIN screen, then `POST .../unlock` with the PIN. The unlock
   lasts 30 minutes for this session.
+- Three routes work on a locked profile: `POST .../unlock`, removing a link
+  (`DELETE .../links/{account_id}`) and `DELETE .../data`.
 - Wrong PIN: **403** with `tries_before_lock`. After 3 wrong PINs: **429 `rate_limited`** with
   `retry_after_seconds` (the wait doubles each time).
 - `PUT .../pin` sets it (4 to 6 digits) or removes it (`pin: null`); the profile must be open.
@@ -251,7 +261,8 @@ Messages from the Core to Church Admin (`coreEvents`): `docs/church-admin-events
     `fruiting_tree`, `perennial_tree`) with `shape_part` of `shape_parts`: the artwork to show.
   - `days_on_tree` and `next_stage_from`: closed complete days now, and where the next stage
     starts (null on stage 30). `endures_days`: days this stage lasts without water.
-  - `thirst`: `level` 1 (watered) to 15 (dead); `state` is `none`, `watered`, `thirsty` (first
+  - `thirst`: `level` 0 with `state: none` when there is no tree yet, then 1 (watered) to 15
+    (dead); `state` is `none`, `watered`, `thirsty` (first
     24 hours), `wilting`, `last_day` (24 hours before death) or `dead`; `hours` since it
     started; `since` (the midnight that closed a missed day) and `dies_at`. Show a countdown
     from `dies_at` if you like; read the tree again after a mark or at midnight for the new
@@ -259,20 +270,23 @@ Messages from the Core to Church Admin (`coreEvents`): `docs/church-admin-events
   - `thirsty` is true while `thirst.state` is thirsty, wilting or last_day. `dead`: the next
     complete day plants a new seed. `fruits` and `branches` are always 0 (fruit is a stage).
 - **Week strip and day map:** `GET /v1/profiles/{id}/days?from=YYYY-MM-DD&to=YYYY-MM-DD`
-  (at most 93 days): every day with `complete` (the tree drank) and `marked`. Days to come are
-  `false`; fast days are the app's own calendar. Open one with `GET .../days/{day}`.
+  (at most 93 days): every day with only `day`, `complete` (the tree drank) and `marked`. Days
+  to come are `false`. The range does not say which days are fast days. Open one with
+  `GET .../days/{day}`.
 - `progress.complete_days` counts toward the current `part` of the `level`, out of `days_needed`.
   Levels move at midnight; `level.up` reaches the app as a notification (milestone 3).
-- The church's calendar is the server's, as E3traf's: on a Saturday or Sunday the day has no
+- The church's calendar is the server's, as E3traf's (S-089, assumption 221). The server
+  decides, and the day response leaves items out: on a Saturday or Sunday the day has no
   `metanoia`, and `fasting` is there only on a day the church fasts (never a Saturday or Sunday
-  but Holy Saturday). Draw the day's items as they come; the program marks those items with
-  `calendar`.
+  but Holy Saturday). Draw the day's items as they come; never work out fast days in the app.
+  The program marks those items with `calendar`.
 
 ### The rule
 
 - `GET /v1/profiles/{id}/rule` lists, for each weekday (0 = Sunday), the items that apply and
-  their targets. `source: "personal"` means a servant or the priest set it: show who
-  (`set_by`) and since when (`effective_date`). The makhdoum cannot edit it.
+  their targets. `source: "personal"` means a servant or the priest set it, in force since
+  `effective_date`. `set_by` has only `kind` (`program` or `account`) and `account_id`, no
+  name: show generic wording («القانون ده حدده خادمك»), not who. The makhdoum cannot edit it.
 - The day response already follows the rule of that day; use the rule screen only to show it.
 - `upcoming` is the next rule a servant already set to start after today (from
   `upcoming.effective_date`), or null: show «قانون جديد من …». The same block is in Church
