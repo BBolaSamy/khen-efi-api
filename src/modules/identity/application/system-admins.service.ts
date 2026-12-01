@@ -26,6 +26,8 @@ import { SessionRepository } from '../infra/session.repository';
 import { InviteRow, SystemAdminRepository, SystemAdminRow } from '../infra/system-admin.repository';
 import { SessionService, SessionTokens } from './session.service';
 
+export type { SystemAdminRow } from '../infra/system-admin.repository';
+
 /** The dashboard's client app: its sessions carry the admin scope. */
 export const DASHBOARD_APP = 'core-admin';
 

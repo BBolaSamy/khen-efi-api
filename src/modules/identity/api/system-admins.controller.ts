@@ -24,8 +24,7 @@ import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 import type { AuthRequest } from '../../../platform/auth/auth-request';
 import { Public, RequireScopes } from '../../../platform/auth/decorators';
 import { NoTransaction } from '../../../platform/database/transaction.interceptor';
-import { SystemAdminsService } from '../application/system-admins.service';
-import type { SystemAdminRow } from '../infra/system-admin.repository';
+import { SystemAdminRow, SystemAdminsService } from '../application/system-admins.service';
 import { SessionTokensDto } from './auth.dto';
 import { toTokensDto } from './auth.controller';
 

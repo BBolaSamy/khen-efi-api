@@ -1,7 +1,7 @@
 import './preload-env';
 import 'reflect-metadata';
 import { createApp } from './bootstrap';
-import { SystemAdminsService } from './modules/identity/application/system-admins.service';
+import { IdentityService } from './modules/identity';
 import { APP_CONFIG, AppConfig } from './platform/config/config';
 import { logger } from './platform/logging/logger';
 
@@ -32,8 +32,8 @@ async function systemAdminCommand(args: string[]): Promise<void> {
   await app.init();
   try {
     const invite = await app
-      .get(SystemAdminsService, { strict: false })
-      .createInvite(null, email, rest.includes('--owner') ? 'owner' : 'admin');
+      .get(IdentityService, { strict: false })
+      .systemAdminInvite(email, rest.includes('--owner') ? 'owner' : 'admin');
     const base = (process.env.ADMIN_URL ?? '<the dashboard address>').replace(/\/+$/, '');
     process.stdout.write(
       `Invite for ${invite.email} (${invite.role}), valid until ${invite.expiresAt.toISOString()}:\n` +
