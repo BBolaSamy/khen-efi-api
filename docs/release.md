@@ -58,6 +58,17 @@ The server's half is `khen-efi-infra`'s `compose/release/release.sh`, installed 
    - The dashboard's switches are put back by value, as explicit rows (the API cannot remove
      one). Delete the `feature_setting` and `church_setting` rows the run wrote, and the
      `core:` profiles of people who wrote their own, when you clean the test data.
+   - The dashboard itself (khen-efi-admin, on `https://admin.139-99-105-53.sslip.io`) was
+     tested live the same way on 1 December 2026, on 4d82943, with the owner's approval: an
+     admin synced with `admin: true`, his real makhdoum ID token exchanged as `core-admin`
+     while the two rows pointed at the makhdoum project (a `trap` put them back), then the
+     numbers, the users list, a switch on and off, the setting, the row counts, the ping and
+     the traffic: 24/24. Its screens read the same live session from a development server on
+     `localhost`. The makhdoum project has no web app and no email sign-in, so a browser
+     sign-in there is not possible; the Firebase step of the dashboard was proven against the
+     Auth Emulator. Everything it made was removed (one transaction keyed on its `dashlive-`
+     refs, its two accounts and the minutes of the run; access_log needs
+     `app.erasing_profile = on`); `request_count` keeps the run's traffic, by design.
 
 Your machine needs Node, Java 21 (the Auth Emulator) and `git`. It does not need Docker: the
 staging server builds the image.
