@@ -33,7 +33,11 @@ The server's half is `core-infra`'s `compose/release/release.sh`, installed at
    `*firebase-adminsdk*.json`); on the server it is `fcm_service_account_json` in
    `secrets.staging.yml`.
 4. After the first release, register the real Firebase project ids in `client_app` (see the
-   README, "Client apps"). Staging's makhdoum project is `makhdoum-staging`.
+   README, "Client apps"). Staging's makhdoum project is `makhdoum-staging`; Church Admin and
+   the dashboard (`core-admin`) use `church-data-admin`. Done on staging on 1 December 2026.
+5. Then test the live server end to end: `npm run staging:smoke -- <base url> <makhdoum key.json>
+   <integration key>` (a real sign-in, the notebook, sign-out, account deletion, and the
+   integration API with invented records; it cleans up after itself).
 
 Your machine needs Node, Java 21 (the Auth Emulator) and `git`. It does not need Docker: the
 staging server builds the image.

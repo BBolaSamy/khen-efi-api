@@ -90,7 +90,12 @@ emulator's `demo-` project ids. On each server, set the real ids once, as `core_
 ```sql
 UPDATE client_app SET firebase_project_id = '<makhdoum project id>' WHERE key = 'makhdoum-app';
 UPDATE client_app SET firebase_project_id = '<church admin project id>' WHERE key = 'church-admin';
+-- The dashboard signs in with Church Admin's users, so the same project:
+UPDATE client_app SET firebase_project_id = '<church admin project id>' WHERE key = 'core-admin';
 ```
+
+Staging (1 December 2026): `makhdoum-staging` for `makhdoum-app`, `church-data-admin` for
+`church-admin` and `core-admin`.
 
 Access tokens are signed with `AUTH_TOKEN_SECRET` (at least 32 characters, different on every
 server). Changing it signs everyone out within 15 minutes; refresh tokens keep working.

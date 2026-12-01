@@ -124,6 +124,7 @@ npm run check:all                 # every check above, stops at the first failur
 npm run ci                        # the CI: starts the DB and emulator if needed, then check:all
 npm run pipeline                  # infra checks + ci + Postman record + image + out/ hand-off zip
 npm run firebase:check -- <key>   # the real Firebase project: key, FCM, push sender, sign-in
+npm run staging:smoke -- <url> <key> [integration key]  # a live server end to end, cleans up
 npm run release -- staging        # owner only: checks, build on staging, deploy (docs/release.md)
 npm run release -- production     # owner only: same image to production, typed approval
 ```
