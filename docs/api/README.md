@@ -223,7 +223,7 @@ cohort not yet synced answers **202** and is applied when it arrives.
 | `PUT /v1/integration/cohorts/{ref}` | name, kind (service, class, group), parent_ref, study_year |
 | `PUT /v1/integration/people/{ref}` | name, gender, birth_date, study_year, family_ref, phones (self, father, mother), deleted |
 | `PUT /v1/integration/assignments/{ref}` | kind (membership, servant, priest), person_ref, cohort_ref, scope, permissions, deleted |
-| `PUT /v1/integration/users/{uid}` | person_ref, state (approved, pending, disabled), admin (`true`: may use the dashboard; absent means `false`); the email is not kept |
+| `PUT /v1/integration/users/{uid}` | person_ref, state (approved, pending, disabled), admin (Church Admin's admin permission: kept, opens nothing since S-106; absent means `false`); the email is not kept |
 | `PUT /v1/integration/people/{ref}/sacraments` | confession and communion dates |
 | `POST /v1/integration/reconcile` | every ref and its updated_at, per kind, in pages |
 

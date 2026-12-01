@@ -123,7 +123,8 @@ export class UserDto {
 
   @ApiPropertyOptional({
     example: false,
-    description: "Holds Church Admin's admin permission: may use the dashboard (core-admin)",
+    description:
+      "Holds Church Admin's admin permission. Accepted and kept; since 1 December 2026 it opens nothing in the Core (the dashboard has its own users, S-106)",
   })
   @IsOptional()
   @IsBoolean()

@@ -1381,8 +1381,7 @@ full record with its own `updated_at`:
 
 - [ ] Service, class or group added, changed or deleted → `PUT /v1/integration/cohorts/{ref}`.
 - [ ] Person added, changed or deleted → `PUT /v1/integration/people/{ref}`.
-- [ ] User approved, changed, set to pending or disabled → `PUT /v1/integration/users/{firebase uid}`
-      (with `admin` for the dashboard's users).
+- [ ] User approved, changed, set to pending or disabled → `PUT /v1/integration/users/{firebase uid}`.
 - [ ] Person added to or removed from a class → `PUT /v1/integration/assignments/{ref}` with
       `kind: membership`.
 - [ ] Servant assigned, his scope or permissions changed, or removed →

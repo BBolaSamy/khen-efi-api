@@ -105,7 +105,7 @@ model ClientApp {
 model Account {
   id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
   state     String   @default("active")
-  /// Holds Church Admin's admin permission: may use the dashboard (S-072).
+  /// Holds Church Admin's admin permission (S-072). Kept; opens nothing since S-106.
   admin     Boolean  @default(false)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
