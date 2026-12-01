@@ -8,6 +8,18 @@ import { Day, dayToDate } from '../../../platform/time/day';
 export class MarkEventRepository {
   constructor(private readonly db: Db) {}
 
+  /** The dashboard (S-102): the Cairo day of each profile's latest mark; absent: never. */
+  async lastMarkDays(profileIds: string[]): Promise<Map<string, Day>> {
+    if (profileIds.length === 0) return new Map();
+    const rows = await this.db.client.$queryRaw<{ profile_id: string; day: string }[]>`
+      SELECT profile_id::text AS profile_id,
+             to_char((max(created_at) AT TIME ZONE 'Africa/Cairo')::date, 'YYYY-MM-DD') AS day
+        FROM mark_event
+       WHERE profile_id = ANY(${profileIds}::uuid[])
+       GROUP BY profile_id`;
+    return new Map(rows.map((r) => [r.profile_id, r.day]));
+  }
+
   /** What the first request with this op_id returned, or null. */
   async responseFor(profileId: string, opId: string): Promise<unknown> {
     const row = await this.db.client.markEvent.findUnique({

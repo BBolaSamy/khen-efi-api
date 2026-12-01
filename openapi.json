@@ -5134,6 +5134,106 @@
           "admin"
         ]
       }
+    },
+    "/v1/admin/people": {
+      "get": {
+        "operationId": "AdminPeople_people",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Part of the name",
+            "schema": {
+              "example": "مينا",
+              "type": "string"
+            }
+          },
+          {
+            "name": "stage",
+            "required": false,
+            "in": "query",
+            "description": "The stage of the current enrollment",
+            "schema": {
+              "example": "primary",
+              "type": "string"
+            }
+          },
+          {
+            "name": "linked",
+            "required": false,
+            "in": "query",
+            "description": "Opened by an account or not",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "yes",
+                "no"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "next_cursor of the page before",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "example": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPeopleDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error in the shared shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
     }
   },
   "info": {
@@ -10707,6 +10807,105 @@
           "active_accounts",
           "profiles_per_stage",
           "days"
+        ]
+      },
+      "AdminPersonDto": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "example": "0193b1c2-…"
+          },
+          "person_ref": {
+            "type": "string",
+            "nullable": true,
+            "example": "5512",
+            "description": "Church Admin's id, or core:… for a profile written in the app"
+          },
+          "name": {
+            "type": "string",
+            "example": "مينا عادل فهيم",
+            "description": "As Church Admin holds it"
+          },
+          "stage": {
+            "type": "string",
+            "nullable": true,
+            "example": "primary"
+          },
+          "cohorts": {
+            "example": [
+              "رابعة ابتدائي"
+            ],
+            "description": "Active cohorts",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "linked": {
+            "type": "boolean",
+            "example": true,
+            "description": "At least one account opens the profile"
+          },
+          "accounts": {
+            "type": "number",
+            "example": 1
+          },
+          "created_at": {
+            "type": "string",
+            "example": "2026-11-21T09:00:00.000Z",
+            "description": "In the Core since"
+          },
+          "linked_at": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-11-22T18:30:00.000Z",
+            "description": "When the first account that opens it now opened it"
+          },
+          "last_active_day": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-01",
+            "description": "The Cairo day of the latest mark; null: never marked"
+          }
+        },
+        "required": [
+          "profile_id",
+          "person_ref",
+          "name",
+          "stage",
+          "cohorts",
+          "linked",
+          "accounts",
+          "created_at",
+          "linked_at",
+          "last_active_day"
+        ]
+      },
+      "AdminPeopleDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminPersonDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "example": 300,
+            "description": "All the people that match, on every page"
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "null: the last page"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "next_cursor"
         ]
       },
       "ErrorCode": {

@@ -1634,6 +1634,16 @@ describe('M1 end to end', () => {
       });
       expect(badRange.status).toBe(422);
 
+      const people = await api.call('adminPeople', {
+        example: 'The first page',
+        params: { limit: '50' },
+        bearer: adminBearer,
+      });
+      expect(people.body.total).toBeGreaterThan(0);
+      expect(people.body.items[0]).toEqual(
+        expect.objectContaining({ name: expect.any(String), linked: expect.any(Boolean) }),
+      );
+
       const ping = await api.call('adminPing', {
         example: 'No URL on this server: skipped',
         bearer: adminBearer,

@@ -112,11 +112,13 @@ describe('S-076 rate limits and a security pass', () => {
     expect(results.filter((line) => !line.endsWith(' 403'))).toEqual([]);
   });
 
-  it('every route reading another person is marked, and only follower routes are', () => {
+  it('every route reading another person is marked, and only follower and admin routes are', () => {
     const marked = listRoutes(app)
       .filter((r) => r.readsOthersData)
       .map((r) => `${r.method} ${r.path}`);
     expect(marked).toEqual([
+      // The dashboard's users list (S-102): each person shown is written to access_log.
+      'GET /v1/admin/people',
       'GET /v1/cohorts/:cohortId/edit-requests',
       'GET /v1/cohorts/:cohortId/link-requests',
       'GET /v1/cohorts/:cohortId/summary',

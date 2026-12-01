@@ -108,6 +108,17 @@ export class EnrollmentRepository {
   }
 
   /** When the profile's first enrollment started. */
+  /** The dashboard (S-102): the church's profiles whose current enrollment is on this stage. */
+  async profileIdsInStage(tenantId: string, stage: string): Promise<string[]> {
+    const rows = await this.db.client.$queryRaw<{ profile_id: string }[]>`
+      SELECT DISTINCT e.profile_id::text AS profile_id
+        FROM enrollment e
+        JOIN program_version v ON v.id = e.program_version_id
+        JOIN program p ON p.id = v.program_id
+       WHERE e.tenant_id = ${tenantId}::uuid AND e.ended_at IS NULL AND p.stage = ${stage}`;
+    return rows.map((r) => r.profile_id);
+  }
+
   /** The dashboard (S-101): profiles of a church per stage of their current enrollment. */
   async currentPerStage(tenantId: string): Promise<{ stage: string; profiles: number }[]> {
     return this.db.client.$queryRaw<{ stage: string; profiles: number }[]>`
