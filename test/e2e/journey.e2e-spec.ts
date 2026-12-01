@@ -1420,12 +1420,14 @@ describe('M1 end to end', () => {
         bearer: servantBearer,
       });
       expect(removed.status).toBe(204);
-      await sync(
+      // A deletion is a newer record: the same updated_at as the role would be a repeat.
+      const unassigned = await sync(
         'integrationAssignment',
         "The priest's role removed",
         { assignment_ref: 'a-900-priest' },
-        { kind: 'priest', person_ref: '900', deleted: true },
+        { kind: 'priest', person_ref: '900', deleted: true, updated_at: '2026-11-21T10:00:00Z' },
       );
+      expect(unassigned.body).toEqual({ ref: 'a-900-priest', applied: true, state: 'removed' });
     });
 
     it('the child asks to change his data; the servant approves and rejects', async () => {

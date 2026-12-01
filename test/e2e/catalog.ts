@@ -3,6 +3,9 @@
  * records real responses; `npm run postman` turns the same list and those responses into
  * the Postman collection. A path parameter `:name` becomes the Postman variable `{{name}}`.
  */
+/** The two client apps that get a hand-off of their own (S-091). */
+export type App = 'makhdoum-app' | 'church-admin';
+
 export interface Endpoint {
   key: string;
   folder: string;
@@ -19,6 +22,11 @@ export interface Endpoint {
   postmanScript?: string[];
   /** Extra headers Postman sends (the integration server key). */
   postmanHeaders?: Record<string, string>;
+  /**
+   * The apps whose developers get this request in their own collection; absent: by its folder
+   * (scripts/postman.ts, FOLDER_APPS). An empty list: the combined collection only.
+   */
+  apps?: App[];
   /** The body is a file of this type (the photo), chosen in Postman. */
   postmanFile?: string;
   /** The Postman variable holding the bearer token, when not {{access_token}}. */
@@ -382,8 +390,8 @@ export const ENDPOINTS = {
     target: 'api',
     auth: true,
     description:
-      'Each kind on or off; timed kinds (tree_reminder, the Sunday reminders) with their Cairo ' +
-      'hour. Unset kinds are on at their default time.',
+      'Each kind on or off; timed kinds (tree_reminder, the Sunday reminders, fast_reminder at ' +
+      '07:00) with their Cairo hour. Unset kinds are on at their default time.',
   },
   setPrefs: {
     key: 'setPrefs',
@@ -1022,6 +1030,7 @@ export const ENDPOINTS = {
   },
   libraryAdd: {
     key: 'libraryAdd',
+    apps: ['church-admin'],
     folder: '13. Library',
     name: 'The priest adds a book (a Google Drive link)',
     method: 'POST',
@@ -1051,6 +1060,7 @@ export const ENDPOINTS = {
   },
   libraryList: {
     key: 'libraryList',
+    apps: ['church-admin'],
     folder: '13. Library',
     name: "The church's books, with how many opened and finished each",
     method: 'GET',
@@ -1062,6 +1072,7 @@ export const ENDPOINTS = {
   },
   libraryRemove: {
     key: 'libraryRemove',
+    apps: ['church-admin'],
     folder: '13. Library',
     name: 'The priest removes a book',
     method: 'DELETE',
@@ -1073,6 +1084,7 @@ export const ENDPOINTS = {
   },
   shelf: {
     key: 'shelf',
+    apps: ['makhdoum-app'],
     folder: '13. Library',
     name: "The profile's library",
     method: 'GET',
@@ -1085,6 +1097,7 @@ export const ENDPOINTS = {
   },
   readBook: {
     key: 'readBook',
+    apps: ['makhdoum-app'],
     folder: '13. Library',
     name: 'Opened, reached a page, or finished a book',
     method: 'POST',
@@ -1214,6 +1227,7 @@ export const ENDPOINTS = {
   },
   deleteAccount: {
     key: 'deleteAccount',
+    apps: ['makhdoum-app'],
     folder: '2. Auth',
     name: 'Delete the account («احذف حسابي»)',
     method: 'DELETE',

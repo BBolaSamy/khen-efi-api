@@ -12,15 +12,19 @@ test suite sends.
 - **Every call is a `PUT` of the full record** with its `updated_at` (ISO 8601, UTC): the time
   of the last change in Church Admin. Send the whole record every time, not the changed fields.
 - **Repeating is safe.** A record that is not newer than the last one the Core accepted changes
-  nothing and answers `applied: false`. So retry freely, and resend everything when unsure.
+  nothing and answers `applied: false` with `state: null`. So retry freely, and resend
+  everything when unsure.
 - **Order does not matter.** A user, membership or assignment that points to a person or cohort
   the Core does not hold yet answers **202** with `state: waiting_for_person` or
   `waiting_for_cohort`, and is applied the moment that record arrives. A class may arrive
   before its service.
 - **Ids:** `ref` is Church Admin's own id (letters, digits, `_ . : -`, up to 128). The Core never
-  gives Church Admin an id to store.
-- **Deletion:** send the record with `deleted: true`. A person or cohort is archived (spiritual
-  data is kept); an assignment is removed at once.
+  gives Church Admin an id to store. A ref (or uid) in the path that does not fit answers
+  `404 not_found`.
+- **Deletion:** send the record with `deleted: true` and a newer `updated_at` (the time of the
+  deletion). A deletion with the same `updated_at` as the last accepted record is a repeat:
+  nothing is deleted (`applied: false`). A person or cohort is archived (spiritual data is
+  kept); an assignment is removed at once.
 
 ## Retries
 
@@ -29,7 +33,8 @@ test suite sends.
 | `200` | Done (`applied` says whether anything changed) |
 | `202` | Done; the Core keeps it until what it points to arrives |
 | `401 unauthenticated` | The key is wrong: fix the secret, do not retry |
-| `409 conflict` | Reconciliation only: that `run_id` is finished; start a new run |
+| `404 not_found` | The ref in the path does not fit the pattern: fix it, do not retry |
+| `409 conflict` | Reconciliation only: that `run_id` is finished, or was used for another kind; start a new run |
 | `422 validation_failed` | The record is malformed: `details.fields` names the field; fix, do not retry |
 | `429`, `5xx`, timeout | Retry with backoff (Hasura's retry); the nightly reconciliation catches the rest |
 
@@ -43,9 +48,10 @@ CORE_URL=https://api.staging.example INTEGRATION_API_KEY=... \
   npx ts-node --transpile-only scripts/church-admin-import.ts export.json
 ```
 
-`test/fixtures/church-admin-export.json` shows the file's shape (invented people). Then
-compare `GET /v1/integration/counts` with Church Admin, and run a reconciliation: it must
-return no difference.
+`test/fixtures/church-admin-export.json` shows the file's shape (invented people). The script
+does not send sacrament dates: send them after, with `PUT .../people/{ref}/sacraments`
+(below). Then compare `GET /v1/integration/counts` with Church Admin, and run a
+reconciliation: it must return no difference.
 
 ## Cohorts
 
@@ -89,13 +95,15 @@ in the ID token), not Church Admin's own user id.
 
 ```json
 { "person_ref": "900", "email": "servant@example.test", "state": "approved",
-  "updated_at": "2026-11-21T09:00:00Z" }
+  "admin": false, "updated_at": "2026-11-21T09:00:00Z" }
 ```
 
 `state` is `approved`, `pending` or `disabled`. Only `approved` can sign in to the Core; any
 other state disables the account and ends its sessions (an access token already issued lives
-out its 15 minutes). The email is not kept. Answer: `state` is `provisioned`,
-`waiting_for_person` (202) or `disabled`.
+out its 15 minutes). The email is not kept. `admin` (optional) is `true` when the user holds
+Church Admin's admin permission: he may use the dashboard (`core-admin`). Absent means `false`,
+so send it every time. Answer: `state` is `provisioned`, `waiting_for_person` (202) or
+`disabled`.
 
 ## Memberships and assignments
 
@@ -117,7 +125,8 @@ A servant on a cohort (covers the classes under a service), limited by `scope`:
 ```
 
 `permissions`: `view` (follow progress), `set_rule` (change the rule and level),
-`follow_servants` (the new permission: view the servants of the cohorts under it).
+`follow_servants` (the new permission: view the servants of the cohorts under it). A servant
+assignment without `permissions` (or with an empty list) is accepted but grants nothing.
 
 The priest's role (view and set the rule of everyone in the church), no cohort:
 

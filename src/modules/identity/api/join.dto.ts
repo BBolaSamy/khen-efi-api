@@ -72,8 +72,9 @@ export class JoinDto {
   @ApiPropertyOptional({
     enum: ['male', 'female'],
     description:
-      'A profile written from a class link (with invite and study_year): it waits for the class ' +
-      'servant, who links it to a suggested person or makes a new profile. Default role: self',
+      'A profile written from a class link (with invite and study_year): it opens at once ' +
+      '(outcome linked; the class link is the servant approval). It continues the person ' +
+      'Church Admin holds when that is safe, or is a new profile in the class. Default role: self',
   })
   @IsOptional()
   @IsIn(['male', 'female'])
@@ -115,11 +116,16 @@ export class JoinRequestDto {
     enum: ['pending', 'provisional', 'approved', 'rejected'],
     example: 'pending',
     description:
-      'pending: waits for the servant. approved: open profile_id. rejected: ask your servant',
+      'pending: waits for the servant. provisional: linked at once, open profile_id; the ' +
+      'servant has not confirmed yet. approved: open profile_id. rejected: ask your servant',
   })
   state!: string;
   @ApiProperty({ enum: ['join', 'sibling', 'written'], example: 'written' }) source!: string;
-  @ApiProperty({ type: String, nullable: true, description: 'The profile, once approved' })
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'The profile, once provisional or approved',
+  })
   profile_id!: string | null;
   @ApiProperty({ example: 'كاترين فادي لطيف' }) name!: string;
   @ApiProperty() created_at!: string;

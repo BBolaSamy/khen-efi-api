@@ -107,33 +107,48 @@ class servant had edited the person. A person you no longer hold: answer `200` a
 
 ### `push.send`
 
-A notification for servants or the priest in the Church Admin app.
+A notification for servants or the priest in the Church Admin app. The Sunday digest, for
+example:
 
 ```json
 {
   "recipients": { "uids": ["k2Jd9sQx0aT1"] },
   "title": "متابعة الفصل",
-  "body": "5 في فصلك محتاجين تشجيع",
+  "body": "5 في فصولك محتاجين تشجيع، 2 عدّى عليهم أكتر من 30 يوم من غير تناول أو اعتراف",
   "code": "coreFollowUp",
-  "params": { "cohort_id": "0193b1c2-5f7a-7c3e-9a10-6d2e8f4b1a20" }
+  "params": { "count": 5, "sacraments_count": 2 }
 }
 ```
 
 The Sunday digest (`coreFollowUp`) has `params.count` (people who need encouragement) and,
 when some are, `params.sacraments_count`: the people he follows whose last communion or last
-confession is more than 30 days old (design section 8). It is sent when either is above 0.
+confession is more than 30 days old (design section 8). It is sent when either is above 0. It
+has no `cohort_id`. The body has one sentence per count above 0, joined by «، »:
+«N في فصولك محتاجين تشجيع» and «N عدّى عليهم أكتر من 30 يوم من غير تناول أو اعتراف»
+(placeholder texts, assumptions 123 and 208).
 
-- `recipients` has `uids` (Firebase uids) or `permission` (a permission name such as
-  `follow_servants`, meaning every user who holds it); send to their tokens in
-  `users_fcm_tokens`.
+- `recipients` has `uids` (Firebase uids); send to their tokens in `users_fcm_tokens`.
+  `recipients.permission` (a permission name such as `follow_servants`, meaning every user who
+  holds it) is reserved: the Core does not send it yet. Accept it anyway.
 - **Add `senderUID`** to the push data yourself (the fixed id that stands for the system):
   the app reads it as required.
 - **Do not set a new value in the push's `type`**: the app converts `type` to an enum. The
   kind of alert travels in `code`. The app opens a screen by `code`; an unknown `code` opens
   the notifications list.
-- Codes sent today: `coreFollowUp` (Sunday digest), `coreLinkRequest` (a new link request in
-  a cohort), `coreEditRequest` (a new edit request in a cohort, S-083), `coreLevelUp`, `coreMedal`, `coreRuleChanged` (the servant's own notebook).
 - Names of makhdoumeen never appear in the push text; the app shows them inside the screen.
+
+Codes sent today:
+
+| `code` | When | `params` |
+| --- | --- | --- |
+| `coreFollowUp` | The Sunday digest | `count`, and `sacraments_count` when above 0 |
+| `coreLinkRequest` | A new link request in a cohort | `cohort_id` |
+| `coreEditRequest` | A new edit request in a cohort (S-083) | `cohort_id` |
+| `coreLevelUp`, `coreMedal`, `coreRuleChanged` | The servant's own notebook: a level, a medal, his rule changed | `profile_id`, `inbox_item_id` |
+| `coreNotification` | Any other notification of the servant's own notebook (a reminder, for example) | `profile_id`, `inbox_item_id` |
+
+Only `coreLinkRequest` and `coreEditRequest` carry `cohort_id`. It is the Core's id of the
+cohort (a UUID, the `id` in `GET /v1/cohorts`), not Church Admin's `cohort_ref`.
 
 ## External projects (S-079)
 
