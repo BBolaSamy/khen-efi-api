@@ -116,6 +116,8 @@ when green; they are listed here so a person reads them afterwards.
 | S-078 | done | local | Integrity report per church (#148); docs/restore.md: monthly drill on the production server (core-infra job), never on staging (design 16) |
 | S-079 | done | local | Webhook on client_app (#149); same sender, target per delivery |
 | S-081 | done | local | Days range, about, medal progress, a child's medals and days for the servant, thirst and last communion in the class list |
+| S-095 | done | local | Hand-off: each guide opens with "Start here" (where sign-in plugs into the existing makhdoum code and the shared `core_domain`, the fixes in order, file:line at makhdoum `8ed0d2a`) and maps every screen of the existing app and skins to its calls |
+| S-094 | done | local | The CORS preflight allows `X-Request-Id`, `X-Client-App` and `X-Client-Version`, which `core_domain` sends on every call |
 | S-093 | done | local | CORS for browser apps from `CORS_ORIGINS` (#222); the class list's schema gets its own name (`CohortItemDto`) and sends the `deleted` and `updated_at` the contract promised (#223) |
 | S-092 | done | local | `npm run staging:full`: every reachable operation on the live server (50 full flow, 33 refusals), 35/35 on 1 Dec 2026 (78df2da); Church Admin's sessions need a key of the project its client app points to |
 | S-091 | done | local | Hand-off per app: makhdoum-app.md and church-admin.md, one Postman collection each, one zip each from `npm run pipeline`; `npm run staging:smoke` passed 24/24 on the live staging server (1 Dec 2026, 78df2da) |

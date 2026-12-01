@@ -17,6 +17,9 @@ The makhdoum app (the children's and young people's app) has its own guide. The 
 
 ## Contents
 
+- [Start here: hand-off](#start-here-hand-off)
+  - [For the app developer](#for-the-app-developer)
+  - [For the backend developer](#for-the-backend-developer)
 - [0. Before you start](#0-before-you-start)
 - [Part A: the Church Admin app](#part-a-the-church-admin-app)
   - [A1. Sign-in and the session](#a1-sign-in-and-the-session)
@@ -51,6 +54,161 @@ The makhdoum app (the children's and young people's app) has its own guide. The 
   - [B12. Checklist for the backend developer](#b12-checklist-for-the-backend-developer)
 - [The dashboard (core-admin)](#the-dashboard-core-admin)
 
+## Start here: hand-off
+
+Two developers, two parts. Each one reads his subsection, then the part it points to.
+
+File and line references to the makhdoum repository are at commit `8ed0d2a` (packages version
+`0.1.0`). Short prefixes:
+
+| Prefix | Path in the makhdoum repository |
+| --- | --- |
+| `CD/` | `packages/core_domain/lib/src/` |
+| `SS/` | `packages/skin_servant/lib/src/` |
+| `SK/` | `packages/skin_kit/lib/src/` |
+| `HANDOVER` | `docs/HANDOVER-CHURCH-ADMIN.md` |
+
+### For the app developer
+
+#### a. What you get
+
+| From | What |
+| --- | --- |
+| The Core team | The staging base URL `https://139-99-105-53.sslip.io` (Swagger UI at `/docs`). Church Admin's Firebase project registered for `church-admin`. Your web origins allowed (CORS, below). The Postman collection and environments ([0](#0-before-you-start)) |
+| The makhdoum repository | Three packages at tag `core-v0.1.0`: `core_domain` (session, REST calls, cubits), `skin_kit` (shared widgets, fonts, medal art) and `skin_servant` (the servant views and his notebook screens) (`HANDOVER:23-31`; the `pubspec.yaml` block is at `HANDOVER:41-79`). `ServantShell` is not shipped: you build the host (tabs, navigation, the cubits) |
+| This guide | Every route the app calls, what it answers, and which screen uses it ([A16](#a16-endpoints-per-screen)) |
+
+You do **not** get the integration key. It belongs to the backend only; never put it in the
+app.
+
+#### b. Day one: point the app at staging
+
+| Setting | Value | Where it goes |
+| --- | --- | --- |
+| Base URL | `https://139-99-105-53.sslip.io` | `CoreConfig(baseUri: …)` in `CoreDomain.create` (`HANDOVER:159-164`) |
+| `client_app` | `church-admin` | `ClientMode.churchAdmin`. **Wrong today:** it sends `church_admin` (`CD/platform/core_config.dart:23`), and in a field named `app`. Every exchange is 422 until [fix items 1 and 2](#d-fixes-in-the-shared-packages) land |
+| Firebase project | `church-data-admin`, Church Admin's own (locally the Auth Emulator, `demo-church-admin`) | Your `FetchIdToken` adapter (below) |
+| The test user | Synced by the backend first: `PUT /v1/integration/users/{uid}` with `state: approved` ([B4](#b4-users)). Before that, sign-in answers 403 `user_not_provisioned` | Ask the backend developer to sync your test servant first |
+
+Until items 1 and 2 land, try the routes from Swagger (`/docs`) or from Postman.
+
+**The web build (CORS).** The API answers a browser only from the origins in its
+`CORS_ORIGINS` setting. Staging allows:
+
+- `https://church-data-admin.web.app`
+- `https://church-data-admin.firebaseapp.com`
+- `http://localhost:*`: any port, for `flutter run -d chrome`
+
+Run the web build from one of these. From any other address, send the Core team its real web
+address to add. Production never allows `localhost`.
+
+- No cookies: send the bearer token only.
+- Methods: `GET`, `POST`, `PUT`, `DELETE`. Request headers allowed beyond the browser's own:
+  `Authorization`, `Content-Type`, `If-None-Match`, `X-App-Version`, and the three that
+  `core_domain` sends on every call: `X-Request-Id`, `X-Client-App`, `X-Client-Version`
+  ([item 3](#d-fixes-in-the-shared-packages)).
+- Response headers the page may read: `ETag`, `X-Request-Id`, `Retry-After`.
+- The mobile builds send no `Origin` and are not affected.
+
+#### c. Where authentication plugs in
+
+`core_domain` never calls Firebase itself (`HANDOVER:13`). Church Admin passes two adapters
+into `CoreDomain.create` (`HANDOVER:159-169`; `CD/composition/core_domain_factory.dart:43-46`):
+
+| Adapter | What it does | Example |
+| --- | --- | --- |
+| `FetchIdToken` (`CD/identity/domain/fetch_id_token.dart:1`) | Returns `FirebaseAuth.currentUser.getIdToken(forceRefresh)` from **your** Firebase app. No user: throw `SessionExpired` | `HANDOVER:97-107` |
+| `SecureKeyValue` (`CD/storage/secure_key_value.dart:1-5`) | `read`, `write`, `delete` over your existing `FlutterSecureStorage` (with your `storageNamespace: 'secure_storage'`; never a new instance) | `HANDOVER:109-125`, `HANDOVER:378-379` |
+
+Then follow the flow. Make **one** `SessionCubit` for the whole app (`services.session()` makes
+a new one on each call) and call `restore()` once at start (`HANDOVER:175-178`).
+
+| Step | In the app | On the server | Today |
+| --- | --- | --- | --- |
+| 1. Firebase sign-in | Your own sign-in and "account approved" check, as today | — | Yours |
+| 2. Exchange | `coreSession.signedIn()` (`HANDOVER:181-185`) → `SessionCubit.signedIn` (`CD/identity/state/session_cubit.dart:63-83`) → `FetchIdToken(forceRefresh: false)` → `AuthApi.exchange` (`CD/identity/data/auth_api.dart:17-29`) | `POST /v1/auth/exchange` ([A1](#a1-sign-in-and-the-session)) | Fix items 1, 2 |
+| 3. Session | `SessionManager.storeTokens` (`CD/identity/data/session_manager.dart:73-87`) writes four keys `spiritual_core.session.*` (`CD/identity/data/session_keys.dart:2-5`) through your `SecureKeyValue`. `restore()` reads them back (`session_cubit.dart:48-61`) | Access token 15 minutes; refresh token once | Works as built |
+| 4. Bearer | `CoreHttp` adds `Authorization: Bearer` to every call (`CD/platform/core_http.dart:159-161`), and refreshes first when less than 60 s are left (`session_manager.dart:103-107`) | Every call of Part A | Works as built |
+| 5. Refresh | One refresh at a time (`session_manager.dart:123-125`). A 401 on a call refreshes and replays it once (`core_http.dart:215-235`). A refused refresh (not a network error) re-exchanges with `forceRefresh: true` (`session_manager.dart:149-152`). 403 `user_not_provisioned` becomes the `NotProvisioned` state (`session_cubit.dart:76-77`, `session_manager.dart:158-162`): show «حسابك لسه بيتجهز» | `POST /v1/auth/refresh` ([A1](#a1-sign-in-and-the-session)) | Works as built |
+| 6. Sign-out | `coreSession.signOut()` (`HANDOVER:186-190`; `session_cubit.dart:93-115`) clears the queue, the cache and the tokens. Then sign out of Firebase yourself | `POST /v1/auth/sign-out` with `{ "op_id": "…" }`, 204 | Fix item 4 |
+
+**Pushes stay in Church Admin.** `DevicesApi.register` and `unregister` throw
+`UnsupportedError` in Church Admin mode (`CD/notifications/data/devices_api.dart:20-24`,
+`:38-42`). This is by design: the Core never holds Church Admin's FCM tokens (`HANDOVER:144`,
+`HANDOVER:372-373`). The Core sends servants' pushes to your backend's `coreEvents` function as
+`push.send` ([B11](#b11-the-other-direction-the-coreevents-function)), and `POST /v1/devices` is
+403 for a Church Admin session.
+
+Never call `/v1/integration/*` or `/v1/admin/*` from the app (`HANDOVER:374-375`).
+
+#### d. Fixes in the shared packages
+
+The makhdoum repository owns `core_domain`, `skin_kit` and `skin_servant`. Make these fixes
+there, not in a copy inside Church Admin. The makhdoum team releases a new tag (for example
+`core-v0.2.0`), and Church Admin bumps `ref:` in both `dependencies` and
+`dependency_overrides`, then runs `fvm flutter pub get` and `fvm flutter analyze`
+(`HANDOVER:383-398`).
+
+Calls that `core_domain` marks as *proposed* turn a 404 into `EndpointUnavailable`, and the view
+then hides that part without an error (`HANDOVER:354`, `HANDOVER:402-410`). So a wrong path
+shows as a missing section, not as an error.
+
+Severity: **breaks** (the call fails, or the screen is empty or wrong), **degrades** (part of the
+screen is lost), **cosmetic**.
+
+Session and transport (every screen):
+
+| # | Where | The app does | The server does | Severity |
+| --- | --- | --- | --- | --- |
+| 1 | `CD/platform/core_config.dart:23` | `ClientMode.churchAdmin` → `church_admin` | `church-admin`; any other value is 422 ([A1](#a1-sign-in-and-the-session)) | breaks |
+| 2 | `CD/identity/data/auth_api.dart:18-22` | Exchange body `{ id_token, app, app_version }` | `{ id_token, client_app }`; unknown fields are 422 ([A1](#a1-sign-in-and-the-session)) | breaks |
+| 3 | `CD/platform/core_http.dart:150-152` | Every call sends `X-Request-Id`, `X-Client-App`, `X-Client-Version` | Ignores all three. The web preflight allows them since 1 Dec 2026 (S-094), so nothing to change ([b](#b-day-one-point-the-app-at-staging)) | none (fixed on the server) |
+| 4 | `CD/identity/data/auth_api.dart:41-54` | Sign-out posts `/v1/auth/logout` with `{ refresh_token }`, no bearer, and ignores the 404 | `POST /v1/auth/sign-out` with the bearer and `{ op_id }`, 204. Today the server session stays open up to 30 days ([A1](#a1-sign-in-and-the-session)) | degrades |
+| 5 | `CD/platform/error_envelope.dart:68`, `:87-92`; `CD/platform/failures.dart:243-245`; `CD/supervision/data/supervision_api.dart:74`, `:86`, `:99`, `:128`, `:137`, `:179`, `:202` | Reads `error.request_id`, `details.retry_after`, and `details.fields` as a map. Makes a new `op_id` on every call, so a retry after a timeout is a second action | `request_id` is next to `error`; the wait is `details.retry_after_seconds`; `details.fields` is a list of `{ field, problems }`. One `op_id` per action, reused on a retry ([0](#0-before-you-start), [A17](#a17-errors-and-what-the-app-shows)) | degrades |
+
+App start and the servant screens:
+
+| # | Where | The app does | The server does | Severity |
+| --- | --- | --- | --- | --- |
+| 6 | `CD/identity/data/profiles_api.dart:21` | Reads `profiles` | `items` ([A3](#a3-at-start-the-servants-profile-and-his-cohorts)). Today no profile is found, so his notebook has no `profile_id` | breaks |
+| 7 | `CD/supervision/data/supervision_api.dart:38`; `CD/supervision/domain/cohort.dart:16-20` | Reads a top-level list; keeps `id`, `name`, `stage` | `{ items, next_cursor }`; each item `id, ref, name, kind, parent_ref, study_year, deleted, updated_at`, no `stage` ([A3](#a3-at-start-the-servants-profile-and-his-cohorts)) | breaks |
+| 8 | `CD/supervision/domain/cohort_summary.dart:33-47`, `:89-94`; `SS/servant/servant_class_view.dart:158` | Reads `members`, and per row `name`, `tree_thirst`, `complete_yesterday`, `last_mark_day`. Shows `name` as the row title | `items`, no names (join on `person_ref`), `tree_thirst_state`, `linked`, `part`, `last_communion` ([A5](#a5-class-follow-up-the-class-list)). Let the host give the names (for example a name lookup in `ServantActions`), and show `core:` refs as «انضم من الأبلكيشن» | breaks |
+| 9 | `CD/supervision/domain/person_summary.dart:39-43`, `:155-156` | Reads `tree.thirst` as a string, `birth_date` and `guardian_phone` at the top level | `tree.thirst_state`, `tree.thirst_level`; the numbers in `contact { birth_date, phone, father_phone, mother_phone }` ([A6](#a6-a-persons-notebook-summary-days-medals)). No thirst label, no birth date, no call button | degrades |
+| 10 | `CD/supervision/data/supervision_api.dart:134-140` | `POST /v1/people/{ref}/encouragements` with `{ op_id }` (proposed: hidden on 404) | `POST /v1/cohorts/{cohort_id}/encourage` with `op_id` and `person_refs` or `all_needing`, optional `text`; answers `{ sent, skipped }`; 5 a day ([A8](#a8-encouragement)) | breaks |
+| 11 | `CD/supervision/data/supervision_api.dart:143-152` | A person's medals: reads a top-level list | `{ earned, locked }` ([A6](#a6-a-persons-notebook-summary-days-medals)) | breaks |
+| 12 | `SK/medals/medal_catalog.dart:171`; matched at `SS/servant/servant_child_view.dart:208`, `SK/nota/nota_pages.dart:442`, `:523` | Medal ids such as `streak-007` | Keys such as `streak_7`, `complete_50`, `tree_seedling`; the app looks up name and art by `key` ([A6](#a6-a-persons-notebook-summary-days-medals)). No medal lights up, even after items 11 and 19 | breaks |
+| 13 | `CD/supervision/data/supervision_api.dart:65-80`; `CD/supervision/domain/link_request.dart:40-60` | Reads a top-level list of `person_ref, child_name, requester_name, phone, requested_at, phones`. Approves with `op_id` only | `{ items, next_cursor }` of `id, state, tier, twin, source, typed, held, written, created_at`. With several people in `held`, approve needs `person_ref` (422 without it) ([A9](#a9-link-requests-and-class-invite-links)) | breaks |
+| 14 | `CD/supervision/data/supervision_api.dart:109-131`; `CD/supervision/domain/change_request.dart:24-31` | `GET /v1/cohorts/{id}/change-requests`, `POST /v1/change-requests/{id}/approve` or `reject` (proposed: hidden on 404). Reads `first_name, field, requested_at` | `GET /v1/cohorts/{cohort_id}/edit-requests`, `POST /v1/edit-requests/{id}/approve` or `reject` (with `reason`); items `id, person_ref, display_name, state, changes, current, note, applied_in, reason, created_at` ([A10](#a10-edit-requests)) | breaks |
+| 15 | `CD/supervision/data/supervision_api.dart:155-196`; `CD/library/domain/library_book.dart:28`; `SS/servant/servant_library_view.dart:81-85`, `:141-144` | `GET`/`POST`/`DELETE /v1/cohorts/{id}/library…` (proposed: hidden on 404), with `open_url`. Shows «ضيف كتاب» and «امسح» to every servant | Church-wide `GET`/`POST /v1/library/books`, `DELETE /v1/library/books/{book_id}`, with `drive_url`. Adding and removing are the priest's only (403). `ServantActions` already has `onAddBook` and `onRemoveBook` (`SS/servant/servant_actions.dart:21-22`), unused: show the buttons only when the host passes them ([A11](#a11-the-library)) | breaks |
+| 16 | `CD/supervision/data/rule_api.dart:11-33`; `CD/supervision/domain/rule_view.dart:46-58` | `GET`/`PUT /v1/profiles/{profile_id}/rule`, `weekdays` as a map `{ "0": […] }`. No call for the level | Someone else's rule: `GET`/`PUT /v1/people/{ref}/rule`, `weekdays` a list of seven `{ weekday, items }` ([A7](#a7-the-rule-and-the-level)). His own: `GET /v1/profiles/{id}/rule`, read only, same list ([A4](#a4-the-servants-own-notebook)). Level: `PUT /v1/people/{ref}/level` | breaks |
+| 17 | `CD/progress/data/leaderboard_api.dart:21-31`; `CD/progress/domain/leaderboard.dart:37`, `:61-72` | `GET /v1/cohorts/{id}/leaderboard` (not proposed: shows an error). Reads `members`, `first_name`, `total`, `cohort_name` | `GET /v1/leaderboard?study_year=&period=`: `study_years, study_year, period, from, to, rules, items` of `rank, name, points, me, parts, person_ref` ([A12](#a12-the-servants-points-board)) | breaks |
+| 18 | `CD/supervision/domain/cohort_invite.dart:16-20` | Reads `url` and `code` | `{ token, expires_at }` ([A9](#a9-link-requests-and-class-invite-links)) | breaks |
+
+His own notebook:
+
+| # | Where | The app does | The server does | Severity |
+| --- | --- | --- | --- | --- |
+| 19 | `CD/progress/data/progress_api.dart:21-49` | Medals: reads a top-level list. Next medals: `GET …/medals/next` (proposed: hidden) | `{ earned, locked }`; the next medals are `locked[].progress` in the same answer ([A4](#a4-the-servants-own-notebook)) | breaks |
+| 20 | `CD/programs/domain/program_catalog.dart:95-127`; `SK/nota/nota_content.dart:7-34` | Reads `items[].label`, `levels` as `[{ level, name }]`, `parts_per_level`, `streak_milestones`. Has labels only for the Agpeya hours, `prayer_midnight1`-`3` and `bible`; an item without a label is hidden | `items[]` of `key, type, target, core`; `levels { count, parts_per_level, days_per_part, names }`; `streak { … }`. Keys include `prayer_midnight`, `jesus_prayer`, `metanoia`, `fasting`: 4 of the 11 items can't be seen or marked, and level names are empty ([A4](#a4-the-servants-own-notebook)) | breaks |
+| 21 | `CD/supervision/domain/person_summary.dart:35-53`; `CD/notebook/domain/day_view.dart:29-42` | Tree `thirst` read as a string; drops `longest_streak` and `streak_milestone` | `tree.thirst` is `{ level, state, hours, since, dies_at }`; the progress carries `longest_streak` and `streak_milestone` ([A6](#a6-a-persons-notebook-summary-days-medals)) | degrades |
+| 22 | `CD/notifications/data/notifications_api.dart:18-83`; `CD/notifications/domain/inbox_item.dart:24-46`; `CD/identity/data/profiles_api.dart:49-55` | Inbox items as `code, params, read`; mark-all at `POST …/inbox/read`; prefs as a map; followers as a top-level list | Inbox `kind, data, read_at` and `unread_count`; one item at a time, `POST …/inbox/{item}/read`; prefs `{ items: [{ kind, enabled, time }] }`; followers `{ items: [{ name, role, permissions, last_viewed_at }] }` ([A4](#a4-the-servants-own-notebook)) | breaks |
+
+### For the backend developer
+
+- **What you get:** the Core's base URL per environment (staging
+  `https://139-99-105-53.sslip.io`, Swagger UI at `/docs`) and the integration key. The Core
+  team hands the key over privately. Keep it in the backend's secrets: never in the app, never
+  in the repository ([B1](#b1-the-rules-of-the-sync)).
+- **The first sync:** in the order of [B8](#b8-the-first-migration) (cohorts, people, users,
+  memberships, servant assignments and the priest, then sacrament dates), then the counts, a
+  reconciliation and a ping. Sync the app developer's test servant early: until his user is
+  synced as `approved`, his sign-in answers 403 `user_not_provisioned` ([B4](#b4-users)).
+- **What the Core team needs from you:** your `coreEvents` function's URL for each environment.
+  The shared secret that signs its messages (32 characters or more) is exchanged privately,
+  like the key; both sides hold the same value
+  ([B11](#b11-the-other-direction-the-coreevents-function)).
+- **Your checklist:** [B12](#b12-checklist-for-the-backend-developer).
+
 ## 0. Before you start
 
 ### What you get from the Core team
@@ -61,6 +219,7 @@ The makhdoum app (the children's and young people's app) has its own guide. The 
 | The integration key | **The backend only.** Never in the app, never in the repository |
 | The `coreEvents` shared secret (32 characters or more) | The backend only. You give the Core team your function's URL |
 | Confirmation that the Core knows Church Admin's Firebase project | Nothing to do on your side (see below) |
+| The web origins the Core allows (CORS) | The app's web build ([Start here](#b-day-one-point-the-app-at-staging)) |
 
 The Core accepts ID tokens from Church Admin's own Firebase project, **`church-data-admin`**:
 the Core team registers that project id for the client `church-admin` on each server.
@@ -77,6 +236,11 @@ Locally, the Firebase Auth Emulator stands in for it (project `demo-church-admin
 The Dart models and calls can be generated from `openapi.json` (each operation has a stable
 `operationId`, such as `Cohorts_summary` or `People_setRule`). Write by hand only the session
 renewal and a new `op_id` for each write.
+
+If you generated a client before 1 December 2026, generate it again. The earlier `openapi.json`
+wrongly showed the integration body as the item of `GET /v1/cohorts` (`Cohorts_list`). Each
+item now has its own schema, `CohortItemDto`: `id, ref, name, kind, parent_ref, study_year,
+deleted, updated_at` ([A3](#a3-at-start-the-servants-profile-and-his-cohorts)).
 
 ### Conventions
 
@@ -214,12 +378,19 @@ only when the person belongs to one of these.
 ```json
 { "items": [
     { "id": "0193b1c2-80ca-7d35-8b9e-5ad84d826209", "ref": "class-4a", "name": "فصل رابعة ابتدائي",
-      "kind": "class", "parent_ref": "svc-primary", "study_year": 4 },
+      "kind": "class", "parent_ref": "svc-primary", "study_year": 4,
+      "deleted": false, "updated_at": "2026-11-21T09:30:00.000Z" },
     { "id": "servants-0193b1c2-7f10-7a11-8c00-2b3c4d5e6f70", "ref": "svc-primary:servants",
-      "name": "خدام خدمة ابتدائي", "kind": "servants", "parent_ref": "svc-primary", "study_year": null } ],
+      "name": "خدام خدمة ابتدائي", "kind": "servants", "parent_ref": "svc-primary", "study_year": null,
+      "deleted": false, "updated_at": "2026-11-21T09:30:00.000Z" } ],
   "next_cursor": null }
 ```
 
+- Each item is a `CohortItemDto`: `id, ref, name, kind` (`service`, `class`, `group` or
+  `servants`), `parent_ref, study_year, deleted, updated_at`. `deleted` is always false
+  (archived cohorts are not listed). `updated_at` is when the Core last stored a change to the
+  cohort. Before 1 December 2026, `openapi.json` wrongly showed the integration body here: if you
+  generated a client from it, generate it again ([0](#0-before-you-start)).
 - An assignment on a service lists the service and every active class under it.
 - The priest gets every cohort of the church.
 - `kind: servants` appears for a service leader with `follow_servants`, and for the priest (one
@@ -695,24 +866,57 @@ On 403 `feature_disabled`: hide that screen or button, do not show an error.
 
 ## A16. Endpoints per screen
 
-| Screen | Who sees it | Calls |
-| --- | --- | --- |
-| Sign-in (after your own) | Every approved user | `POST /v1/auth/exchange`, `POST /v1/auth/refresh`, `POST /v1/auth/sign-out` |
-| App start | Every user | `GET /v1/profiles`, `GET /v1/cohorts`, `GET /v1/programs/{program_id}` |
-| My notebook (new home tab) | Every user | `GET /v1/profiles/{id}/days/{day}`, `POST …/days/{day}/marks`, `GET …/days?from=&to=`, `GET …/progress`, `GET …/medals`, `GET …/rule`, `POST …/sacraments` |
-| My notifications and settings | Every user | `GET …/inbox`, `POST …/inbox/{item}/read`, `GET`/`PUT …/notification-prefs`, `GET`/`PUT …/item-reminders` |
-| Who follows me | Every user | `GET /v1/profiles/{id}/followers` |
-| Open my notebook in the makhdoum app | Every user | `POST /v1/profiles/{id}/claim-code` |
-| Class follow-up (class or service page) | `view` on the cohort, priest | `GET /v1/cohorts/{id}/summary` |
-| Encourage | `view` on the cohort, priest | `POST /v1/cohorts/{id}/encourage` |
-| Makhdoum notebook (person page) | Follows the person | `GET /v1/people/{ref}/summary`, `GET …/days?from=&to=`, `GET …/days/{day}`, `GET …/medals` |
-| Rule | Read: follows the person. Change: `set_rule`, priest | `GET`/`PUT /v1/people/{ref}/rule`, `PUT /v1/people/{ref}/level` |
-| Link requests (class page, with a counter) | `view` on the cohort, priest | `GET /v1/cohorts/{id}/link-requests`, `POST /v1/link-requests/{id}/approve`, `POST …/reject`, `POST /v1/cohorts/{id}/link-requests/approve-all` |
-| Class invite link / QR | `view` on the cohort, priest | `POST /v1/cohorts/{id}/invite` |
-| Edit requests | `view` on the cohort, priest | `GET /v1/cohorts/{id}/edit-requests`, `POST /v1/edit-requests/{id}/approve`, `POST …/reject` |
-| Servants follow-up | `follow_servants`, priest | `GET /v1/cohorts` (`kind: servants`), `GET /v1/cohorts/servants-{service id}/summary`, the person routes |
-| Library | Every servant (list); the priest (add, remove) | `GET /v1/library/books`, `POST /v1/library/books`, `DELETE /v1/library/books/{id}` |
-| Points board | Follows someone; priest | `GET /v1/leaderboard?study_year=&period=` |
+The screens Church Admin reuses come from `skin_servant` in the makhdoum repository (commit
+`8ed0d2a`; `SS/` is `packages/skin_servant/lib/src/`, `SK/` is `packages/skin_kit/lib/src/`,
+`CD/` is `packages/core_domain/lib/src/`, `HANDOVER` is `docs/HANDOVER-CHURCH-ADMIN.md`). The rest
+Church Admin builds itself. "Fix item N"
+refers to the list in [Start here](#d-fixes-in-the-shared-packages). Every row needs fix items 1
+and 2 (sign-in) first.
+
+**From `skin_servant`** (and the `skin_kit` views its notebook screens wrap):
+
+| Screen | Who sees it | Widget | `core_domain` call | Endpoint(s) | State today |
+| --- | --- | --- | --- | --- | --- |
+| «فصلي»: class follow-up (class or service page) | `view` on the cohort, priest | `ServantClassView`, `SS/servant/servant_class_view.dart:16` | `CohortSummaryCubit` → `SupervisionApi.getCohortSummary` (`CD/supervision/data/supervision_api.dart:41`) | `GET /v1/cohorts/{cohort_id}/summary` | Fix items 7, 8 |
+| «طلبات مستنياك» counter on «فصلي» | `view` on the cohort, priest | Same view, `:117-118` | `LinkRequestsCubit` → `getLinkRequests` (`supervision_api.dart:65`) | `GET /v1/cohorts/{cohort_id}/link-requests` | Fix item 13 |
+| Servants follow-up | `follow_servants`, priest | `ServantClassView` on the `kind: servants` cohort, without `LinkRequestsCubit` and without `onEncourage` | `getCohorts` (`supervision_api.dart:36`), `getCohortSummary` | `GET /v1/cohorts` (`kind: servants`), `GET /v1/cohorts/servants-{service id}/summary`, the person routes | Fix items 7, 8 |
+| Person page «{first name}» (the «كراسة» button) | Follows the person | `ServantChildView`, `SS/servant/servant_child_view.dart:24`. The title is the `firstName` you pass (`:60`): give it from your own names | `PersonSummaryCubit` → `getPersonSummary` (`supervision_api.dart:49`) | `GET /v1/people/{ref}/summary` | Fix item 9 |
+| «ابعتله تشجيع» on the person page | `view` on the cohort, priest | Same view, `:108-109`, through `ServantActions.onEncourage` | `SupervisionApi.encourage` (`supervision_api.dart:134`) | `POST /v1/cohorts/{cohort_id}/encourage` | Fix item 10 |
+| «أوسمة {name}»: a person's medals | Follows the person | `ServantChildMedalsView`, `SS/servant/servant_child_view.dart:199` | `PersonMedalsCubit` → `getPersonMedals` (`supervision_api.dart:143`) | `GET /v1/people/{ref}/medals` | Fix items 11, 12 |
+| «الطلبات»: link requests | `view` on the cohort, priest | `ServantRequestsView`, `SS/servant/servant_requests_view.dart:20` | `LinkRequestsCubit` → `getLinkRequests` (`:65`), `approveLinkRequest` (`:70`), `rejectLinkRequest` (`:82`) | `GET /v1/cohorts/{cohort_id}/link-requests`, `POST /v1/link-requests/{id}/approve`, `POST /v1/link-requests/{id}/reject` | Fix item 13 |
+| «الطلبات»: «تعديل بيانات» (edit requests) | `view` on the cohort, priest | Same view, `:102-141` (shown only with `ChangeRequestsCubit`) | `ChangeRequestsCubit` → `getChangeRequests` (`supervision_api.dart:109`), `resolveChangeRequest` (`:121`) | `GET /v1/cohorts/{cohort_id}/edit-requests`, `POST /v1/edit-requests/{id}/approve`, `POST /v1/edit-requests/{id}/reject` | Fix item 14 |
+| «المكتبة» (sheets «ضيف كتاب», «امسح {title}؟») | Every servant (list); the priest (add, remove) | `ServantLibraryView`, `SS/servant/servant_library_view.dart:16` | `CohortLibraryCubit` → `getCohortLibrary` (`supervision_api.dart:155`), `addCohortBook` (`:167`), `removeCohortBook` (`:191`) | `GET /v1/library/books`, `POST /v1/library/books`, `DELETE /v1/library/books/{book_id}` | Fix item 15 |
+| My notebook: home «صباح الخير يا …» (new home tab) | Every user | `ServantHomeScreen`, `SS/screens/home_screen.dart:6` → `NotaHomeView`, `SK/nota/nota_home.dart:24` | `DayCubit` (`NotebookApi.getDay`, the queued mark), `ProgressCubit` (`ProgressApi.getProgress`), `ProgramCubit` (`ProgramsApi.getProgram`), `InboxCubit` (the bell) | `GET /v1/profiles/{id}/days/{day}`, `POST …/days/{day}/marks`, `GET …/progress`, `GET /v1/programs/{program_id}`, `GET …/inbox` | Fix items 20, 21, 22 |
+| My notebook: «النوتة» | Every user | `ServantNotebookScreen`, `SS/screens/notebook_screen.dart:6` → `NotaNotebookView`, `SK/nota/nota_notebook.dart:27` | `DayCubit`, `ProgressCubit`, `ProgramCubit` | `GET …/days/{day}`, `POST …/days/{day}/marks`, `GET …/progress`, `GET /v1/programs/{program_id}` | Fix items 20, 21 |
+| My notebook: «شجرتي» | Every user | `ServantTreeScreen`, `SS/screens/tree_screen.dart:5` → `NotaTreeView`, `SK/nota/nota_pages.dart:46` | `ProgressCubit`, `DayCubit`, `ProgramCubit` | `GET …/progress`, `GET …/days/{day}`, `GET /v1/programs/{program_id}` | Fix item 21 |
+| My notebook: «مستوايا» | Every user | `ServantLevelsScreen`, `SS/screens/levels_screen.dart:5` → `NotaLevelsView`, `SK/nota/nota_pages.dart:271` | `ProgressCubit`, `ProgramCubit` | `GET …/progress`, `GET /v1/programs/{program_id}` | Fix item 20 |
+| My notebook: «أوسمتي» | Every user | `ServantMedalsScreen`, `SS/screens/medals_screen.dart:5` → `NotaMedalsView`, `SK/nota/nota_pages.dart:423` | `MedalsCubit` → `ProgressApi.getMedals` (`CD/progress/data/progress_api.dart:39`); `NextMedalsCubit` → `getNextMedals` (`:21`) | `GET /v1/profiles/{id}/medals` | Fix items 12, 19 |
+
+**Church Admin builds these** (nothing in `skin_servant`):
+
+| Screen | Who sees it | Widget | `core_domain` call | Endpoint(s) | State today |
+| --- | --- | --- | --- | --- | --- |
+| Sign-in (after your own) | Every approved user | Your own | `SessionCubit.signedIn` → `AuthApi.exchange` (`CD/identity/data/auth_api.dart:17`); `AuthApi.refresh` (`:31`); `SessionCubit.signOut` → `AuthApi.logout` (`:41`) | `POST /v1/auth/exchange`, `POST /v1/auth/refresh`, `POST /v1/auth/sign-out` | Church Admin builds it. Fix items 1, 2, 4 |
+| App start | Every user | Your host | `ProfilesApi.load` (`CD/identity/data/profiles_api.dart:16`), `CohortsCubit` → `getCohorts` (`supervision_api.dart:36`), `ProgramCubit` | `GET /v1/profiles`, `GET /v1/cohorts`, `GET /v1/programs/{program_id}` | Church Admin builds it. Fix items 6, 7, 20 |
+| My notebook: week strip | Every user | — | None | `GET /v1/profiles/{id}/days?from=&to=` | Not built in `skin_servant`; Church Admin builds it |
+| My notebook: his rule | Every user | — | `RuleApi.getRule` (`CD/supervision/data/rule_api.dart:11`) | `GET /v1/profiles/{id}/rule` | Not built in `skin_servant`; Church Admin builds it. Fix item 16 |
+| My notebook: confession and communion | Every user | — | `DayCubit.recordSacrament` (`CD/notebook/state/day_cubit.dart:179`) | `POST /v1/profiles/{id}/sacraments` | Not built in `skin_servant`; Church Admin builds it. The call works as built |
+| My notifications and settings | Every user | — (the makhdoum app's inbox screen is not shipped) | `NotificationsApi.fetchInbox` (`CD/notifications/data/notifications_api.dart:18`), `markAllRead` (`:71`), `fetchPrefs` (`:40`), `updatePrefs` (`:53`); item reminders: none | `GET …/inbox`, `POST …/inbox/{item}/read`, `GET`/`PUT …/notification-prefs`, `GET`/`PUT …/item-reminders` | Not built in `skin_servant`; Church Admin builds it. Fix item 22 |
+| «مين بيتابعني» (who follows me) | Every user | — | `ProfilesApi.followers` (`profiles_api.dart:49`) | `GET /v1/profiles/{id}/followers` | Not built in `skin_servant`; Church Admin builds it. Fix item 22 |
+| Open my notebook in the makhdoum app | Every user | — | None | `POST /v1/profiles/{id}/claim-code` | Not built in `skin_servant`; Church Admin builds it |
+| A person's days («آخر ٧ أيام», one day) | Follows the person | — (`ServantChildView` draws its 7-day bar from `complete_days_7d`) | One day: `getPersonDay` (`supervision_api.dart:57`), a raw map. The range: none | `GET /v1/people/{ref}/days?from=&to=`, `GET /v1/people/{ref}/days/{day}` | Not built in `skin_servant`; Church Admin builds it. `getPersonDay` works as built |
+| A person's rule and level | Read: follows the person. Change: `set_rule`, priest | — | `RuleCubit`, `RuleApi.getRule` / `saveRule` (`rule_api.dart:11`, `:16`) | `GET`/`PUT /v1/people/{ref}/rule`, `PUT /v1/people/{ref}/level` | Not built in `skin_servant`; Church Admin builds it. Fix item 16 |
+| Approve all link requests | `view` on the cohort, priest | — (no button in `ServantRequestsView`) | `LinkRequestsCubit.approveAll` (`CD/supervision/state/link_requests_cubit.dart:133`) → `approveAllLinkRequests` (`supervision_api.dart:95`) | `POST /v1/cohorts/{cohort_id}/link-requests/approve-all` | Not built in `skin_servant`; Church Admin builds it. The call works as built |
+| Class invite link / QR | `view` on the cohort, priest | — | `CohortInviteCubit` → `createCohortInvite` (`supervision_api.dart:198`) | `POST /v1/cohorts/{cohort_id}/invite` | Not built in `skin_servant`; Church Admin builds it. Fix item 18 |
+| Points board «الترتيب» | Follows someone; priest | — («ترتيب الفصل» in `ServantClassView`, `:121-133`, only calls your `onOpenLeaderboard`; the makhdoum app's board screen is not shipped) | `LeaderboardApi.forCohort` (`CD/progress/data/leaderboard_api.dart:21`) | `GET /v1/leaderboard?study_year=&period=` | Not built in `skin_servant`; Church Admin builds it. Fix item 17 |
+
+- The host creates each view's cubits with `BlocProvider` and passes `ServantActions` for its
+  buttons; a `null` action hides its entry (`HANDOVER:199-254` for the notebook,
+  `HANDOVER:344-354` for the servant views).
+- The Core never sends names. Pass Church Admin's own names to the views that take them, and
+  show a `core:` person as «انضم من الأبلكيشن» ([A5](#a5-class-follow-up-the-class-list)).
+- Open a person's page when the servant taps it; do not prefetch every person of a class
+  ([A14](#a14-privacy-what-is-logged)).
 
 ## A17. Errors and what the app shows
 
@@ -1212,3 +1416,8 @@ A separate web dashboard, `core-admin`, lets the church's admins switch features
 the church, a stage or a service) and change church settings. It signs in with Church Admin's
 Firebase users (`client_app: core-admin`); the admin permission comes from `admin: true` in
 the user sync ([B4](#b4-users)). Its routes (`/v1/admin/*`) are not part of Church Admin.
+
+The dashboard is a web app too, so the same CORS rule applies to it: the API answers it only
+from an origin in its `CORS_ORIGINS` setting, with the bearer token only, no cookies
+([the web build](#b-day-one-point-the-app-at-staging)). Send the Core team its real web address
+to add.
