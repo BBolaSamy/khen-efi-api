@@ -1,5 +1,9 @@
 // Integration tests run against the test database, never the development one.
 import { existsSync } from 'node:fs';
+import { waitUntilClearOfMidnight } from './clear-of-midnight';
+
+// S-108: a test file that took "today" before Cairo midnight must not run after it.
+waitUntilClearOfMidnight();
 
 if (existsSync('.env')) process.loadEnvFile('.env');
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? process.env.DATABASE_URL;
