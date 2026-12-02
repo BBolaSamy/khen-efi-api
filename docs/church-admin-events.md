@@ -96,9 +96,14 @@ change to the Core.
 {
   "person_ref": "5512",
   "request_id": "0193b1c2-5f7a-7c3e-9a10-6d2e8f4b1a20",
+  "approved_by_uid": "k2Jd9sQx0aT1",
   "changes": { "study_year": 9, "father_phone": "+201112345678" }
 }
 ```
+
+`approved_by_uid` (S-109, asked by Church Admin's developer on 2 December 2026) is the Church
+Admin Firebase uid of the servant who approved the request, as sent in
+`PUT /v1/integration/users/{uid}`, or `null` when that user is no longer active in the Core.
 
 `changes` holds only the fields asked for: `name`, `birth_date` (`YYYY-MM-DD`), `gender`
 (`male` or `female`), `study_year` (1-18), `phone`, `father_phone`, `mother_phone` (Egyptian

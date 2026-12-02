@@ -6,6 +6,17 @@ call is documented in [church-admin.md](church-admin.md), Part B; the links belo
 
 Khen Efi («خين اتفي») is the product's name; "the Core" is its backend.
 
+**Changed on 2 December 2026, after your questions:**
+
+- `person.update_requested` now carries `approved_by_uid`: the Firebase uid of the servant who
+  approved the request ([B11](church-admin.md#b11-the-other-direction-the-coreevents-function)).
+- The dashboard has its own users. Only the system owner adds them, from inside the dashboard,
+  and Church Admin grants nothing. The `admin` field in `PUT /users/{uid}` is still accepted but
+  opens nothing, so you may stop sending it.
+- You do not need to store `person.linked` or `person.unlinked`. Still answer them `200` and
+  ignore them, as for any type you do not use; otherwise the Core retries. The «مفعّل» mark in
+  the class screens comes from the Core's `linked` field.
+
 ## You receive, in one private message
 
 | What | What it is for |
@@ -28,7 +39,7 @@ Church Admin, not the time you send it. Repeating a call is always safe
 | --- | --- | --- |
 | A service, class or group | `PUT /v1/integration/cohorts/{ref}` | [B2](church-admin.md#b2-cohorts) |
 | A person | `PUT /v1/integration/people/{ref}` | [B3](church-admin.md#b3-people) |
-| A user (servant, priest, dashboard admin) | `PUT /v1/integration/users/{firebase uid}` | [B4](church-admin.md#b4-users) |
+| A user (servant, priest) | `PUT /v1/integration/users/{firebase uid}` | [B4](church-admin.md#b4-users) |
 | A person in a class | `PUT /v1/integration/assignments/{ref}`, `kind: membership` | [B5](church-admin.md#b5-memberships-servant-assignments-and-the-priest) |
 | A servant's assignment, the priest's role | `PUT /v1/integration/assignments/{ref}`, `kind: servant` or `priest` | [B5](church-admin.md#b5-memberships-servant-assignments-and-the-priest) |
 | A confession or communion | `PUT /v1/integration/people/{ref}/sacraments` | [B6](church-admin.md#b6-confession-and-communion-dates) |

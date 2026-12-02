@@ -48,13 +48,20 @@ export class PersonActivation implements OnModuleInit {
 
     // S-083: an approved edit of a Church Admin person is Church Admin's to make; its sync
     // then brings the change back. The values travel because Church Admin owns them.
+    // S-109: with the Church Admin uid of the servant who approved it (null when that user is
+    // no longer active in the Core), so Church Admin records who made the change.
     this.outbox.on(EditDecided, 'integration.person-edit', async ({ tenantId, payload }) => {
       if (!tenantId || payload.applied_in !== 'church_admin') return;
       const approved = await this.identity.approvedEditForChurchAdmin(payload.request_id);
       if (!approved) return;
+      const approver = approved.decidedBy;
+      const approvedByUid = approver
+        ? ((await this.identity.churchAdminUids([approver])).get(approver) ?? null)
+        : null;
       await this.events.send(tenantId, 'person.update_requested', {
         person_ref: approved.personRef,
         request_id: payload.request_id,
+        approved_by_uid: approvedByUid,
         changes: approved.changes,
       });
     });

@@ -211,9 +211,11 @@ describe('S-083 edit requests', () => {
     const sent = await asSystem(owner, CHURCH_ID, (tx) =>
       tx.webhookDelivery.findFirstOrThrow({ where: { type: 'person.update_requested' } }),
     );
+    // S-109: the Firebase uid of the servant who approved (Church Admin's developer, 2 Dec 2026).
     expect((sent.envelope as { data: unknown }).data).toEqual({
       person_ref: '5512',
       request_id: asked.body.id,
+      approved_by_uid: 'uid-900',
       changes: { study_year: 9, father_phone: '+201112345678' },
     });
     const held = await asSystem(owner, CHURCH_ID, (tx) =>

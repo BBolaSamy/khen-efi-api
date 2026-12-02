@@ -1312,8 +1312,13 @@ A person asked to change their data in the app and a servant approved it
 ```json
 { "person_ref": "5512",
   "request_id": "01a22d0e-8360-7a6d-a00d-f88aec2a108e",
+  "approved_by_uid": "k2Jd9sQx0aT1",
   "changes": { "study_year": 5, "father_phone": "+201112345678" } }
 ```
+
+`approved_by_uid` is the Firebase uid of the servant who approved it, the same uid your sync
+sent in `PUT /v1/integration/users/{uid}`. Use it to record who made the change. It is `null`
+when that user is no longer active in the Core (disabled since). Added on 2 December 2026.
 
 `changes` holds only the fields asked for: `name`, `birth_date` (`YYYY-MM-DD`), `gender`
 (`male` or `female`), `study_year` (1-18), `phone`, `father_phone`, `mother_phone` (Egyptian
@@ -1410,8 +1415,11 @@ The `coreEvents` function
 - [ ] Applies each `id` once; answers 200 to a repeat and to an unknown `type`; answers within
       10 seconds.
 - [ ] `sacrament.recorded` → the person's confession or communion history.
-- [ ] `person.linked` / `person.unlinked` → the «مفعّل» mark, newest `occurred_at` wins.
-- [ ] `person.update_requested` → change the person; the trigger syncs it back.
+- [ ] `person.linked` / `person.unlinked` → the «مفعّل» mark, newest `occurred_at` wins. Optional
+      (agreed 2 December 2026): you may answer `200` and ignore them; the class screens get
+      `linked` from the Core.
+- [ ] `person.update_requested` → change the person as `approved_by_uid`; the trigger syncs it
+      back.
 - [ ] `push.send` → FCM to the recipients' tokens in `users_fcm_tokens`, with `senderUID`,
       `code` and `params` in the data, `type` untouched.
 
