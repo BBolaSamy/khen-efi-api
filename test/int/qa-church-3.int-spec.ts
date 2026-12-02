@@ -369,6 +369,7 @@ describe('QA C-3 link requests, edit requests, the library and the board from Ch
     expect((sent[0]!.envelope as { data: unknown }).data).toEqual({
       person_ref: '5513',
       request_id: marinaReq,
+      approved_by_uid: 'uid-901', // the girls' servant approved it (S-109)
       changes: { father_phone: '+201012121212' },
     });
     // Rejecting what was approved is a conflict.

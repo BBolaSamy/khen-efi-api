@@ -147,15 +147,18 @@ export class EditRequestsService {
     return this.view((await this.requests.find(row.id))!);
   }
 
-  /** For integration: what to send Church Admin for an approved request (system work). */
+  /**
+   * For integration: what to send Church Admin for an approved request (system work).
+   * `decidedBy` is the profile of the servant who approved it (S-109).
+   */
   async approvedForChurchAdmin(
     requestId: string,
-  ): Promise<{ personRef: string; changes: EditValues } | null> {
+  ): Promise<{ personRef: string; changes: EditValues; decidedBy: string | null } | null> {
     const row = await this.requests.find(requestId);
     if (!row || row.state !== 'approved' || row.appliedIn !== 'church_admin') return null;
     const held = await this.people.editable(row.profileId);
     if (!held?.personRef || held.personRef.startsWith(CORE_REF_PREFIX)) return null;
-    return { personRef: held.personRef, changes: row.changes };
+    return { personRef: held.personRef, changes: row.changes, decidedBy: row.decidedBy };
   }
 
   /** The profile's values now. A Church Admin person's numbers are kept as HMAC only: null. */
