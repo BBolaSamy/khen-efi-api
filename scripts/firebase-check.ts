@@ -8,6 +8,8 @@
  *
  * 1. Google accepts the key (an access token is issued).
  * 2. FCM accepts a message (dry run to a topic: validated, delivered to nobody).
+ * 2b. FCM accepts one message of every notification kind, built as the backend builds it
+ *    (data keys, APNs sound, Android channel), in a dry run. Run it before FCM goes on.
  * 3. The backend's push sender (FcmTransport) reaches FCM, and a dead device token is
  *    reported back as dead, which is what the backend removes.
  * 4. Sign-in: a temporary user gets a real ID token from Google, and the backend's verifier
@@ -18,12 +20,31 @@ import { cert, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getMessaging } from 'firebase-admin/messaging';
 import { FirebaseVerifier } from '../src/modules/identity/infra/firebase-verifier';
-import { FcmTransport } from '../src/modules/notifications/infra/push-transport';
+import { Kind, KIND_NAMES } from '../src/modules/notifications/domain/kinds';
+import { pushFor } from '../src/modules/notifications/domain/push';
+import { FcmTransport, fcmPayload } from '../src/modules/notifications/infra/push-transport';
 
 // A real check: the Auth Emulator must not stand in for Firebase.
 delete process.env.FIREBASE_AUTH_EMULATOR_HOST;
 
 const CHECK_UID = 'core-integration-check';
+
+/** Each kind's own data keys, as the backend sends them (docs/api/makhdoum-app.md 8.2). */
+const SAMPLE_DATA: Record<Kind, Record<string, string>> = {
+  item_reminder: { items: 'prayer_prime,bible', day: '2026-12-03' },
+  tree_reminder: { day: '2026-12-03' },
+  communion_reminder: { day: '2026-12-06' },
+  confession_reminder: { day: '2026-12-06' },
+  fast_reminder: { day: '2026-12-03', fast: 'Christmas' },
+  level_up: { level: '2', part: '1' },
+  level_changed: {},
+  medal: { medal_keys: 'streak_7,complete_10' },
+  rule_changed: { effective_date: '2026-12-04' },
+  encouragement: { servant_name: 'check' },
+  link: {},
+  library: { book_id: 'check' },
+  edit_request: { request_id: 'check', state: 'approved' },
+};
 
 function serviceAccountJson(): string {
   const path = process.argv[2];
@@ -68,6 +89,21 @@ async function main(): Promise<void> {
       true,
     );
     return id;
+  });
+
+  await step('2b. FCM accepts every push kind as the backend builds it (dry run)', async () => {
+    for (const kind of KIND_NAMES) {
+      const message = pushFor('check', kind, 'check', 'check', {
+        ...SAMPLE_DATA[kind],
+        inbox_item_id: 'check',
+      });
+      await getMessaging(app)
+        .send({ topic: 'core-integration-check', ...fcmPayload(message) }, true)
+        .catch((e: { code?: string; message?: string }) => {
+          throw Object.assign(new Error(`${kind}: ${e.message ?? 'refused'}`), { code: e.code });
+        });
+    }
+    return `${KIND_NAMES.length} kinds accepted: ${KIND_NAMES.join(', ')}`;
   });
 
   await step("3. The backend's push sender reaches FCM", async () => {
