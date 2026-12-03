@@ -3,7 +3,7 @@ import { App, cert, getApps, initializeApp } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
 import { APP_CONFIG, AppConfig } from '../../../platform/config/config';
 import { logger } from '../../../platform/logging/logger';
-import { DEAD_TOKEN_CODES, PushMessage } from '../domain/push';
+import { deadTokens, PushMessage } from '../domain/push';
 
 export interface PushTransport {
   /** Sends one message to up to 500 tokens; returns the tokens FCM says are dead. */
@@ -35,10 +35,22 @@ export class FcmTransport implements PushTransport {
         payload: { aps: { 'thread-id': message.data.profile_id } },
       },
     });
-    const deadTokens = result.responses.flatMap((r, i) =>
-      !r.success && r.error && DEAD_TOKEN_CODES.has(r.error.code) ? [tokens[i]!] : [],
-    );
-    return { deadTokens };
+    const dead = deadTokens(tokens, result.responses);
+    if (result.failureCount > dead.length) {
+      const errors = result.responses.flatMap((r) =>
+        r.error ? [`${r.error.code}: ${r.error.message}`] : [],
+      );
+      logger.warn(
+        {
+          kind: message.data.kind,
+          profile_id: message.data.profile_id,
+          devices_kept: result.failureCount - dead.length,
+          fcm_errors: [...new Set(errors)],
+        },
+        'push not delivered to some devices; their tokens are kept',
+      );
+    }
+    return { deadTokens: dead };
   }
 }
 

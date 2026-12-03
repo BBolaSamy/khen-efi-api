@@ -122,6 +122,8 @@ describe('S-064 encouragement from the servant', () => {
       title: 'مينا',
       body: 'مينا، وحشتنا يا بطل، مستنيينك — بيشوي سمير حنا',
     });
+    // `from` is reserved in FCM: with it the push fails for every device.
+    expect(items[0]!.data).toEqual({ servant_name: 'بيشوي سمير حنا' });
     await expect(
       stored((tx) => tx.outbox.count({ where: { type: 'notification.push' } })),
     ).resolves.toBe(2); // link + this
