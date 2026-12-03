@@ -1501,7 +1501,10 @@ POST /v1/devices
 
 A notification is addressed to a **profile**, and reaches every device of every account linked
 to it. Its **title is the profile owner's first name** (so on a family phone the user sees whose
-it is); the body is the Arabic text. On Android pushes are grouped per profile.
+it is); the body is the Arabic text. On Android pushes are grouped per profile and go to the
+channel `default` (create it with that id; its settings decide the sound). On iPhone every push
+carries `aps.sound: "default"`, so it plays the default sound, and is grouped per profile
+(`thread-id`).
 
 `data` (all values are strings) always carries:
 

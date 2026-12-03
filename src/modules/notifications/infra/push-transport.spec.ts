@@ -8,10 +8,26 @@ jest.mock('firebase-admin/messaging', () => ({
   getMessaging: () => ({ sendEachForMulticast: mockSend }),
 }));
 
+import { KIND_NAMES } from '../domain/kinds';
 import { pushFor } from '../domain/push';
-import { FcmTransport } from './push-transport';
+import { fcmPayload, FcmTransport } from './push-transport';
 
 type Outcome = { success: boolean; error?: { code: string; message: string } };
+
+describe('fcmPayload', () => {
+  it.each(KIND_NAMES)('%s sounds on iPhone and lands in the app’s channel on Android', (kind) => {
+    const payload = fcmPayload(pushFor('profile-1', kind, 'مينا', 'مينا، كمل يا بطل'));
+    expect(payload.apns).toEqual({
+      headers: { 'apns-priority': '10' },
+      payload: { aps: { 'thread-id': 'profile-1', sound: 'default' } },
+    });
+    expect(payload.android).toEqual({
+      priority: 'high',
+      notification: { tag: 'profile-1', channelId: 'default' },
+    });
+    expect(payload.notification).toEqual({ title: 'مينا', body: 'مينا، كمل يا بطل' });
+  });
+});
 
 describe('FcmTransport', () => {
   const transport = new FcmTransport('{}');
@@ -56,11 +72,16 @@ describe('FcmTransport', () => {
     });
   });
 
-  it('sends the data as built, with no key FCM reserves', async () => {
+  it('sends the data as built, with no key FCM reserves, and a sound on iPhone', async () => {
     fcmAnswers(tokens.map(() => ({ success: true })));
     await transport.send(tokens, message);
-    const sent = mockSend.mock.calls[0]![0] as { tokens: string[]; data: Record<string, string> };
+    const sent = mockSend.mock.calls[0]![0] as {
+      tokens: string[];
+      data: Record<string, string>;
+      apns: { payload: { aps: { sound?: string } } };
+    };
     expect(sent.tokens).toEqual(tokens);
+    expect(sent.apns.payload.aps.sound).toBe('default');
     expect(sent.data).toEqual({
       servant_name: 'بيشوي سمير',
       inbox_item_id: 'item-1',
