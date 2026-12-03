@@ -87,7 +87,12 @@ export class LinkRequestDto {
   @ApiProperty({ type: WrittenDto, nullable: true, description: 'source written only' })
   written!: WrittenDto | null;
   @ApiProperty({ type: TypedDto, description: 'What the guardian typed' }) typed!: TypedDto;
-  @ApiProperty({ type: [HeldDto], description: 'What Church Admin holds; several: choose one' })
+  @ApiProperty({
+    type: [HeldDto],
+    description:
+      'What Church Admin holds, only the people the caller follows (the priest: every ' +
+      'candidate); several: choose one',
+  })
   held!: HeldDto[];
   @ApiProperty() created_at!: string;
 }

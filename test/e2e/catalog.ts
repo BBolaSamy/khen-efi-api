@@ -646,7 +646,8 @@ export const ENDPOINTS = {
     description:
       'Church Admin session of a servant assigned to the cohort (or the priest); others get ' +
       '403. Provisional links and pending requests: what the guardian typed next to what ' +
-      'Church Admin holds (phone_matches says whose number it was), with the tier. cohort_id ' +
+      'Church Admin holds (phone_matches says whose number it was), with the tier. held lists ' +
+      'only the people the caller follows; the priest sees every candidate. cohort_id ' +
       "is the Core's id of the cohort.",
     postmanScript: [
       'const items = pm.response.json().items || [];',
@@ -664,7 +665,7 @@ export const ENDPOINTS = {
     bearerVariable: servant,
     description:
       'Confirms a provisional link, or links a pending request. When it proposes several ' +
-      'people, send person_ref to choose.',
+      'people, send person_ref to choose (some may be outside your classes and not in held).',
     postmanBody: { op_id: '{{$guid}}' },
   },
   rejectLink: {
