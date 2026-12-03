@@ -575,7 +575,8 @@ export const ENDPOINTS = {
     target: 'api',
     auth: true,
     description:
-      'After a link: unlinked siblings from the same family in Church Admin, by first name only.',
+      'After a link: unlinked siblings from the same family in Church Admin, by first name only. ' +
+      'Only the profiles the account opens as a guardian bring suggestions: a self link brings none.',
     postmanScript: [
       'const items = pm.response.json().items || [];',
       "if (items.length > 0) pm.environment.set('suggestion_id', items[0].id);",

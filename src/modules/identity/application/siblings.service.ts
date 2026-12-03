@@ -114,11 +114,15 @@ export class SiblingsService {
     throw new CoreError('not_found', 'Unknown suggestion');
   }
 
-  /** The account's profiles, grouped by church. */
+  /**
+   * The profiles the account opens as a guardian, grouped by church. A self link (the person's
+   * own account) brings no suggestions (owner, 3 December 2026): accepting one would make a
+   * teen his sister's guardian.
+   */
   private async guardedByChurch(accountId: string): Promise<Map<string, string[]>> {
     const linked = await this.uow.run({ accountId }, () => this.profiles.linkedRefs(accountId));
     const byChurch = new Map<string, string[]>();
-    for (const p of linked)
+    for (const p of linked.filter((l) => l.role === 'guardian'))
       byChurch.set(p.tenantId, [...(byChurch.get(p.tenantId) ?? []), p.profileId]);
     return byChurch;
   }

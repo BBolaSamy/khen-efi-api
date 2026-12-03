@@ -1112,6 +1112,11 @@ First names only. Accept one with `POST /v1/profiles/suggestions/{id}/accept` an
 `{ "op_id": "…" }`: the answer has the join's shape (`linked` at once when the sibling has no
 data yet, otherwise `pending`).
 
+Only the profiles the account opens as a **guardian** bring suggestions. A person's own account
+(`role: "self"`) is offered nobody (owner, 3 December 2026): with only self links the list is
+empty, and accepting any id is **404 `not_found`**. An account that is a guardian of one child and
+`self` of another is offered the child's siblings only. Show the card only after a guardian link.
+
 ### 5.6 "I have a code" (a servant's own notebook)
 
 A servant who is also a parent uses the makhdoum app with his own account. To open his

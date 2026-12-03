@@ -154,6 +154,77 @@ describe('S-034 twins and sibling suggestions', () => {
     ]);
   });
 
+  describe('a self link brings no suggestions (owner, 3 December 2026)', () => {
+    // A prep-2 teen who may join with his own account, and his younger sister, not linked.
+    const KYRILLOS = { name: 'كيرلس نبيل سمعان', birth_date: '2012-04-04', phone: '01066667777' };
+    beforeEach(async () => {
+      const family = { family_ref: 'fam-9', phones: { father: [KYRILLOS.phone] } };
+      await integrationPut(
+        app,
+        'people/9001',
+        personBody({
+          ...family,
+          name: KYRILLOS.name,
+          birth_date: KYRILLOS.birth_date,
+          study_year: 8,
+        }),
+      ).expect(200);
+      await integrationPut(
+        app,
+        'people/9002',
+        personBody({
+          ...family,
+          name: 'ماريا نبيل سمعان',
+          gender: 'female',
+          birth_date: '2019-08-08',
+          study_year: 1,
+          phones: {},
+        }),
+      ).expect(200);
+    });
+    const suggestions = (bearer: string) =>
+      http(app).get('/v1/profiles/suggestions').set('Authorization', bearer).expect(200);
+    const accept = (bearer: string, id: string) =>
+      http(app)
+        .post(`/v1/profiles/suggestions/${id}/accept`)
+        .set('Authorization', bearer)
+        .send({ op_id: randomUUID() });
+
+    it('an account linked only as self is offered nobody, and accepting is 404', async () => {
+      const teen = await signedInAccount(app, owner);
+      const self = await join(teen.bearer, { ...KYRILLOS, role: 'self' });
+      expect(self.body).toMatchObject({ outcome: 'linked', profile_id: await idOf('9001') });
+
+      expect((await suggestions(teen.bearer)).body).toEqual({ items: [], next_cursor: null });
+      const res = await accept(teen.bearer, await idOf('9002')).expect(404);
+      expect(res.body.error.code).toBe('not_found');
+      const profiles = await http(app)
+        .get('/v1/profiles')
+        .set('Authorization', teen.bearer)
+        .expect(200);
+      expect(profiles.body.items).toEqual([
+        expect.objectContaining({ id: await idOf('9001'), role: 'self' }),
+      ]);
+    });
+
+    it('guardian of one child and self of another: only the child’s siblings', async () => {
+      const me = await signedInAccount(app, owner);
+      await join(me.bearer, {
+        name: 'مينا عادل فهيم',
+        birth_date: '2015-03-14',
+        phone: '01012345678',
+      });
+      await join(me.bearer, { ...KYRILLOS, role: 'self' });
+
+      expect((await suggestions(me.bearer)).body.items).toEqual([
+        { id: await idOf('5514'), first_name: 'مريم', sibling_of: await idOf('5512') },
+      ]);
+      await accept(me.bearer, await idOf('9002')).expect(404);
+      const res = await accept(me.bearer, await idOf('5514')).expect(200);
+      expect(res.body).toMatchObject({ outcome: 'linked', profile_id: await idOf('5514') });
+    });
+  });
+
   it('an id that is not a suggestion for this account is 404', async () => {
     const me = await signedInAccount(app, owner);
     await join(me.bearer, {
