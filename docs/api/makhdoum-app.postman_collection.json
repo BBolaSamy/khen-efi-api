@@ -6817,7 +6817,7 @@
                 "suggestions"
               ]
             },
-            "description": "After a link: unlinked siblings from the same family in Church Admin, by first name only."
+            "description": "After a link: unlinked siblings from the same family in Church Admin, by first name only. Only the profiles the account opens as a guardian bring suggestions: a self link brings none."
           },
           "event": [
             {

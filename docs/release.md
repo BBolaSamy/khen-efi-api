@@ -30,7 +30,9 @@ The server's half is `khen-efi-infra`'s `compose/release/release.sh`, installed 
 3. Check the Firebase project with its service account key before it goes on the server:
    `npm run firebase:check -- path/to/key.json`. It uses the backend's own sign-in verifier
    and push sender against the real project (a temporary user is made and deleted; a push
-   is a dry run). Keep the key out of the repository (`.gitignore` refuses
+   is a dry run). Step 2b sends one message of every notification kind, built as the backend
+   builds it, as a dry run: run it before `fcm_service_account_json` is set, so a message FCM
+   refuses is found before any device is. Keep the key out of the repository (`.gitignore` refuses
    `*firebase-adminsdk*.json`); on the server it is `fcm_service_account_json` in
    `secrets.staging.yml`.
 4. After the first release, register the real Firebase project ids in `client_app` (see the

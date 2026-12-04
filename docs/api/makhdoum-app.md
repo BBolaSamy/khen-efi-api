@@ -1112,6 +1112,11 @@ First names only. Accept one with `POST /v1/profiles/suggestions/{id}/accept` an
 `{ "op_id": "…" }`: the answer has the join's shape (`linked` at once when the sibling has no
 data yet, otherwise `pending`).
 
+Only the profiles the account opens as a **guardian** bring suggestions. A person's own account
+(`role: "self"`) is offered nobody (owner, 3 December 2026): with only self links the list is
+empty, and accepting any id is **404 `not_found`**. An account that is a guardian of one child and
+`self` of another is offered the child's siblings only. Show the card only after a guardian link.
+
 ### 5.6 "I have a code" (a servant's own notebook)
 
 A servant who is also a parent uses the makhdoum app with his own account. To open his
@@ -1496,7 +1501,10 @@ POST /v1/devices
 
 A notification is addressed to a **profile**, and reaches every device of every account linked
 to it. Its **title is the profile owner's first name** (so on a family phone the user sees whose
-it is); the body is the Arabic text. On Android pushes are grouped per profile.
+it is); the body is the Arabic text. On Android pushes are grouped per profile and go to the
+channel `default` (create it with that id; its settings decide the sound). On iPhone every push
+carries `aps.sound: "default"`, so it plays the default sound, and is grouped per profile
+(`thread-id`).
 
 `data` (all values are strings) always carries:
 
@@ -1519,7 +1527,7 @@ plus the kind's own keys:
 | `level_changed` | A servant changed the level | — | — | Home |
 | `medal` | Medals earned today (one notification per day; its text grows) | — | `medal_keys` (`"streak_7,complete_10"`) | Medals |
 | `rule_changed` | A servant set a new rule | — | `effective_date` | Rule screen |
-| `encouragement` | A servant encouraged the person (signed with his name) | — | `from` (the servant's name) | Inbox |
+| `encouragement` | A servant encouraged the person (signed with his name) | — | `servant_name` (the servant's name; was `from` until 3 December 2026, which FCM reserves) | Inbox |
 | `link` | The profile was linked to an account (a join approved, a second parent) | — | — | The profile |
 | `library` | The priest added a book and chose to notify | — | `book_id` | Library |
 | `edit_request` | The servant decided an edit request | — | `request_id`, `state` (`approved` / `rejected`) | Edit requests |
@@ -1528,6 +1536,10 @@ Handle a kind you do not know by opening the inbox. A kind whose feature is off 
 profile is not sent (`library` needs the library; `link` and `edit_request` are always sent; the
 rest need the notebook). A profile that no account opens yet gets no notifications, so a
 guardian who links later does not find old reminders.
+
+No `data` key is one FCM reserves (`from`, `message_type`, or a key starting with `google` or
+`gcm`): FCM refuses the whole push with one of them. A device is forgotten only when FCM says its
+token is unknown or malformed, never when FCM refuses the message itself.
 
 ### 8.3 The inbox and the bell
 

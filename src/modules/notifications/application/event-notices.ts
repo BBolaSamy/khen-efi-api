@@ -99,7 +99,8 @@ export class EventNotices implements OnModuleInit {
           kind: 'encouragement',
           title: base.title,
           body: `${base.body} — ${payload.servant_name}`,
-          data: { from: payload.servant_name },
+          // Not `from`: FCM reserves it and refuses the whole push.
+          data: { servant_name: payload.servant_name },
           dedupe_key: `encouragement:${payload.op_id}`,
           group_body: null,
           at_hour: null,

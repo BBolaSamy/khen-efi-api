@@ -156,6 +156,45 @@ describe('S-033 link requests for the servant', () => {
     await list(priest, randomUUID()).expect(404);
   });
 
+  it('held shows a class servant only the candidates he follows; the priest sees them all', async () => {
+    // A boy of class 5B with the same birth date and a name close to Mina's (class 4A).
+    await integrationPut(
+      app,
+      'people/7720',
+      personBody({ name: 'مينا عادل منصور', family_ref: 'fam-3', phones: {} }),
+    ).expect(200);
+    await integrationPut(app, 'assignments/m-7720', {
+      kind: 'membership',
+      person_ref: '7720',
+      cohort_ref: 'class-5b',
+      updated_at: AT,
+    }).expect(200);
+    // Without a class link the whole church is searched: both match at medium.
+    const pending = await join({ ...MINA, phone: '01299999999' });
+    expect(pending.outcome).toBe('pending');
+    const heldRefs = (body: { items: { id: string; held: { person_ref: string }[] }[] }) =>
+      body.items.find((i) => i.id === pending.request_id)?.held.map((h) => h.person_ref);
+
+    const class4aServant = await servantSession(app, 'uid-900', '900');
+    const mine = (await list(class4aServant).expect(200)).body;
+    expect(heldRefs(mine)).toEqual(['5512']);
+    expect(JSON.stringify(mine)).not.toContain('مينا عادل منصور');
+    const class5bServant = await servantSession(app, 'uid-901', '901');
+    expect(heldRefs((await list(class5bServant, class5b).expect(200)).body)).toEqual(['7720']);
+    const priest = await servantSession(app, 'uid-902', '902');
+    expect(heldRefs((await list(priest).expect(200)).body)).toEqual(['5512', '7720']);
+
+    // The other class's child stays out of reach, and out of the decision's answer too.
+    await decide(class4aServant, pending.request_id, 'approve', { person_ref: '7720' }).expect(403);
+    // One person shown, two proposed: approving still names him.
+    const unnamed = await decide(class4aServant, pending.request_id, 'approve').expect(422);
+    expect(unnamed.body.error.details.fields).toEqual([
+      expect.objectContaining({ field: 'person_ref' }),
+    ]);
+    const rejected = await decide(class4aServant, pending.request_id, 'reject').expect(200);
+    expect(rejected.body.held.map((h: { person_ref: string }) => h.person_ref)).toEqual(['5512']);
+  });
+
   it('approve confirms a provisional link; approve-all confirms every high-tier one', async () => {
     const first = await join(MINA);
     const servant = await servantSession(app, 'uid-900', '900');

@@ -675,12 +675,21 @@ for the members he follows (within his scope).
 | `tier` | How well the suggested person matches: `high`, `medium`, `weak` (no one suggested) |
 | `twin` | Matched among twins by the first name |
 | `source` | `join` (typed data), `sibling` (the guardian accepted a sibling suggestion) |
-| `held` | What Church Admin holds; several entries: choose one. `phone_matches`: whose number in Church Admin the typed phone is (`self`, `father`, `mother`, or null) |
+| `held` | What Church Admin holds, **only the people you follow**; several entries: choose one. `phone_matches`: whose number in Church Admin the typed phone is (`self`, `father`, `mother`, or null) |
+
+**Who is in `held`** (owner, 3 December 2026). A join without a class link is matched across the
+whole church, so one request can match children of several classes. A class servant sees in
+`held` only the people he follows ([A2](#a2-who-may-see-and-do-what)): another class's child is
+left out, with his name and birth date, and that class's servant sees the same request with his
+own child. The priest sees every candidate. The same holds for the answers of approve and reject.
 
 - `POST /v1/link-requests/{id}/approve` with `{ "op_id": "…" }` confirms a provisional link
-  or links a pending one. When `held` has several people, add `"person_ref": "5520"`. The
-  person linked must be one he follows (403 otherwise); a `person_ref` not among the proposed
-  people is 422 (field `person_ref`), and one the Core does not hold is 404 `person_not_synced`.
+  or links a pending one. When `held` has several people, add `"person_ref": "5520"`. Send it
+  for a pending request even when `held` shows one person: the request may also match people of
+  other classes that `held` leaves out, and without `person_ref` it is then 422 (field
+  `person_ref`). The person linked must be one he follows (403 otherwise); a `person_ref` not
+  among the proposed people is 422 (field `person_ref`), and one the Core does not hold is 404
+  `person_not_synced`.
 - `POST /v1/link-requests/{id}/reject` with `{ "op_id": "…" }` removes a provisional link and
   deletes the marks made during it (from the class list too).
 - `POST /v1/cohorts/{cohort_id}/link-requests/approve-all` with `{ "op_id": "…" }` confirms

@@ -62,7 +62,11 @@ export class LinkRequestsService implements OnModuleInit {
   async list(accountId: string, cohortId: string): Promise<LinkRequestView[]> {
     return this.access.run(accountId, 'link-requests.list', async (servant) => {
       const cohorts = await this.access.cohortSubtree(servant, cohortId);
-      return this.identity.openLinkRequests(await this.followedIn(servant, cohorts), cohorts);
+      const views = await this.identity.openLinkRequests(
+        await this.followedIn(servant, cohorts),
+        cohorts,
+      );
+      return this.withinReach(servant, views);
     });
   }
 
@@ -77,14 +81,20 @@ export class LinkRequestsService implements OnModuleInit {
       // The person the approval links must be one he follows, not only one of the candidates.
       const linked = chosen ?? (profiles.length === 1 ? profiles[0] : undefined);
       await this.assertMayReview(servant, requestId, profiles, linked);
-      return this.identity.approveLink(requestId, accountId, chosen);
+      const [view] = await this.withinReach(servant, [
+        await this.identity.approveLink(requestId, accountId, chosen),
+      ]);
+      return view!;
     });
   }
 
   async reject(accountId: string, requestId: string) {
     return this.access.run(accountId, 'link-requests.reject', async (servant) => {
       await this.assertMayReview(servant, requestId, await this.profilesOf(requestId));
-      return this.identity.rejectLink(requestId, accountId);
+      const [view] = await this.withinReach(servant, [
+        await this.identity.rejectLink(requestId, accountId),
+      ]);
+      return view!;
     });
   }
 
@@ -101,6 +111,31 @@ export class LinkRequestsService implements OnModuleInit {
     const members = await this.repo.membersOf(cohorts);
     const followed = await this.access.followed(servant, members);
     return members.filter((id) => followed.has(id));
+  }
+
+  /**
+   * Each request's `held`, cut to the people he follows (owner, 3 December 2026). A join without
+   * a class link is matched across the church, so one request may hold another class's child,
+   * whose name and birth date he may not read (A2). The priest keeps every candidate.
+   */
+  private async withinReach(
+    servant: Servant,
+    views: LinkRequestView[],
+  ): Promise<LinkRequestView[]> {
+    if (this.access.reach(servant).all) return views;
+    const heldIn = (vs: LinkRequestView[]) => [
+      ...new Set(vs.flatMap((v) => v.held.map((h) => h.profileId))),
+    ];
+    const followed = await this.access.followed(servant, heldIn(views.filter((v) => !v.written)));
+    const out: LinkRequestView[] = [];
+    for (const v of views) {
+      // A written request's people count as members of the class it was sent to, as in review.
+      const mayOpen = v.written
+        ? await this.access.followed(servant, heldIn([v]), 'view', [v.written.cohortId])
+        : followed;
+      out.push({ ...v, held: v.held.filter((h) => mayOpen.has(h.profileId)) });
+    }
+    return out;
   }
 
   /** The profile and the candidates of a request; 404 for an unknown one. */

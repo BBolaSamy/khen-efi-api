@@ -1,9 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { App, cert, getApps, initializeApp } from 'firebase-admin/app';
-import { getMessaging } from 'firebase-admin/messaging';
+import { getMessaging, type MulticastMessage } from 'firebase-admin/messaging';
 import { APP_CONFIG, AppConfig } from '../../../platform/config/config';
 import { logger } from '../../../platform/logging/logger';
-import { DEAD_TOKEN_CODES, PushMessage } from '../domain/push';
+import { deadTokens, PushMessage } from '../domain/push';
 
 export interface PushTransport {
   /** Sends one message to up to 500 tokens; returns the tokens FCM says are dead. */
@@ -11,6 +11,29 @@ export interface PushTransport {
 }
 
 export const PUSH_TRANSPORT = Symbol('PUSH_TRANSPORT');
+
+/** The Android channel the makhdoum app creates for notifications (its `defaultChannelId`). */
+export const ANDROID_CHANNEL = 'default';
+
+/**
+ * What FCM receives for a message, the same for every device it goes to. iOS plays a sound
+ * only when `aps.sound` names one; on Android the channel decides it.
+ */
+export function fcmPayload(message: PushMessage): Omit<MulticastMessage, 'tokens'> {
+  return {
+    notification: { title: message.title, body: message.body },
+    data: message.data,
+    // Anything the user should see goes high priority, so Doze does not hold it.
+    android: {
+      priority: 'high',
+      notification: { tag: message.data.profile_id, channelId: ANDROID_CHANNEL },
+    },
+    apns: {
+      headers: { 'apns-priority': '10' },
+      payload: { aps: { 'thread-id': message.data.profile_id, sound: 'default' } },
+    },
+  };
+}
 
 /** FCM with the makhdoum project's service account. */
 export class FcmTransport implements PushTransport {
@@ -26,19 +49,24 @@ export class FcmTransport implements PushTransport {
   async send(tokens: string[], message: PushMessage): Promise<{ deadTokens: string[] }> {
     const result = await getMessaging(this.app).sendEachForMulticast({
       tokens,
-      notification: { title: message.title, body: message.body },
-      data: message.data,
-      // Anything the user should see goes high priority, so Doze does not hold it.
-      android: { priority: 'high', notification: { tag: message.data.profile_id } },
-      apns: {
-        headers: { 'apns-priority': '10' },
-        payload: { aps: { 'thread-id': message.data.profile_id } },
-      },
+      ...fcmPayload(message),
     });
-    const deadTokens = result.responses.flatMap((r, i) =>
-      !r.success && r.error && DEAD_TOKEN_CODES.has(r.error.code) ? [tokens[i]!] : [],
-    );
-    return { deadTokens };
+    const dead = deadTokens(tokens, result.responses);
+    if (result.failureCount > dead.length) {
+      const errors = result.responses.flatMap((r) =>
+        r.error ? [`${r.error.code}: ${r.error.message}`] : [],
+      );
+      logger.warn(
+        {
+          kind: message.data.kind,
+          profile_id: message.data.profile_id,
+          devices_kept: result.failureCount - dead.length,
+          fcm_errors: [...new Set(errors)],
+        },
+        'push not delivered to some devices; their tokens are kept',
+      );
+    }
+    return { deadTokens: dead };
   }
 }
 

@@ -8596,7 +8596,7 @@
             ]
           },
           "held": {
-            "description": "What Church Admin holds; several: choose one",
+            "description": "What Church Admin holds, only the people the caller follows (the priest: every candidate); several: choose one",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/HeldDto"

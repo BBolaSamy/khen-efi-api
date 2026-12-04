@@ -33,6 +33,7 @@
     "release": "bash scripts/release.sh",
     "pipeline": "bash scripts/pipeline.sh",
     "firebase:check": "ts-node --transpile-only scripts/firebase-check.ts",
+    "push:test": "ts-node --transpile-only scripts/push-test.ts",
     "staging:smoke": "ts-node --transpile-only scripts/staging-smoke.ts",
     "staging:full": "ts-node --transpile-only scripts/staging-full.ts",
     "emulator:auth": "npx --yes firebase-tools@15.30.2 emulators:start --only auth --project demo-makhdoum",
